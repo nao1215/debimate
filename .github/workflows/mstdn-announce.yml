@@ -1,0 +1,87 @@
+name: Announce new pages on Mastodon
+
+# bsky・msky と同じ対象・同じ範囲を Mastodon へ「種類：題名 + 改行 + URL」で投稿する。
+# 投稿済み・未公開の URL は飛ばす（scripts/mstdn_announce.py）。上限を超える時は何も投稿しない。
+# 要る secrets: MSTDN_TOKEN（MSTDN_HOST で発行した read・write 権限のアクセストークン）
+# 要る variables: MSTDN_HOST（例 mastodon.social。トークンはこのホストだけへ送る）、
+#                 MSTDN_VERSION（例 v0.1.0 → リリースタグ mstdn-v0.1.0）
+# MSTDN_VERSION が未設定の間、このジョブは何もせずに終わる。
+on:
+  schedule:
+    # 毎日 12:21 JST。bsky（12:17）・msky（12:19）と同じ回に、2 分ずつずらす
+    - cron: '21 3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'recent: 昨日と今日の分 / yesterday: 昨日（または date の日）の分 / since: date の日から今日までの分 / latest: 種類ごとに最新の 1 件'
+        type: choice
+        options: [recent, yesterday, since, latest]
+        default: recent
+      date:
+        description: 'yesterday ではその日だけ、since ではその日から今日まで（JST の YYYY-MM-DD。yesterday で空なら昨日）'
+        type: string
+        default: ''
+      max:
+        description: 'これより多ければ何も投稿しない'
+        type: string
+        default: '10'
+      kinds:
+        description: '対象の種類（カンマ区切り）'
+        type: string
+        default: 'post,notes,ml,weeknotes'
+      dry_run:
+        description: '投稿せずに表示だけする（mstdn post --dry-run で本文を確かめる）'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mstdn-announce
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: vars.MSTDN_VERSION != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MSTDN_VERSION: ${{ vars.MSTDN_VERSION }}
+      MSTDN_HOST: ${{ vars.MSTDN_HOST }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # weeknotes の見出しを足した commit を日付で探すので履歴が要る
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Install mstdn
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/mstdn-dl"
+          mkdir -p "$dir" "$HOME/.local/bin"
+          asset="mstdn-${MSTDN_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "mstdn-${MSTDN_VERSION}" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
+          (cd "$dir" && grep " ${asset}\$" checksums.txt | sha256sum -c -)
+          tar -xzf "$dir/$asset" -C "$dir"
+          install -m 0755 "$(find "$dir" -type f -name mstdn | head -1)" "$HOME/.local/bin/mstdn"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Post
+        env:
+          MSTDN_TOKEN: ${{ secrets.MSTDN_TOKEN }}
+          MSTDN_CONFIG_DIR: ${{ runner.temp }}/mstdn-config
+          MODE: ${{ inputs.mode || 'recent' }}
+          DATE: ${{ inputs.date }}
+          MAX: ${{ inputs.max || '10' }}
+          KINDS: ${{ inputs.kinds || 'post,notes,ml,weeknotes' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          mstdn --version
+          args=(--mode "$MODE" --kinds "$KINDS" --max "$MAX")
+          [ -n "$DATE" ] && args+=(--date "$DATE")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python3 scripts/mstdn_announce.py "${args[@]}"

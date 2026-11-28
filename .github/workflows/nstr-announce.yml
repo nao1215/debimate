@@ -1,0 +1,127 @@
+name: Announce new pages on Nostr
+
+# bsky・msky と同じ対象・同じ範囲を Nostr へ「種類：題名 + 改行 + URL」で投稿する。
+# 投稿済み・未公開の URL は飛ばす（scripts/nstr_announce.py）。上限を超える時は何も投稿しない。
+# 要る secrets: NSTR_SECRET_KEY（NSTR_PUBLIC_KEY に対応する hex または nsec 秘密鍵）
+# 要る variables: NSTR_PUBLIC_KEY（npub）、NSTR_RELAYS（カンマ区切りの wss:// URL）、
+#                 NSTR_VERSION（例 v0.1.0 → リリースタグ nstr-v0.1.0）
+# 秘密鍵は RUNNER_TEMP 配下に権限 600 で置き、前後の空白・改行を除く。ログへ出さない。
+# NSTR_VERSION が未設定の間、このジョブは何もせずに終わる。
+on:
+  schedule:
+    # 毎日 12:23 JST。bsky（12:17）・msky（12:19）と同じ回に、2 分ずつずらす
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'recent: 昨日と今日の分 / yesterday: 昨日（または date の日）の分 / since: date の日から今日までの分 / latest: 種類ごとに最新の 1 件'
+        type: choice
+        options: [recent, yesterday, since, latest]
+        default: recent
+      date:
+        description: 'yesterday ではその日だけ、since ではその日から今日まで（JST の YYYY-MM-DD。yesterday で空なら昨日）'
+        type: string
+        default: ''
+      max:
+        description: 'これより多ければ何も投稿しない'
+        type: string
+        default: '10'
+      kinds:
+        description: '対象の種類（カンマ区切り）'
+        type: string
+        default: 'post,notes,ml,weeknotes'
+      dry_run:
+        description: '投稿せずに表示だけする（nstr post --dry-run で本文を確かめる）'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nstr-announce
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: vars.NSTR_VERSION != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NSTR_VERSION: ${{ vars.NSTR_VERSION }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # weeknotes の見出しを足した commit を日付で探すので履歴が要る
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Install nstr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/nstr-dl"
+          mkdir -p "$dir" "$HOME/.local/bin"
+          asset="nstr-${NSTR_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "nstr-${NSTR_VERSION}" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
+          (cd "$dir" && grep " ${asset}\$" checksums.txt | sha256sum -c -)
+          tar -xzf "$dir/$asset" -C "$dir"
+          install -m 0755 "$(find "$dir" -type f -name nstr | head -1)" "$HOME/.local/bin/nstr"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Configure nstr
+        env:
+          NSTR_SECRET_KEY: ${{ secrets.NSTR_SECRET_KEY }}
+          NSTR_PUBLIC_KEY: ${{ vars.NSTR_PUBLIC_KEY }}
+          NSTR_RELAYS: ${{ vars.NSTR_RELAYS }}
+          NSTR_CONFIG_DIR: ${{ runner.temp }}/nstr-config
+        run: |
+          umask 077
+          python3 - <<'PYCONFIG'
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          public = os.environ['NSTR_PUBLIC_KEY'].strip()
+          relays = [r.strip() for r in os.environ['NSTR_RELAYS'].split(',')]
+          if not public.startswith('npub1'):
+              raise SystemExit('NSTR_PUBLIC_KEY には npub が要る')
+          if not 1 <= len(relays) <= 16:
+              raise SystemExit('NSTR_RELAYS には 1〜16 件の wss URL が要る')
+          for relay in relays:
+              url = urlsplit(relay)
+              if (url.scheme != 'wss' or not url.hostname or url.username is not None
+                      or url.password is not None or url.fragment or any(c.isspace() for c in relay)):
+                  raise SystemExit('NSTR_RELAYS には認証情報・フラグメントを含まない wss URL が要る')
+          secret = os.environ['NSTR_SECRET_KEY'].strip()
+          if not secret:
+              raise SystemExit('NSTR_SECRET_KEY が空')
+          directory = Path(os.environ['NSTR_CONFIG_DIR'])
+          directory.mkdir(parents=True, exist_ok=True)
+          key = directory / 'signing-key'
+          key.write_text(secret)
+          key.chmod(0o600)
+          config = {'publicKey': public, 'relays': relays, 'keyFile': str(key)}
+          (directory / 'config.json').write_text(json.dumps(config))
+          PYCONFIG
+
+      - name: Post
+        env:
+          NSTR_CONFIG_DIR: ${{ runner.temp }}/nstr-config
+          MODE: ${{ inputs.mode || 'recent' }}
+          DATE: ${{ inputs.date }}
+          MAX: ${{ inputs.max || '10' }}
+          KINDS: ${{ inputs.kinds || 'post,notes,ml,weeknotes' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          nstr --version
+          args=(--mode "$MODE" --kinds "$KINDS" --max "$MAX")
+          [ -n "$DATE" ] && args+=(--date "$DATE")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python3 scripts/nstr_announce.py "${args[@]}"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/nstr-config/signing-key"
