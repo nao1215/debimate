@@ -23,64 +23,79 @@
   };
   const isAscii = w => /^[a-z0-9]+$/.test(w);
 
-  // ボットが叩く探りの URL (WordPress の管理画面・PHP など) には候補を出さない
-  if (/\.(?:php|aspx?|cgi|env|ini|bak|sql)$|(?:^|\/)(?:wp-|xmlrpc|admin|login|\.git)/i.test(location.pathname)) return;
-  const keep = w => !NOISE.has(w) && (isAscii(w) ? w.length >= 3 && !/^\d+$/.test(w) : w.length >= 2);
-  // URL の最後の部分はページ固有の名前なので、セクション名などより 2 倍重く見る
-  const segments = location.pathname.split('/').filter(Boolean);
-  const last = segments.pop() || '';
-  const query = [
-    ...words(segments.join('/')).filter(keep).map(w => ({ w, weight: 1 })),
-    ...words(last).filter(keep).map(w => ({ w, weight: 2 })),
-  ];
-  if (!query.length) return;
-  const total = query.reduce((n, q) => n + q.weight, 0);
+  const suggest = () => {
+    // ボットが叩く探りの URL (WordPress の管理画面・PHP など) には候補を出さない
+    if (/\.(?:php|aspx?|cgi|env|ini|bak|sql)$|(?:^|\/)(?:wp-|xmlrpc|admin|login|\.git)/i.test(location.pathname)) return;
+    const keep = w => !NOISE.has(w) && (isAscii(w) ? w.length >= 3 && !/^\d+$/.test(w) : w.length >= 2);
+    // URL の最後の部分はページ固有の名前なので、セクション名などより 2 倍重く見る
+    const segments = location.pathname.split('/').filter(Boolean);
+    const last = segments.pop() || '';
+    const query = [
+      ...words(segments.join('/')).filter(keep).map(w => ({ w, weight: 1 })),
+      ...words(last).filter(keep).map(w => ({ w, weight: 2 })),
+    ];
+    if (!query.length) return;
+    const total = query.reduce((n, q) => n + q.weight, 0);
 
-  // 1 ページの点数 = URL の語ごとの一致の割合 (0〜1) の重み付き平均
-  const score = (asciiWords, text) => {
-    let sum = 0;
-    for (const { w, weight } of query) {
-      let hit = 0;
-      if (isAscii(w)) {
-        if (asciiWords.has(w)) hit = 1;
-        else if (w.length >= 4 && [...asciiWords].some(t => t.length >= 4 && (t.startsWith(w) || w.startsWith(t)))) hit = 0.8;
-      } else {
-        const g = grams(w);
-        let n = 0;
-        for (const x of g) if (text.includes(x)) n++;
-        hit = n / g.size;
+    // 1 ページの点数 = URL の語ごとの一致の割合 (0〜1) の重み付き平均
+    const score = (asciiWords, text) => {
+      let sum = 0;
+      for (const { w, weight } of query) {
+        let hit = 0;
+        if (isAscii(w)) {
+          if (asciiWords.has(w)) hit = 1;
+          else if (w.length >= 4 && [...asciiWords].some(t => t.length >= 4 && (t.startsWith(w) || w.startsWith(t)))) hit = 0.8;
+        } else {
+          const g = grams(w);
+          let n = 0;
+          for (const x of g) if (text.includes(x)) n++;
+          hit = n / g.size;
+        }
+        sum += hit * weight;
       }
-      sum += hit * weight;
-    }
-    return sum / total;
+      return sum / total;
+    };
+
+    fetch(script.dataset.pages)
+      .then(res => (res.ok ? res.json() : []))
+      .then(pages => {
+        const scored = [];
+        // [URL, タイトル, タグ, URL, タイトル, タグ, ...] の平らな配列 (layouts/404.html)
+        for (let i = 0; i + 2 < pages.length; i += 3) {
+          const [url, title, tags] = pages.slice(i, i + 3);
+          const text = decode(`${url} ${title} ${tags}`).toLowerCase();
+          const s = score(new Set(words(text).filter(isAscii)), text);
+          // 語の半分を超えて当たったページだけを出す (セクション名だけの一致は 0.5 で落ちる)
+          if (s > 0.5) scored.push({ url, title, s });
+        }
+        scored.sort((a, b) => b.s - a.s);
+        // 「次に読む」と同じ 4 件にして、PC では 1 段に収める
+        const picked = scored.slice(0, 4);
+        if (!picked.length) return null;
+        // 候補がある時だけカードの HTML を読み込む
+        return fetch(script.dataset.cards)
+          .then(res => (res.ok ? res.json() : []))
+          .then(flat => {
+            const cards = new Map();
+            for (let i = 0; i + 1 < flat.length; i += 2) cards.set(flat[i], flat[i + 1]);
+            const list = box.querySelector('.related-posts-list');
+            list.innerHTML = picked.map(({ url }) => cards.get(url) || '').join('');
+            box.hidden = !list.children.length;
+          });
+      })
+      .catch(() => {});
   };
 
-  fetch(script.dataset.pages)
-    .then(res => (res.ok ? res.json() : []))
-    .then(pages => {
-      const scored = [];
-      // [URL, タイトル, タグ, URL, タイトル, タグ, ...] の平らな配列 (layouts/404.html)
-      for (let i = 0; i + 2 < pages.length; i += 3) {
-        const [url, title, tags] = pages.slice(i, i + 3);
-        const text = decode(`${url} ${title} ${tags}`).toLowerCase();
-        const s = score(new Set(words(text).filter(isAscii)), text);
-        // 語の半分を超えて当たったページだけを出す (セクション名だけの一致は 0.5 で落ちる)
-        if (s > 0.5) scored.push({ url, title, s });
-      }
-      scored.sort((a, b) => b.s - a.s);
-      // 「次に読む」と同じ 4 件にして、PC では 1 段に収める
-      const picked = scored.slice(0, 4);
-      if (!picked.length) return null;
-      // 候補がある時だけカードの HTML を読み込む
-      return fetch(script.dataset.cards)
-        .then(res => (res.ok ? res.json() : []))
-        .then(flat => {
-          const cards = new Map();
-          for (let i = 0; i + 1 < flat.length; i += 2) cards.set(flat[i], flat[i + 1]);
-          const list = box.querySelector('.related-posts-list');
-          list.innerHTML = picked.map(({ url }) => cards.get(url) || '').join('');
-          box.hidden = !list.children.length;
-        });
-    })
-    .catch(() => {});
+  // WordPress 時代の URL の末尾に /embed/ などを付けたもの。外した URL に転送ページ (aliases) があれば移る。
+  const tail = location.pathname.match(/^(\/.+\/)(?:embed|amp|feed)\/?$/);
+  if (tail) {
+    fetch(tail[1], { method: 'HEAD' })
+      .then(res => {
+        if (res.ok) location.replace(tail[1] + location.search + location.hash);
+        else suggest();
+      })
+      .catch(suggest);
+  } else {
+    suggest();
+  }
 })();
