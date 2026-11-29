@@ -1973,3 +1973,42 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   vertical-align: 0.35em;
   line-height: 0;
 }
+
+/* 内部リンクのチラ見せ (js/link-preview.js)。PC だけで出る。 */
+.link-preview {
+  position: absolute;
+  z-index: 50;
+  width: 320px;
+  overflow: hidden;
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.link-preview[hidden] { display: none; }
+.link-preview-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  background: var(--code-bg);
+}
+.link-preview-body { padding: 10px 12px 12px; }
+.link-preview-title {
+  color: var(--primary);
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.link-preview-desc {
+  margin-top: 4px;
+  color: var(--secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

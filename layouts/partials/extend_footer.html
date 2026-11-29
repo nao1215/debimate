@@ -44,3 +44,8 @@
 {{- $badges := resources.Get "js/new-badges.js" | minify | fingerprint }}
 <script src="{{ $badges.RelPermalink }}" defer></script>
 {{- end }}
+
+{{- if and .IsPage (not .Params.searchHidden) }}
+{{- $preview := resources.Get "js/link-preview.js" | minify | fingerprint }}
+<script src="{{ $preview.RelPermalink }}" defer></script>
+{{- end }}
