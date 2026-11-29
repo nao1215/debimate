@@ -3,8 +3,7 @@ name: Announce new pages on Misskey
 # bsky-announce.yml と同じ対象・同じ範囲を、Misskey（misskey.io）へ「種類：題名 + 改行 + URL」で投稿する
 # （scripts/msky_announce.py）。投稿済みの URL と、まだ公開されていない URL は飛ばす。
 # 要る secrets: MSKY_TOKEN（misskey.io の設定 → API で作るアクセストークン。read:account と write:notes）
-# 要る variables: MSKY_VERSION（使う msky のリリース。例 v0.1.0）。msky を公開してリリースするまでは
-#                 設定しない。設定されていない間、このジョブは何もせずに終わる。
+# 使うクライアントの版は .github/stc-version（4 つのクライアントで共通のタグ。例 v0.16.0）。
 on:
   schedule:
     # bsky の 12:17 JST と同じ回に流す。半端な分は cron の混雑を避けるため
@@ -42,11 +41,9 @@ concurrency:
 
 jobs:
   announce:
-    if: vars.MSKY_VERSION != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      MSKY_VERSION: ${{ vars.MSKY_VERSION }}
       MSKY_HOST: misskey.io
     steps:
       - name: Checkout
@@ -60,10 +57,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          STC_VERSION="$(tr -d "[:space:]" < .github/stc-version)"
           dir="$RUNNER_TEMP/msky-dl"
           mkdir -p "$dir" "$HOME/.local/bin"
-          asset="msky-${MSKY_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-          gh release download "$MSKY_VERSION" -R nao1215/misskey-terminal-client -D "$dir" -p "$asset" -p checksums.txt
+          asset="msky-${STC_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "$STC_VERSION" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
           (cd "$dir" && grep " ${asset}\$" checksums.txt | sha256sum -c -)
           tar -xzf "$dir/$asset" -C "$dir"
           install -m 0755 "$(find "$dir" -type f -name msky | head -1)" "$HOME/.local/bin/msky"

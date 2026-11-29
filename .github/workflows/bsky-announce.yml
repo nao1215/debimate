@@ -5,6 +5,7 @@ name: Announce new pages on Bluesky
 # 飛ばして次の回に回し、同じ URL を既に投稿していれば飛ばす（scripts/bsky_announce.py）。
 # 要る secrets: BSKY_IDENTIFIER（投稿するアカウントのハンドル。メールアドレスは不可）、
 #               BSKY_APP_PASSWORD（https://bsky.app/settings/app-passwords で作るアプリパスワード）
+# 使うクライアントの版は .github/stc-version（4 つのクライアントで共通のタグ。例 v0.16.0）。
 on:
   schedule:
     # 毎日 12:17 JST。過去の投稿では昼から夕方の反応が朝の約 3 倍だった。
@@ -37,9 +38,6 @@ concurrency:
   group: bsky-announce
   cancel-in-progress: false
 
-env:
-  BSKY_VERSION: v0.14.1
-
 jobs:
   announce:
     runs-on: ubuntu-24.04
@@ -56,10 +54,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          STC_VERSION="$(tr -d "[:space:]" < .github/stc-version)"
           dir="$RUNNER_TEMP/bsky-dl"
           mkdir -p "$dir" "$HOME/.local/bin"
-          asset="bsky-${BSKY_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-          gh release download "$BSKY_VERSION" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
+          asset="bsky-${STC_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "$STC_VERSION" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
           (cd "$dir" && grep " ${asset}\$" checksums.txt | sha256sum -c -)
           tar -xzf "$dir/$asset" -C "$dir"
           install -m 0755 "$(find "$dir" -type f -name bsky | head -1)" "$HOME/.local/bin/bsky"

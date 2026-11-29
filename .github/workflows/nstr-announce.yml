@@ -3,10 +3,9 @@ name: Announce new pages on Nostr
 # bsky・msky と同じ対象・同じ範囲を Nostr へ「種類：題名 + 改行 + URL」で投稿する。
 # 投稿済み・未公開の URL は飛ばす（scripts/nstr_announce.py）。上限を超える時は何も投稿しない。
 # 要る secrets: NSTR_SECRET_KEY（NSTR_PUBLIC_KEY に対応する hex または nsec 秘密鍵）
-# 要る variables: NSTR_PUBLIC_KEY（npub）、NSTR_RELAYS（カンマ区切りの wss:// URL）、
-#                 NSTR_VERSION（例 v0.1.0 → リリースタグ nstr-v0.1.0）
+# 要る variables: NSTR_PUBLIC_KEY（npub）、NSTR_RELAYS（カンマ区切りの wss:// URL）
+# 使うクライアントの版は .github/stc-version（4 つのクライアントで共通のタグ。例 v0.16.0）。
 # 秘密鍵は RUNNER_TEMP 配下に権限 600 で置き、前後の空白・改行を除く。ログへ出さない。
-# NSTR_VERSION が未設定の間、このジョブは何もせずに終わる。
 on:
   schedule:
     # 毎日 12:23 JST。bsky（12:17）・msky（12:19）と同じ回に、2 分ずつずらす
@@ -44,11 +43,8 @@ concurrency:
 
 jobs:
   announce:
-    if: vars.NSTR_VERSION != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      NSTR_VERSION: ${{ vars.NSTR_VERSION }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -61,10 +57,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          STC_VERSION="$(tr -d "[:space:]" < .github/stc-version)"
           dir="$RUNNER_TEMP/nstr-dl"
           mkdir -p "$dir" "$HOME/.local/bin"
-          asset="nstr-${NSTR_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-          gh release download "nstr-${NSTR_VERSION}" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
+          asset="nstr-${STC_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "$STC_VERSION" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
           (cd "$dir" && grep " ${asset}\$" checksums.txt | sha256sum -c -)
           tar -xzf "$dir/$asset" -C "$dir"
           install -m 0755 "$(find "$dir" -type f -name nstr | head -1)" "$HOME/.local/bin/nstr"

@@ -3,9 +3,8 @@ name: Announce new pages on Mastodon
 # bsky・msky と同じ対象・同じ範囲を Mastodon へ「種類：題名 + 改行 + URL」で投稿する。
 # 投稿済み・未公開の URL は飛ばす（scripts/mstdn_announce.py）。上限を超える時は何も投稿しない。
 # 要る secrets: MSTDN_TOKEN（MSTDN_HOST で発行した read・write 権限のアクセストークン）
-# 要る variables: MSTDN_HOST（例 mastodon.social。トークンはこのホストだけへ送る）、
-#                 MSTDN_VERSION（例 v0.1.0 → リリースタグ mstdn-v0.1.0）
-# MSTDN_VERSION が未設定の間、このジョブは何もせずに終わる。
+# 要る variables: MSTDN_HOST（例 mastodon.social。トークンはこのホストだけへ送る）
+# 使うクライアントの版は .github/stc-version（4 つのクライアントで共通のタグ。例 v0.16.0）。
 on:
   schedule:
     # 毎日 12:21 JST。bsky（12:17）・msky（12:19）と同じ回に、2 分ずつずらす
@@ -43,11 +42,9 @@ concurrency:
 
 jobs:
   announce:
-    if: vars.MSTDN_VERSION != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      MSTDN_VERSION: ${{ vars.MSTDN_VERSION }}
       MSTDN_HOST: ${{ vars.MSTDN_HOST }}
     steps:
       - name: Checkout
@@ -61,10 +58,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          STC_VERSION="$(tr -d "[:space:]" < .github/stc-version)"
           dir="$RUNNER_TEMP/mstdn-dl"
           mkdir -p "$dir" "$HOME/.local/bin"
-          asset="mstdn-${MSTDN_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-          gh release download "mstdn-${MSTDN_VERSION}" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
+          asset="mstdn-${STC_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "$STC_VERSION" -R nao1215/social-terminal-clients -D "$dir" -p "$asset" -p checksums.txt
           (cd "$dir" && grep " ${asset}\$" checksums.txt | sha256sum -c -)
           tar -xzf "$dir/$asset" -C "$dir"
           install -m 0755 "$(find "$dir" -type f -name mstdn | head -1)" "$HOME/.local/bin/mstdn"
