@@ -5,8 +5,9 @@
 // - 400ms 止まった時だけ取りに行く。通り過ぎただけでは通信しない
 // - 1 ページ 1 回だけ取得し、結果は開いている間メモリに置く
 // - 外部リンク・ページ内アンカー・画像や PDF などのファイルは対象外
-// - 例外として github.com/nao1215/<repo> は、自前の OSS カタログ (ビルド時に
-//   作る小さな JSON) からカードを出す。GitHub には一切取りに行かない
+// - 例外として github.com/nao1215/<repo> は、OSS カタログとデプロイ時に取った
+//   GitHub の repo 一覧 (ビルド時に作る小さな JSON) からカードを出す。
+//   閲覧時に GitHub へは一切取りに行かない
 (() => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (!window.fetch || !window.DOMParser) return;
@@ -118,7 +119,9 @@
       const dot = document.createElement('i');
       dot.className = 'oss-lang-dot';
       if (data.oss.color) dot.style.background = data.oss.color;
-      meta.append(dot, `${data.oss.language}`, `  ★ ${data.oss.stars}`);
+      if (data.oss.language) meta.append(dot, data.oss.language, '  ');
+      meta.append(`★ ${data.oss.stars}`);
+      if (data.oss.archived) meta.append('  アーカイブ済み');
       body.appendChild(meta);
     }
     if (data.tagline) {

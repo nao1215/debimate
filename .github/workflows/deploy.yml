@@ -114,6 +114,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/fetch_oss_stars.py
 
+      # 本文の github.com/nao1215/<repo> のホバーカード用 (data/github_repos.json)。
+      # カタログに無いアーカイブ済みの repo も GitHub の説明で出す。閲覧時の API 通信は不要。
+      # 取得に失敗したら前のスナップショットのまま公開する
+      - name: Refresh GitHub repository snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/fetch_github_repos.py
+
       # OSS ページのスポンサー一覧 (data/sponsors.json)。API が返すのは今のスポンサーだけ
       # なので、やめた人は次のビルド（遅くとも毎日の schedule）で消える。取得に失敗したら
       # 前の一覧のまま公開する（スクリプトは警告だけ出して 0 で終わる）

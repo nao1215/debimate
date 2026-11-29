@@ -1,0 +1,863 @@
+{
+ "action-readme-showcase": {
+  "name": "action-readme-showcase",
+  "description": "",
+  "language": "Go",
+  "stars": 1,
+  "archived": false
+ },
+ "actions-hottest": {
+  "name": "actions-hottest",
+  "description": "GitHub Actions for hottest",
+  "language": "Shell",
+  "stars": 1,
+  "archived": false
+ },
+ "atago": {
+  "name": "atago",
+  "description": "Tests CLI behavior from plain YAML: exit codes, output, files, snapshots, and interactive terminals (PTY/TUI)",
+  "language": "Go",
+  "stars": 17,
+  "archived": false
+ },
+ "automata": {
+  "name": "automata",
+  "description": "Cron, RRULE, retries, filesystem events, and finite automata for Gleam",
+  "language": "Gleam",
+  "stars": 5,
+  "archived": false
+ },
+ "aws": {
+  "name": "aws",
+  "description": "Add dynamodb interactions to apitest sequence diagrams",
+  "language": "Go",
+  "stars": 0,
+  "archived": false
+ },
+ "aws-cloudformation-lesson": {
+  "name": "aws-cloudformation-lesson",
+  "description": "aws-cloudformation-lesson - AWS CFn examples with localstack",
+  "language": "JavaScript",
+  "stars": 1,
+  "archived": true
+ },
+ "block": {
+  "name": "block",
+  "description": "A reproducible toolchain manager for blockchain development.",
+  "language": "Go",
+  "stars": 2,
+  "archived": false
+ },
+ "block-registry": {
+  "name": "block-registry",
+  "description": "block's standard registry: recipes that tell block how to discover, fetch and verify blockchain CLI tools.",
+  "language": "Go",
+  "stars": 0,
+  "archived": false
+ },
+ "bugbountylesson": {
+  "name": "BugBountyLesson",
+  "description": "BugBountyで初報告するまで勉強内容をREADMEにアウトプットするリポジトリ",
+  "language": "",
+  "stars": 0,
+  "archived": false
+ },
+ "career": {
+  "name": "career",
+  "description": "Generate a Japanese 履歴書 / 職務経歴書 and an English CV as PDF from a single YAML file.",
+  "language": "Go",
+  "stars": 5,
+  "archived": false
+ },
+ "ci-bench-noise": {
+  "name": "ci-bench-noise",
+  "description": "",
+  "language": "Go",
+  "stars": 0,
+  "archived": false
+ },
+ "cic": {
+  "name": "cic",
+  "description": "cic - compound interest calculator",
+  "language": "Rust",
+  "stars": 3,
+  "archived": false
+ },
+ "clockwork-base32": {
+  "name": "clockwork-base32",
+  "description": "Clockwork-Base32 in Haskell",
+  "language": "Haskell",
+  "stars": 1,
+  "archived": false
+ },
+ "coincheck": {
+  "name": "coincheck",
+  "description": "coincheck - unofficial coincheck public & private API client written in Go.",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "contributor": {
+  "name": "contributor",
+  "description": "contributor -  print and generate contributor List (only support git)",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "csv": {
+  "name": "csv",
+  "description": "read csv with validation and simple DataFrame in golang",
+  "language": "Go",
+  "stars": 10,
+  "archived": true
+ },
+ "database-schema-design-examples": {
+  "name": "database-schema-design-examples",
+  "description": "Database Schema Design Examples",
+  "language": "",
+  "stars": 1,
+  "archived": false
+ },
+ "dataprep": {
+  "name": "dataprep",
+  "description": "Composable, type-driven preprocessing and validation combinator library for Gleam",
+  "language": "Gleam",
+  "stars": 5,
+  "archived": false
+ },
+ "datastream": {
+  "name": "datastream",
+  "description": "Compositional, resource-safe streams for Gleam — runs on Erlang and JavaScript targets",
+  "language": "Gleam",
+  "stars": 5,
+  "archived": false
+ },
+ "ddl-maker": {
+  "name": "ddl-maker",
+  "description": "ddl-maker generate ddl (SQL file) from Go struct.",
+  "language": "Go",
+  "stars": 4,
+  "archived": true
+ },
+ "deapk": {
+  "name": "deapk",
+  "description": "deapk - parse android package (.apk), getting meta data and more.",
+  "language": "Go",
+  "stars": 9,
+  "archived": true
+ },
+ "denv": {
+  "name": "denv",
+  "description": "\"denv\" is a library that manages the deployment environment, which can be one of development, integration, staging, or production.",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "diff": {
+  "name": "diff",
+  "description": "diff is a partial port of Python difflib module",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "dotfiles": {
+  "name": "dotfiles",
+  "description": "",
+  "language": "Lua",
+  "stars": 0,
+  "archived": false
+ },
+ "embargo": {
+  "name": "embargo",
+  "description": "Mask secrets and personal data in Go logs, JSON and text. A library and a command-line filter, zero dependencies, cross-platform.",
+  "language": "Go",
+  "stars": 11,
+  "archived": false
+ },
+ "emigre": {
+  "name": "emigre",
+  "description": "[WIP] emigre - Self-hosted image sharing social media",
+  "language": "Go",
+  "stars": 4,
+  "archived": true
+ },
+ "fileframe": {
+  "name": "fileframe",
+  "description": "DataFrame API for CSV/TSV/LTSV, Parquet, Excel.",
+  "language": "Go",
+  "stars": 4,
+  "archived": true
+ },
+ "fileparser": {
+  "name": "fileparser",
+  "description": "parser for fileprep, filesql, fileframe",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "fileprep": {
+  "name": "fileprep",
+  "description": "struct-tag preprocessing and validation for CSV/TSV/LTSV, JSON/JSONL, Parquet, Excel.",
+  "language": "Go",
+  "stars": 19,
+  "archived": true
+ },
+ "filesql": {
+  "name": "filesql",
+  "description": "loads CSV, TSV, LTSV, JSON, JSONL, Parquet, XLSX, ACH, and Fedwire files into SQLite; includes prep and frame for cleanup and in-memory transforms",
+  "language": "Go",
+  "stars": 388,
+  "archived": false
+ },
+ "finanza": {
+  "name": "finanza",
+  "description": "Decimal arithmetic, currency formatting, time-value-of-money, and payment-card helpers for Gleam.",
+  "language": "Gleam",
+  "stars": 6,
+  "archived": false
+ },
+ "food-ware-license": {
+  "name": "food-ware-license",
+  "description": "THE FOOD-WARE LICENSE",
+  "language": "",
+  "stars": 1,
+  "archived": false
+ },
+ "gal": {
+  "name": "gal",
+  "description": "gal - generate authors file from git log",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "geokit": {
+  "name": "geokit",
+  "description": "Spherical-earth math, location encodings, and geometry operations for Gleam: haversine, bearing, geohash, polyline, Web Mercator, bbox / centroid / simplify.",
+  "language": "Gleam",
+  "stars": 8,
+  "archived": false
+ },
+ "go-ddd-example": {
+  "name": "go-ddd-example",
+  "description": "go-ddd-example - DDDを実現するためのアーキテクチャ例（golang）",
+  "language": "",
+  "stars": 0,
+  "archived": false
+ },
+ "go-lapras": {
+  "name": "go-lapras",
+  "description": "go-lapras - unofficial LAPRAS inc. API client in Go.",
+  "language": "Go",
+  "stars": 6,
+  "archived": true
+ },
+ "goavl": {
+  "name": "goavl",
+  "description": "goavl: Goa framework (version1) linter",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "golden": {
+  "name": "golden",
+  "description": "golden - golden file testing for Go",
+  "language": "Go",
+  "stars": 3,
+  "archived": true
+ },
+ "golling": {
+  "name": "golling",
+  "description": "golling - update golang  to the latest version",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "gorky": {
+  "name": "gorky",
+  "description": "gorky - powerful & bitter utility library in golang",
+  "language": "Go",
+  "stars": 5,
+  "archived": false
+ },
+ "gozen": {
+  "name": "gozen",
+  "description": "Create 2D RPGs, visual novels and strategy games with YAML and a CLI. No coding required. Powered by Ebitengine.",
+  "language": "Go",
+  "stars": 5,
+  "archived": false
+ },
+ "gup": {
+  "name": "gup",
+  "description": "Fast manager for Go-installed binaries in $GOBIN: update, export/import, and migrate toolsets across machines",
+  "language": "Go",
+  "stars": 631,
+  "archived": false
+ },
+ "hasher": {
+  "name": "hasher",
+  "description": "hasher - generate & compare hash using multiple algorithms.",
+  "language": "Go",
+  "stars": 2,
+  "archived": true
+ },
+ "himorime": {
+  "name": "himorime",
+  "description": "Performance budgets and regression checks for CLIs from plain YAML: latency, throughput, CPU time, and memory",
+  "language": "Go",
+  "stars": 3,
+  "archived": false
+ },
+ "homebrew-tap": {
+  "name": "homebrew-tap",
+  "description": "homebrew-tap for projects developed by nao1215",
+  "language": "Ruby",
+  "stars": 1,
+  "archived": false
+ },
+ "honeycomb": {
+  "name": "honeycomb",
+  "description": "🐝 honeycomb - Nostr client CLI application for cross-platform",
+  "language": "Go",
+  "stars": 3,
+  "archived": true
+ },
+ "horcrux": {
+  "name": "horcrux",
+  "description": "Split files into encrypted fragments for Node & React Native (TypeScript library)",
+  "language": "TypeScript",
+  "stars": 11,
+  "archived": false
+ },
+ "hottest": {
+  "name": "hottest",
+  "description": "hottest - user-friendly 'go test' that extracts error messages.",
+  "language": "Go",
+  "stars": 9,
+  "archived": true
+ },
+ "hs-coreutils": {
+  "name": "hs-coreutils",
+  "description": "hs-coreutils: coreutils written in haskell",
+  "language": "Haskell",
+  "stars": 2,
+  "archived": true
+ },
+ "http-status-code": {
+  "name": "http-status-code",
+  "description": "http-status-code return the meaning of HTTP status codes with RFC",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "imaging": {
+  "name": "imaging",
+  "description": "simple image processing package in Go. This Repository is forked from disintegration/imaging.",
+  "language": "Go",
+  "stars": 11,
+  "archived": false
+ },
+ "imgconv": {
+  "name": "imgconv",
+  "description": "Image resize and format conversion tool for Web and Android (React Native)",
+  "language": "TypeScript",
+  "stars": 0,
+  "archived": false
+ },
+ "iso8583tool": {
+  "name": "iso8583tool",
+  "description": "Command-line tool for debugging and inspecting ISO 8583 payment messages.",
+  "language": "Go",
+  "stars": 6,
+  "archived": false
+ },
+ "jose": {
+  "name": "jose",
+  "description": "CLI tool for JOSE (JSON Object Signing and Encryption)",
+  "language": "Go",
+  "stars": 16,
+  "archived": false
+ },
+ "jsonize": {
+  "name": "jsonize",
+  "description": "jsonize(jz) - Make JSON from command output, files and arguments, for the next command in a pipeline.",
+  "language": "Go",
+  "stars": 21,
+  "archived": false
+ },
+ "klipy": {
+  "name": "Klipy",
+  "description": "Klipy - CLI/GUI toolsets for manipulating the clipboard",
+  "language": "Kotlin",
+  "stars": 1,
+  "archived": true
+ },
+ "kotlinlesson": {
+  "name": "KotlinLesson",
+  "description": "Kotlinを書き散らすリポジトリ",
+  "language": "Kotlin",
+  "stars": 1,
+  "archived": true
+ },
+ "leadtime": {
+  "name": "leadtime",
+  "description": "leadtime - caluculate GitHub PR lead time statistics",
+  "language": "Go",
+  "stars": 13,
+  "archived": true
+ },
+ "learningxinufromsource": {
+  "name": "LearningXinuFromSource",
+  "description": "XINU (Real Time OS)学習用リポジトリ。",
+  "language": "C++",
+  "stars": 7,
+  "archived": false
+ },
+ "lgtm": {
+  "name": "lgtm",
+  "description": "lgtm - Copy LGTM images to the clipboard",
+  "language": "Makefile",
+  "stars": 1,
+  "archived": true
+ },
+ "lgtm-image": {
+  "name": "LGTM-image",
+  "description": "LGTM-image:  LGTM image I use in my company",
+  "language": "",
+  "stars": 1,
+  "archived": true
+ },
+ "libvalacore": {
+  "name": "libvalacore",
+  "description": "standard library extension for Vala",
+  "language": "Vala",
+  "stars": 8,
+  "archived": false
+ },
+ "linuxkernelarticle": {
+  "name": "LinuxKernelArticle",
+  "description": "Linux Kernelに関する記事で用いるソースコード。",
+  "language": "C",
+  "stars": 3,
+  "archived": false
+ },
+ "lottery6": {
+  "name": "lottery6",
+  "description": "A 6-of-43 number lottery played on a phone, with a gyaru who spends her friend's money, for web browsers, Windows, macOS, and Linux",
+  "language": "Python",
+  "stars": 3,
+  "archived": false
+ },
+ "machine-learning-notes": {
+  "name": "machine-learning-notes",
+  "description": "機械学習に関する情報をまとめるリポジトリ",
+  "language": "Jupyter Notebook",
+  "stars": 1,
+  "archived": true
+ },
+ "markdown": {
+  "name": "markdown",
+  "description": "simple markdown & mermaid builder in golang",
+  "language": "Go",
+  "stars": 146,
+  "archived": false
+ },
+ "mermaid": {
+  "name": "mermaid",
+  "description": "simple mermaid sequence diagram builder in golang",
+  "language": "Go",
+  "stars": 2,
+  "archived": true
+ },
+ "metamon": {
+  "name": "metamon",
+  "description": "Property-based testing and metamorphic testing combinator library for Gleam",
+  "language": "Gleam",
+  "stars": 7,
+  "archived": false
+ },
+ "micro": {
+  "name": "micro",
+  "description": "CQRS, Event Sourcing, Micro Service (Saga Pattern), runn (E2E test) を学習するリポジトリ",
+  "language": "Go",
+  "stars": 0,
+  "archived": false
+ },
+ "mimetype": {
+  "name": "mimetype",
+  "description": "MIME type lookup and magic-number detection for Gleam on Erlang and JavaScript targets",
+  "language": "Gleam",
+  "stars": 4,
+  "archived": false
+ },
+ "mimixbox": {
+  "name": "mimixbox",
+  "description": "BusyBox-inspired toolbox for Linux with additional original commands",
+  "language": "Go",
+  "stars": 40,
+  "archived": false
+ },
+ "misskey-terminal-client": {
+  "name": "misskey-terminal-client",
+  "description": "Unofficial Misskey client for the terminal: read an account's notes, search, and save the files attached to notes.",
+  "language": "Rust",
+  "stars": 1,
+  "archived": true
+ },
+ "mkgoprj": {
+  "name": "mkgoprj",
+  "description": "mkgoprj - Golang project template generator",
+  "language": "Go",
+  "stars": 21,
+  "archived": true
+ },
+ "mobilepkg": {
+  "name": "mobilepkg",
+  "description": "Go library and CLI for inspecting mobile app packages (APK, XAPK, APKS, AAB, IPA), extracting metadata, signing info, diffs, and security findings in one step.",
+  "language": "Go",
+  "stars": 6,
+  "archived": false
+ },
+ "morrigan": {
+  "name": "morrigan",
+  "description": "morrigan - Penetration Tool Set",
+  "language": "Go",
+  "stars": 15,
+  "archived": true
+ },
+ "multipartkit": {
+  "name": "multipartkit",
+  "description": "Multipart parser and builder for Gleam",
+  "language": "Gleam",
+  "stars": 3,
+  "archived": false
+ },
+ "my-daily": {
+  "name": "my-daily",
+  "description": "個人的な日記（週報レベル）",
+  "language": "",
+  "stars": 1,
+  "archived": false
+ },
+ "nameconv": {
+  "name": "nameconv",
+  "description": "nameconv is library that converts string naming conventions.",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "nao1215": {
+  "name": "nao1215",
+  "description": "Profile",
+  "language": "",
+  "stars": 1,
+  "archived": false
+ },
+ "nao1215.github.io": {
+  "name": "nao1215.github.io",
+  "description": "",
+  "language": "",
+  "stars": 0,
+  "archived": false
+ },
+ "oaspec": {
+  "name": "oaspec",
+  "description": "Generate strongly typed Gleam server stubs and client SDK from OpenAPI 3.x specifications",
+  "language": "Gleam",
+  "stars": 11,
+  "archived": false
+ },
+ "octocovs-central-repo": {
+  "name": "octocovs-central-repo",
+  "description": "octocovs-central-repo for creating badges",
+  "language": "",
+  "stars": 1,
+  "archived": false
+ },
+ "omokage": {
+  "name": "omokage",
+  "description": "Measure how closely writing matches a learned author's style. Japanese & English, local-first CLI for LLMs and humans.",
+  "language": "Go",
+  "stars": 19,
+  "archived": false
+ },
+ "onionlint": {
+  "name": "onionlint",
+  "description": "Tor site anonymity linter",
+  "language": "Go",
+  "stars": 0,
+  "archived": true
+ },
+ "onionscan": {
+  "name": "onionscan",
+  "description": "investigating tool the Dark Web",
+  "language": "Go",
+  "stars": 20,
+  "archived": false
+ },
+ "osinfo": {
+  "name": "osinfo",
+  "description": "osinfo library get HW / SW information for Linux/Mac/Unix.",
+  "language": "Go",
+  "stars": 1,
+  "archived": true
+ },
+ "oss-project-idea": {
+  "name": "oss-project-idea",
+  "description": "oss-project-idea - 開発したいOSSのネタ帳",
+  "language": "",
+  "stars": 0,
+  "archived": false
+ },
+ "packkit": {
+  "name": "packkit",
+  "description": "Compression and archive formats (gzip, zstd, xz, tar, zip, 7z and more) in pure Gleam for Erlang and JavaScript",
+  "language": "Gleam",
+  "stars": 5,
+  "archived": false
+ },
+ "posixer": {
+  "name": "posixer",
+  "description": "posixer - Check if the POSIX command is installed on your system",
+  "language": "Go",
+  "stars": 4,
+  "archived": true
+ },
+ "prompt": {
+  "name": "prompt",
+  "description": "prompt - interactive terminal prompts library in Go",
+  "language": "Go",
+  "stars": 12,
+  "archived": false
+ },
+ "qrkit": {
+  "name": "qrkit",
+  "description": "Pure Gleam QR code generator with terminal, SVG, and PNG rendering.",
+  "language": "Gleam",
+  "stars": 12,
+  "archived": false
+ },
+ "rabbitrun": {
+  "name": "rabbitrun",
+  "description": "A runner game with anime girls for Windows, macOS, Linux, and web browsers",
+  "language": "Go",
+  "stars": 1,
+  "archived": false
+ },
+ "rainbow": {
+  "name": "rainbow",
+  "description": "🌈user-friendly AWS toolset and cloudformation templates",
+  "language": "Go",
+  "stars": 9,
+  "archived": true
+ },
+ "reddit-downloader": {
+  "name": "reddit-downloader",
+  "description": "reddit-downloader - Reddit Image Downloader written in Golang",
+  "language": "Go",
+  "stars": 3,
+  "archived": true
+ },
+ "renovate-config": {
+  "name": "renovate-config",
+  "description": "Shared Renovate preset for nao1215 repositories",
+  "language": "",
+  "stars": 0,
+  "archived": false
+ },
+ "selfish": {
+  "name": "selfish",
+  "description": "selfish - the shell dyed in your selfish colors.",
+  "language": "OCaml",
+  "stars": 1,
+  "archived": true
+ },
+ "serial": {
+  "name": "serial",
+  "description": "Serial is a command that assigns a serial number to a file name.",
+  "language": "Go",
+  "stars": 0,
+  "archived": true
+ },
+ "setup-atago": {
+  "name": "setup-atago",
+  "description": "GitHub Action to install the atago CLI from prebuilt release binaries (Linux/macOS/Windows, amd64/arm64).",
+  "language": "Shell",
+  "stars": 3,
+  "archived": false
+ },
+ "setup-block": {
+  "name": "setup-block",
+  "description": "GitHub Action to install the block CLI from prebuilt release binaries and restore its toolchain cache (Linux/macOS, amd64/arm64).",
+  "language": "Shell",
+  "stars": 0,
+  "archived": false
+ },
+ "setup-ebitengine": {
+  "name": "setup-ebitengine",
+  "description": "Set up your GitHub Actions workflow with ebitengine dependencies",
+  "language": "Shell",
+  "stars": 3,
+  "archived": false
+ },
+ "setup-gozen": {
+  "name": "setup-gozen",
+  "description": "GitHub Action that installs the gozen CLI, matching the version in your go.mod",
+  "language": "Shell",
+  "stars": 0,
+  "archived": false
+ },
+ "setup-himorime": {
+  "name": "setup-himorime",
+  "description": "GitHub Action to install the himorime CLI from prebuilt release binaries (Linux/macOS/Windows, amd64/arm64).",
+  "language": "JavaScript",
+  "stars": 0,
+  "archived": false
+ },
+ "setup-iso8583tool": {
+  "name": "setup-iso8583tool",
+  "description": "GitHub Action to install the iso8583tool CLI from prebuilt release binaries (Linux/macOS/Windows, amd64/arm64).",
+  "language": "Shell",
+  "stars": 1,
+  "archived": false
+ },
+ "setupdevelopmentenvironmentfordebian": {
+  "name": "SetupDevelopmentEnvironmentForDebian",
+  "description": "Debianの開発環境を構築するためのスクリプト群。",
+  "language": "Shell",
+  "stars": 0,
+  "archived": false
+ },
+ "snow": {
+  "name": "snow",
+  "description": "snow language standard library",
+  "language": "AMPL",
+  "stars": 1,
+  "archived": false
+ },
+ "snow-toolchain": {
+  "name": "snow-toolchain",
+  "description": "snow is functional programing with ecosystem",
+  "language": "OCaml",
+  "stars": 2,
+  "archived": false
+ },
+ "social-terminal-clients": {
+  "name": "social-terminal-clients",
+  "description": "Unofficial terminal clients for Bluesky (bsky), Misskey (msky), Mastodon (mstdn) and Nostr (nstr): full-screen clients and commands that show pictures and videos in the terminal (kitty graphics, sixel, iTerm2).",
+  "language": "Rust",
+  "stars": 7,
+  "archived": false
+ },
+ "spare": {
+  "name": "spare",
+  "description": "spare - Single Page Application Release Easily (deployment tool for AWS)",
+  "language": "Go",
+  "stars": 5,
+  "archived": true
+ },
+ "sparklinekit": {
+  "name": "sparklinekit",
+  "description": "Unicode block output for terminals, SVG output for the browser, and PNG byte arrays. Themed colour schemes, anti-aliased PNG",
+  "language": "Gleam",
+  "stars": 1,
+  "archived": false
+ },
+ "speaker": {
+  "name": "speaker",
+  "description": "speaker - Read the text aloud",
+  "language": "Go",
+  "stars": 2,
+  "archived": true
+ },
+ "spectest": {
+  "name": "spectest",
+  "description": "A simple and extensible behavioural testing library for Go. You can use api test to simplify REST API, HTTP handler and e2e tests.",
+  "language": "Go",
+  "stars": 37,
+  "archived": true
+ },
+ "sqlode": {
+  "name": "sqlode",
+  "description": "Generate type-safe Gleam code from SQL schemas and queries. sqlc-style workflow with PostgreSQL, MySQL, and SQLite support.",
+  "language": "Gleam",
+  "stars": 5,
+  "archived": false
+ },
+ "sqluv": {
+  "name": "sqluv",
+  "description": "simple terminal UI for RDBMS & CSV/TSV/LTSV at local/https/s3",
+  "language": "Go",
+  "stars": 65,
+  "archived": true
+ },
+ "sqly": {
+  "name": "sqly",
+  "description": "executes SQL against CSV, TSV, LTSV, JSON, JSONL, Parquet, Microsoft Excel™ , ACH, and Fedwire files with shell.",
+  "language": "Go",
+  "stars": 197,
+  "archived": false
+ },
+ "ssevents": {
+  "name": "ssevents",
+  "description": "Server-Sent Events primitives for Gleam on Erlang and JavaScript targets",
+  "language": "Gleam",
+  "stars": 3,
+  "archived": false
+ },
+ "stringx": {
+  "name": "stringx",
+  "description": "stringx - Unicode-aware string utilities in OCaml",
+  "language": "OCaml",
+  "stars": 10,
+  "archived": false
+ },
+ "subaru": {
+  "name": "subaru",
+  "description": "subaru - \"fortune command\" written by golang",
+  "language": "Go",
+  "stars": 2,
+  "archived": true
+ },
+ "succubus-live": {
+  "name": "succubus-live",
+  "description": "A streaming-site game with succubus VTubers for web browsers, Windows, macOS, and Linux",
+  "language": "Python",
+  "stars": 1,
+  "archived": false
+ },
+ "textmetrics": {
+  "name": "textmetrics",
+  "description": "Edit distances, similarity scores, LCS, and diff for Gleam.",
+  "language": "Gleam",
+  "stars": 6,
+  "archived": false
+ },
+ "tornago": {
+  "name": "tornago",
+  "description": "simple tor client & server library in golang",
+  "language": "Go",
+  "stars": 10,
+  "archived": false
+ },
+ "truss": {
+  "name": "truss",
+  "description": "Rust image toolkit for CLI, HTTP, and WASM with signed URLs, SSRF protection, and WebP/SVG support.",
+  "language": "Rust",
+  "stars": 10,
+  "archived": false
+ },
+ "vogen": {
+  "name": "vogen",
+  "description": "vogen - Value Object Generator in golang",
+  "language": "Go",
+  "stars": 3,
+  "archived": true
+ },
+ "yabase": {
+  "name": "yabase",
+  "description": "Yet Another Base -- a unified, type-safe interface for multiple binary-to-text encodings in Gleam.",
+  "language": "Gleam",
+  "stars": 4,
+  "archived": false
+ }
+}
