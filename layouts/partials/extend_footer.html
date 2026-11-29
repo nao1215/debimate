@@ -45,6 +45,12 @@
 <script src="{{ $badges.RelPermalink }}" defer></script>
 {{- end }}
 
+{{- /* 画像の拡大。技術ノート・記事・weeknotes (年の一覧を含む)・Games で使う。 */ -}}
+{{- if or .IsPage (in (slice "weeknotes" "games") .Section) }}
+{{- $zoom := resources.Get "js/image-zoom.js" | minify | fingerprint }}
+<script src="{{ $zoom.RelPermalink }}" defer></script>
+{{- end }}
+
 {{- if and .IsPage (not .Params.searchHidden) }}
 {{- $preview := resources.Get "js/link-preview.js" | minify | fingerprint }}
 {{- /* 自作 OSS のリンクだけは外部でもカードを出す。閲覧時に GitHub へは取りに行かず、

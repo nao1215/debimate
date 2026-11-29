@@ -2029,3 +2029,70 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   font-size: 0.8rem;
   white-space: pre;
 }
+
+/* 本文の画像の拡大 (assets/js/image-zoom.js)。 */
+.post-content img.is-zoomable,
+.post-single > .entry-cover img.is-zoomable,
+.game-card img.is-zoomable {
+  cursor: zoom-in;
+}
+
+.image-zoom {
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 2vh 2vw;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.image-zoom[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.image-zoom::backdrop {
+  background: rgb(0 0 0 / 0.88);
+}
+
+.image-zoom img {
+  flex: none;
+  /* 幅は JS が拡大後の値を入れる。高さは縦横比から決まる */
+  max-width: 96vw;
+  height: auto;
+  margin: 0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.image-zoom-caption {
+  flex: none;
+  max-width: min(96vw, 900px);
+  margin: 0;
+  color: #eee;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.image-zoom-close {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
