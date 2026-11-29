@@ -10,6 +10,8 @@ env = "production"
 images = ["images/default-ogp.webp"]
 publishDir = "public"
 enableGitInfo = true
+# Weeknotes link card data, read by weeknotes/link_card_data.html. Not a page resource.
+ignoreFiles = ['link-cards\.json$']
 # Publish future-dated content, including next week's Weeknotes, on the next deploy.
 # Unfinished content must use draft = true.
 buildFuture = true

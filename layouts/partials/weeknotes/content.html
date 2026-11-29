@@ -1,5 +1,5 @@
 {{/* Keep the introduction, then show topics newest first without changing anchors. */}}
-{{- $parts := split (replaceRE `<h4\b` "<!--weeknote-topic--><h4" .Content) "<!--weeknote-topic-->" }}
+{{- $parts := split (replaceRE `<h4\b` "<!--weeknote-topic--><h4" (partial "weeknotes/link_cards.html" (dict "body" .Content "week" .))) "<!--weeknote-topic-->" }}
 {{- $content := index $parts 0 }}
 {{- $topics := slice }}
 {{- range after 1 $parts }}

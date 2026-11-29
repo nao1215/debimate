@@ -1,0 +1,10 @@
+{{- /* Card data keyed by href, as fetch_link_cards.py writes it. The file is
+      read from disk and listed in ignoreFiles, so it is never published. */ -}}
+{{- $cards := dict -}}
+{{- with .File -}}
+  {{- $path := path.Join "content" .Dir "link-cards.json" -}}
+  {{- if os.FileExists $path -}}
+    {{- $cards = os.ReadFile $path | transform.Unmarshal -}}
+  {{- end -}}
+{{- end -}}
+{{- return $cards -}}

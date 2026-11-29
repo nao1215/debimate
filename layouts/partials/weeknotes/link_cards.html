@@ -1,0 +1,39 @@
+{{- /* Turn paragraphs that hold only one link into link cards.
+
+  External cards come from link-cards.json in the week bundle, written by
+  scripts/weeknotes/fetch_link_cards.py. Links to this site are built from the
+  target page. A link without card data stays a plain link. */ -}}
+{{- $body := string .body -}}
+{{- $week := .week -}}
+{{- $cards := partial "weeknotes/link_card_data.html" $week -}}
+{{- range findRE `<p><a href="[^"]+">(?:[^<]|</?(?:code|em|strong)>)*</a></p>` $body -}}
+  {{- $html := . -}}
+  {{- $href := replaceRE `^<p><a href="([^"]+)">.*$` "$1" $html | htmlUnescape -}}
+  {{- $text := replaceRE `(?s)^<p><a href="[^"]+">(.*)</a></p>$` "$1" $html | plainify | htmlUnescape -}}
+  {{- $u := urls.Parse $href -}}
+  {{- $card := dict -}}
+  {{- if or (and (not $u.Host) (hasPrefix $href "/")) (in (slice "debimate.jp" "www.debimate.jp") $u.Host) -}}
+    {{- $card = partial "weeknotes/link_card_internal.html" $u.Path -}}
+  {{- else -}}
+    {{- with index $cards $href -}}
+      {{- $card = dict "title" .title "description" .description "site" (.site | default $u.Host) "fetched" .fetched -}}
+      {{- with .image -}}
+        {{- with $week.Resources.Get . -}}{{- $card = merge $card (dict "image" .RelPermalink) -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $card.title -}}
+    {{- /* Bare URLs show the page title; [text](url) keeps the author's words. */ -}}
+    {{- $title := cond (or (eq $text $href) (not $text)) $card.title $text -}}
+    {{- $meta := $card.site -}}
+    {{- with $card.fetched -}}{{- $meta = printf "%s・%s取得" $meta ((time.AsTime .).Format "2006年1月2日") -}}{{- end -}}
+    {{- $new := printf `<a class="link-card" href="%s"><span class="link-card-body"><span class="link-card-title">%s</span>%s<span class="link-card-meta">%s</span></span>%s</a>`
+      ($href | htmlEscape)
+      ($title | htmlEscape)
+      (cond (ne $card.description "") (printf `<span class="link-card-desc">%s</span>` ($card.description | htmlEscape)) "")
+      ($meta | htmlEscape)
+      (cond (isset $card "image") (printf `<img class="link-card-image" src="%s" alt="" width="240">` $card.image) "") -}}
+    {{- $body = replace $body $html $new -}}
+  {{- end -}}
+{{- end -}}
+{{- return $body -}}

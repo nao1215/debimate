@@ -1,0 +1,37 @@
+{{- /* Card for a link to this site, built from the target page itself.
+  Generated topic pages are left out of page collections, so map their URL
+  to the content adapter path first. */ -}}
+{{- $path := . -}}
+{{- $page := false -}}
+{{- with findRE `^/weeknotes/(\d{4}-\d{2}-\d{2})/([0-9a-f]{12})/?$` $path 1 -}}
+  {{- $page = site.GetPage (replaceRE `^/weeknotes/(\d{4}-\d{2}-\d{2})/([0-9a-f]{12})/?$` "/weeknotes/topics/$1/$2" $path) -}}
+{{- end -}}
+{{- if not $page -}}
+  {{- $want := strings.TrimSuffix "/" $path -}}
+  {{- range site.Pages -}}
+    {{- if and (not $page) (eq (strings.TrimSuffix "/" .RelPermalink) $want) -}}{{- $page = . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $card := dict -}}
+{{- with $page -}}
+  {{- $card = dict "title" .Title "description" (partial "seo_description.html" . | truncate 120) "site" site.Title -}}
+  {{- $image := "" -}}
+  {{- if and (eq .Section "weeknotes") (eq .Layout "topic") -}}
+    {{- range where (partial "weeknotes/topics.html" .) "page.RelPermalink" .RelPermalink -}}
+      {{- $image = partial "weeknotes/topic_image.html" . -}}
+    {{- end -}}
+  {{- else -}}
+    {{- with .Params.cover.image -}}
+      {{- with ($page.Resources.ByType "image").GetMatch (printf "*%s*" .) -}}
+        {{- if reflect.IsImageResourceProcessable . -}}
+          {{- $image = (.Resize (printf "%dx webp q75" (int (math.Min 480 .Width)))).RelPermalink -}}
+        {{- else -}}
+          {{- $image = .RelPermalink -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $image -}}{{- $image = partial "cover_url.html" . -}}{{- end -}}
+  {{- end -}}
+  {{- with $image -}}{{- $card = merge $card (dict "image" .) -}}{{- end -}}
+{{- end -}}
+{{- return $card -}}
