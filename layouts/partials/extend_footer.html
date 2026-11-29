@@ -48,15 +48,12 @@
 {{- if and .IsPage (not .Params.searchHidden) }}
 {{- $preview := resources.Get "js/link-preview.js" | minify | fingerprint }}
 {{- /* 自作 OSS のリンクだけは外部でもカードを出す。閲覧時に GitHub へは取りに行かず、
-       data/oss_catalog.json と data/github_repos.json から作った小さな JSON を初回ホバー時に読む。 */ -}}
+       data/github_repos.json から作った小さな JSON を初回ホバー時に読む。
+       文面は全 repo で GitHub の英語の説明に揃える (OSS カタログの日本語は使わない)。 */ -}}
 {{- $colors := dict "Go" "#00ADD8" "Gleam" "#ffaff3" "Rust" "#dea584" "TypeScript" "#3178c6" "Shell" "#89e051" "JavaScript" "#f1e05a" "Python" "#3572A5" "C" "#555555" "C++" "#f34b7d" "Vala" "#a56de2" "Ruby" "#701516" "Java" "#b07219" "HTML" "#e34c26" "Dockerfile" "#384d54" "Makefile" "#427819" "Haskell" "#5e5086" "Kotlin" "#A97BFF" "Lua" "#000080" "OCaml" "#ef7a08" "Jupyter Notebook" "#DA5B0B" "AMPL" "#E6EFBB" }}
 {{- $oss := dict }}
-{{- /* アーカイブ済みなどカタログに無い repo は GitHub の説明で補う (data/github_repos.json)。 */ -}}
 {{- range $key, $repo := hugo.Data.github_repos }}
   {{- $oss = merge $oss (dict $key (dict "name" .name "description" .description "language" .language "color" (index $colors .language) "stars" .stars "archived" .archived)) }}
-{{- end }}
-{{- range hugo.Data.oss_catalog.projects }}
-  {{- $oss = merge $oss (dict (lower .name) (dict "name" .name "tagline" .tagline "description" .description "language" .language "color" (index $colors .language) "stars" .stars)) }}
 {{- end }}
 {{- /* 改名した repo の旧名。GitHub は旧 URL を新しい repo へ転送する。 */ -}}
 {{- range $old, $new := dict "sensitive" "embargo" "bluesky-terminal-client" "social-terminal-clients" }}

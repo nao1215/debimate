@@ -2,8 +2,7 @@
 """Snapshot nao1215's public repositories for the hover cards (requires gh).
 
 本文の github.com/nao1215/<repo> にマウスを置いた時のカードに使う。
-data/oss_catalog.json に無い repo (アーカイブ済みなど) は、ここの GitHub の
-説明で補う。閲覧時に GitHub へ取りに行かないよう、ビルド前に取得しておく。
+文面は全 repo で GitHub の英語の説明に揃える (アーカイブ済みも含む)。閲覧時に GitHub へ取りに行かないよう、ビルド前に取得しておく。
 取得に失敗したら前のスナップショットのまま公開する (警告だけ出して 0 で終わる)。
 """
 import json

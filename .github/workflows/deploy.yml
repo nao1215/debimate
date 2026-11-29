@@ -115,7 +115,7 @@ jobs:
         run: python3 scripts/fetch_oss_stars.py
 
       # 本文の github.com/nao1215/<repo> のホバーカード用 (data/github_repos.json)。
-      # カタログに無いアーカイブ済みの repo も GitHub の説明で出す。閲覧時の API 通信は不要。
+      # 文面は全 repo で GitHub の英語の説明に揃える。閲覧時の API 通信は不要。
       # 取得に失敗したら前のスナップショットのまま公開する
       - name: Refresh GitHub repository snapshot
         env:

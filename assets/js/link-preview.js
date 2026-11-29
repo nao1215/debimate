@@ -5,8 +5,8 @@
 // - 400ms 止まった時だけ取りに行く。通り過ぎただけでは通信しない
 // - 1 ページ 1 回だけ取得し、結果は開いている間メモリに置く
 // - 外部リンク・ページ内アンカー・画像や PDF などのファイルは対象外
-// - 例外として github.com/nao1215/<repo> は、OSS カタログとデプロイ時に取った
-//   GitHub の repo 一覧 (ビルド時に作る小さな JSON) からカードを出す。
+// - 例外として github.com/nao1215/<repo> は、デプロイ時に取った GitHub の
+//   repo 一覧 (ビルド時に作る小さな JSON) からカードを出す。
 //   閲覧時に GitHub へは一切取りに行かない
 (() => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -56,7 +56,7 @@
     return ossCatalog.then(catalog => {
       const p = catalog[repo];
       if (!p) return null;
-      return { title: p.name, tagline: p.tagline, description: p.description, oss: p };
+      return { title: p.name, description: p.description, oss: p };
     });
   };
 
@@ -123,12 +123,6 @@
       meta.append(`★ ${data.oss.stars}`);
       if (data.oss.archived) meta.append('  アーカイブ済み');
       body.appendChild(meta);
-    }
-    if (data.tagline) {
-      const tagline = document.createElement('div');
-      tagline.className = 'link-preview-tagline';
-      tagline.textContent = data.tagline;
-      body.appendChild(tagline);
     }
     if (data.description) {
       const desc = document.createElement('div');
