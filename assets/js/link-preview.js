@@ -5,6 +5,8 @@
 // - 400ms 止まった時だけ取りに行く。通り過ぎただけでは通信しない
 // - 1 ページ 1 回だけ取得し、結果は開いている間メモリに置く
 // - 外部リンク・ページ内アンカー・画像や PDF などのファイルは対象外
+// - 例外として github.com/nao1215/<repo> は、自前の OSS カタログ (ビルド時に
+//   作る小さな JSON) からカードを出す。GitHub には一切取りに行かない
 (() => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (!window.fetch || !window.DOMParser) return;
@@ -14,6 +16,8 @@
   const SHOW_DELAY = 400;
   const HIDE_DELAY = 150;
   const cache = new Map();
+  const ossURL = document.currentScript?.dataset.oss || '';
+  let ossCatalog = null;
 
   // 本番の絶対 URL も、手元のプレビューでは手元を見に行く。
   const toLocal = href => {
@@ -22,10 +26,21 @@
     return new URL(url.pathname + url.search, location.origin);
   };
 
+  // github.com/nao1215/<repo> (その下の README やファイルも含む) なら repo 名。
+  const ossRepo = href => {
+    if (!ossURL) return '';
+    const url = new URL(href, location.href);
+    if (url.hostname !== 'github.com') return '';
+    const m = url.pathname.match(/^\/nao1215\/([^/]+)/i);
+    return m ? m[1].replace(/\.git$/, '').toLowerCase() : '';
+  };
+
   const target = a => {
     if (a.closest('.link-card') || a.querySelector('img, svg, picture, video')) return null;
     const raw = a.getAttribute('href') || '';
     if (raw.startsWith('#') || a.hasAttribute('download')) return null;
+    const repo = ossRepo(a.href);
+    if (repo) return { repo };
     const url = toLocal(a.href);
     if (!url || FILE_EXT.test(url.pathname)) return null;
     if (url.pathname === location.pathname) return null;
@@ -35,7 +50,17 @@
   const meta = (doc, prop) =>
     doc.querySelector(`meta[property="${prop}"]`)?.getAttribute('content')?.trim() || '';
 
+  const loadOSS = repo => {
+    ossCatalog ||= fetch(ossURL).then(res => (res.ok ? res.json() : {})).catch(() => ({}));
+    return ossCatalog.then(catalog => {
+      const p = catalog[repo];
+      if (!p) return null;
+      return { title: p.name, tagline: p.tagline, description: p.description, oss: p };
+    });
+  };
+
   const load = url => {
+    if (url.repo) return loadOSS(url.repo);
     const key = url.pathname;
     if (!cache.has(key)) {
       cache.set(key, fetch(url, { credentials: 'same-origin' })
@@ -87,6 +112,21 @@
     title.className = 'link-preview-title';
     title.textContent = data.title;
     body.appendChild(title);
+    if (data.oss) {
+      const meta = document.createElement('div');
+      meta.className = 'link-preview-meta';
+      const dot = document.createElement('i');
+      dot.className = 'oss-lang-dot';
+      if (data.oss.color) dot.style.background = data.oss.color;
+      meta.append(dot, `${data.oss.language}`, `  ★ ${data.oss.stars}`);
+      body.appendChild(meta);
+    }
+    if (data.tagline) {
+      const tagline = document.createElement('div');
+      tagline.className = 'link-preview-tagline';
+      tagline.textContent = data.tagline;
+      body.appendChild(tagline);
+    }
     if (data.description) {
       const desc = document.createElement('div');
       desc.className = 'link-preview-desc';

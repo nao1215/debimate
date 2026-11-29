@@ -47,5 +47,17 @@
 
 {{- if and .IsPage (not .Params.searchHidden) }}
 {{- $preview := resources.Get "js/link-preview.js" | minify | fingerprint }}
-<script src="{{ $preview.RelPermalink }}" defer></script>
+{{- /* 自作 OSS のリンクだけは外部でもカードを出す。GitHub へは取りに行かず、
+       data/oss_catalog.json から作った小さな JSON を初回ホバー時に読む。 */ -}}
+{{- $colors := dict "Go" "#00ADD8" "Gleam" "#ffaff3" "Rust" "#dea584" "TypeScript" "#3178c6" "Shell" "#89e051" "JavaScript" "#f1e05a" "Python" "#3572A5" }}
+{{- $oss := dict }}
+{{- range hugo.Data.oss_catalog.projects }}
+  {{- $oss = merge $oss (dict (lower .name) (dict "name" .name "tagline" .tagline "description" .description "language" .language "color" (index $colors .language) "stars" .stars)) }}
+{{- end }}
+{{- /* 改名した repo の旧名。GitHub は旧 URL を新しい repo へ転送する。 */ -}}
+{{- range $old, $new := dict "sensitive" "embargo" "bluesky-terminal-client" "social-terminal-clients" }}
+  {{- with index $oss $new }}{{ $oss = merge $oss (dict $old .) }}{{ end }}
+{{- end }}
+{{- $ossJSON := resources.FromString "js/oss-preview.json" (jsonify $oss) | fingerprint }}
+<script src="{{ $preview.RelPermalink }}" data-oss="{{ $ossJSON.RelPermalink }}" defer></script>
 {{- end }}

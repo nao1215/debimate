@@ -2012,3 +2012,13 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.link-preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--secondary);
+  font-size: 0.8rem;
+  white-space: pre;
+}
+.link-preview-tagline { margin-top: 4px; color: var(--primary); }
