@@ -1,3 +1,6 @@
+{{- /* JS が動く時だけ出す操作部品（data-js-only。ノート一覧・OSS のタブと絞り込み）を、最初の描画から場所を取らせる。
+       defer の JS が hidden を外して後から出すと、下の一覧がずれる（CLS）。JS が無ければ custom.css が隠す。 */}}
+<script>document.documentElement.classList.add('js');</script>
 {{- if eq .Layout "oss" }}
 {{- $ossStyle := resources.Get "css/pages/oss.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $ossStyle.RelPermalink }}" integrity="{{ $ossStyle.Data.Integrity }}" crossorigin="anonymous">

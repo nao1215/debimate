@@ -99,8 +99,6 @@
   tabs.forEach(tab => tab.addEventListener('click', () => choose(tab.dataset.category)));
   window.addEventListener('hashchange', () => { category = fromHash(); update(); scrollToTopic(); });
   update();
-  form.hidden = false;
-  document.querySelector('[data-notes-tabs]').hidden = false;
   scrollToTopic();
   // 画像の読み込みで上の段の高さが変わるので、読み込み後にもう一度合わせる。
   window.addEventListener('load', scrollToTopic, { once: true });

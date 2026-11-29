@@ -33,8 +33,6 @@
     update();
   }));
   update();
-  form.hidden = false;
-  document.querySelector('[data-oss-tabs]').hidden = false;
 })();
 // スポンサーの枠を Star History の画像の高さに収める。収まらなければ説明文を隠し、
 // それでも収まらなければグラフの下へ回す。人数と画面幅の両方で変わるので実際の高さで決める

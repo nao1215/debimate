@@ -1736,6 +1736,9 @@ html[data-theme="dark"] .game-pick { background: #36343a; color: #fff5fa; }
 .first-entry:has(.new-badge:not([hidden])) .entry-footer,
 .listing-card:has(.new-badge:not([hidden])) time { padding-right: 48px; }
 
+/* JS が無い時は、JS で動かす操作部品を出さない（html.js は extend_head.html が付ける）。 */
+html:not(.js) [data-js-only] { display: none !important; }
+
 /* Notes directory: same tabs and filters as the OSS page. */
 .notes-directory [hidden] { display: none !important; }
 .notes-intro { margin-bottom: 8px; }

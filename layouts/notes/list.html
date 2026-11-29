@@ -10,11 +10,11 @@
 </header>
 <div class="notes-directory">
 {{- with .Content }}<div class="post-content notes-intro">{{ . }}</div>{{ end }}
-<div class="oss-categories notes-tabs" role="group" aria-label="カテゴリ" data-notes-tabs hidden>
+<div class="oss-categories notes-tabs" role="group" aria-label="カテゴリ" data-notes-tabs data-js-only>
   <button type="button" data-category="all" aria-pressed="true" aria-controls="notes-results">すべて</button>
   {{- range $groups }}<button type="button" data-category="{{ .key }}" aria-pressed="false" aria-controls="notes-results">{{ .label }}</button>{{ end }}
 </div>
-<form class="oss-filters" data-notes-filters hidden role="search" aria-label="ノートの絞り込み">
+<form class="oss-filters" data-notes-filters data-js-only role="search" aria-label="ノートの絞り込み">
   <label class="notes-select">カテゴリ<select name="category" aria-controls="notes-results">
     <option value="all">すべて</option>
     {{- range $groups }}<option value="{{ .key }}">{{ .label }}</option>{{ end }}

@@ -48,12 +48,12 @@
 </section>
 <section aria-labelledby="oss-all">
   <h2 id="oss-all">用途から探す</h2>
-  <div class="oss-categories" role="group" aria-label="OSS の用途" data-oss-tabs hidden>
+  <div class="oss-categories" role="group" aria-label="OSS の用途" data-oss-tabs data-js-only>
     <button type="button" data-category="popular" aria-pressed="true" aria-controls="oss-results">人気のある OSS</button>
     <button type="button" data-category="all" aria-pressed="false" aria-controls="oss-results">すべて</button>
     {{ range $catalog.categories }}<button type="button" data-category="{{ .id }}" aria-pressed="false" aria-controls="oss-results">{{ .title }}</button>{{ end }}
   </div>
-  <form class="oss-filters" data-oss-filters hidden role="search" aria-label="OSS の絞り込み">
+  <form class="oss-filters" data-oss-filters data-js-only role="search" aria-label="OSS の絞り込み">
     <label class="oss-search">キーワード<input type="search" name="query" placeholder="名前・用途で検索（例: SQL、画像）" autocomplete="off" aria-controls="oss-results"></label>
     <label>言語<select aria-label="言語" name="language" aria-controls="oss-results"><option value="">すべての言語</option>{{ range sort (uniq (collections.Apply $catalog.projects "index" "." "language")) }}<option>{{ . }}</option>{{ end }}</select></label>
     <button type="reset">リセット</button>
