@@ -82,7 +82,7 @@ Ritchie BlackmoreがHR復活Liveを実施する前(Ronnie Romeroの存在が告�
 
 実際の所、Joe Lynn Turnerの発言は、根拠のない妄言ではありません。マネージメントレベルでは、Rainbowのリユニオンが計画されていて、Rainbowの過去メンバー(Joe Lynn Turner, Graham Bonnet, Doogie White)で過去の楽曲を再現する計画がありました([参考](https://www.barks.jp/news/?id=1000124686))。そのため、2014〜2015年に、Joe Lynn Turner自身を含むRainbowの復活を匂わしていたようです。
 
-最終的には、Ritchie Blackmoreが無名だったRonnie Romeroを抜擢した事を告知し、Joe Lynn Turnerが参加するという噂は完全に収束しました。この告知で驚きだった点は、新ボーカリストが**「Ronnie James DioとFreddie Mercuryを兼ね備えている」**と評されていた事です。続報で新ボーカリスト名が判明するやいなや、多くのファンはJoe Lynn TurnerをSNS上で話題に出す事を止めました。代わりに、Ronnie Romeroによる[Deep Purpleのカバー(Stormbringer)](https://www.youtube.com/watch?v=NcbcYqyvW30)や[Rainbowのカバー(Kill the kingなど)](https://www.youtube.com/watch?v=zDWB-wxAM5A)をYouTubeから発掘し、その確かな実力がファンの間に広まったと記憶しています([参考](https://hibi-zakkan.com/4187/))。
+最終的には、Ritchie Blackmoreが無名だったRonnie Romeroを抜擢した事を告知し、Joe Lynn Turnerが参加するという噂は完全に収束しました。この告知で驚きだった点は、新ボーカリストが**「Ronnie James DioとFreddie Mercuryを兼ね備えている」**と評されていた事です。続報で新ボーカリスト名が判明するやいなや、多くのファンはJoe Lynn TurnerをSNS上で話題に出す事を止めました。代わりに、Ronnie Romeroによる[Deep Purpleのカバー(Stormbringer)](https://www.youtube.com/watch?v=NcbcYqyvW30)や[Rainbowのカバー(Kill the kingなど)](https://www.youtube.com/watch?v=zDWB-wxAM5A)をYouTubeから発掘し、その確かな実力がファンの間に広まったと記憶しています(参考)。
 
 私自身は、Rainbow In The Dark(以下の動画)を聞いて、「当たりだ！」と喜んだ記憶があります。往年のファン(日本人)は、Ian GillanやDavid Coverdale、DIOと比較して、辛口気味な評価でした。しかし、過去にRitchieと関わったボーカリストが、Deep PurpleとRainbowの楽曲を再結成時点(2016年)で歌いこなせるとは思えず、その点ではRonnie Romeroの起用は正解でした。
 

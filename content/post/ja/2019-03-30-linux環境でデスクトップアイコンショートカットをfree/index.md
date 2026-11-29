@@ -64,7 +64,7 @@ freedesktop.orgに準じたデスクトップ環境
 - [GNOME](http://www.gnome.gr.jp/)
 - [MATE](http://linuxmint-jp.net/)
 - [KDE](https://jp.kde.org/)
-- [Cinnamon](http://developer.linuxmint.com/projects/cinnamon-projects.html)
+- Cinnamon
 - [Xfce](https://www.xfce.org/)
 - [LXDE](https://lxde.org/)
 

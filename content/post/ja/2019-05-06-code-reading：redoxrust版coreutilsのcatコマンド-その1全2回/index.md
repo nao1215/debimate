@@ -65,7 +65,7 @@ CCC
 
 ### catコマンドのコード全文(Reading対象)
 
-catコマンドは約270Stepと短いですが、本記事では全文を示しません。全文を確認する場合、[Redox版coreutilsの公式リポジトリ](https://github.com/redox-os/coreutils/blob/master/src/bin/cat.rs)を参照して下さい。ただし、Reading結果を示す際は、部分的なコードを示します。
+catコマンドは約270Stepと短いですが、本記事では全文を示しません。全文を確認する場合、[Redox版coreutilsの公式リポジトリ](https://github.com/redox-os/coreutils/blob/50ea1b812b5945ae2f3cf40a11c0b6f2a96a5ced/src/bin/cat.rs)を参照して下さい。ただし、Reading結果を示す際は、部分的なコードを示します。
 
 ---
 
@@ -91,7 +91,7 @@ use arg_parser::ArgParser;
 
 ```
 
-"#!\[deny(warnings)\]"によって、コンパイラがWarningを出した場合、強制的にエラー(ビルド失敗)扱いにします。安定したバイナリを提供するために有効な設定に思えますが、現段階では推奨されていません。その理由は、2019年現在のRustが安定した仕様ではなく(仕様変更が多く)、下方互換性に関するWarningが出やすいためです(参考情報：[その1](https://github.com/rust-unofficial/patterns/blob/master/anti_patterns/deny-warnings.md)、[その2](https://users.rust-lang.org/t/how-to-fail-a-build-with-warnings/2687/7))。
+"#!\[deny(warnings)\]"によって、コンパイラがWarningを出した場合、強制的にエラー(ビルド失敗)扱いにします。安定したバイナリを提供するために有効な設定に思えますが、現段階では推奨されていません。その理由は、2019年現在のRustが安定した仕様ではなく(仕様変更が多く)、下方互換性に関するWarningが出やすいためです(参考情報：[その1](https://github.com/rust-unofficial/patterns/blob/main/src/anti_patterns/deny-warnings.md)、[その2](https://users.rust-lang.org/t/how-to-fail-a-build-with-warnings/2687/7))。
 
 2019年現在のRustは、構文と標準ライブラリAPIのみが安定しており、バージョンが上がると非推奨API(obsolete API)が増えます。非推奨APIは、ビルド時にWarningとして指摘されます。つまり、#!\[deny(warnings)\]を記述している場合、バージョンアップ後にビルドが壊れる可能性があります。
 

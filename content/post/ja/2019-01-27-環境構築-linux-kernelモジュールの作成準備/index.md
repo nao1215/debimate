@@ -362,7 +362,7 @@ debimate\_init()、debimate\_exit()は、KernelモジュールをLoad/Unload時�
 
 - [Linux Kernel: __initマクロ、__exitマクロの役割(メモリの有効利用)](https://debimate.jp/post/ja/2019-04-29-linux-kernel-__init%E3%83%9E%E3%82%AF%E3%83%AD__exit%E3%83%9E%E3%82%AF%E3%83%AD%E3%81%AE%E5%BD%B9%E5%89%B2%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E6%9C%89%E5%8A%B9%E5%88%A9%E7%94%A8/)
 
-module\_init()、module\_exit()は、モジュールの初期化関数および終了関数を定義します。初期化関数を呼び出す仕組みは[initcall](https://0xax.gitbooks.io/linux-insides/content/Concepts/linux-cpu-3.html)と呼ばれ、機能毎にモジュールを初期化するタイミングをずらせます。今回のKernelモジュール(module\_init)は、device向けのタイミングで初期化されます。タイミングは以下の8種類です。
+module\_init()、module\_exit()は、モジュールの初期化関数および終了関数を定義します。初期化関数を呼び出す仕組みは[initcall](https://github.com/0xax/linux-insides/blob/master/Concepts/linux-cpu-3.md)と呼ばれ、機能毎にモジュールを初期化するタイミングをずらせます。今回のKernelモジュール(module\_init)は、device向けのタイミングで初期化されます。タイミングは以下の8種類です。
 
 1. early
 2. core

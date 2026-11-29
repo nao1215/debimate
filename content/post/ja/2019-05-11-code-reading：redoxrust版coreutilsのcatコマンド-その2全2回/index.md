@@ -33,7 +33,7 @@ Rustを学習するための一環として、Redox(OS)版coreutilsのcatコマ�
 
 ### Reading対象のコード
 
-本記事では、catコマンドの関数and\_execute(以下のコード)を読んだ結果を説明します。関連するコードは、解説のタイミングで適宜示します。全文を確認する場合、[Redox版coreutilsの公式リポジトリ](https://github.com/redox-os/coreutils/blob/master/src/bin/cat.rs)を参照して下さい。
+本記事では、catコマンドの関数and\_execute(以下のコード)を読んだ結果を説明します。関連するコードは、解説のタイミングで適宜示します。全文を確認する場合、[Redox版coreutilsの公式リポジトリ](https://github.com/redox-os/coreutils/blob/50ea1b812b5945ae2f3cf40a11c0b6f2a96a5ced/src/bin/cat.rs)を参照して下さい。
 
 ```
 struct Program {

@@ -78,7 +78,7 @@ TECLAST F7Plusは聞いたことのないシリーズでしたが、コスパは
 
 強いて不満を挙げれば、M.2 SSDの取り付け向きでしょうか。ノートPCでは、SSD基板面を裏にして取り付けるのが普通なのでしょうか？ 妻に指摘されるまで、表裏の間違いに気づけませんでした。
 
-[![](images/Epoxfl_UcAA1Ssw-min.webp)](http://裏)
+![](images/Epoxfl_UcAA1Ssw-min.webp)
 
 ---
 
