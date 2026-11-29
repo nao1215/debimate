@@ -179,4 +179,4 @@ main.c:7:5: note: in expansion of macro ‘atoi’
 
 より網羅的に調べる場合は、CERTのテクニカルマネージャが執筆した「C/C++セキュアコーディング 第2版 」がオススメです。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4048919873&amp;linkId=25bb9070658de82d92c92986df54119a"></iframe>
+[C/C++セキュアコーディング](https://www.amazon.co.jp/dp/4048919873?tag=debimate07-22)

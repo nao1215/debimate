@@ -36,7 +36,7 @@ aliases:
 > 
 > _本書の表紙より引用_
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4297106906&amp;linkId=a4b15362b05a5c4618617e25fd05e519"></iframe>
+[IoTエンジニア養成読本](https://www.amazon.co.jp/dp/4297106906?tag=debimate07-22)
 
 本書の対象読者は、今まで体系だってIoTを学習した事がない人でしょう。そのような方は、本書のPart１を読み、IoTの基本的な構成である**「センサデバイス <−> クラウド（ディズパッチ、プロセッシング、ストアリング） <−> アプリケーション（モニタリング、制御、自動化、最適化、自律性）」**を俯瞰した後、興味のあるレイヤー（Part２以降）の情報を抑えるだけでも勉強になります。逆に、特定のレイヤーを深堀したい人にとって、本書はやや物足りないかもしれません。
 

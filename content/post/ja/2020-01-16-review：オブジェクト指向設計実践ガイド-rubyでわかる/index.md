@@ -28,7 +28,7 @@ aliases:
 
 構成は、自転車に関するクラスに対して機能拡張を繰り返し、実装を適宜リファクタリングして、より良いオブジェクト指向が何かを教える流れです。機能拡張時に、私達がやりがちな安易な実装（アンチパターン）を多く示します。「アンチパターンの何が悪いか」や「未来の設計者に与える影響」を説明した後に最適解を示す形式なので、内容に共感しやすいです。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=477418361X&amp;linkId=f4d809a9ef7f264e65445a4d340212bc"></iframe>
+[オブジェクト指向設計実践ガイド Rubyでわかる進化しつづける柔軟なアプリケーションの育て方](https://www.amazon.co.jp/dp/477418361X?tag=debimate07-22)
 
 ---
 

@@ -23,7 +23,7 @@ aliases:
 
 本書は、バブル景気後の日本が貧しくなった原因を説明した後、日本が再び豊かになる方法論（[著者：加谷珪一氏](http://k-kaya.com/archives/8985)の考え）を示しています。私のようなソフトエンジニアで、経済に興味がない人が読むのに、ちょうどよい分量（219ページ）かつ内容でした。日本の駄目な例として、印鑑問題、電話オジサン、ご挨拶テロ、働かないオジサンなどを知らない人は、是非本書を一読していただきたいです。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4798060216&amp;linkId=9b2c2c050445ef5afcceb1f0fb470436"></iframe>
+[日本はもはや「後進国」](https://www.amazon.co.jp/dp/4798060216?tag=debimate07-22)
 
 本書のタイトルは、実に刺激的。もう日本は遅れている国だと認めなさい、と諭されているようです。平成生まれの社会人にとって見れば、日本が上り調子の時代を知らない訳ですから、日本の未来が暗いのは周知の事実です。その認識でいてもなお、本書のタイトルには興味を惹かれました。
 

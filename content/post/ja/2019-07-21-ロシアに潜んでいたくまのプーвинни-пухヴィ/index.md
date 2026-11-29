@@ -46,7 +46,7 @@ aliases:
 
 小説版はプーが哲学的であったり、登場キャラクターの成長が描かれていたりして、可愛さを強調したキャラクターメインのストーリーとは異なります。原作版が好きな人がアニメを見ると、違和感を感じる理由も納得できます。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=400114008X&amp;linkId=4b6bd99afcd06b6c46c3a21d4ae66137"></iframe>
+[クマのプーさん](https://www.amazon.co.jp/dp/400114008X?tag=debimate07-22)
 
 ---
 

@@ -28,9 +28,7 @@ aliases:
 
 そんなコードを改善するための基礎知識を身につける上で、本書は間違いなく役立ちます。本書の内容は、古いJavaをベースとして書かれていますが、クラスをサポートしている言語を習得した人であれば、内容を理解できると思われます。第二版（Javascript版）が2019年に出版されているため、旧版となったJava版はKindle以外だと手に入りにくくなるかもしれません。（Kindle版は固定レイアウトなので、オススメしませんが……）
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B01IGW5MG0&amp;linkId=ae346a5425e96c3de51503ac6db09871"></iframe>
-
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B0827R4BDW&amp;linkId=584f407ac9e5e13fd8dbdd71a6ba657b"></iframe>
+[リファクタリング 既存のコードを安全に改善する（第2版）](https://www.amazon.co.jp/dp/B0827R4BDW?tag=debimate07-22)
 
 本書で記載されている内容は、日々の業務でコードの不吉な臭いを嗅ぎ取り、少しずつ修正していく事を是とした内容です。「不吉な臭いの種類」と「臭いに応じたリファクタリング方法」とのリストがあるので、自分の知りたいリファクタリング方法が簡単に参照できる作りになっています。
 

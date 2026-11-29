@@ -89,7 +89,7 @@ https://twitter.com/ARC\_AED/status/1177890905337913344
 
 私の場合は、**「グラフィックボードの未検出」**が原因でした。Ryzenでは、CPU番号の末尾に"G"がついていない製品はグラフィック機能が無いです。私はその事実を知らなかったため、夜中にヨドバシカメラで以下のグラボを買ってきました。グラボを挿したらBIOS画面が出てきたので、恥ずかしい失敗でした。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B07QTWLVW3&amp;linkId=b94ce10cb65682e99a9fb9c372376986"></iframe>
+[MSI GeForce GTX 1650 AERO ITX 4G OC](https://www.amazon.co.jp/dp/B07QTWLVW3?tag=debimate07-22)
 
 ---
 

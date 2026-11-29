@@ -39,7 +39,7 @@ aliases:
 
 などのWebサイトから、その人柄に触れる事が出来ます。しかし、これらの記事は情報が散逸しており、集約性がありません。Webサイトのページは、その特性上、404 Not Found(消失)となる可能性もあります。このようなデメリットを解消するため、本書が出版されたようです。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4865014225&amp;linkId=d2edbc119a34b46dfba52566f0843ad4"></iframe>
+[岩田さん 岩田聡はこんなことを話していた。](https://www.amazon.co.jp/dp/4865014225?tag=debimate07-22)
 
 本書によって、より気軽に岩田聡氏の言葉を振り返られる状態になりました。本書は、高校〜HAL研究所〜任天堂において、以下の事柄をどのように捉えていたかが記載されています。
 

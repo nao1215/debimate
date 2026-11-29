@@ -68,7 +68,7 @@ Rockバンドの1st Albumは、「初期衝動」や「荒削りながらも〜�
 
 Remaster版やアルバムボックスセット版は、音飛びが確認されています。私が所持しているCDも音飛びしているため、曲中で「チッ」というノイズ音が聞こえます。CD形態のアルバムは音飛びがあるようです。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B00000IMTE&amp;linkId=791913e7e42d604d62beadf8d48b8ef0"></iframe>
+[Ritchie Blackmore's Rainbow](https://www.amazon.co.jp/dp/B00000IMTE?tag=debimate07-22)
 
 音飛びを嫌う場合は、LP、シングルボックスセット版、YouTubeのいずれかを聞いて下さい。これらには音飛びがありません。
 

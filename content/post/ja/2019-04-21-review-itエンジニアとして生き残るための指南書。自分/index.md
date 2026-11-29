@@ -32,7 +32,7 @@ aliases:
 - 協力会社との共同作業が捗らない事(★後述)
 - なぜなぜ分析がキツイ洗礼で、心が折れそうになる事
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B07K7L83Y4&amp;linkId=9e892e55b35e400ee6dd54387fcd8257"></iframe>
+[ITエンジニアとして生き残るための指南書](https://www.amazon.co.jp/dp/B07K7L83Y4?tag=debimate07-22)
 
 本書で重要な部分は、章末です。章末には、上記のような問題に、著者がどのように対処するかが記載されています。章末のノウハウに対して、同意するか、著者とは別の自分なりの解を見つけるかは、読者次第だと思います。著者自身も書いていますが、本書は「人生のヒント」なので、絶対的なものではありません。
 

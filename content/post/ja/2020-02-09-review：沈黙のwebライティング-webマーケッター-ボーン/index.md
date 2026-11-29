@@ -32,7 +32,7 @@ _**Search Engine Optimization（Web検索最適化）。**_
 
 マンガ形式のためか、ストーリーも無駄に凝っており、『タオパイ社の営業妨害によって観光客が激減した「みやび屋」を主人公ボーン・片桐がWebライティングで救い出す』という流れになっており、最終的には主人公の出生秘話まで語られます。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B01M3U3OR4&amp;linkId=db18a2d9f7a71c13b6a58cb488918b3f"></iframe>
+[沈黙のWebライティング](https://www.amazon.co.jp/dp/B01M3U3OR4?tag=debimate07-22)
 
 私たちド素人の意見を宮本ムツミ君が代弁し、見事に失敗してくれるため、ボーン・片桐（コンサル役）の正しい意見を素直に聞き入れることができます。
 

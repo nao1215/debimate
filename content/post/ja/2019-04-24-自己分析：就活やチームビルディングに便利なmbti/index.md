@@ -103,6 +103,6 @@ MBTI診断後に得られる情報
 > 
 > [Gallup](https://www.gallupstrengthscenter.com/home/ja-jp)
 
-<iframe style="width:120px;height:240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4532321433&amp;linkId=4afdd6fda21b35b9269abcac56fd28b1"></iframe>
+[さあ、才能に目覚めよう ストレングス・ファインダー2.0](https://www.amazon.co.jp/dp/4532321433?tag=debimate07-22)
 
 就活生の場合は、自分の強みを把握した後、それらしい学生時代のエピソードを結びつければ、面接対策として充分だと思います。しかし、社会人の場合は自身の強みを伸ばしたり、自身の性格にあったリーダーシップを発揮する事まで取り組めると、よりよい会社生活が送れるかもしれません。

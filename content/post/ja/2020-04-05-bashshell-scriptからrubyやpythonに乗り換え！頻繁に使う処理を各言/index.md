@@ -104,11 +104,9 @@ Bashが機能的に貧弱な点
 
 **Bash**
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4774132020&amp;linkId=dbdbeb1f43eed0f217af5df9b4fa9c71"></iframe>
-
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4873112540&amp;linkId=816fa7cb609845c55ba3364e7a7bd8db"></iframe>
-
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4873113768&amp;linkId=a8c5e7ab6845d82eb325c498da4846ca"></iframe>
+- [ゲームで極めるシェルスクリプトスーパーテクニック](https://www.amazon.co.jp/dp/4774132020?tag=debimate07-22)
+- [入門bash](https://www.amazon.co.jp/dp/4873112540?tag=debimate07-22)
+- [bashクックブック](https://www.amazon.co.jp/dp/4873113768?tag=debimate07-22)
 
 "ゲームで極める〜"の方はややマニアックな知識を取り扱い、入門bashはいつものオライリー書籍。bashクックブックは、[目次](https://www.oreilly.co.jp/books/9784873113760/)を見てピンときたら手に取ると良いかも。
 
@@ -124,10 +122,8 @@ Bashが機能的に貧弱な点
 
 **Python**
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4873117380&amp;linkId=d133703a4d309e62c711e7f06b5ad733"></iframe>
-
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=487311778X&amp;linkId=c0dccca54702015ab35f1069d1354137"></iframe>
-
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4048930613&amp;linkId=1efc11536f97c8260129d08159ab2815"></iframe>
+- [入門Python 3](https://www.amazon.co.jp/dp/4873117380?tag=debimate07-22)
+- [退屈なことはPythonにやらせよう](https://www.amazon.co.jp/dp/487311778X?tag=debimate07-22)
+- [エキスパートPythonプログラミング](https://www.amazon.co.jp/dp/4048930613?tag=debimate07-22)
 
 入門Python3で網羅的な内容を学べるので、"退屈なことは〜"の方は部分的に蛇足になる可能性があります。"エキスパートPython〜"は、簡単な自動化のレベルでは不要ですが、Pythonスキルを伸ばす上ではオススメ。

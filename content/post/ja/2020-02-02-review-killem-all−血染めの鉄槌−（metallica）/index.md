@@ -67,7 +67,7 @@ Metallicaが影響を受けたジャンル（バンド）
 
 音楽性で言えば、Megadethの1st Albumである**"Killing Is My Business... And Business Is Good!"** が最も似ています。こちらもMetallica以上に複雑なリフで弾き倒すスタイルですが、メンバーがジャズ畑のためか、リズム感がMetallicaと異なります。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B07BZ5HSWH&amp;linkId=2e0ba55a8e4e0075ebcc32d0d2475984"></iframe>
+[キリング・イズ・マイ・ビジネス -ザ・ファイナル・キル-](https://www.amazon.co.jp/dp/B07BZ5HSWH?tag=debimate07-22)
 
 そもそも、Megadethは、素行の悪さでMetallicaを追い出されたDave Mustaine（ギター）が立ち上げたバンドです。Mustaineは、本作の4曲（"The Four Horsemen"、"Jump in the Fire"、"Phantom Lord"、"Metal Militia"）に作曲面で大きく寄与しているため、Megadeth／Metallicaの1st Albumが似通っているのも当然の結果かも知れません。
 
@@ -102,7 +102,7 @@ Kill'Em Allの収録曲はLive定番曲が多いため、現在のJames Hetfield
 
 別に"Metal Up Your Ass"自体が黒歴史ワードとなったかと言えば、そうでもなく。JamesがLiveで"Kill'Em Allは、Metal Up Your Assになるはずだったんだ!!"と叫んだり（Cliff'Em Allで確認可能）、関連グッズとしてTシャツが販売されたりしています。Metallica当人たちにとっては、真面目に考えたタイトル案だったのでしょう。ダサいけど。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B01N6HPLQS&amp;linkId=763ca338f350d1f1096050f11228956f"></iframe>
+[Metallica Tシャツ Metal Up Your Ass](https://www.amazon.co.jp/dp/B01N6HPLQS?tag=debimate07-22)
 
 ---
 
@@ -115,4 +115,4 @@ Metal Militia
 
 <iframe width="560" height="315" src="https://www.youtube.com/embed/fd8iru7X6J8" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B079PDJRZ9&amp;linkId=5abf01a53cbfa7ef406268a015c2275b"></iframe>
+[キル・エム・オール](https://www.amazon.co.jp/dp/B079PDJRZ9?tag=debimate07-22)

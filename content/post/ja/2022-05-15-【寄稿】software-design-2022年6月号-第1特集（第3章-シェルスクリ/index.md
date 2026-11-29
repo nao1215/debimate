@@ -24,7 +24,7 @@ aliases:
 
 ![](images/Screenshot-from-2022-05-15-18-57-15.webp)
 
-<iframe style="width: 120px; height: 240px;" sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B09Y49MS88&amp;linkId=8996464fb0daeea988a888e7d2a39770"></iframe>
+[Software Design 2022年6月号](https://www.amazon.co.jp/dp/B09Y49MS88?tag=debimate07-22)
 
 2022年1月号に記事を寄稿した際は、前職から「社名を公開しない方が良い」と言われて所属を隠しました。今回は、現職から社名の公開を許可されたので「[フラー株式会社](https://www.fuller-inc.com/)」とバッチリ記載が入っています。
 
@@ -75,11 +75,9 @@ aliases:
 
 私が書いた記事は雑誌として出版され、合計3冊販売されています。技術評論社（および ご担当者様）には感謝の気持で一杯です。こんなに出版されるなんて……自分でも信じられない。
 
-<iframe style="width: 120px; height: 240px;" sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B09NQSQXLZ&amp;linkId=0d7f5819b5fe3701039acd9a219fb8e3"></iframe>
-
-<iframe style="width: 120px; height: 240px;" sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B09TQC63VG&amp;linkId=c819874ac616c3ed21c3f70b941d029f"></iframe>
-
-<iframe style="width: 120px; height: 240px;" sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B09ZTWCZNK&amp;linkId=ecd005546335b44403d008c74f71dc59"></iframe>
+- [Software Design 2022年1月号（Kindle版）](https://www.amazon.co.jp/dp/B09NQSQXLZ?tag=debimate07-22)
+- [ワンランク上を目指す人のためのPython実践活用ガイド](https://www.amazon.co.jp/dp/B09TQC63VG?tag=debimate07-22)
+- [Software Design 2022年6月号（Kindle版）](https://www.amazon.co.jp/dp/B09ZTWCZNK?tag=debimate07-22)
 
 記事や書籍を執筆する事は知識の整理に繋がりますし、社会貢献できている感じもするので、今後も続けていこうと考えています。
 

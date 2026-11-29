@@ -79,5 +79,3 @@ Amazonのレビューで、**「（レオンは）ロリコン親父が楽しむ
 確かに、本作のレオンとマチルダの関係も、現実に当てはめると不適切です。レオンはマチルダ（子供）とベットを共にしますし、最後には一緒に暮らす事を望みます（話の展開上、本心ではなく気休めの言葉かもしれないですが）。他にも、マチルダの喫煙・飲酒シーンもアウトでしょう。もっと言えば、完全版で描かれている
 
 しかし、映画（創作物）ですから、私は表現に自由が合った方が好ましいと考えています。特に、本作は直接的な性描写もないため、批判されるほど酷くないと感じています。
-
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=B018FZFXSK&amp;linkId=dff8d85138f21f049ae61e8d237aa621"></iframe>

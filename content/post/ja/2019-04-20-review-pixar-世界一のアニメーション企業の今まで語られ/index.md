@@ -18,7 +18,7 @@ aliases:
 
 PIXARの事業的(収益的)な面に踏み込んだ書籍は、本書が初です。著者である[Lawrence Levy](http://lawrencelevy.com/)は、1995年にPIXARへ就任し、2006年に[ディズニー](https://www.disney.co.jp/)がPIXARを完全子会社として買収するまで、PIXARの経営面を支えます。[スティーブ・ジョブズ](https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%86%E3%82%A3%E3%83%BC%E3%83%96%E3%83%BB%E3%82%B8%E3%83%A7%E3%83%96%E3%82%BA)、PIXARの社員、ディズニーとの間で、板挟みになりながらもPIXARを世界的に成功した会社まで押し上げた功労者です。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4866511133&amp;linkId=b100746b2815db695d4ebb63c333f584"></iframe>
+[PIXAR 世界一のアニメーション企業の今まで語られなかったお金の話](https://www.amazon.co.jp/dp/4866511133?tag=debimate07-22)
 
 PIXARのスタートアップ期では、ジョブズが自費で金銭的なサポートをしていた話は、有名です。しかし、ジョブズが早期IPO(新規公開株)を期待していた事、ディズニーと契約面で争う際の経過や、最終的にディズニーにPIXARを売るまでの判断に至る背景は、今まで書籍で語られる事がありませんでした。
 
@@ -41,7 +41,7 @@ PIXARの魅力は、技術を駆使した3D映像美だけではなく、スト�
 
 PIXARの作品の作り方は、[過去に語られた記事(「ピクサーの作品に秘められた物語を書くための22の法則」)](https://gigazine.net/news/20130320-pixar-22-rules-of-storytelling/)がありますし、以下の書籍でも丁寧に説明されています。
 
-<iframe style="width: 120px; height: 240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&amp;bc1=000000&amp;IS2=1&amp;bg1=FFFFFF&amp;fc1=000000&amp;lc1=0000FF&amp;t=debimate07-22&amp;language=ja_JP&amp;o=9&amp;p=8&amp;l=as4&amp;m=amazon&amp;f=ifr&amp;ref=as_ss_li_til&amp;asins=4478016380&amp;linkId=1581c29962e91c177086b90d1d9ef7e7"></iframe>
+[ピクサー流 創造するちから](https://www.amazon.co.jp/dp/4478016380?tag=debimate07-22)
 
 ---
 
