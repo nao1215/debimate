@@ -62,3 +62,14 @@
 {{- $ossJSON := resources.FromString "js/oss-preview.json" (jsonify $oss) | fingerprint }}
 <script src="{{ $preview.RelPermalink }}" data-oss="{{ $ossJSON.RelPermalink }}" defer></script>
 {{- end }}
+
+{{- /* 内部リンクにホバー (またはタッチ) した時点で次のページの HTML を先に取り、遷移を速くする。
+       prefetch だけにし、prerender はしない (先読みの時点で GA の page_view が送られないように)。
+       同じページ内の #リンク・ファイル・フィードは取らない。未対応のブラウザでは何も起きない。 */ -}}
+<script type="speculationrules">
+{"prefetch":[{"where":{"and":[
+  {"href_matches":"/*"},
+  {"not":{"href_matches":["/*.xml","/*.json","/*.webp","/*.png","/*.jpg","/*.jpeg","/*.gif","/*.svg","/*.pdf","/*.zip","/*.txt","/*.mp4","/*.webm"]}},
+  {"not":{"selector_matches":"[href^='#'],[download],[target=_blank],[rel~=nofollow]"}}
+]},"eagerness":"moderate"}]}
+</script>
