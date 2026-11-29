@@ -1,0 +1,5 @@
+{{- /* ボットらしい閲覧を GA に送らない (assets/js/analytics-bot-filter.js)。gtag より前に置く。 */ -}}
+{{- with site.Config.Services.GoogleAnalytics.ID -}}
+  {{- $filter := resources.Get "js/analytics-bot-filter.js" | minify -}}
+  <script data-ga-id="{{ . }}">{{ $filter.Content | safeJS }}</script>
+{{- end -}}

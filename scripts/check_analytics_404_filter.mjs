@@ -37,3 +37,38 @@ test('production 404 opts out before gtag, while ordinary pages remain tracked',
   assert.ok(!home.includes('data-measurement-id'));
   assert.ok(home.includes('googletagmanager.com/gtag/js?'));
 });
+
+// 全ページで gtag より前に動くボットの除外 (assets/js/analytics-bot-filter.js)
+const botSource = readFileSync(new URL('../assets/js/analytics-bot-filter.js', import.meta.url), 'utf8');
+function botDisabled({ width = 1920, height = 1080, referrer = '', webdriver = false } = {}, source = botSource, id = 'G-TEST') {
+  const window = { screen: { width, height } };
+  vm.runInNewContext(source, { window, navigator: { webdriver }, URL, document: { referrer, currentScript: { dataset: { gaId: id } } } });
+  return window[`ga-disable-${id}`] === true;
+}
+
+test('exclude the bot groups observed in GA4', () => {
+  assert.equal(botDisabled({ width: 800, height: 600 }), true);
+  assert.equal(botDisabled({ width: 1600, height: 1600 }), true);
+  assert.equal(botDisabled({ referrer: 'https://aocr.org/foo' }), true);
+  assert.equal(botDisabled({ referrer: 'https://www.aocr.org/' }), true);
+  assert.equal(botDisabled({ webdriver: true }), true);
+});
+
+test('keep ordinary readers tracked', () => {
+  for (const c of [{}, { width: 390, height: 844 }, { width: 1600, height: 900 }, { width: 800, height: 1280 },
+    { referrer: 'https://www.google.com/' }, { referrer: 'https://login.microsoftonline.com/' },
+    { referrer: 'https://notaocr.org/' }, { referrer: 'not a url' }]) {
+    assert.equal(botDisabled(c), false, JSON.stringify(c));
+  }
+});
+
+test('production pages run the bot filter before gtag', () => {
+  for (const file of ['public/index.html', 'public/404.html']) {
+    const html = readFileSync(file, 'utf8');
+    const match = html.match(/<script\b[^>]*data-ga-id=["']?([^\s"'>]+)["']?[^>]*>([\s\S]*?)<\/script>/);
+    assert.ok(match, `${file} must contain the bot filter`);
+    assert.ok(html.indexOf(match[0]) < html.indexOf('googletagmanager.com/gtag/js?'), file);
+    assert.equal(botDisabled({ width: 800, height: 600 }, match[2], match[1]), true, file);
+    assert.equal(botDisabled({}, match[2], match[1]), false, file);
+  }
+});
