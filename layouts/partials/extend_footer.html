@@ -51,6 +51,12 @@
 <script src="{{ $zoom.RelPermalink }}" defer></script>
 {{- end }}
 
+{{- /* サイト内のどの場所のリンクから移ったかを GA4 に送る。記事などのページと 404 だけ。 */ -}}
+{{- if and site.Config.Services.GoogleAnalytics.ID (or .IsPage (eq .Kind "404")) }}
+{{- $navEvents := resources.Get "js/nav-events.js" | minify | fingerprint }}
+<script src="{{ $navEvents.RelPermalink }}" defer></script>
+{{- end }}
+
 {{- /* YouTube のサムネイルを押した時に、本物のプレイヤーへ差し替える。 */ -}}
 {{- if .Store.Get "hasYouTube" }}
 {{- $youtube := resources.Get "js/youtube-facade.js" | minify | fingerprint }}
