@@ -1,0 +1,28 @@
+{{- /*
+  本文の画像 (figure ショートコードと Markdown の画像) に付ける属性を返す。
+  引数: page (画像を書いたページ)、resource (解決できた画像。無ければ nil)、src (書かれた src)。
+
+  - width / height: 元画像の寸法。読み込み前に枠を確保し、表示のずれ (CLS) を防ぐ。
+    表示の大きさは CSS が決める (.post-content img の height:auto と組で使う)。
+  - loading / fetchpriority: 本文の最初の画像だけ eager + high にする。
+    カバー画像を出すページはカバーが先に見えるので、本文の画像は lazy のまま。
+    weeknotes は weeknotes/optimize_content.html が同じ事を行うので触らない。
+*/ -}}
+{{- $page := .page -}}
+{{- $attrs := dict "loading" "lazy" "decoding" "async" -}}
+{{- with .resource -}}
+  {{- if and (eq .MediaType.MainType "image") (in (slice "jpeg" "png" "webp" "gif") .MediaType.SubType) -}}
+    {{- $attrs = merge $attrs (dict "width" .Width "height" .Height) -}}
+  {{- end -}}
+{{- end -}}
+{{- if ne $page.Section "weeknotes" -}}
+  {{- $coverHidden := ($page.Param "cover.hiddenInSingle") | default ($page.Param "cover.hidden") | default false -}}
+  {{- $hasCover := and $page.Params.cover.image (not $coverHidden) -}}
+  {{- if not $hasCover -}}
+    {{- $first := partialCached "first_body_image.html" $page $page.RelPermalink -}}
+    {{- if and $first (eq (strings.TrimPrefix "./" $first) (strings.TrimPrefix "./" (urls.Parse .src).Path)) -}}
+      {{- $attrs = merge $attrs (dict "loading" "eager" "fetchpriority" "high") -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $attrs -}}

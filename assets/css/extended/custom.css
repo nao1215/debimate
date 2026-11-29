@@ -1183,6 +1183,14 @@ body.home .post-entry .entry-header h2 {
    高くなって釣り合わない。高さを揃えて幅を成り行きにする方が、
    写真の大きさが揃って見える。 */
 /* All weeknote reading views share image and caption alignment. */
+/* 本文の画像は width/height 属性 (元画像の寸法) で読み込み前の枠を確保する。
+   max-width で縮んだ時に縦横比を保つため、高さは属性でなく幅から決める。
+   :where で詳細度を下げ、高さを決める他の指定 (.figure-row figure img、
+   .oss-card-awesome img など) を上書きしない。 */
+.post-content :where(img) {
+  height: auto;
+}
+
 .post-content.weeknotes-content img {
   display: block;
   height: auto;

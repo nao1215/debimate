@@ -1,0 +1,8 @@
+{{- /* 本文に最初に現れる画像の src (figure ショートコードか Markdown の画像)。無ければ空文字。 */ -}}
+{{- $src := "" -}}
+{{- with findRESubmatch `\{\{<\s*figure\b[^>]*?\bsrc="([^"]+)"|!\[[^\]]*\]\(([^)\s]+)` .RawContent 1 -}}
+  {{- $m := index . 0 -}}
+  {{- $src = or (index $m 1) (index $m 2) -}}
+  {{- $src = (urls.Parse $src).Path -}}
+{{- end -}}
+{{- return $src -}}

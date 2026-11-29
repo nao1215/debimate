@@ -13,12 +13,15 @@
   {{- $caption = .Get "alt" -}}
 {{- end -}}
 {{- $u := urls.Parse $src -}}
+{{- $res := false -}}
 {{- if not $u.IsAbs -}}
 {{- $path := strings.TrimPrefix "./" $u.Path -}}
 {{- with or (.Page.Resources.Get $path) (resources.Get $path) -}}
 {{- $src = .RelPermalink -}}
+{{- $res = . -}}
 {{- end -}}
 {{- end -}}
+{{- $img := partial "body_image_attrs.html" (dict "page" .Page "resource" $res "src" (.Get "src")) -}}
 <figure{{ if or (.Get "class") (eq (.Get "align") "center") }} class="
            {{- if eq (.Get "align") "center" }}align-center {{ end }}
            {{- with .Get "class" }}{{ . }}{{- end }}"
@@ -26,12 +29,17 @@
     {{- if .Get "link" -}}
         <a href="{{ .Get "link" }}"{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with .Get "rel" }} rel="{{ . }}"{{ end }}>
     {{- end }}
-    <img loading="lazy" src="{{ $src }}{{- if eq (.Get "align") "center" }}#center{{- end }}"
+    <img loading="{{ $img.loading }}"{{ with $img.fetchpriority }} fetchpriority="{{ . }}"{{ end }} decoding="{{ $img.decoding }}" src="{{ $src }}{{- if eq (.Get "align") "center" }}#center{{- end }}"
          {{- if or (.Get "alt") (.Get "caption") }}
          alt="{{ with .Get "alt" }}{{ . }}{{ else }}{{ .Get "caption" | markdownify| plainify }}{{ end }}"
          {{- end -}}
+         {{- if or (.Get "width") (.Get "height") -}}
          {{- with .Get "width" }} width="{{ . }}"{{ end -}}
          {{- with .Get "height" }} height="{{ . }}"{{ end -}}
+         {{- else -}}
+         {{- with $img.width }} width="{{ . }}"{{ end -}}
+         {{- with $img.height }} height="{{ . }}"{{ end -}}
+         {{- end -}}
     /> <!-- Closing img tag -->
     {{- if .Get "link" }}</a>{{ end -}}
     {{- if or (or (.Get "title") $caption) (.Get "attr") -}}

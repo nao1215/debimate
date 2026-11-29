@@ -1,10 +1,12 @@
 {{- $u := urls.Parse .Destination -}}
 {{- $src := $u.String -}}
 {{- $page := or .PageInner .Page -}}
+{{- $res := false -}}
 {{- if not $u.IsAbs -}}
   {{- $path := strings.TrimPrefix "./" $u.Path }}
   {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
     {{- $src = .RelPermalink -}}
+    {{- $res = . -}}
     {{- with $u.RawQuery -}}
       {{- $src = printf "%s?%s" $src . -}}
     {{- end -}}
@@ -28,11 +30,13 @@
 {{- end -}}
 {{- $showCaption := eq $page.Section "weeknotes" -}}
 {{- if $showCaption -}}<span class="weeknotes-captioned-image">{{- end -}}
-{{- $attributes := merge .Attributes (dict "alt" $alt "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy") -}}
+{{- $img := partial "body_image_attrs.html" (dict "page" $page "resource" $res "src" .Destination) -}}
+{{- /* 書き手が属性で寸法や loading を指定していれば、そちらを優先する */ -}}
+{{- $attributes := merge $img .Attributes (dict "alt" $alt "src" $src "title" (.Title | transform.HTMLEscape)) -}}
 <img
   {{- range $k, $v := $attributes -}}
     {{- if $v -}}
-      {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
+      {{- printf " %s=%q" $k (string $v) | safeHTMLAttr -}}
     {{- end -}}
   {{- end -}}>
 {{- if $showCaption -}}
