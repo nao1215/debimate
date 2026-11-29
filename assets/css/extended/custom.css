@@ -1920,19 +1920,25 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   -webkit-line-clamp: 1;
 }
 
-/* OGP 画像は文字が端まで入るので切らない。1.91:1 の枠に収め、
-   比率の違う画像は余白で受ける。 */
+/* OGP 画像は文字が端まで入るので切らず、元の比率で置く。
+   カードの高さは画像で決め、文字側は contain: size で高さを主張させずに
+   その高さへ収める (枠と画像の比率がずれると上下に余白の線が出るため)。
+   正方形などの縦長の画像だけは高さを抑えて切る。 */
 .post-content.weeknotes-content img.link-card-image {
   flex: 0 0 280px;
-  align-self: center;
   width: 280px;
   height: auto;
+  max-height: 160px;
   margin: 0;
   border-left: 1px solid var(--border);
   border-radius: 0;
-  aspect-ratio: 1.91 / 1;
-  object-fit: contain;
-  background: var(--code-bg);
+  object-fit: cover;
+}
+
+.link-card--image .link-card-body {
+  contain: size;
+  overflow: hidden;
+  padding-block: 10px;
 }
 
 /* スマホは横に並べると画像も文字も細くなるので、画像を上に置く。 */
@@ -1941,8 +1947,13 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
     flex-direction: column;
   }
 
+  .link-card--image .link-card-body {
+    contain: none;
+  }
+
   .post-content.weeknotes-content img.link-card-image {
     order: -1;
+    max-height: none;
     flex-basis: auto;
     width: 100%;
     border-left: 0;

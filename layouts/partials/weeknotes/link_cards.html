@@ -27,7 +27,8 @@
     {{- $title := cond (or (eq $text $href) (not $text)) $card.title $text -}}
     {{- $meta := $card.site -}}
     {{- with $card.fetched -}}{{- $meta = printf "%s・%s取得" $meta ((time.AsTime .).Format "2006年1月2日") -}}{{- end -}}
-    {{- $new := printf `<a class="link-card" href="%s"><span class="link-card-body"><span class="link-card-title">%s</span>%s<span class="link-card-meta">%s</span></span>%s</a>`
+    {{- $new := printf `<a class="link-card%s" href="%s"><span class="link-card-body"><span class="link-card-title">%s</span>%s<span class="link-card-meta">%s</span></span>%s</a>`
+      (cond (isset $card "image") " link-card--image" "")
       ($href | htmlEscape)
       ($title | htmlEscape)
       (cond (ne $card.description "") (printf `<span class="link-card-desc">%s</span>` ($card.description | htmlEscape)) "")
