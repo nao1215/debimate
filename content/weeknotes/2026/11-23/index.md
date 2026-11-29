@@ -64,6 +64,8 @@ OSS は、稼げない。ビジネスモデルとして成立しづらい。最�
 
 私は、[SNS 離れ](/post/ja/2026-09-27-xから離れたらweeknotesを書く個人サイトが出来上がった/)をしている。そんな私が SNS クライアントを大量に作ってしまった。[social-terminal-clients](https://github.com/nao1215/social-terminal-clients) には、[Bluesky](https://bsky.app/)、[Misskey](https://misskey-hub.net/)、[Mastodon](https://joinmastodon.org/)、[Nostr](https://nostr.com/) クライアントがあり、CLI・TUI を提供している。各 SNS には互換性がある別サービス（例：[Pleroma](https://pleroma.social/)）が存在し、それらのサーバーが OSS 公開されているケースがある。テスト環境が作れるのであれば、対応する方針とした。互換サーバーは CI（GitHub Actions）上で立ててテストする。public リポジトリなら [GitHub Actions が無料](https://docs.github.com/ja/billing/concepts/product-billing/github-actions)なので、それを使い倒すスタイル。
 
+<br>
+
 現状は、各 SNS を統合して扱えるシングルバイナリにしていない。画像や動画を表示する機能などを共通化し、残りはプロトコルや API の特徴に合わせてコマンドを分けた。各 SNS で機能が異なり、抽象化しづらく、かつ私が SNS を使い分けるタイプでもないので素直にバイナリを分けた。
 
 {{< figure src="social-terminal-clients-msky.webp" alt="msky のタイムライン。上にクライアント名とタブの帯、投稿の左にアイコン、本文の下に水族館の写真が4枚、下にキーの案内の帯" caption="msky（Misskey クライアント）の画面。写真は作者の撮影、投稿者は架空" width="700" align="center" >}}
