@@ -50,7 +50,7 @@ Linuxは、/proc/$PID以下に実行中プロセスの情報を集めていま�
 
 プロセスのID（PID）は、psコマンドで確認できます。psコマンドの実行結果から「PID」と「COMMAND」欄を確認し、自分が調査したいプロセスのPIDを特定します。
 
-```
+```console
 $ ps -aux 
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 root         1  0.1  0.0 170476 11292 ?        Rs    7月01   6:01 /sbin/init
@@ -60,7 +60,7 @@ root         2  0.0  0.0      0     0 ?        S     7月01   0:00 [kthreadd]
 
 PIDが判明したら、以下のコマンドで実行中プロセスの標準出力を確認します。
 
-```
+```console
 $ cat /proc/$PID/fd/1    (注釈) $PIDは調査したいプロセスのPIDに置き換える。
 
 (注釈) Ctrl+C（中断）しない限り、標準出力が表示され続ける。
@@ -69,7 +69,7 @@ $ cat /proc/$PID/fd/1    (注釈) $PIDは調査したいプロセスのPIDに置
 
 標準出力をTerminalに表示させながら、ファイルに残したい場合は以下のコマンドを実行します。
 
-```
+```console
 $ cat /proc/$PID/fd/1 | tee stdin.log
 
 ```

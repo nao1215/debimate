@@ -46,7 +46,7 @@ ccacheのPOINT
 
 まず、パッケージマネージャ(apt)を用いてccacheをinstallします。その後、ログイン時にccacheの設定が自動で反映されるように、~/.bashrcファイルを編集します。
 
-```
+```console
 $ sudo apt-get install ccache
 
 $ echo "export USE_CCACHE=1" >> ~/.bash_profile         # ccacheの使用宣言

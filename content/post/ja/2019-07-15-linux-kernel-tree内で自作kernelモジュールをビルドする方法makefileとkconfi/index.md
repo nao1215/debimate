@@ -44,7 +44,7 @@ Current directory
 
 検証環境は、Debian10(buster)で実施します。本記事では、既存のKernelモジュールを利用して、手順を説明します。自作Kernelモジュールを0ベースで作成したい方は、以下の過去記事も合わせて確認して下さい。
 
-```
+```console
 $ neofetch 
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -75,7 +75,7 @@ $ neofetch
 
 Linux Kernelのビルド時に必要なパッケージをinstallします。以下の手順は、Debian前提です。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ sudo apt install gawk wget git diffstat unzip texinfo gcc-multilib \
@@ -117,7 +117,7 @@ LinuxKernelArticle/  linux-source-4.19/
 
 自作Kernelモジュールは、以下の構成になっています。自作Kernelモジュール(Charcter Device)は01\_char\_deviceディレクトリ以下であり、testは自作Kernelモジュールのテスト用プログラムです。
 
-```
+```console
 $ tree LinuxKernelArticle/ 
 LinuxKernelArticle/
 ├── 01_char_device
@@ -134,7 +134,7 @@ LinuxKernelArticle/
 
 今回必要なdebimate\_module.cのみを移動させます。移動先は、linux-source-4.19以下に存在するCharcter Device用ディレクトリ(linux-source-4.19/drivers/char/ )です。
 
-```
+```console
 $ cp LinuxKernelArticle/01_char_device/kernel_moduel/debimate_module.c linux-source-4.19/drivers/char/.
 
 ```
@@ -187,7 +187,7 @@ debimate\_module.o部分は、Kernelモジュールソースコード名と同�
 
 linux-source-4.19直下で、make menuconfigを実行します。実行後、Kernel Configuration画面が表示されます。
 
-```
+```console
 $ pwd    
 /home/nao/KERNEL2/linux-source-4.19
 
@@ -206,7 +206,7 @@ $ make menuconfig
 
 今回は、Kernel全体をビルドせず、モジュールのみをビルドします。
 
-```
+```console
 $ pwd                        
 /home/nao/KERNEL2/linux-source-4.19
 

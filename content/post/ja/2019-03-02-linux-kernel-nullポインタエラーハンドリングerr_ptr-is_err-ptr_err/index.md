@@ -66,7 +66,7 @@ ERR\_PTR()の使用例として、memdup\_user()を示します。
 
 なお、copy\_from\_user()で発生しているエラーは、アドレス不正です。
 
-```
+```c
 void *memdup_user(const void __user *src, size_t len)                                                                    
 {                                                                                                                        
         void *p;                                                                                                         
@@ -122,7 +122,7 @@ xがこの条件を満たす時（"0xfffff001"より大きい場合）は、xが
 
 基本的に、IS\_ERR()で検査されるポインタは、有効なアドレスを持つポインタです。そのため、xが-4095〜-1の範囲外となり、unlikelyマクロの判定は偽となります。逆に、条件が真の場合の高速化には、likelyマクロを用います。
 
-```
+```c
 #include                                                        
                                                                          
 #define MAX_ERRNO 4095                                                   
@@ -146,7 +146,7 @@ int main() {
 
 ```
 
-```
+```console
 $ ./test 
 i=-4095, Cast Value=0xfffff001, ERRNO
 i=-4094, Cast Value=0xfffff002, ERRNO
@@ -189,7 +189,7 @@ static inline long __must_check PTR_ERR(__force const void *ptr)
 
 使用例では、デバイスをクラス登録する関数(class\_create())にて、エラー処理しています。class\_create()が返したポインタをIS\_ERR()で検査し、エラー番号が返ってきた場合はPTR\_ERR()でエラー番号を取得します。内容が理解できていれば、簡単（テンプレート）な処理だと思います。
 
-```
+```c
 #define DEV_NAME  "debimate"        
 #define DEV_CLASS "debimate_class"  
 #define MINOR_NR_BASE 0             

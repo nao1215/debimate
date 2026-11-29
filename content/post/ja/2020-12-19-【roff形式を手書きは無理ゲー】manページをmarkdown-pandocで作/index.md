@@ -102,7 +102,7 @@ Markdownをmanページに変換するだけであれば、[Ronn](https://rtomay
 
 Debian環境では、aptパッケージマネージャでPandocをインストールできます。
 
-```
+```console
 $ sudo apt install pandoc 
 
 ```
@@ -114,7 +114,7 @@ $ sudo apt install pandoc
 
 Markdownをmanページに変換する場合は、-sオプションでヘッダ／フッタの付与、-tオプションで変換フォーマットを指定します。
 
-```
+```console
 $ pandoc markdown.md -s -t man > man.1
 
 ```
@@ -292,7 +292,7 @@ manページの置き場（格納先）は、/etc/man.configもしくは/etc/man
 
 上記のディレクトリを確認すると、ja=日本語、en=英語、……、のように言語毎にディレクトリが細分化されている事が分かります。適切な場所に格納しましょう。
 
-```
+```console
 $ ls /usr/share/man
 ca  de  eo  fi  hu  ja    man2  man5  man8  pl     ro  sl  tr  zh_CHS
 cs  el  es  fr  id  ko    man3  man6  nb    pt     ru  sr  uk  zh_CN

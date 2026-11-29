@@ -76,7 +76,7 @@ ANSIエスケープシーケンスでは、ターミナルに表示される文�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # 第一引数の文字列を赤字で出力する。
@@ -136,7 +136,7 @@ warn_msg("ワーニングメッセージ(黄色)")
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 def err_message(message):

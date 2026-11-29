@@ -72,7 +72,7 @@ User空間でもcontainer\_ofマクロは動作するため、今回の使用例
 
 以下、サンプルコードおよび実行例です。
 
-```
+```c
 #include <stdio.h>     
 #include <stdlib.h>  
 #include <string.h>
@@ -118,7 +118,7 @@ int main (void) {
 }                                                              
 ```
 
-```
+```console
 $ gcc -o test test.c
 
 $ ./test 

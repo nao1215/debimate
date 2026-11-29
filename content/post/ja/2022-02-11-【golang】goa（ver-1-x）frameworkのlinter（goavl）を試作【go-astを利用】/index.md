@@ -56,7 +56,7 @@ Golangでは、標準パッケージ[go/ast](https://pkg.go.dev/go/ast)がAST（
 
 以下のコードで、ASTを出力できます。
 
-```
+```go
 package main
 
 import (
@@ -347,7 +347,7 @@ ast.Print()の結果を見ながら、愚直にast.File構造体を辿ってい�
 
 通常は、ast.Inspect()を使用してast.Fileの内容を探索します。ast.Inspect()は、探しているノード位置（型）をswitch-caseに記載しておくと、その位置で探索が止まります（case文に入ります）。ここでの型はプリミティブ型ではなく、go/ast内で定義されている型（ASTを表現するための型）です。
 
-```
+```go
 func main() {
 	// 解析対象ソースコード
 	src := `
@@ -440,7 +440,7 @@ ASTを用いたTaskは、例えば「命名規則が正しいか」といった�
 
 以下、実行例です。
 
-```
+```console
 $ goavl
 [WARN] test/sample/action.go:7    Resource("operandsNG") is not snake case ('operands_ng')
 [WARN] test/sample/action.go:9    Action("add-ng") is not snake case ('add_ng')

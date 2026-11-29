@@ -70,7 +70,7 @@ CLI(CUI)でSDカードにAndroidイメージをコピーできますが、今回
 
 [Etcher](https://etcher.io/)の"Download for Linux x64"よりZIPファイルをダウンロードした後、以下の手順でEtcherをインストールおよび実行します。
 
-```
+```console
 $ cp ~/Downloads/etcher-1.3.1-linux-x86_64.zip ~/.
 $ unzip etcher-1.3.1-linux-x86_64.zip  
    Archive:  etcher-1.3.1-linux-x86_64.zip
@@ -107,13 +107,13 @@ $./etcher-1.3.1-x86_64.AppImage
 
 ここでの作業は、LinuxからRaspberry Pi3に対して、前手順で調査したIPアドレスで接続し、インストーラであるgapps.sh経由でGoogle Play Storeをインストールします。まず、Google Play Storeインストールに必要な依存パッケージをインストールします。
 
-```
+```console
 $ sudo apt install android-tools-adb lzip
 ```
 
 次に、gapps.shのIP接続設定を変更します。
 
-```
+```console
 $ pwd
 /home/nao
 $ mkdir android
@@ -138,7 +138,7 @@ INIT_FILE="/etc/init.d/gapps"
 
 なお、以下の手順の実行前に、Rapberry Pi3の電源はON状態にして下さい。gapps.shの実行が終了した後、Raspberry Pi3が再起動すれば成功です。
 
-```
+```console
 $ chmod a+x ./gapps.sh  
 $ sudo ./gapps.sh      (注釈)：スクリプト内部でRaspberry Pi3に自動接続する
 ```
@@ -159,7 +159,7 @@ $ sudo ./gapps.sh      (注釈)：スクリプト内部でRaspberry Pi3に自動
 
 gapps.shが三回ほど、以下のエラーでコケました。現象としては、rsyncコマンドが何度かエラーを起こした後に、"CANNOT LINK EXECUTABLE "getprop": library "libm.so.6" not found"が延々と出力される状態でした。
 
-```
+```console
 $ sudo ./gapps.sh
 (前略)
 

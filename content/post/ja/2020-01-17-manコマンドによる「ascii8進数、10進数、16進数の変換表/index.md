@@ -44,7 +44,7 @@ ASCII変換表のMAN Pageは、[Linux man-pages project](https://www.kernel.org/
 
 ASCIIコード変換表のMAN Pageは、Debianであれば以下の手順でインストールできます。デフォルトでインストールされている可能性もあります。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ sudo apt install manpages-ja manpages
@@ -58,7 +58,7 @@ $ sudo apt install manpages-ja manpages
 
 Terminal上で"man ascii"と入力すれば、ASCIIコード変換表が表示されます。
 
-```
+```console
 $ man ascii
 
 ```

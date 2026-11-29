@@ -57,7 +57,7 @@ compareTo()メソッド 
 
 enum定数の序列（番号）の差を結果として返しますが、直感的ではないので使いづらい印象です。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -98,7 +98,7 @@ getDeclaringClass() 
 
 enum定数が定義されているファイル名とenum名を返します。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -128,7 +128,7 @@ equals()メソッド 
 
 equals()メソッドを使用しなくても、"=="で比較できます。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -186,7 +186,7 @@ enum定数のハッシュ値を算出します。
 - ハッシュ値が異なる場合は、equals() の結果で false を返す事
 - equals() の結果でfalse を返すオブジェクト（複数）が、同じハッシュ値を返しても良い
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -219,7 +219,7 @@ enum定数の定義名称を返します。
 
 つまり、ユーザフレンドリーな文字列を返すようにtoString()メソッドをオーバライドし、name()メソッドの使用を控えた方が好ましいという事です。toString()をオーバライドする例は、toString()メソッドの実装例として後述します。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -248,7 +248,7 @@ ordinal()メソッド 
 
 enum定数の序数（番号）を返します。序数は、0オリジンであり、enum定数が増えるとインクリメントされる仕様です。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -283,7 +283,7 @@ toString()メソッドは、オーバライドしていなければname()と同�
 - toString()は、変数nameをそのまま返す
 - コンストラクタの公開範囲はprivate
 
-```
+```java
 public class App {
     enum Actor {
         GINA("Gina Gerson"), YULIA("Yulia Nova"), LUCIE("Lucie Wilde");
@@ -335,7 +335,7 @@ values()メソッド 
 
 enum定数の名称を全て返します。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -367,7 +367,7 @@ Javaのenumの最も単純な使い方の例として、enum Actor（役者）�
 
 enum Actor {}部分の実装は、C言語であれば連番を1から順に割り当てている状態です。
 
-```
+```java
 public class App {
     enum Actor {
         GINA, YULIA, LUCIE
@@ -427,7 +427,7 @@ C言語ではenum定数に複数の値を持たせられませんが、Javaで�
 
 以下の例では、曜日とIDを変数として持つenumの例です。各変数には、getterメソッドを追加しています。
 
-```
+```java
 public class App {
     enum Week {
         MONDAY(0, "月曜日"), TUESDAY(1, "火曜日"), WEDNESDAY(2, "水曜日"), 

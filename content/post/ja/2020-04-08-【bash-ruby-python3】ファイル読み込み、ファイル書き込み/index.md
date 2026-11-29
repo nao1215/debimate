@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # ファイル読み込み：text.txtの内容を一行ずつ表示する。
@@ -96,7 +96,7 @@ end
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 # text.txtの内容を一行ずつ表示する。
@@ -121,7 +121,7 @@ with open('text.txt', mode='at') as f:
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 サンプルテキスト
 スクリプトが一行ずつ読み込む

@@ -44,7 +44,7 @@ Character Deviceは、少量のデータを管理する低速のデバイスを�
 
 検証は、Debian10(buster)環境で実施しました。他のディストリビューションでもDevice Driverが作成可能ですが、Debian系(Ubuntu、Kaliなど)を使用した方が作業手順に差異が少ないと思われます。
 
-```
+```console
 $ neofetch                                                    2019年06月23日 12時26分29秒
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -89,7 +89,7 @@ Device DriverのLoad時(手動の場合はinsmodコマンド実行時)は、以�
 - Character DeviceをKernelに登録
 - /dev以下にデバイスノード(今回は/dev/debimate)を追加
 
-```
+```c
 #include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/cdev.h>
@@ -180,7 +180,7 @@ debimate\_init()の最初で実行しているalloc\_chrdev\_region()では、�
 
 今回の例では、debimate(デバイス)用のメジャー番号を動的に取得し、マイナー番号は0〜1まで割り当てるという設定をしています。メジャー番号とデバイスの対応は、以下のように/proc/devicesで確認できます。
 
-```
+```console
 $ cat /proc/devices                                           2019年06月23日 14時18分26秒
 Character devices:
   1 mem
@@ -224,7 +224,7 @@ Block devices:
 
 次のclass\_create()は、/sys/class/以下にデバイスを登録します。/sys/class以下には、クラスで分類されたデバイスの親子関係をディレクトリ階層(サブディレクトリ)で表します。今回の例では、/sys以下に関する設定をしないため、「登録しただけ」という形になります。生成されるディレクトリは、以下の通りです。
 
-```
+```console
 $ pwd                                                         2019年06月23日 14時41分30秒
 /sys/class/debimate_class/debimate
 $ tree                                                        2019年06月23日 14時41分31秒
@@ -305,7 +305,7 @@ Open処理では、同じデバイスファイルを複数プロセスから同�
 
 今回のOpen処理では、独自に定義したstr\_list構造体のメモリ確保、初期化、private\_dataへの登録を行います。エラーが発生するのは、メモリ確保に失敗した場合のみです。
 
-```
+```c
 struct str_list {
   char  *s;
   struct list_head list;
@@ -360,7 +360,7 @@ Write関数の引数は順番に、Open関数で作成したListにアクセス�
 
 Write処理で用いている関数の中で、Kernel特有の関数はstrncpy\_from\_user()です。User空間とKernel空間では、使用するメモリ領域が違います。strncpy\_from\_user()は、その事を意識して、文字列をコピーしてくれます。
 
-```
+```c
 static ssize_t debimate_write(struct file *filp, const char __user *buf,
 	size_t count, loff_t *f_pos)
 {
@@ -420,7 +420,7 @@ Read関数の引数は、Write関数とほぼ同じです。Open関数で作成�
 
 今回の仕様では、Listの各要素が何Byteの文字列を保持しているか分かりません。そのため、Listの先頭から順番に文字列のサイズを確認します。その後、ユーザが読み込みたいByte数の分だけ、Listを探索し、Listの要素(文字列)を変数strにコピーします。最後に、Kernel空間からUser空間にメモリをコピーするためのcopy\_to\_user()を使用します。なお、copy\_to\_user()の返り値は、読み込んだByte数ではなく、読み込めなかったByte数のため、注意が必要です。
 
-```
+```c
 static ssize_t debimate_read(struct file *filp, char __user *buf, size_t count,
 	loff_t *f_pos)
 {
@@ -497,7 +497,7 @@ list\_for\_each\_entry\_safe(Listの先頭から順にListを辿るためのAPI)
 
 を順番に行う事ができます。なお、list\_for\_each\_entry(別API)では、iteratorのメモリが開放できません。
 
-```
+```c
 static int debimate_close(struct inode *inode, struct file *file)
 {
     int    loop_cnt       = 0;
@@ -530,7 +530,7 @@ static int debimate_close(struct inode *inode, struct file *file)
 
 テストプログラム(test.cおよびMakefile)は、以下の通りです。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 
@@ -572,7 +572,7 @@ int main() {
 
 ```
 
-```
+```makefile
 CC     = gcc
 CFLAGS = -Wall -O2
 
@@ -589,7 +589,7 @@ clean:
 
 以下に、実行例を示します。
 
-```
+```console
 $ pwd                                             
 /home/nao/KERNEL/01_char_device
 

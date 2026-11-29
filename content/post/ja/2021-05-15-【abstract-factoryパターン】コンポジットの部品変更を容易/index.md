@@ -144,7 +144,7 @@ public abstract class AbstractShebang {
 
 ### 実装例：Bashスクリプト作成クラス群
 
-```
+```java
 package AbstractFactory;
 
 /** Bashスクリプトファクトリークラス */
@@ -176,7 +176,7 @@ public class BashFactory extends AbstractScriptFactory {
 
 ```
 
-```
+```java
 package AbstractFactory;
 
 /** Bashスクリプト用のBodyクラス */
@@ -193,7 +193,7 @@ public  class BashBody extends AbstractBody {
 
 ```
 
-```
+```java
 package AbstractFactory;
 
 import java.io.FileWriter;
@@ -221,7 +221,7 @@ public class BashScript extends AbstractScript {
 
 ```
 
-```
+```java
 package AbstractFactory;
 
 /** Bash用のシェバンクラス */
@@ -242,7 +242,7 @@ public class BashShebang extends AbstractShebang {
 
 ### 実装例：Pythonスクリプト作成クラス群
 
-```
+```java
 package AbstractFactory;
 
 /** Pythonスクリプトファクトリークラス */
@@ -274,7 +274,7 @@ public class PythonFactory extends AbstractScriptFactory {
 
 ```
 
-```
+```java
 package AbstractFactory;
 
 /** Pythonスクリプト用のBodyクラス */
@@ -291,7 +291,7 @@ public  class PythonBody extends AbstractBody {
 
 ```
 
-```
+```java
 package AbstractFactory;
 
 import java.io.FileWriter;
@@ -319,7 +319,7 @@ public class PythonScript extends AbstractScript {
 
 ```
 
-```
+```java
 package AbstractFactory;
 
 /** Python用のシェバンクラス */
@@ -344,7 +344,7 @@ public class PythonShebang extends AbstractShebang {
 
 そのため、[Iteratorパターン](https://debimate.jp/post/ja/2021-01-02-iterator%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3c%E8%A8%80%E8%AA%9E%E3%81%A7%E8%A6%8B%E3%81%8B%E3%81%91%E3%82%8B%E3%81%90%E3%82%89%E3%81%84%E9%A0%BB%E5%87%BA%E3%81%AE%E3%83%87%E3%82%B6/)を使って、スクリプト２点をループ処理内で作成できます。
 
-```
+```java
 package AbstractFactory;
 
 import java.util.List;
@@ -381,7 +381,7 @@ echo BashScript
 
 ```
 
-```
+```python
 #!/usr/bin/python3
 print("Python Script")
 

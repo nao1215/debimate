@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 echo "ファイルのコピー：bash.shをbash_copy.shとしてコピーします。"
@@ -88,7 +88,7 @@ FileUtils.mv("ruby_copy.rb", "backup/.")
 
 **Pythonの場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import shutil
@@ -107,7 +107,7 @@ shutil.move('python_copy.py', 'backup/.')
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ls　　　　（注釈）：スクリプト実行前の確認
 backup  bash.sh  python.py  ruby.rb
 

@@ -56,7 +56,7 @@ aliases:
 
 ### w3mのインストール方法
 
-```
+```console
 $ sudo apt update
 $ sudo apt install w3m
 $ sudo apt install w3m-img   (注釈)端末上で画像を表示したい場合はインストール
@@ -89,7 +89,7 @@ w3m http://google.com
 
 w3mの使いづらい点の一つに、起動時のURL入力があります。この問題を解消するために、以下のggleスクリプトを用いれば、"ggle \[検索ワード(複数可、スペース区切り)\]"で検索が出来ます。
 
-```
+```bash
 #!/bin/bash
 # @(#) google to change argument of w3m command from URL to search word.
 #
@@ -126,7 +126,7 @@ w3m http://www.google.co.jp/search?q="${ARGS}"
 
 ggleスクリプトは、以下の手順でインストールしてください。
 
-```
+```console
 $ chmod a+x ggle    (注釈) ggleスクリプトは手動でコピーしてください
 $ sudo cp ggle /usr/local/bin/.
 ```

@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # -pオプション：親ディレクトリ含めて新規ディレクトリを作成する。
@@ -101,7 +101,7 @@ system('tree')
 
 **Pythonの場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import os
@@ -128,7 +128,7 @@ subprocess.run('tree')
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 新規ディレクトリ(new_dir/child_dir)を作成します。
 ディレクトリ作成の確認をします。

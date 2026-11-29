@@ -31,7 +31,7 @@ aliases:
 
 cobraは、Golang用のCLIコマンド作成補助ライブラリです。代表的な機能は、CLIコマンド実行時にオプション／サブコマンドが指定されたかどうかを判定する機能です。cobraを使用した場合、自動的にcompletionサブコマンドが追加され（例：以下に示すposixerコマンドのhelp参照）、このサブコマンドはシェル補完用の文字列を出力します。
 
-```
+```console
 $ posixer help
 posixer command provides information about the Posix-Shell
 
@@ -42,7 +42,7 @@ Available Commands:
   completion  Generate the autocompletion script for the specified shell　// ☆自動で追加されるサブコマンド
 ```
 
-```
+```console
 $ posixer completion bash　※ bashのshell completionの出力
 # bash completion V2 for posixer                              -*- shell-script -*-
 
@@ -78,7 +78,7 @@ __posixer_init_completion()
 
 Ubuntu21.10、golang version 1.18、spf13/cobra v1.4.0で検証しました。
 
-```
+```console
 $ neofetch 
            ./oydmMMMMMMmdyo/.
         :smMMMMMMMMMMMhs+:++yhs:           nao@nao 

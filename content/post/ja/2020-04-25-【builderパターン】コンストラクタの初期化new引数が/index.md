@@ -201,7 +201,7 @@ bash_dir.builder.get_result()
 
 ### Builderパターン：実装例の実行結果 
 
-```
+```bash
 HTML Builderを使用したケース
 <!DOCTYPE html>
 <html>

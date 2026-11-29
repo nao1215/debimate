@@ -52,7 +52,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 echo "ユーザ名、ユーザID、グループ名、グループIDの表示"
@@ -88,7 +88,7 @@ puts("GID     　：" + group_id.to_s())
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import os
@@ -113,7 +113,7 @@ print("GID     　：" + str(group_id))
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 ユーザ名、ユーザID、グループ名、グループIDの表示
 ユーザ名　：nao

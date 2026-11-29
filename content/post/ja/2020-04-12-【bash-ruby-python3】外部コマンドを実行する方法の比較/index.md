@@ -49,7 +49,7 @@ Bashは、Bashビルトインコマンド（例：cd）だけでなく、外部�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 SCRIPT_NAME=$(basename $0)
@@ -91,7 +91,7 @@ puts(stdout)
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import os
@@ -128,7 +128,7 @@ print(stdout.decode('utf-8'))  # decode処理を行わないとバイトとし�
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 treeコマンドを実行します。
 .

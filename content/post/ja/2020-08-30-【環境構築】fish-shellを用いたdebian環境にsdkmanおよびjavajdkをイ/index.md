@@ -63,14 +63,14 @@ SDKMANの公式サイトに書かれている通り、SDKMANはbashで実装さ�
 
 まず、SDKMANの依存パッケージをインストールします。SDKMAN公式サイトに依存パッケージ情報（curl, zip/unzip）が記載されていますが、実際は以下のパッケージ5個をインストールしなければいけません。
 
-```
+```console
 $ sudo apt install bash zip unzip curl sed
 
 ```
 
 次に、SDKMANをインストールします。curlコマンドで、SDKMANをインストールするためのShell Scriptをダウンロードし、その内容をbashで実行します。
 
-```
+```console
 $ curl -s "https://get.sdkman.io" | bash
 
 ```
@@ -95,7 +95,7 @@ SDKMANは、bash起動時に設定ファイル（sdkman-init.sh）を読み込�
 
 プラグインのインストール手順は、以下の通りです。
 
-```
+```console
 $ fisher add reitzig/sdkman-for-fish@v1.4.0
 
 ```
@@ -112,7 +112,7 @@ $ fisher add reitzig/sdkman-for-fish@v1.4.0
 
 以下、OpenJDK（Version13.02）のインストール手順です。
 
-```
+```console
 $ sdk selfupdate       (注釈)：SDKMAN自体を更新
 
 $ sdk list java
@@ -215,7 +215,7 @@ Setting java 13.0.2-open as default.
 
 SDKMANがインストールするJDKは、"$HOME/.sdkman/candidates/java/"以下にインストールされます。同ディレクトリ内にcurrentというシンボリックリンクがあり、このリンクはデフォルトJDKのディレクトリを指しています。
 
-```
+```console
 $ ls -al /home/nao/.sdkman/candidates/java/ 
 合計 24
 drwxr-xr-x 6 nao nao 4096  8月 30 12:35 ./
@@ -232,7 +232,7 @@ lrwxrwxrwx 1 nao nao   11  8月 30 12:35 current -> 13.0.2-open/
 
 以下、fishの設定ファイル（$HOME/.config/fish/config.fish）に環境変数JAVA\_HOMEを設定する例です。
 
-```
+```console
 $ nvim ~/.config/fish/config.fish      (注釈) 使用するエディタは任意 
 
 ```

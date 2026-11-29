@@ -52,7 +52,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # test_dirディレクトリが存在するディレクトリで、
@@ -103,7 +103,7 @@ end
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 import os
 
@@ -128,7 +128,7 @@ else:
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ls  　　(注釈)：実行ディレクトリにあるファイル、ディレクトリの確認
 bash.sh  python.py  ruby.rb  test_dir
 

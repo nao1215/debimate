@@ -103,7 +103,7 @@ Makefileの書式は、以下の通りです。
 
 以下、実装例です。
 
-```
+```makefile
 # allターゲットを作成する場合は、以下のように記載する。
 # all: python3 neovim terminal kernel fish tmux sdkman java
 
@@ -156,7 +156,7 @@ help:  ## 本Makefileの使い方を表示する。
 
 また、.DEFAULT\_GOALをhelpターゲットとする事によって、makeコマンドを引数なしで実行した場合はインストール対象を促すhelpメッセージを表示します。以下、helpの出力例です。
 
-```
+```console
 $ make
 本Makefileは、Debian(Linux)の開発環境をセットアップします。
 セットアップしたいツールに応じて、以下のターゲットを選択してください。

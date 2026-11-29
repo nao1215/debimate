@@ -62,7 +62,7 @@ Debian10環境とWestern DigitalのHDD(4TB、3.5インチ)を使用します。
 
 以下の手順でgdiskコマンドをインストール可能です。また、HDDがどのPATH(/dev/sd\*)で認識されているかを調べるために、hwinfoコマンドも一緒にインストールします。
 
-```
+```console
 $ sudo apt install gdisk 
 $ sudo apt install hwinfo   (注釈)：ハードウェア情報を調べるコマンド  
 
@@ -75,7 +75,7 @@ $ sudo apt install hwinfo   (注釈)：ハードウェア情報を調べるコ�
 
 フォーマット対象のPATH情報(/dev/sd\*のいずれか)を明確にしなければ、OSが入ったSSDやHDDを誤って消去する可能性があります。そこで、hwinfoコマンドを用いて、HDDの型番情報から、フォーマット対象のHDD PATHを明確にします。
 
-```
+```console
 $ sudo hwinfo --disk --short
 disk:                                                           
   /dev/sdb             WDC WD40EZRZ-00G
@@ -86,7 +86,7 @@ disk:
 
 hwinfo出力結果のWDはWestern Digitalの略で、検証環境ではWD社のデバイスが3個認識されている事になります。TOSHIBAやSeagateのHDDも、会社名が出力されます。上記の情報(型番)だけで、フォーマット対象が明確にならなかった場合は、shortオプションを削除すれば詳細な情報が得られます。
 
-```
+```console
 $ sudo hwinfo --disk  
 47: IDE 600.0: 10600 Disk                                       
   [Created at block.245]
@@ -164,7 +164,7 @@ $ sudo hwinfo --disk
 
 hwinfoコマンドではなく、fdiskコマンドでも詳細な情報を取得できます。以下のfdiskコマンドは、別環境の結果なので、出力例として読んでください。
 
-```
+```console
 $ sudo fdisk -l
 (省略)
 Disk /dev/sda: 1.8 TiB, 2000398934016 bytes, 3907029168 sectors
@@ -205,7 +205,7 @@ Device     Boot  Start       End   Sectors  Size Id Type
 
 私の環境では、フォーマット対象のHDDは/dev/sdbです。gdiskコマンドを起動すると、GPT形式ではなくMBR形式でHDDが管理されているため、警告が出ます。今回のフォーマットでは、MBRをGPTに変換することが目的ですから、この警告は無視します。
 
-```
+```console
 $ sudo gdisk /dev/sdb 
 GPT fdisk (gdisk) version 1.0.3
 
@@ -234,7 +234,7 @@ gdiskは、対話式で操作する必要があります。以降の手順では
 
 を順に実施します。既存パーティションは全て削除し、新しいパーティションは1個だけ作成します。選択肢は基本的にYesかDefault値で回答します。
 
-```
+```console
 $ sudo gdisk /dev/sdb 
 Command (? for help): d      注釈)：パーティションの消去
 Using 1
@@ -286,7 +286,7 @@ The operation has completed successfully.
 
 gdiskコマンドによって、/dev/sdb1パーティションが作成されています。このパーティションをmkfsコマンドによって、ext4ファイルシステムでフォーマットします。
 
-```
+```console
 $ sudo mkfs -t ext4 /dev/sdb1    
 mke2fs 1.44.5 (15-Dec-2018)
 /dev/sdb1 contains a ext4 file system

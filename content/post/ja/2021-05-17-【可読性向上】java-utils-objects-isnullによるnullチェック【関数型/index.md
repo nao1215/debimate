@@ -49,7 +49,7 @@ nullチェックにisNull()やnonNull()を使うメリット
 
 を行います。
 
-```
+```java
 import java.util.List;
 import java.util.Arrays;
 
@@ -104,7 +104,7 @@ Ria Parapara-Leazas
 
 以下、サンプルコードです。
 
-```
+```java
 import java.util.List;
 import java.util.Objects;
 import java.util.Arrays;
@@ -161,7 +161,7 @@ Streamを用いた処理は、以下の３工程に大別され、従来のfor�
 
 以下のサンプルコードでは、Integer型リストに格納された各要素の総和を求める処理をStream APIで記述しています。総和を求めるsum()メソッド内のfilter()処理でリスト要素のnot null判定をしています。
 
-```
+```java
 import java.util.List;
 import java.util.Objects;
 import java.util.Arrays;

@@ -101,7 +101,7 @@ Sourcetrailデスクトップファイルおよびアイコンも同時にイン
 
 systemdはGitHubで管理されているため、gitコマンドで最新版のソースコードを取得します。
 
-```
+```console
 $ git clone https://github.com/systemd/systemd.git
 
 ```
@@ -110,7 +110,7 @@ Sourcetrailによるソースコード解析時、systemdが依存している�
 
 DebianやUbuntuでは、aptコマンドのbuild-dep（サブコマンド）を使用すれば、systemdのビルドに必要なパッケージを一括でインストールできます。それ以外の環境の方は、他の方法で依存を満たしてください。
 
-```
+```console
 $ sudo apt build-dep systemd
 
 ```

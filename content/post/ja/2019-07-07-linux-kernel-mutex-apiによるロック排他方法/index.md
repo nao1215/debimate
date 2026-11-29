@@ -122,7 +122,7 @@ do {                            \
 
 ```
 
-```
+```c
 void
 __mutex_init(struct mutex *lock, const char *name, struct lock_class_key *key) 
 {  

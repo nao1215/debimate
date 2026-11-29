@@ -123,7 +123,7 @@ Raspberry Pi4(64bit)のメモリ2GBを使用しました。
 
 Plexインストール前に、Raspberry Piにインストール済みパッケージを最新の内容に更新します。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 
@@ -152,7 +152,7 @@ $ sudo apt update
 
 最後にPlexメディアサーバをインストールします。
 
-```
+```console
 $ sudo apt install plexmediaserver
 
 ```

@@ -42,7 +42,7 @@ go:embedの利点は、「バイナリインストール（設定ファイルや
 
 subaruコマンドをそのまま実行すると、ランダムで格言（および格言に関係する人、会社、ツールの名前）が表示されます。
 
-```
+```console
 $ subaru
 [atari]
 Business is a good game. Lots of competition and a minimum of rules.
@@ -51,7 +51,7 @@ You keep score with money.
 
 サブコマンドが用意されており、特定の格言を出力できます。例えば、以下の例ではUnix哲学を出力します。
 
-```
+```console
 $ subaru unix
 [unix]
 1. Small is beautiful.
@@ -103,7 +103,7 @@ subaruプロジェクトルートディレクトリ
 
 fortune/\*以下に存在するファイルを全てバイナリに埋め込みます。そのため、プロジェクトルートディレクトリに存在するmain.goに、go:embedの処理を書いています。
 
-```
+```go
 package main
 
 import (

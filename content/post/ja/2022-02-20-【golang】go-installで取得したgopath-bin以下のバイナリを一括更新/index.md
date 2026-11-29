@@ -43,7 +43,7 @@ Golangでは、MacやLinuxのパッケージマネージャ（brew, apt, dnf, sn
 
 "$ go install"でパッケージをインストールするには、以下のようにコマンドパッケージのパス情報を入力する必要があります。
 
-```
+```console
 $ go install github.com/nao1215/gup@latest
 ```
 
@@ -80,7 +80,7 @@ gupコマンドでは、若干妥協する形でコマンドパッケージパ�
 
 抽出した情報は、次回以降のgupコマンド実行時も使用します。そこで、gup.confに"コマンド名 = パス情報"という形式で書き出します。以下に例を示します。
 
-```
+```console
 $ cat ~/.config/gup/gup.conf 
 cheat = github.com/cheat/cheat/cmd/cheat
 fyne_demo = fyne.io/fyne/v2/cmd/fyne_demo
@@ -123,7 +123,7 @@ Twitter上でのヒントを試した時、「バイナリ名しか取得でき�
 
 以下、go version -mの結果です。
 
-```
+```console
 $ go version -m gup
 gup: go1.17
 	path	github.com/nao1215/gup

@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # カレントディレクトリに存在するファイルを出力。
@@ -102,7 +102,7 @@ puts("ファイル数：" + count.to_s)
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import os
@@ -127,7 +127,7 @@ print("ファイル数：" + str(count))
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ls -l　　　(注釈)：カレントディレクトリ以下のファイル確認
 合計 16
 -rwxr-xr-x 1 nao nao  619  4月  9 14:14 bash.sh

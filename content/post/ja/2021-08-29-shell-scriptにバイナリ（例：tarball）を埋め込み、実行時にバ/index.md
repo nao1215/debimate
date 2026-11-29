@@ -67,7 +67,7 @@ oMm/        .dMMMMMMMMh:      :dMMMMMMMo   Icons: ubuntu-mono-dark [GTK2/3]
 
 Shell Script（test.sh）を含むbinディレクトリを圧縮して、tarballを作成します。tarballの中に、他のファイル（例：パッケージや画像）を含んでも問題ありません。
 
-```
+```console
 $ ls bin/
 test.sh
 
@@ -94,7 +94,7 @@ Shell Scriptの末尾にバイナリを埋め込み、バイナリを実行時�
 
 以下、Shell Script（embed.sh）の例です。
 
-```
+```bash
 #!/bin/bash
 
 # 本スクリプト名
@@ -137,7 +137,7 @@ embed.shのextractTarball()内では、tarballの内容をbase64コマンドで�
 
 以下、base64エンコードでtarballをShell Scriptに埋め込む例です。
 
-```
+```console
 $ base64 bin.tar.gz >> embed.sh
 
 (注釈) 埋め込み後、 embeded.sh中の__EMBEDDED_MARKER__の次行にテキストが
@@ -170,7 +170,7 @@ NULL文字が省略された場合、tarball展開時にチェックサムチェ
 
 embed.shは、tarballを/tmp以下に展開後、/tmp/bin/test.shを実行します。test.shは"Hello World"を表示し、終了します。
 
-```
+```console
 $ ./embed.sh 
 Hello World
 

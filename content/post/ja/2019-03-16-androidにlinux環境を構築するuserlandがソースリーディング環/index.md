@@ -84,7 +84,7 @@ Debian環境下で使用するユーザ名・ログインパスワード・VNC�
 
 ![](images/Screenshot_20190313-232625.webp)
 
-```
+```console
 $ sudo apt update
 $ sudo apt-get dist-upgrade
 $ sudo apt install vim-nox screen ssh gdb graphviz doxygen plantuml \

@@ -96,7 +96,7 @@ sys:x:3:3:sys:/dev:/usr/sbin/nologin
 
 nologinコマンドを実行した場合、ログインを試みたユーザが利用不可である旨のメッセージが出力されます。
 
-```
+```console
 $ sudo nologin
 This account is currently not available.
 
@@ -156,7 +156,7 @@ $ cat shadow-4.5/src/nologin.c
 
 ```
 
-```
+```c
 // BSDライセンスの記述は省略
 
 #include 
@@ -202,7 +202,7 @@ int main (void)
 
 実際に確認した所、以下のログが「/var/log/auth.log」に残っていました。
 
-```
+```console
 $ sudo cat /var/log/auth.log | grep Att
 Apr 16 20:24:01 debian nologin: Attempted login by nao on /dev/pts/1
 
@@ -232,7 +232,7 @@ falseコマンドは、失敗を意味する値（1）を返して終了しま�
 
 メッセージも出さずに終了するため、nologinコマンドよりやや不親切です。しかし、悪意を持ったユーザが連続ログインを試みた際のシステム負荷はfalseコマンドの方が低く、その点でメリットがあります。
 
-```
+```console
 $ false       (注釈)：実行しても何も表示されない
 
 (注釈)：終了ステータスの確認
@@ -261,7 +261,7 @@ $ cat coreutils-8.30/src/false.c
 
 ```
 
-```
+```c
 #define EXIT_STATUS EXIT_FAILURE
 #include "true.c"
 

@@ -71,7 +71,7 @@ POINT
 
 以下の手順は、Debian9を前提としています。別環境の導入手順は、[別サイト](https://orebibou.com/2016/12/%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%A6%E3%81%84%E3%82%8Bos%E3%81%AE%E3%83%AD%E3%82%B4%E3%81%A8%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E6%83%85%E5%A0%B1%E3%82%92%E8%A1%A8%E7%A4%BA%E3%81%99%E3%82%8B%E3%80%8E/)を参照してください(Debian系/RHEL系/Macに関して、記載があります)。
 
-```
+```console
 $ sudo apt install neofetch  (注釈)：インストール
 $ neofetch　　　　　　　　　　　(注釈)：実行
        _,met$$$$$gg.          nao@debian 
@@ -153,7 +153,7 @@ LICENSE.md    README.md  config  neofetch
 
 ちなみに、デバッグを有効化する(2行目のコメントを外す)と、以下のように出力されます。
 
-```
+```console
 $ ./neofetch 
 + bash_version=4
 + sys_locale=ja_JP.utf8
@@ -200,7 +200,7 @@ unameコマンドのオプションは、
 　・m：PCのハードウェア名を表示  
 であるため、私の環境では以下の情報が出力されます。
 
-```
+```console
 $ uname -srm
 Linux 4.9.0-8-amd64 x86_64
 ```
@@ -629,7 +629,7 @@ Macか、それ以外のOSでキャッシュディレクトリを変更します
 私の環境では、`/usr/share/neofetch/ascii/distro`以下に存在します。  
 知らないディストリビューションが沢山……Kali Linux環境が欲しい。
 
-```
+```console
 $ cd /usr/share/neofetch/ascii/distro
 
 $ ls

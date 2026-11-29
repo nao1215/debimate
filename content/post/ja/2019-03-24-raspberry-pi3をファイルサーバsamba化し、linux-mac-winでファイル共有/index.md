@@ -48,7 +48,7 @@ aliases:
 | 映像/音声 | HDMIケーブル(PS4付属品) | ファイルサーバ化の手順が終了した場合、不要。 |
 | 入出力装置 | キーボード、マウス(USB接続) | ファイルサーバ化の手順が終了した場合、不要。 |
 
-```
+```console
 $ neofetch
   .',;:cc;,'.    .,;::c:,,.    nao@nao 
  ,ooolcloooo:  'oooooccloo:    ------- 
@@ -78,7 +78,7 @@ $ neofetch
 
 exfat-fuse、cifs-utilsは、Windows側のファイルシステムをmountする場合に備えて、インストールします。autofsは、外部ストレージを自動でmount/unmoutするために導入します。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ sudo apt install samba exfat-fuse cifs-utils autofs
@@ -106,7 +106,7 @@ Version 4.5.16-Debian
 
 まず、外部ストレージをRaspberry Pi3にUSB接続します。dmesgで判別できない場合は、"sudo fdisk -l"でもストレージ情報が確認できます。
 
-```
+```console
 $ sudo dmesg | tail  (注釈)：外部ストレージをUSB接続後、dmesgで直近のブロックデバイスを確認(今回は、sdb)
 [ 2049.947935] usb-storage 1-1.2:1.0: USB Mass Storage device detected
 [ 2049.950957] scsi host1: usb-storage 1-1.2:1.0
@@ -123,7 +123,7 @@ $ sudo dmesg | tail  (注釈)：外部ストレージをUSB接続後、dmesgで�
 
 次に、外部ストレージ(/dev/sdb)のファイルシステムを消去し、exfat形式にフォーマットします。
 
-```
+```console
 $ sudo wipefs -a /dev/sdb    (注釈)：ファイルシステムからパーティション情報を消去
 
 $ sudo fdisk /dev/sdb　(注釈)：パーティションの作成
@@ -143,7 +143,7 @@ $ sudo mkfs.exfat /dev/sdb1   (注釈)：exfatファイルシステムを作成
 
 外部ストレージ(/dev/sdb)のUUIDを調べた後、"/etc/auto.master "および"/etc/auto.misc "に以下を追記します。
 
-```
+```console
 $ sudo blkid /dev/sdb1  (注釈)：UUIDの確認
 /dev/sdb1: LABEL="NFS" UUID="5B2B-6E3C" TYPE="exfat" PARTUUID="6b70f462-01"
 
@@ -156,7 +156,7 @@ $ sudo vi /etc/auto.master
 
 ```
 
-```
+```console
 $ sudo vi /etc/auto.misc
 
 [以下、/etc/auto.misc内]
@@ -173,7 +173,7 @@ ssd             -fstype=exfat-fuse,rw,umask=000 :/dev/disk/by-uuid/5B2B-6E3C
 
 smb.confを編集し、ネットワークに公開するディレクトリの設定を行います。Raspberry Pi上にnaoユーザが存在すると仮定し、以下の設定ファイルを記載しています。
 
-```
+```console
 $ sudo vi /etc/samba/smb.conf
 
 [以下、/etc/samba/smb.conf内]
@@ -232,7 +232,7 @@ $ sudo reboot
 
 sambaアクセス時にユーザパスワード認証を行いたい場合は、以下のように設定します。
 
-```
+```console
 $ sudo vi /etc/samba/smb.conf
 
 [以下、/etc/samba/smb.conf内]
@@ -255,7 +255,7 @@ $ sudo vi /etc/samba/smb.conf
 
 今回の例では、naoユーザを新規作成します。
 
-```
+```console
 $ sudo pdbedit -a nao
 
 ```

@@ -99,7 +99,7 @@ rootfs(TARGET)形式は、非圧縮(ディレクトリ)、tar(アーカイブ)�
 
 今回使用した環境は、以下の通りです。
 
-```
+```console
 $ neofetch
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -127,7 +127,7 @@ mmdebstrapは、Debian9(stretch)に提供されていません。そのため、
 
 上記の記事内容を実施後、以下のaptコマンドを実行してください。testingミラーサーバからinstallするパッケージはmmdebstrapのみで、他のパッケージはstretchミラーサーバから取得します。また、[mmdebstrap推奨パッケージ(≒依存パッケージ)](https://packages.debian.org/buster/mmdebstrap)は、明示的に指定しないとinstallされません。そのため、以下の手順ではarch-test(推奨パッケージ)などを列挙して記載しています。installしなかった場合、HOST(native)環境向けrootfsしか作成できません。
 
-```
+```console
 $ sudo apt install mmdebstrap/testing arch-test fakechroot fakeroot mount \
 uidmap binfmt-support dpkg-dev proot  qemu-user qemu-user-static
 
@@ -144,7 +144,7 @@ HOST環境向けは、「管理者権限を付けてtesting/unstableを指定し
 
 **HOST環境向けrootfs作成の成功例(sudo権限、testingを指定)**
 
-```
+```console
 $ sudo mmdebstrap stable host-stable-success
 I: automatically chosen mode: root
 I: chroot architecture amd64 is equal to the host's architecture
@@ -189,7 +189,7 @@ boot  etc  lib	 lib64	media	opt  root  sbin  sys  usr
 
 **HOST環境向けrootfs作成の失敗例(proot、stableを指定)**
 
-```
+```console
 $ mmdebstrap --mode=proot stable host-stable
 I: chroot architecture amd64 is equal to the host's architecture
 I: running apt-get update...
@@ -227,7 +227,7 @@ Target環境(armhf)の成功例では、不要なファイル(man, locale, doc)�
 
 **Target環境向けrootfs作成の成功例(proot、unstableを指定)**
 
-```
+```console
 $ mmdebstrap --variant=essential \
      --dpkgopt='path-exclude=/usr/share/man/*' \
      --dpkgopt='path-exclude=/usr/share/locale/*' \
@@ -260,7 +260,7 @@ $ du -sh rpi-unstable-exclude.tar.gz
 
 **Target環境向けのrootfs作成の失敗例(sudo権限、stable指定)**
 
-```
+```console
 $ sudo mmdebstrap --architecture=armhf stable > rpi-stable.tar.gz
 I: automatically chosen mode: root
 I: armhf cannot be executed, falling back to qemu-user
@@ -349,7 +349,7 @@ bash: apt: command not found
 
 前提として、以下の通り、busyboxベース(busybox + ログインシステム)はエラーが発生して作成できません。
 
-```
+```console
 $ mmdebstrap --variant=custom \
 >      --dpkgopt='path-exclude=/usr/share/man/*' \
 >      --dpkgopt='path-exclude=/usr/share/locale/*' \

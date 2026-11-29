@@ -59,7 +59,7 @@ Host側の手順
 
 まず、公開鍵と秘密鍵のペアを作成します。暗号化形式はRSA形式(最もセキュアな形式はed25519)、鍵の長さはデフォルト値(2048bit)の2倍とします。以下のコマンド実行後、公開鍵=id\_rsa.pub、秘密鍵=id\_rsaが生成されます。
 
-```
+```console
 $ ssh-keygen -t rsa -b 4096 -C "n.chika156@gmail.com(注釈：自分のメールアドレスを入力)"
 Generating public/private rsa key pair.
 Enter file in which to save the key (/home/nao/.ssh/id_rsa): (注釈)：Enterで良い
@@ -173,7 +173,7 @@ Protocol 2
 
 本記事の手順で修正したsshd\_configの構文チェックを実施します。記述が間違えていた場合、最悪のケースは修正するまでSSHログインができなくなります。以下のコマンドで、構文チェックが出来ます。
 
-```
+```console
 $ sudo sshd -t
    (注釈)：構文が正しい場合は、何も出力されない。
 
@@ -181,7 +181,7 @@ $ sudo sshd -t
 
 構文チェックがOKの場合、SSHサービスを再起動すれば設定が反映されます。
 
-```
+```console
 $ sudo systemctl restart ssh
 
 ```
@@ -193,7 +193,7 @@ $ sudo systemctl restart ssh
 
 ここまでの手順を実施した場合、Raspberry Pi3にSSHログイン時に、「-Pオプション ポート番号」「-iオプション 秘密鍵へのPATH」を入力する必要があります。入力例は、以下のとおりです。
 
-```
+```console
 $ ssh -P 49152 -i ~/.ssh/id_rsa 192.168.10.108
 
 ```
@@ -211,7 +211,7 @@ Host rpi           # 接続先の名称(任意)
 
 以上の設定を行うと、以下の入力方式でSSHログインできます。
 
-```
+```console
 $ ssh rpi
 
 ```

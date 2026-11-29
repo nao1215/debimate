@@ -46,7 +46,7 @@ OpenJDK 64-Bit Server VM (build 11.0.7+10-post-Debian-3deb10u1, mixed mode, shar
 
 Javaソースコードをコンパイル無しで実行するには、以下のコード（helloソースファイル）のように、"#!/usr/bin/java"をShebangとして一行目に追加します。
 
-```
+```java
 #!/usr/bin/java --source 11
 
 public class App {

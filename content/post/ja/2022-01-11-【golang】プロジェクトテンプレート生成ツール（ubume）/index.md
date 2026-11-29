@@ -39,7 +39,7 @@ Javaのgradleのような「Golangプロジェクトテンプレートのジェ�
 
 go installでインストールしてください。
 
-```
+```console
 $ go install github.com/nao1215/mkgoprj/v2@latest
 ```
 
@@ -54,13 +54,13 @@ Golang開発環境が未構築の場合は、ubumeコマンドのインストー
 
 ubumeコマンドは、"$ go mod init"と同様にインポートパスを引数として取ります。例えば、バージョン管理システム（VCS）にGitHubを使用し、ユーザー名がnao1215であり、新規作製プロジェクト名がsampleの場合は、以下のようにコマンドを実行します。
 
-```
+```console
 $ ubume github.com/nao1215/sample
 ```
 
 上記のコマンド実行後に生成されるsampleディレクトリ内は、以下のツリー構成となります。
 
-```
+```console
 $ tree sample/
 sample/
 ├── Changelog.md
@@ -81,7 +81,7 @@ sample/cmd以下には、mainパッケージとそのテストファイルが格
 
 [Makefileは自己文書化](https://debimate.jp/post/ja/2020-10-29-tips%E4%BD%95%E5%BA%A6%E3%82%82%E7%B9%B0%E3%82%8A%E8%BF%94%E3%81%99%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%92makefile%E3%81%A8%E3%82%B7%E3%82%A7%E3%83%AB/)されています。makeコマンドを引数なしで叩いた場合はビルドが始まらず、Makefileがどのようなターゲットを持ち、そのターゲットが何をするのかの説明文（helpメッセージ）が表示されます。 
 
-```
+```console
 $ make
 build           Build binary 
 clean           Clean project
@@ -119,7 +119,7 @@ clean: ## Clean project
 
 "make build"でプロジェクトルートディレクトリに、バイナリが生成されます（今回はsampleバイナリが生成されます）。
 
-```
+```console
 $ ls
 Changelog.md  Makefile  cmd  go.mod
 

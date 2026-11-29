@@ -52,7 +52,7 @@ Linuxは、ユーザ／パスワード／管理者権限などの情報を/etc�
 
 Debian環境かつvisudoコマンドは、update-alternativesコマンドで使用するエディタを変更できます。
 
-```
+```console
 $ sudo update-alternatives --config editor           
 alternative editor (/usr/bin/editor を提供) には 6 個の選択肢があります。
 

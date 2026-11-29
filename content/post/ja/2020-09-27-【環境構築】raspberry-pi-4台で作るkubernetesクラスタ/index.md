@@ -150,7 +150,7 @@ Raspberry Piのデフォルトユーザ（piユーザ）は、パスワードが
 
 SSHを有効化するには、Raspberry Piの/bootディレクトリにsshファイル（空ファイル）を置くか、もしくは以下のコマンドをRaspberry Pi上で実行してください。
 
-```
+```console
 $ sudo raspi-config
 ※ Raspberry Pi Software Configuration Tooki(raspi-config)画面で、以下の順番で選択
 
@@ -209,7 +209,7 @@ Failed to install helm
 
 snapパッケージマネージャを利用したHelmインストール手順は、以下の通りです。
 
-```
+```console
 $ sudo apt update
 $ sudo apt install snapd
 $ sudo reboot
@@ -278,7 +278,7 @@ $ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 
 Pod Network Addonをインストールします。
 
-```
+```console
 $ kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/2140ac876ef134e0ed5af15c65e414cf26827915/Documentation/kube-flannel.yml
 
 ```

@@ -63,7 +63,7 @@ aliases:
 
 Debian環境下で、coreutilesパッケージ(ソースコード、パッチ)を取得する方法は以下の通りです。Debianのバージョンが異なる場合でも、同じ方法で取得できます。
 
-```
+```console
 $ apt-get source coreutils        (注釈) カレントディレクトリにソースコードをダウンロード
 $ ls
   coreutils-8.23  coreutils_8.23-4.diff.gz
@@ -95,7 +95,7 @@ $ ls | grep -E "chroot" 　　　　　 (注釈) chrootに関するファイル�
 
 まず、coreutils内のソースファイルに共通する初期化処理に関して、chrootのソースファイルを例として説明します。説明対象は、coreutiles-8.23/src/chroot.cです。
 
-```
+```c
 int
 main (int argc, char **argv)
 {
@@ -167,7 +167,7 @@ initialize\_main()は、DEC(現HP)が開発した[Virtual Memory System(OS、以
 
 上記の場合に備えたNULLチェックは、以下のように実装されています。argv\[0\]がNULLの場合は標準エラーにメッセージを出力した後に、プログラムを異常終了させます。
 
-```
+```c
 void
 set_program_name (const char *argv0)
 {
@@ -191,7 +191,7 @@ NULLチェックを終えた後、プログラム名を代入する前に、set\
 
 以下が、文字列整形部分の処理になります。
 
-```
+```c
 void
 set_program_name (const char *argv0)
 {
@@ -240,7 +240,7 @@ _上記の手順4. に当たる内容がsetlocale()からtextdomain()までと�
   
 なお、システムの現在のlocale情報を参照するには、以下のようにlocaleコマンドを実行します(出力の左辺値がカテゴリ)。
 
-```
+```console
 $ locale                 # ja_JP.UTF-8 = 日本語
   LANG=ja_JP.UTF-8
   LANGUAGE=
@@ -296,7 +296,7 @@ close\_stdout()内で終了コード(exit\_failure)を引数として\_exit()を
 close\_stdout()を実行するプログラムは、終了する前にstdoutおよびstderr以外の  
 ストリームをフラッシュする必要があります。この理由は、\_exit()がRuntimeライブラリのクリーンアップ処理を実行しないため、ライブラリが使用したストリームバッファが必ずフラッシュされるという保証がないからです。
 
-```
+```c
 void
 close_stdout (void)
 {
@@ -585,7 +585,7 @@ if(groups && \*groups)のブロックの内容は、再度uid/gid/補助グル�
 
 基本的に、debianutilsパッケージの取得は、coreutilsの取得と同じです。
 
-```
+```console
 $ apt-get source debianutils
 $ ls
   debianutils-4.4  debianutils_4.4.dsc  debianutils_4.4.tar.gz
@@ -618,7 +618,7 @@ ischrootコマンドは、マイナーなため、使用方法を説明します
 
 実行例を以下に示します。
 
-```
+```console
 $ ischroot
 $ echo $?          (注釈) 返り値の表示
 2
@@ -642,7 +642,7 @@ ischrootのオプションは、以下の通りです。
 
 ### ischrootの実装
 
-```
+```c
 int main(int argc, char *argv[])
 {
   int default_false = 0;
@@ -708,7 +708,7 @@ int main(int argc, char *argv[])
 
 続くisfakechroot()の定義は、以下の通りです。
 
-```
+```c
 int isfakechroot()
 {
   const char *fakechroot, *ldpreload;
@@ -731,7 +731,7 @@ ischrootは、configure時に指定した実行環境により、定義が異な
 
 今回は、Debian環境であるため、Linux環境の定義を以下に示します。
 
-```
+```c
 static int ischroot()
 {
   struct stat st1, st2;

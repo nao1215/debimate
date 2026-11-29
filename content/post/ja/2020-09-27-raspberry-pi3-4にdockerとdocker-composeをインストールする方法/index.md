@@ -48,7 +48,7 @@ console=serial0,115200 console=tty1 root=PARTUUID=2677d299-02 rootfstype=ext4 el
 
 まずは、Dockerの依存パッケージをインストールします。
 
-```
+```console
 $ sudo apt update
 $ sudo apt install apt-transport-https ca-certificates curl gnupg2 software-properties-common
 ```
@@ -65,7 +65,7 @@ $ curl -fsSL https://download.docker.com/linux/$(. /etc/os-release; echo "$ID")/
 
 aptパッケージマネージャのソースリストに対して、Docker公式リポジトリを追加します。
 
-```
+```console
 $ echo "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linux/$(. /etc/os-release; echo "$ID") \
      $(lsb_release -cs) stable" | \
     sudo tee /etc/apt/sources.list.d/docker.list
@@ -74,7 +74,7 @@ $ echo "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linu
 
 最後に、Docker CE（Community Edition）をインストールし、必要であればシステム起動時にDockerが自動起動するようにsystemdの設定を変更します。
 
-```
+```console
 $ sudo apt update
 $ sudo apt install -y --no-install-recommends docker-ce cgroupfs-mount
 
@@ -95,14 +95,14 @@ Docker Composeは、複数のコンテナから構成されるアプリにおい
 
 そのため、まずはpip3の依存パッケージをインストールします。
 
-```
+```console
 $ sudo apt install libffi-dev libssl-dev python3 python3-pip python3-dev
 
 ```
 
 Docker Composeをインストールします。
 
-```
+```console
 $ sudo pip3 install docker-compose
 
 ```

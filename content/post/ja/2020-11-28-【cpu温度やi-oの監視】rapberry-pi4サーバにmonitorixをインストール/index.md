@@ -99,7 +99,7 @@ Raspberry Pi4（RAM8GB）、Raspberry Pi OS環境で検証します。
 
 2020年11月現在、aptパッケージマネージャーでmonitorix-3.10.1がインストールできます。
 
-```
+```console
 $ sudo apt install monitorix
 
 ```
@@ -196,7 +196,7 @@ $ sudo vim /etc/monitorix/monitorix.conf
 
 Monitorixの設定変更を行ったため、まずはsystemdを用いてMonitorixを再起動します。デフォルトでMonitorixは有効化されていると思いますが、有効化（enable）してから再起動（restart）します。
 
-```
+```console
 $ sudo systemctl enable monitorix
 $ sudo systemctl restart monitorix
 

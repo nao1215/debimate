@@ -46,7 +46,7 @@ GUI環境のメーラーは、Microsoft Outlook、Thunderbird、Gmailなどが�
 
 ### 検証環境
 
-```
+```console
 $ neofetch
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -110,7 +110,7 @@ Debian10(testing)環境リポジトリを使用する方法は、ソースビル
 
 - [Debian: 任意のtesting/unstableパッケージのみをinstallする方法(システム全体はstableを維持)](https://debimate.jp/post/ja/2019-03-09-debian-%E4%BB%BB%E6%84%8F%E3%81%AEtesting-unstable%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%81%AE%E3%81%BF%E3%82%92install%E3%81%99%E3%82%8B%E6%96%B9%E6%B3%95%E3%82%B7%E3%82%B9%E3%83%86/)
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ sudo apt install neomutt/testing w3m gnupg 
@@ -126,7 +126,7 @@ Neomuttの各種設定は、neomuttrcファイルに記載します。この設�
 
 まずは、平文でパスワードをpasswdsファイル(ファイル名自由)に記載します。
 
-```
+```console
 $ mkdir -p ~/.config/neomutt/
 $ touch ~/.config/neomutt/passwds     (注釈) このファイルに記載する内容は、以下の通り。
 
@@ -141,7 +141,7 @@ GPGで、passwdsファイルを暗号化する前準備として、GPGキーペ�
 
 GPGキー作成中に表示されるユーザIDは、後ほど使用するため、メモしておいて下さい。
 
-```
+```console
 $ gpg --gen-key     (注釈) GPGキーペアを作成
 gpg (GnuPG) 2.1.18; Copyright (C) 2017 Free Software Foundation, Inc.
 This is free software: you are free to change and redistribute it.
@@ -176,7 +176,7 @@ sub   rsa3072 2019-05-30 [E] [expires: 2021-05-29]
 
 最後に、GPGでpasswdsファイルを暗号化し、平文ファイルは削除します。
 
-```
+```console
 $ gpg -r "ユーザIDを記載" -e ~/.config/neomutt/passwds
 gpg: checking the trustdb
 gpg: marginals needed: 3  completes needed: 1  trust model: pgp
@@ -198,7 +198,7 @@ $ shred -u ~/.config/neomutt/passwds (注釈)：平文ファイルを完全に�
 
 Gmailの送受信設定をneomuttrcファイル(Neomuttの設定ファイル)に記載します。記載する内容は、ユーザの本名やGmailアドレスによって変わるため、注意が必要です。
 
-```
+```console
 $ touch ~/.config/neomutt/neomuttrc   (注釈)：記載する内容は以下の通り。
 
 ```
@@ -257,7 +257,7 @@ set ssl_force_tls     = yes # SSLを次世代規格のTLSに強制的に変更
 
 Neomuttのメーラーとしての基本設定を"~/.config/neomutt/neomuttrc"に記載します。「CA証明書(SSLサーバの証明書)を格納するディレクトリ」や「HTMLメールを読むための設定ファイル」は自動生成されないため、事前に作成しておきます。
 
-```
+```console
 $ mkdir -p ~/.mutt/certificates  (注釈)：CA証明書を格納するディレクトリ
 
 (注釈)：HTMLメールを読むための設定をechoコマンドで、直接ファイルに記載
@@ -301,7 +301,7 @@ auto_view text/html                              # HTMLを自動でw3mで開封
 
 Neomuttの起動を早めるために、各メールに対するキャッシュ設定を"~/.config/neomutt/neomuttrc"に記載します。キャッシュを格納するディレクトリは、自動生成されないため、予め作成しておきます。
 
-```
+```console
 $ mkdir -p ~/.mutt/cache/headers　(注釈)：メールヘッダ用のキャッシュディレクトリ
 $ mkdir -p ~/.mutt/cache/bodies   (注釈)：メール本文用のキャッシュディレクトリ
 

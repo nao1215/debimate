@@ -29,7 +29,7 @@ aliases:
 
 まずは、前提情報です。Ubuntu 21.10、Ruby 2.7.4\[x86\_64-linux-gnu\]で、[femパッケージ（パッケージ作成ツール）](https://github.com/jordansissel/fpm#things-that-should-work)のインストールを試みました。結果は、/var/lib/gems以下のパーミッションエラー。
 
-```
+```console
 $ gem install fpm
 （省略）
 ERROR:  While executing gem ... (Gem::FilePermissionError)
@@ -113,26 +113,26 @@ rbenvを用いた解決策の流れとしては、
 
 まず、システムからrubyをアンインストールします。
 
-```
+```console
 $ sudo apt remove ruby
 ```
 
 rbenv（+ rubyのビルド）に必要なパッケージをインストールします。
 
-```
+```console
 $ sudo apt update
 $ sudo apt install git curl libssl-dev libreadline-dev zlib1g-dev autoconf bison build-essential libyaml-dev libreadline-dev libncurses5-dev libffi-dev libgdbm-dev
 ```
 
 rbenvとruby-buildをインストールします。
 
-```
+```console
 $ curl -sL https://github.com/rbenv/rbenv-installer/raw/main/bin/rbenv-installer | bash -
 ```
 
 rbenvのPATHを通すため、環境変数の設定をします。
 
-```
+```console
 $ echo 'export PATH="$HOME/.rbenv/bin:$PATH"' >> ~/.bashrc
 $ echo 'eval "$(rbenv init -)"' >> ~/.bashrc
 $ source ~/.bashrc
@@ -140,7 +140,7 @@ $ source ~/.bashrc
 
 Ruby（gem付き）をインストールします。"rbenv install -l"でrubyのバージョン一覧が確認できるので、任意のバージョンを選択してください。
 
-```
+```console
 $ rbenv install -l
 2.6.9
 2.7.5

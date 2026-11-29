@@ -103,7 +103,7 @@ lizardは、ソースコードの循環的複雑度（Cyclomatic Complexity Numb
 
 aptパッケージマネージャとpip3コマンドでインストールします。なお、lizardと一緒にインストールするjinja2は、lizardによる静的解析結果をHTMLに変換する際に使用するテンプレートエンジンです。
 
-```
+```console
 $ sudo apt install python3 python3-pip
 $ pip3 install lizard jinja2
 ```
@@ -117,7 +117,7 @@ lizardコマンドを実行すると、カレントディレクトリ以下の�
 
 以下の実行例では、[JavaのCore API](https://www.oracle.com/jp/java/technologies/javase/documentation/api-jsp.html)を静的解析しています。各ファイル内のメソッド毎に循環的複雑度を算出した後、閾値を超えたメソッドに対して警告を出します。
 
-```
+```console
 $ pwd
 /home/nao/Code/javaCoreAPI/java.base/java/lang
 
@@ -202,7 +202,7 @@ Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc 
 
 csvオプションとリダイレクトを使用します。どの列がどの結果かは出力されないので、不親切。
 
-```
+```console
 $ lizard --csv NoSuchMethodError.java > NoSuchMethodError.csv
 
 $ cat NoSuchMethodError.csv 
@@ -218,7 +218,7 @@ $ cat NoSuchMethodError.csv
 
 htmlオプションとリダイレクトを使用します。
 
-```
+```console
 $ lizard --html > all.html
 
 ```
@@ -234,7 +234,7 @@ HTMLの表示例は、以下の通りです。閾値を超えている結果は�
 
 \--warnings\_only(w)オプションを使用します。
 
-```
+```console
 $ lizard -w
 ./invoke/DirectMethodHandle.java:220: warning: DirectMethodHandle::makePreparedLambdaForm has 65 NLOC, 17 CCN, 628 token, 2 PARAM, 70 length
 ./invoke/DirectMethodHandle.java:646: warning: DirectMethodHandle::getFieldKind has 56 NLOC, 40 CCN, 287 token, 3 PARAM, 56 length
@@ -263,7 +263,7 @@ $ lizard -w
 
 以下の例では、CCN>10、メソッド行数>100を閾値として設定しています。
 
-```
+```console
 $ lizard -Tcyclomatic_complexity=10  -L100 -w
 ./invoke/DirectMethodHandle.java:220: warning: DirectMethodHandle::makePreparedLambdaForm has 65 NLOC, 17 CCN, 628 token, 2 PARAM, 70 length
 ./invoke/DirectMethodHandle.java:323: warning: DirectMethodHandle::shouldBeInitialized has 25 NLOC, 11 CCN, 126 token, 1 PARAM, 30 length

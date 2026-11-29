@@ -120,7 +120,7 @@ strict = []
 
 第一引数を有効化するために、テスト時のコンパイルは、以下のようにcargoを実行します。この記載は、strict機能を有効化しています。
 
-```
+```console
 $ cargo build --features "strict"
 
 ```
@@ -129,7 +129,7 @@ $ cargo build --features "strict"
 
 変数RUSTFLAGS経由で、cargoが呼び出すコンパイラに-D(deny)オプションを付与する事によって、Warning時にビルドエラーを発生させます。具体的には、以下の形式でビルドします。
 
-```
+```console
 $ RUSTFLAGS="-D warnings" cargo build
 
 ```

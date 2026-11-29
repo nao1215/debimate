@@ -24,7 +24,7 @@ aliases:
 
 C言語で単体テストを作成する際に、**「どうやってstatic関数をテストコードから呼び出せばいいのか？」**と迷った事はありませんか？例えば、以下のコードのprivate\_func()を他のCソースファイル（例：テストコード）から呼び出せるでしょうか。
 
-```
+```c
 #include <stdio.h>
 
 int main(void) {
@@ -69,7 +69,7 @@ STATIC void private_func(void);
 
 次に、ソースコード（private.c）では\_\_TEST\_\_が未定義の場合のみ、private\_func()関数の宣言をします。このように実装すれば、\_\_TEST\_\_の定義・未定義によって、private\_func()の宣言先がヘッダーファイルかソースファイルかが切り替わります。
 
-```
+```c
 #include  <stdio.h>
 #include "private.h"
 
@@ -85,7 +85,7 @@ STATIC void private_func(void) {
 
 最後に、テストコード（test.c）を以下のように実装します。
 
-```
+```c
 #include  <stdio.h>
 #include "private.h"
 
@@ -97,7 +97,7 @@ int main(void) {
 
 \_\_TEST\_\_の定義は、gccコンパイルオプション（"-Dオプション"）で指定します。以下に実例を示します。
 
-```
+```console
 $ gcc -D__TEST__ -o test test.c private.c
 
 (注釈)：static関数をテストコードから呼び出し
@@ -126,7 +126,7 @@ collect2: error: ld returned 1 exit status
 
 まず、ソースコード（private.c）では、static関数（private\_func）のラッピングする関数（wrapper\_private\_func）を作成します。
 
-```
+```c
 #include  <stdio.h>
 #include "private.h"
 
@@ -143,12 +143,12 @@ void wrapper_private_func(void) {
 
 残りの作業は、このラッパー関数の宣言をヘッダーファイル（private.h）に記載し、テストコード（test.c）からラッパー関数を呼び出すだけです。
 
-```
+```c
 void wrapper_private_func(void);
 
 ```
 
-```
+```c
 #include  <stdio.h>
 #include "private.h"
 
@@ -160,7 +160,7 @@ int main(void) {
 
 以下に実行例を示します。
 
-```
+```console
 $ gcc -o test test.c private.c
 
 $ ./test
@@ -178,7 +178,7 @@ private function
 
 実装方法は簡単で、テストコードを書いたソースファイル（test.c）にテスト対象ファイル（private.c）をincludeするだけです。C言語の#includeは、指定したファイルを#include指定行に展開する仕組みなので、ヘッダーファイル以外（=ソースファイル）も指定できます。
 
-```
+```c
 #include  <stdio.h>
 
 static void private_func(void) {
@@ -187,7 +187,7 @@ static void private_func(void) {
 
 ```
 
-```
+```c
 #include  <stdio.h>
 #include "private.c"
 
@@ -199,7 +199,7 @@ int main(void) {
 
 最後に、実行例を示します。
 
-```
+```console
 $ gcc -o test test.c private.c
 
 $ ./test

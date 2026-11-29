@@ -233,7 +233,7 @@ User空間には、Kernel空間のエラー番号を示すerrnoが存在しま�
 
 以下に、存在しないファイルをOpenしようとし、エラーが発生するサンプルプログラム（および実行結果）を示します。プログラム中で使用している関数perror()は、変数errnoに格納されたエラー番号とメッセージを対応付け、メッセージを標準エラー出力に書き出します。
 
-```
+```c
 #include <stdio.h>
 #include <errno.h>
 
@@ -260,7 +260,7 @@ int main(void){
 }
 ```
 
-```
+```console
 $ gcc -o test test.c 
 $ ./test 
 No such file or directory

@@ -40,7 +40,7 @@ aliases:
 
 ### 検証環境
 
-```
+```console
 $ neofetch
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -69,7 +69,7 @@ $ neofetch
 
 debパッケージを構築するため、最低限必要なパッケージは[build-essentialパッケージ](https://packages.debian.org/ja/stretch/build-essential)です。build-essentialによって、各種コンパイラ、makeコマンド、debパッケージ構築ツールがインストールされます。
 
-```
+```console
 $ sudo apt install build-essential
 ```
 
@@ -82,7 +82,7 @@ Debianパッケージシステムは、Debian独自のツールによって、�
 
 他パッケージは明示的にインストールする必要はありませんが、インストールします。
 
-```
+```console
 $ sudo apt install dh-make devscripts lintian git-buildpackage quilt pbuilder \
 dput debhelper debmake fakeroot equivs cdbs
 
@@ -110,7 +110,7 @@ dput debhelper debmake fakeroot equivs cdbs
 
 debソースパッケージのビルド依存パッケージは、ソースパッケージ毎に異なります。それらのパッケージ名を手入力してインストールする事は面倒なため、"apt build-dep (ソースパッケージ名)"で一括インストールします。今回の例では、coreutilsパッケージのビルド依存パッケージをインストールします。
 
-```
+```console
 $ sudo apt build-dep coreutils
 ```
 
@@ -127,7 +127,7 @@ $ sudo apt build-dep coreutils
 - "us"=ソースパッケージに署名をしない(unsigned source)
 - "b"=Binaryビルドか、build=any,allと等価
 
-```
+```console
 $ apt source coreutils
 $ ls 　　　　　　　　　 (注釈)　coreutils-8.30がソースコードを格納したディレクトリ
 coreutils-8.30        coreutils_8.30-3.debian.tar.xz

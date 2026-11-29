@@ -31,7 +31,7 @@ aliases:
 
 ### 開発環境
 
-```
+```console
 $ neofetch
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -77,7 +77,7 @@ Linux Kernelは、機能拡張方法が2つあります。
 
 Linux Kernelの開発(主にビルド)で必須なパッケージをinstallします。導入順番は、Linux Kernelヘッダ、ビルド時の依存パッケージです。今回は、ディストリビューション(Debian)が提供しているパッケージを用います。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ sudo apt install linux-headers-$(uname -r)     (注釈) unameコマンドにより、このコマンドを入力しているPCのKernelバージョン用ヘッダを取得
@@ -93,7 +93,7 @@ lzop flex libelf-dev kmod
 
 前述の手順で入手したLinux Kernelヘッダと同じバージョンのLinux Kernelソースコードを取得します。取得したソースコードは、/usr/src以下にtarballで格納されます。具体的には、linux-source-`<Version>`.tar.xzが一時開発元オリジナルソースコード、その他のファイルがDebian独自のパッチです。[詳細は、Debian公式サイトに記載されています。](https://packages.debian.org/stretch/all/linux-source-4.9/filelist)
 
-```
+```console
 $ uname -r       (注釈) Kernelバージョンの確認
 4.9.0-8-amd64
 $ sudo apt install linux-source-4.9  (注釈) linux-source-X.Xの"X.X"は、unameコマンドで確認したバージョンを記載。
@@ -115,7 +115,7 @@ Debian標準のLinux Kernelコンフィグ(.configファイル)を用いて、�
 
 まず、Linux Kernelのソースコードが"/usr/src/linux-source-4.9.tar.xz"に存在するため、展開をします。展開先のディレクトリは任意です。今回はホームディレクトリ以下にKERNELディレクトリを作成し、その下にLinux Kernelソースコードを展開します。
 
-```
+```console
 $ mkdir ~/KERNEL
 $ cd ~/KERNEL
 $ tar xf /usr/src/linux-source-4.9.tar.xz
@@ -126,7 +126,7 @@ linux-source-4.9
 
 既存のLinux Kernelコンフィグファイル(.configファイル)をコピーします。既存ファイルは、"/boot"以下に存在します。環境を複数回UPGRADE("apt upgrade")している場合、複数のコンフィグファイルが存在する事があります。その場合は、最新バージョンをコピーしてください。
 
-```
+```console
 $ cd linux-source-4.9/
 $ ls /boot/
 System.map-4.9.0-7-amd64  config-4.9.0-7-amd64  efi   initrd.img-4.9.0-7-amd64  vmlinuz-4.9.0-7-amd64
@@ -138,7 +138,7 @@ $ cp /boot/config-4.9.0-8-amd64 .config      (最新バージョンは、4.9.0-8
 
 Linux Kernelのビルド対象機能およびモジュール化対象機能を設定します。新機能以外は既存設定(Debian設定)と同じ、新機能はデフォルト(無効)とします。この設定には、"make oldconfig"コマンドで設定します(有効=Y/y、無効=N/n、モジュール化=m)。"make oldconfig"コマンド中の選択肢は、全てEnter(デフォルト)を押してください。
 
-```
+```console
 $ cp /boot/config-4.9.0-8-amd64 .config
 $ make oldconfig
   LEX     scripts/kconfig/zconf.lex.c
@@ -196,7 +196,7 @@ uselib syscall (USELIB) [Y/n/?] y
 
 最後に、ビルドをします。ここでエラーが発生する場合は、パッケージなどが不足している可能性があります。
 
-```
+```console
 $ make -j8   (注釈) -jの後の数値は、CPUコア数×2
 
 ```
@@ -209,7 +209,7 @@ $ make -j8   (注釈) -jの後の数値は、CPUコア数×2
 
 Linux Kernelモジュールの雛形を作成します。作成するファイルは、ソースファイル(今回はtest\_module.c)とMakefileです。ソース内容は、後ほど説明します。なお、Linux Kernelのコーディング規約の一つに、「Tabを使う事(size=8)」があります。基本的に私は、commitするわけではないため、この規約に従っていない場合があります。
 
-```
+```console
 $ cd ~/KERNEL
 $ mkdir kernel_moduel
 $ ls
@@ -220,7 +220,7 @@ $ touch {Makefile,debimate_module.c}
 
 ```
 
-```
+```c
 #include <linux/module.h>   
        
 MODULE_LICENSE("Dual BSD/GPL");
@@ -243,7 +243,7 @@ module_init(debimate_init);
 module_exit(debimate_exit); 
 ```
 
-```
+```makefile
 obj-m := debimate_module.o
 all:
 	make -C /lib/modules/$(shell uname -r)/build M=$(PWD) modules
@@ -253,7 +253,7 @@ clean:
 
 ビルドするには、makeコマンドを叩くだけで、ビルド後の生成物の"test\_module.ko"がKernelオブジェクトです。
 
-```
+```console
 $ ls  (注釈) 以下のファイルがある階層に移動してください
 Makefile  debimate_module.c
 
@@ -270,7 +270,7 @@ Makefile        debimate_module.c   debimate_module.mod.c  debimate_module.oModu
 
 まず、以下のMODULE\_\*の部分を説明します。
 
-```
+```c
 #include <linux/module.h>   
        
 MODULE_LICENSE("Dual BSD/GPL");
@@ -305,7 +305,7 @@ MODULE\_LICENSEは、Kernelモジュールのライセンスを記載します�
 
 ちなみに、ライセンスを指定していないモジュールは、ビルドが通りません。以下に、ライセンス情報をコメントアウトした場合の、ビルド結果を示します。Warningとして、"missing MODULE\_LICENSE()〜"が出ます。
 
-```
+```console
 $ make
 make -C /lib/modules/4.9.0-8-amd64/build M=/home/nao/KERNEL/kernel_moduel modules
 make[1]: ディレクトリ '/usr/src/linux-headers-4.9.0-8-amd64' に入ります
@@ -323,7 +323,7 @@ MODULE\_AUTHOR、MODULE\_DESCRIPTIONは、見たままの内容です。前者�
 
 今回のソースコードでは、以下のようにモジュール情報が表示されます。
 
-```
+```console
 $ sudo modinfo debimate_module.ko
 filename:       /home/nao/KERNEL/kernel_moduel/debimate_module.ko
 description:    This moduel is for testing
@@ -380,7 +380,7 @@ module\_init()、module\_exit()は、モジュールの初期化関数および�
 
 Load時はinsmodコマンド、Unload時はrmmodコマンドを使用します。正しくLoad/Unloadができたかを確認するため、dmsegコマンドでKernelモジュールの初期化・終了時の文字列出力を見ます。以下に、Load、Unloadの順番で実行結果を示します。
 
-```
+```console
 $ sudo insmod debimate_module.ko
 $ sudo dmesg | tail -n 5
 [11115.261412] IPv6: ADDRCONF(NETDEV_UP): wlx4ce6768f1c45: link is not ready
@@ -391,7 +391,7 @@ $ sudo dmesg | tail -n 5
 
 ```
 
-```
+```console
 $ sudo rmmod debimate_module  (注釈) Unload時は、モジュール指定に".ko"は不要。
 $ sudo dmesg | tail -n 5
 [11431.283872] IPv6: ADDRCONF(NETDEV_UP): wlx4ce6768f1c45: link is not ready

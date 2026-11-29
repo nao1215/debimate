@@ -70,7 +70,7 @@ SteamパッケージはDebian公式リポジトリに存在しますが、non-fr
 
 そこで、/etc/apt/sources.listにを編集し、non-freeパッケージをインストール対象とします。
 
-```
+```console
 $ sudo vi /etc/apt/sources.list            (注釈)：vi部分は別のエディタでも大丈夫
 
 ```
@@ -87,7 +87,7 @@ deb http://deb.debian.org/debian/ buster main non-free contrib
 
 Multiarchを利用する場合、以下のコマンドによって64Bit環境でi386パッケージを取得できる状態にします。
 
-```
+```console
 $ sudo dpkg --add-architecture i386
 $ sudo apt update
 
@@ -102,7 +102,7 @@ $ sudo apt update
 
 SteamパッケージとVulkan（グラフィックAPI）をインストールします。
 
-```
+```console
 $ sudo apt install steam
 $ sudo apt install mesa-vulkan-drivers libglx-mesa0:i386 mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386
 
@@ -120,7 +120,7 @@ $ sudo apt install mesa-vulkan-drivers libglx-mesa0:i386 mesa-vulkan-drivers:i38
 
 上記エラーを回避するため、NVIDIAのOpenGLライブラリ（グラフィックAPI）を追加でインストールします。
 
-```
+```console
 $ sudo apt install libgl1-nvidia-glvnd-glx:i386
 
 ```
@@ -136,7 +136,7 @@ $ sudo apt install libgl1-nvidia-glvnd-glx:i386
 
 ターミナルで"steam"と入力するか、デスクトップ環境のアプリケーションからSteamアイコンを探して起動しましょう。
 
-```
+```console
 $ steam
 
 ```

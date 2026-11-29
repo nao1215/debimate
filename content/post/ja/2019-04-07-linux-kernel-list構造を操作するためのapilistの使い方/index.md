@@ -133,7 +133,7 @@ INIT_LIST_HEAD(&list);
 
 INIT\_LIST\_HEADの定義は、$(Linux Kernel Top Directory)/include/linux/list.hにあり、以下の通りです。list\_head構造体のnextポインタ、prevポインタの指すアドレスを初期化対象のlist\_head構造体自身にします。
 
-```
+```c
 static inline void INIT_LIST_HEAD(struct list_head *list) 
 {                                                         
     WRITE_ONCE(list->next, list);                         
@@ -199,7 +199,7 @@ list\_add()には、第一引数に追加対象の要素(list\_head構造体)、
 
 list\_add()の実装は、$(Linux Kernel Top Directory)/include/linux/list.hに存在します。list\_add()自体はラッパーであり、次に呼ぶ\_\_list\_add()の中でポインタ操作をします。
 
-```
+```c
 /**                                                                       
  * list_add - add a new entry                                             
  * @new: new entry to be added                                            
@@ -239,7 +239,7 @@ list_add_tail(&last_list, &head); /* headの最後尾にlast_listを連結 */
 
 list\_add\_tail()の実装は、以下の通りです。list\_add()と渡しているポインタが異なるだけで、内部的な作りは、殆ど同じです。
 
-```
+```c
 /**                                                                            
  * list_add_tail - add a new entry                                             
  * @new: new entry to be added                                                 
@@ -288,7 +288,7 @@ list_del(&last_list);     /* 削除したいList構造のポインタを渡す *
 
 list\_del()の実装は、$(Linux Kernel Top Directory)/include/linux/list.hに存在します。list\_add()と同じく、list\_del()自体はラッパーであり、次に呼ぶ\_\_list\_del()の中でポインタ操作をします。実装中のLIST\_POISON1/LIST\_POISON2は、誤って削除済みのList構造にアクセスした際に気づく事ができるよう、削除済みのList構造が持つポインタにNULL以外のアドレスを代入しています。
 
-```
+```c
 static inline void list_del(struct list_head *entry)
 {                                                   
     __list_del(entry->prev, entry->next);           

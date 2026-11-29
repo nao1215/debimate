@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # "Yes", "Y", "y"のいずれかが入力されるまで、入力を受け付ける例
@@ -107,7 +107,7 @@ printf("ユーザ入力の受付終了\n")
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import sys
@@ -129,7 +129,7 @@ print("ユーザ入力の受付終了")
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 次の処理に進む場合はYes、再度キー入力を受け付ける場合はNo:n
 キー入力を再度待ちます。

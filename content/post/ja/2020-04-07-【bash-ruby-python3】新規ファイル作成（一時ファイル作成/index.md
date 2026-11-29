@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 echo "1. ファイル(test_file.txt)作成"
@@ -127,7 +127,7 @@ printf("一時ファイルは存在するか?：%s\n", File.exist?(tmpfile_path)
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 import os
 import tempfile
@@ -163,7 +163,7 @@ print("一時ファイルは存在するか?：%s" %  os.path.isfile(tmpfile_pat
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 1. ファイル(test_file.txt)作成
 

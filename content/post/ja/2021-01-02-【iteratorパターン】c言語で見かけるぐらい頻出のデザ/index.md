@@ -74,7 +74,7 @@ public interface Aggregate {
 
 ```
 
-```
+```java
 import java.util.Iterator;
 
 /**
@@ -119,7 +119,7 @@ public class RepositoryIterator implements Iterator {
 
 ```
 
-```
+```java
 import java.util.Iterator;
 import java.util.List;
 
@@ -175,7 +175,7 @@ public class Repository implements Aggregate {
 
 ```
 
-```
+```java
 /**
  * リポジトリ内に格納されるパッケージを表すPackageクラス
  */
@@ -201,7 +201,7 @@ public class Package {
 
 ```
 
-```
+```java
 import java.util.Iterator;
 
 /**
@@ -231,7 +231,7 @@ public class App {
 
 以下、実行例です。リポジトリにパッケージを3個（パッケージ名称はbasename、gtk+3.0、build-essential）追加した後に、それらを取り出し、パッケージ名称を表示しています。
 
-```
+```console
 $ gradle run
 
 > Task :run
@@ -311,7 +311,7 @@ repo.packages.each { |i| p i.name }
 
 以下、実行例です。
 
-```
+```console
 $ ./ruby.rb 
 "basename"
 "gtk+3.0"

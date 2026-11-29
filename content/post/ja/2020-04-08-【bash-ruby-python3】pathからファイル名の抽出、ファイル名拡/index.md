@@ -52,7 +52,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # ファイルの絶対PATH
@@ -100,7 +100,7 @@ puts("拡張子　　：" + ext)
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import os
@@ -127,7 +127,7 @@ print("拡張子　　：" + ext)
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 絶対PATH  ：/home/nao/text.txt
 ベース名　：text.txt

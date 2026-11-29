@@ -87,7 +87,7 @@ nao:x:1000:1000:CHIKAMATSU Naohiro,,,:/home/nao:/bin/bash
 
 まずは、fish(shell)とfisher(fishプラグインマネージャ)をインストールします。Debian9(stretch)以降であれば、aptでfishを取得可能です。fisherは、[公式サイトのインストール手順](https://github.com/jorgebucaran/fisher)で取得します。
 
-```
+```console
 $ sudo apt install fish
 $ curl https://git.io/fisher --create-dirs -sLo ~/.config/fish/functions/fisher.fish
 
@@ -133,7 +133,7 @@ source $HOME/.cargo/env
 
 ```
 
-```
+```console
 $ touch ~/.config/fish/config.fish
 $ vi ~/.config/fish/config.fish    (注釈)：好きなエディタを使用して良い
 

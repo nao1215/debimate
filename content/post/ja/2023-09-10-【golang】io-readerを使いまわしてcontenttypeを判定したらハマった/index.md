@@ -101,7 +101,7 @@ io.Readerはデータの読み込み処理を実行すると、ファイルの�
 
 先程の例のinput.Data（io.Reader）が[io.Seeker](https://pkg.go.dev/io#Seeker)を満たす場合は、input.Dataの型をio.ReadSeekerに変更するのが簡単です。ファイルの読み出し位置を変えるには、以下の例のようにSeek()メソッドを用います。
 
-```
+```go
 package main
 
 import (
@@ -168,7 +168,7 @@ func duplicateReader(r io.Reader) (io.Reader, io.Reader, error) {
 
 実行時間を気にする場合は、[io.TeeReader()](https://pkg.go.dev/io#TeeReader)を使う案が考えられます。io.TeeReader()は、データを読み取りながら、同時にそのデータを別の場所にコピーできます。そのため、io.Readerからデータを読み取りつつ、同じデータをバッファに書き込むことができます。
 
-```
+```go
 package main
 
 import (

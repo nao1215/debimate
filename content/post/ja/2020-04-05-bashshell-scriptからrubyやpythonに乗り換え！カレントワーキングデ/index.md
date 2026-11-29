@@ -52,7 +52,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # カレントワーキングディレクトリの取得
@@ -91,7 +91,7 @@ p(Dir::pwd())
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 import os
 
@@ -112,7 +112,7 @@ print(os.getcwd())
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh
 /home/nao/scripts
 /home/nao

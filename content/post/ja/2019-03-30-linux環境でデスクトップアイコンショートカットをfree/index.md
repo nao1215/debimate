@@ -95,7 +95,7 @@ PNG形式のアイコンサイズ(42x42以下は除外)
 
 私の環境(Cinnamon)では、"/usr/share/icons/hicolor/"以下を確認すれば、自分の環境がどのサイズの画像に対応しているかが分かります。
 
-```
+```console
 $ ls  /usr/share/icons/hicolor/
 1024x1024  16x16    20x20  24x24    32x32  40x40  48x48    64x64  8x8    icon-theme.cache  scalable
 128x128    192x192  22x22  256x256  36x36  42x42  512x512  72x72  96x96  index.theme       symbolic
@@ -106,7 +106,7 @@ $ ls  /usr/share/icons/hicolor/
 
 ![](images/only_win-1.webp)
 
-```
+```console
 $ sudo mkdir -p /usr/share/icons/hicolor/512x512/apps
 $ sudo cp only_win.png /usr/local/share/icons/hicolor/512x512/apps
 
@@ -124,7 +124,7 @@ $  ls -al /usr/share/icons/hicolor/512x512/apps/only_win.png
 
 準備するアプリのソースコード(main.c)は、以下の通りです。詳細を把握する必要はありませんが、念の為、コメントを付けてあります。
 
-```
+```c
 #include <gtk/gtk.h>
 
 int main(int argc, char** argv)
@@ -149,7 +149,7 @@ int main(int argc, char** argv)
 
 GTK+3ライブラリのインストールを行った後、上記のアプリをGCCでビルドします。ビルド後、アプリを"/usr/local/bin"にインストールします。動作確認として、only\_winアプリを実行すると、ウィンドウが表示されます。
 
-```
+```console
 $ sudo apt install libgtk-3-dev pkg-config   (注釈)：pkg-configは、GTK+ライブラリのリンクを簡便にするためインストール
 $ gcc main.c -o only_win $(pkg-config --cflags --libs gtk+-3.0)
 
@@ -177,7 +177,7 @@ $ /usr/local/bin/only_win  (注釈)：only_winの実行。実行後、以下の�
 
 今回の例は、"~/.local/share/applications"以下にonly\_win.desktopを作成します。記載内容は以下の通りです。**注意していただきたいのは、#以降のコメントをそのまま記載しているとエラーとなります。**
 
-```
+```console
 $ touch ~/.local/share/applications/only_win.desktop
 
 ```

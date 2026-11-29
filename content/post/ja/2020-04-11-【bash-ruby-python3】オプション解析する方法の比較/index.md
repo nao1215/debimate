@@ -58,7 +58,7 @@ getoptsによるオプション解析 と異なり、getoptはロングオプシ
 
 BSD実装の場合はロングオプションが使用できず、引数の後にオプションを指定できないデメリットがあります。今回の例では、Linux環境を前提としているのでgetoptを使用した方法を示します。getoptsを使用した方法は、番外として、本記事の最後に示します。
 
-```
+```bash
 #!/bin/bash
 
 # getoptコマンドを用いたオプション解析
@@ -139,7 +139,7 @@ puts("messageオプションの処理（オプション引数：" + option[:mess
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import argparse
@@ -163,7 +163,7 @@ if args.msg is not None:
 
 Rubyは、ユーザが誤ったオプションの使い方をした場合に備えて、例外処理を作り込まないと「何が原因でエラーが発生したか」が分かりづらい印象を受けました。
 
-```
+```console
 $ ./bash.sh -h
 helpメッセージのつもり
 $ ./bash.sh --help
@@ -229,7 +229,7 @@ python.py: error: unrecognized arguments: -a
 
 **実装**
 
-```
+```bash
 #!/bin/bash
 
 # getoptsには、引数にオプションとする英字を渡す。
@@ -257,7 +257,7 @@ echo "ファイル名：${FILE_NAME}"
 
 **実行例**
 
-```
+```console
 $ bash sample.sh -f file_name -d directory_name
 ディレクトリ名：directory_name
 ファイル名：file_name

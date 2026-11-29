@@ -53,7 +53,7 @@ _Generic(制御式, 型1: 式1, 型2: 式2…)
 
 以下のサンプルコードでは、型ごとに異なる絶対値算出関数を呼び分けています。
 
-```
+```c
 #include <stdio.h> 
 #include <stdlib.h> 
 #include <math.h> 
@@ -88,7 +88,7 @@ int main(void) {
 
 以下が実行結果です。
 
-```
+```console
 $ gcc main.c -o main -lm
 $ ./main 
 int   =2
@@ -117,7 +117,7 @@ float =1999.123
 
 以下のサンプルコードでは、型ごとにprintf()を呼び分けています。引数の型だけでなく、引数の個数も変えています。
 
-```
+```c
 #include <stdio.h> 
 
 void __attribute__((overloadable)) print(int i) {
@@ -148,7 +148,7 @@ int main(void) {
 
 以下が実行結果です。
 
-```
+```console
 $ clang main.c -o main
 $ ./main 
 int=100

@@ -59,7 +59,7 @@ BashによるShell Scriptを国際化(メッセージ翻訳)する方法は、C�
 
 次に、Shell Script(testshell)では、libbash.shを読み込み、前述のライブラリ関数を使用します。GoogleのShell Scriptコーディングスタイルでは、ライブラリはどの言語向けのものかを知る必要があるため、拡張子(".sh")が必要とされています。しかし、実行ファイルは、実行時にどの言語で書かれているかを知る必要がないため、拡張子(".sh")が必要ないとされています。
 
-```
+```bash
 #!/bin/bash
 
 function mk_empty_file() {
@@ -76,7 +76,7 @@ function mk_empty_file() {
 }
 ```
 
-```
+```bash
 #!/bin/bash
 source libbash.sh
 
@@ -86,7 +86,7 @@ mk_empty_file empty_test_file
 
 作成したShell Scriptに実行権限をつけて、実行した結果が以下の通りです。
 
-```
+```console
 $ chmod a+x testshell   (注釈) Scriptに実行権限を付与。ライブラリは実行権限が不要
 
 $ ./testshell    
@@ -107,7 +107,7 @@ empty_test_file already exists. Not make it.
 
 Debian環境では、[gettext-baseパッケージ](https://packages.debian.org/stretch/gettext-base)が国際化用ライブラリを提供します。ライブラリが存在するかを[whichコマンド](https://webkaru.net/linux/which-command/)で確認し、存在しなければ[aptパッケージマネージャ](https://eng-entrance.com/linux-package-apt-2)でインストールしてください。
 
-```
+```console
 $ which gettext.sh
 /usr/bin/gettext.sh      (注釈) このPATHが表示されれば、以下の手順は実行不要。
 
@@ -158,7 +158,7 @@ $ sudo apt install gettext-base
 
 前述のlibbash.shであれば、以下のように修正します。
 
-```
+```bash
 #!/bin/bash
 source gettext.sh
 export TEXTDOMAIN=libbash
@@ -181,7 +181,7 @@ function mk_empty_file() {
 
 xgettextコマンドによって、メッセージカタログテンプレートである.potファイルを生成します。「-o」オプションは、生成ファイル名(.pot)の指定です。
 
-```
+```console
 $ xgettext -o libbash.pot libbash.sh 
 
 ```
@@ -226,7 +226,7 @@ poeditは、翻訳対象以外の余計な情報を読まずにすむため、�
 
 以下に、poファイル作成後にpoeditをインストールし、poファイルを編集するまでの手順を示します。画像は、poeditの編集イメージです。本番運用では、Copyrightや著者情報も付与すべきでしょう。
 
-```
+```console
 $ cp libbash.pot ja.po
 $ cp libbash.pot ru.po
 
@@ -305,7 +305,7 @@ msgstr "Создать ${file_path}"
 
 最後に、各言語の.poファイルをコンパイルして、.moファイルを作成します。poeditで.poファイルを編集した場合は、保存時に自動的に作成されます。以下に、ターミナル上でのコンパイル方法を示し、生成物をシステムにインストールします。
 
-```
+```console
 $ msgfmt -o ja.mo ja.po
 $ msgfmt -o ru.mo ru.po
 
@@ -357,7 +357,7 @@ empty_test_file уже существует. Операция не может б
 
 この問題を回避するために、poファイルの差分アップデートが用意されています。以下に例を示します。
 
-```
+```console
 $ xgettext -o libbash.pot libbash.sh  (注釈) libbashは修正が加わったと仮定します。
 $ msgmerge -U ja.po libbash.pot
 $ msgmerge -U ru.po libbash.pot

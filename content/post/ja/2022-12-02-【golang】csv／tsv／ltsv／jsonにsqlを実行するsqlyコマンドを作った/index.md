@@ -179,7 +179,7 @@ sqlyの必須引数は、インプットファイル（例：CSVファイル）�
 
 以上を踏まえて、ノンシェルモードにおけるSQLクエリ実行結果を示します。この例では、user.csv と identifier.csv を INNER JOIN（内部結合）して、position が manager のユーザーを抽出しています。
 
-```
+```console
 $ cat user.csv 
 user_name,identifier,first_name,last_name
 booker12,1,Rachel,Booker

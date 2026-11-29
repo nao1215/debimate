@@ -124,7 +124,7 @@ func testErr() error {
 }
 ```
 
-```
+```console
 $ go build main.go 
 $ ./main            (注釈)：どちらのPrintln()も、出力結果は同じ
 test error
@@ -287,7 +287,7 @@ func testErr() error {
 
 ```
 
-```
+```console
 $ ./main 
 test error
 <nil>
@@ -351,7 +351,7 @@ func (ce customError) Type() errorType {
 
 ```
 
-```
+```console
 $ ./main 
 *fmt.wrapError        (注釈) カスタムエラー構造体のラッピング結果
 *main.customError     (注釈) ラッピングエラーのUnwrap()結果
@@ -438,7 +438,7 @@ func printReadableErrBySwitch(err error) {
 
 ```
 
-```
+```console
 $ ./main 
 not readable
 wrapping: not readable

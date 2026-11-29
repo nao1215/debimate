@@ -23,7 +23,7 @@ aliases:
 
 無名パイプは、Terminal上で用いる"|"の事です。例えば、以下の例ではechoコマンドがパイプで"PIPE test"を渡し、受け取り側のcatコマンドがパイプから受け取ったデータを標準出力しています。
 
-```
+```console
 $ echo "PIPE test" | cat
 PIPE test
 ```
@@ -39,7 +39,7 @@ PIPE test
 
 以下に実装例と実行結果を示します。実装の詳細は、実行結果の後に後述します。
 
-```
+```go
 package main
 
 import (
@@ -76,7 +76,7 @@ func hasPipeData() bool {
 
 実行例は以下の通りです。
 
-```
+```console
 $ go build -o pipe main.go
 
 $ echo "PIPE test" | ./pipe

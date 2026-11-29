@@ -62,7 +62,7 @@ aliases:
 
 autofsおよびストレージ情報を調べるためのe2fsprogsをインストールします。
 
-```
+```console
 $ sudo apt install autofs 
 $ sudo apt install e2fsprogs 
 
@@ -75,7 +75,7 @@ $ sudo apt install e2fsprogs
 
 自動マウントを行うには、ストレージを識別するためのUUID(Universally Unique Identifier)およびファイルシステムを調査する必要があります。e2fsprogsパッケージに含まれるblkidコマンドを用いれば、以下のように両方の情報が得られます。
 
-```
+```console
 $ sudo blkid
 /dev/sdb1: UUID="fecb3b9a-af4a-4a09-abdd-3fa633beaaa6" TYPE="ext4" PARTLABEL="Linux filesystem" PARTUUID="77628419-733e-44bb-9184-ed2967136b25"
 /dev/sda: UUID="6cefaadb-8064-4177-be4d-4c96c50985ee" TYPE="ext4"
@@ -99,7 +99,7 @@ $ sudo blkid
 
 1.のストレージは/misc/hdd1、2.のストレージは/misc/hdd2にマウントする設定とします。auto.masterおよびauto.miscの書き換え方は以下の通りです。
 
-```
+```console
 $ sudo vi /etc/auto.master
  
 [以下、/etc/auto.master内]
@@ -112,7 +112,7 @@ $ sudo vi /etc/auto.master
 
 ```
 
-```
+```console
 $ sudo vi /etc/auto.misc
  
 [以下、/etc/auto.misc内]
@@ -130,7 +130,7 @@ hdd2             -fstype=ext4,rw :/dev/disk/by-uuid/fecb3b9a-af4a-4a09-abdd-3fa6
 
 自動マウントに失敗する場合は、設定ミスや[udisk(他機能)](https://wiki.archlinux.jp/index.php/Udisks)との競合が考えられます。一度、autofsを停止して、手動でautomountコマンドを実行すれば、自動マウントに失敗する理由が調査できます。
 
-```
+```console
 $ sudo systemctl stop autofs   (注釈)：autofsの停止
 $ sudo automount -f -v         (注釈)：自動マウントの手動実行
 

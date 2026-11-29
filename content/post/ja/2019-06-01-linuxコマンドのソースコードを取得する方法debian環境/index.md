@@ -37,7 +37,7 @@ aliases:
 
 ### 検証環境
 
-```
+```console
 $ neofetch 
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -87,7 +87,7 @@ Linuxのディレクトリ階層は、Filesystem Hierarchy Standardで(ある程
 
 まず、コマンドを提供しているパッケージ名を調査します。今回は、mkdirコマンドを例にします。
 
-```
+```console
 $ sudo apt-get install dpkg-dev  (注釈) この手順は不要な環境が存在します。
 $ which mkdir                    (注釈) mkdirの格納先(絶対パス)を取得。
   /bin/mkdir
@@ -97,7 +97,7 @@ $ dpkg --search /bin/mkdir       (注釈) mkdirを提供するパッケージの
 
 上記のdpkgコマンドにより、mkdirはcoreutilsパッケージで提供される事が分かります。なお、apt-fileコマンドを用いて、パッケージ名を取得する方法もあります。ただし、こちらの方法は、複数のパッケージ名や関係のないディレクトリも表示されます。
 
-```
+```console
 $ sudo apt-get install apt-file  # この手順は不要な環境が存在します。
 $ apt-file update                # データベースの更新。
 $ which mkdir                    # mkdir格納先(絶対パス)を取得。
@@ -135,7 +135,7 @@ deb-src http://ftp.jp.debian.org/debian/ stretch-backports main contrib non-free
 
 最後に、aptコマンドで該当パッケージ(例：coreutils)をソースコードパッケージで取得します。ソースコードと同時に、パッチやdscファイルが付いてきますが、これらはDebian環境下のパッケージ管理に関わるファイルです。ソースコードの大枠を確認する際には、不要な内容なため、今回は無視します。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ apt source coreutils

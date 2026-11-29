@@ -65,7 +65,7 @@ MimixBoxはUnix哲学に反していて、色んな機能を詰め込もうと�
 
 neofetchは、Linuxディストリ／Unix／Mac／iPhone／iPad／Windowsなどの実行環境に合わせてシステム情報を取得するコマンドです（以下の実行例を参照）
 
-```
+```console
 $ neofetch
            ./oydmMMMMMMmdyo/.              nao@nao 
         :smMMMMMMMMMMMhs+:++yhs:           ------- 
@@ -257,7 +257,7 @@ POSIXコマンドは全160個あり、大別して3種類に分けられます�
 
 以下、checkサブコマンドの実行例です。
 
-```
+```console
 $ posixer check
 +------------+----------------+----------------+
 |    NAME    |      TYPE      | IN YOUR SYSTEM |
@@ -297,7 +297,7 @@ contributorを作成したキッカケは、「このリポジトリでどれぐ
 
 以下、contributorコマンドの実行例です。
 
-```
+```console
 $ contributor 
 +-------------------------+-----------------------------------------------------------+-----------+-----------+
 |          NAME           |                           EMAIL                           | +(APPEND) | -(DELETE) |

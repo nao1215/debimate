@@ -89,7 +89,7 @@ public interface Command {
 }
 ```
 
-```
+```java
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -118,7 +118,7 @@ public class FileCreateCommand implements Command {
 }
 ```
 
-```
+```java
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -155,7 +155,7 @@ public class FileExistCheckCommand implements Command {
 }
 ```
 
-```
+```java
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -197,7 +197,7 @@ public class MacroCommand implements Command {
 
 ```
 
-```
+```java
 import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -237,7 +237,7 @@ public class FileUtils {
 
 ```
 
-```
+```java
 /**
  * CommandパターンサンプルコードのMainクラス
  */
@@ -267,7 +267,7 @@ public class App {
 
 今回の実装例では、存在しないファイル（text.txt）の存在確認を行った後、text.txtを作成し、再度text.txtの存在確認を行います。
 
-```
+```console
 $ gradle run
 [Info] 存在しないファイルのチェックを行う。
 ./test.txtが存在しません

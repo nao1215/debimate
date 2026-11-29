@@ -118,7 +118,7 @@ end
 
 実行例は、以下の通りです。
 
-```
+```console
 $ ./singleton.rb
 s1_instance カウント：0
 s1_instance カウント：1
@@ -138,7 +138,7 @@ Enumを利用する理由は、Javaの言語仕様上、Enumがグローバル�
 
 を踏まえると以下、実装例（Singleton.java、main.java）です。
 
-```
+```java
 public enum Singleton {
 	INSTANCE;
 
@@ -163,7 +163,7 @@ public enum Singleton {
 
 ```
 
-```
+```java
 public class Main {
 	public static void main(String[] args) {
 		Singleton s1 = Singleton.getInstance();

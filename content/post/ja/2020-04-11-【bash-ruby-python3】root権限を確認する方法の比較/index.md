@@ -55,7 +55,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # 実行UID(EUID)とUIDを確認し、
@@ -84,7 +84,7 @@ end
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 import os
@@ -100,7 +100,7 @@ else:
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 このスクリプトの実行には、管理者権限が必要です。
 $ sudo ./bash.sh 

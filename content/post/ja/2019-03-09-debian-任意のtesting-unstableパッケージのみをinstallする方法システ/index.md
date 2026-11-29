@@ -124,7 +124,7 @@ testing/unstableパッケージのinstall例として、依存関係を満たせ
 
 依存関係を満たせるケース
 
-```
+```console
 $ sudo apt install cowsay/testing
 $ cowsay test
  ______
@@ -147,7 +147,7 @@ cowsay_3.03+dfsg2-6.debian.tar.xz  cowsay_3.03+dfsg2.orig.tar.gz
 
 依存関係を満たせるケースと同じ手順を実施した場合、以下のようにエラーとなります。
 
-```
+```console
 $ sudo apt install perl/unstable
 パッケージリストを読み込んでいます... 完了
 依存関係ツリーを作成しています                
@@ -175,7 +175,7 @@ E: 問題を解決することができません。壊れた変更禁止パッ�
 
 このような場合は、aptコマンドの"-t"オプションでinstallパッケージのVersionを指定します。ちなみに、以下の手順はglibcが更新されるため、実行しないでください。影響範囲が大きく、システムが壊れてしまう可能性があります。
 
-```
+```console
 $ sudo apt install -t unstable perl
 $ perl -e 'print "Hello,World\n";'
 Hello,World

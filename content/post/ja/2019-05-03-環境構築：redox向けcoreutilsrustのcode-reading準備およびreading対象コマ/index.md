@@ -117,7 +117,7 @@ Redox版Coreutilsは、数が少なく、低機能(小規模)である事が特�
 
 開発環境は、Debianを想定しています。
 
-```
+```console
 $ neofetch 
        _,met$$$$$gg.          nao@debian 
     ,g$$$$$$$$$$$$$$$P.       ---------- 
@@ -155,7 +155,7 @@ Redox版coreutilsは、nightlyリリースでのみ提供される機能を使�
 
 まず、stableリリースをインストールします。
 
-```
+```console
 $ curl https://sh.rustup.rs -sSf | sh
 info: downloading installer
 
@@ -226,7 +226,7 @@ $ source $HOME/.cargo/env  (注釈)：初回時のみ、手動で環境変数を
 
 最後に、nightlyリリースのToolchainをインストールし、デフォルトで使用するコンパイラをnightlyにします。その後、Rust開発環境を最新版にアップデートします。
 
-```
+```console
 $ rustup --version　　　　　(注釈)：現在のバージョン確認
 rustup 1.18.2 (a0bf3c9cb 2019-05-02)
 
@@ -257,7 +257,7 @@ info: checking for self-updates
 
 まず、Redox版coreutilsのGitHubからRepositoryをクローン(複製)します。
 
-```
+```console
 $ git clone https://github.com/redox-os/coreutils.git
 $ cd coreutils
 
@@ -308,7 +308,7 @@ $ tree　　(注釈)：coreutilsのファイル内容
 
 Redox版Coreutilsをビルドします。初回ビルド時に、依存している[crate](https://doc.rust-jp.rs/the-rust-programming-language-ja/1.6/book/crates-and-modules.html)をFetchするため、時間がかかります。
 
-```
+```console
 $ cargo build
 
 $ ls target/debug/　(注釈)：ビルド後の生成物

@@ -79,7 +79,7 @@ func TestCrasher(t *testing.T) {
 
 まず、テスト対象コードに対する修正として、os.Exit()を直接呼ばず、os.Exit()へのポインタを持つ変数（以下の例では、グローバル変数osExit）を用いて、os.Exit()を間接的に実行します。
 
-```
+```go
 package main
 
 import "os"
@@ -100,7 +100,7 @@ func Die() {
 
 テストコードの実装例を以下に示します。
 
-```
+```go
 package foo
 
 import "testing"

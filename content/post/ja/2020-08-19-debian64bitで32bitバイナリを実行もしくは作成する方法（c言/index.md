@@ -55,7 +55,7 @@ Debian10(64Bit)、Ryzen 7 3800X環境で検証します。CPUアーキテクチ�
 
 ビルドを行うHost環境のBit数は、unameコマンドで確認できます。i386（i686）と表示された場合は32Bit、x86\_64と表示された場合は64Bitです。以下、実行例（64Bit）です。
 
-```
+```console
 $ uname -a　(注釈)：-aオプションは、全てのシステム情報を表示します。
 Linux debian 4.19.67 #1 SMP Sat Sep 28 23:50:53 JST 2019 x86_64 GNU/Linux
 
@@ -63,7 +63,7 @@ Linux debian 4.19.67 #1 SMP Sat Sep 28 23:50:53 JST 2019 x86_64 GNU/Linux
 
 実行バイナリのBit数はfileコマンドで確認できます。以下、実行例（32Bit）です。
 
-```
+```console
 $ file sample_binary 
 sample_binary: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=04ac1983fddf51757d34321b3d8d45111a9c813f, not stripped
 
@@ -80,7 +80,7 @@ sample_binary: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dyn
 
 Multiarchを利用する場合、まずはi386（Host環境とは別アーキテクチャ）のパッケージを取得できる状態にします。
 
-```
+```console
 $ sudo dpkg --add-architecture i386
 $ sudo dpkg --print-foreign-architectures   (注釈)：追加アーキテクチャの確認。
 i386
@@ -89,7 +89,7 @@ i386
 
 次に、32Bitバイナリを実行するために必要なライブラリをインストールします。CPUアーキテクチャを指定したパッケージは、"apt install <パッケージ名:アーキテクチャ名>"の書式で取得できます。
 
-```
+```console
 $ sudo apt update
 $ sudo apt install libstdc++6:i386 libgcc1:i386 zlib1g:i386 libncurses5:i386 multiarch-support gcc-multilib
 

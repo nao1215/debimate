@@ -125,7 +125,7 @@ main.c:9:5: note: in expansion of macro ‘strcpy’
 #endif /* BANNED_H */
 ```
 
-```
+```c
 #include 
 #include 
 #include "banned.h"
@@ -138,7 +138,7 @@ int main(void) {
 
 ```
 
-```
+```console
 $ ls
 banned.h  main.c
 

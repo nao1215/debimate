@@ -136,7 +136,7 @@ printk()は、ログレベルに関わらず、Kernel内部ログバッファに
 
 printk()で用いるログバッファは、[dmesgコマンド](http://www.atmarkit.co.jp/ait/articles/1612/20/news023.html) で内容を表示できます。dmesgは、klogctl(システムコール)を使用して、ログバッファを読み取り、標準出力 に表示します(以下の例を参考)。出力行数が多いため、head/tail/less/grepなどのコマンドで、メッセージを取捨選択したほうが良いです。
 
-```
+```console
 $ sudo dmesg | head -n 10
 [    0.000000] Linux version 4.9.0-8-amd64 (debian-kernel@lists.debian.org) (gcc version 6.3.0 20170516 (Debian 6.3.0-18+deb9u1) ) #1 SMP Debian 4.9.130-2 (2018-10-27)
 [    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-4.9.0-8-amd64 root=UUID=0c52f0f1-f354-4cff-9ed7-e8d7a8bc9814 ro quiet
@@ -153,7 +153,7 @@ $ sudo dmesg | head -n 10
 
 ログ出力の程度を抑えるために、ユーザ設定のログレベルのメッセージだけを表示する仕組みがあります。その設定値は、"/proc/sys/kernel/printk"に記載されています。以下にprintkファイルに記載された設定値を示し、その設定値の意味を下表に示します。
 
-```
+```console
 $ cat /proc/sys/kernel/printk
 4	4	1	7
 

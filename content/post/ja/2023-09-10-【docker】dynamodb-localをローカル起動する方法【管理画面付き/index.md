@@ -56,7 +56,7 @@ oooo/-`.o: :ooo/` `/+.     ./.:ooooooooo   WM: Mutter (Muffin)
 
 ```
 
-```
+```console
 $ docker compose version
 Docker Compose version v2.6.1                                  
 
@@ -109,7 +109,7 @@ services:
 
 以下のコマンドでDockerをバックグラウンド実行する。初回実行時は、イメージの取得から始まるため、時間がかかります。
 
-```
+```console
 $ docker compose up -d
 
 ```

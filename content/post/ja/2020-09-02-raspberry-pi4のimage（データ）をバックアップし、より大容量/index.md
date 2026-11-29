@@ -59,7 +59,7 @@ Raspberry Piには、「[SD Card Copier](https://pishop.co.za/blog/my-tutorial-p
 
 以下の例では、HDD2個、SSD2個、microSDカード1個が搭載された環境に対して、fdiskコマンドを使用しています。
 
-```
+```console
 $ sudo fdisk -l
 Disk /dev/sdc: 3.7 TiB, 4000787030016 bytes, 7814037168 sectors
 Disk model: WDC WD40EZRZ-00G

@@ -179,7 +179,7 @@ RuntimeWatchdogSec=5
 
 新しい設定を反映させるために再起動します。
 
-```
+```console
 $ sudo reboot
 
 ```
@@ -191,7 +191,7 @@ $ sudo reboot
 
 まずは、ウォッチドッグタイマ有効化の確認を行います。dmesgコマンドで起動時ログを確認し、"bcm2835-wdt"が見つかればWDTが有効化されています。
 
-```
+```console
 $ dmesg | grep  bcm2835-wdt
 [    1.111948] bcm2835-wdt bcm2835-wdt: Broadcom BCM2835 watchdog timer
 
@@ -199,7 +199,7 @@ $ dmesg | grep  bcm2835-wdt
 
 次に、systemdがheartbeatの設定を行っているかどうかを確認します。
 
-```
+```console
 $ dmesg | grep systemd | grep watchdog
 [    3.042473] systemd[1]: Hardware watchdog 'Broadcom BCM2835 Watchdog timer', version 0
 [    3.042509] systemd[1]: Set hardware watchdog to 5s.
@@ -208,7 +208,7 @@ $ dmesg | grep systemd | grep watchdog
 
 最後に、システムを意図的に落として、自動再起動できるかを確認します。皆さん、フォーク爆弾（プロセスの無限複製）によるリソース枯渇でシステムを落とすようなので、私も同じように落としました（初めて試しました）。
 
-```
+```console
 $ :(){ :|:& };:
 -bash: fork: retry: Resource temporarily unavailable
 -bash: fork: Resource temporarily unavailable

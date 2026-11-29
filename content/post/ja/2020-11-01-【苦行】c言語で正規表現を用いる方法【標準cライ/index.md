@@ -75,7 +75,7 @@ C言語による正規表現の処理フロー
 
 regcomp()のラッパー関数は、以下の形となります。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -152,7 +152,7 @@ match内に、パターンマッチングした文字列が直接格納されて
 
 正規表現パターンマッチング結果を格納するためのメモリ確保は、標準C言語ライブラリにAPIが用意されていません。そのため、以下のような関数でメモリ確保を行います。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -195,7 +195,7 @@ static regmatch_t *mallocMatchBuf(regex_t regex)
 
 正規表現パターンマッチングはregexec()で行い、その結果はregmatch\_t構造体に保存されます。ラッパー関数は、以下の通りです。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -260,7 +260,7 @@ regmatch\_t構造体にマッチングした文字列が保持される訳では
 
 今回は正規表現を用いた文字列操作の一例として、正規表現パターンマッチングした文字列を抽出する処理を以下に示します。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -363,7 +363,7 @@ regex()は、文字列操作部分を上位関数から引数process（関数ポ
 
 正規表現で加工（今回は抽出）された文字列が二次元配列resultに格納され、regex()の呼び出し元に渡されます。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -443,7 +443,7 @@ regex()が正常終了した場合は、マッチングした文字列（抽出�
 
 他言語における正規表現処理の実装規模と比べて、規模感が数倍以上違う事がお分かりいただけると思います。
 
-```
+```c
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

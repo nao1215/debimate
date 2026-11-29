@@ -77,7 +77,7 @@ termdebugは使い勝手が良いため、本記事では導入方法と使い�
 
 Termdebugは、Vim8.1.x環境でterminal機能が無ければ、使用できません。バージョン確認およびterminal機能の有効・無効確認は、以下の手順で実施します。
 
-```
+```console
 $ vim --version                           
 VIM - Vi IMproved 8.1 (2018 May 18, compiled Jun 15 2019 16:41:15)
 (省略)
@@ -93,7 +93,7 @@ $ vim
 
 vim-noxを利用する場合
 
-```
+```console
 $ sudo apt remove vim
 $ sudo apt update
 $ sudo apt install vim-nox
@@ -102,7 +102,7 @@ $ sudo apt install vim-nox
 
 最新版(上流)のVimを利用する場合
 
-```
+```console
 $ sudo add-apt-repository ppa:jonathonf/vim   (注釈)：最新のVimを使用できるよう、リポジトリ追加
 $ sudo apt update
 $ sudo apt install vim

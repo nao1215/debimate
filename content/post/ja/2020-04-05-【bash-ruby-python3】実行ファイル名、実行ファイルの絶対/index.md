@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 # ファイル名(PATHなし)の取得
@@ -87,7 +87,7 @@ p(__FILE__)
 
 **Pythonの場合**
 
-```
+```python
 #!/usr/bin/env python3
 import os
 
@@ -103,7 +103,7 @@ print(__file__)
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh
 bash.sh
 /home/nao/scripts/bash.sh

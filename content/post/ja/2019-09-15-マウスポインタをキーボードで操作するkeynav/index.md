@@ -56,7 +56,7 @@ Linuxエンジニアの中には、マウスを嫌う人が居ます。なるべ
 
 keynavはパッケージマネージャ経由で取得できます。X11(Unixグラフィック環境)に依存しているため、iOS/Android環境では動きません。
 
-```
+```console
 $ sudo apt update
 $ sudo apt install keynav 
 ```
@@ -68,7 +68,7 @@ $ sudo apt install keynav
 
 Terminalで"keynav"を実行すれば、起動できます。しかし、普通に起動するとTerminalを占有するため、バックグラウンドプロセスとして起動した方が良いです。
 
-```
+```console
 $ keynav &       (注釈)："&"=バックグラウンド実効
 
 ```

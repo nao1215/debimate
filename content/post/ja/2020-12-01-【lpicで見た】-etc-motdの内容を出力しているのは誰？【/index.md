@@ -87,7 +87,7 @@ lemmy@motorhead:~ $    (注釈) sshログイン直後のプロンプト
 
 特定ファイルが収録されているパッケージを教えてくれるapt-fileコマンドを使用すると、OSの基本的なシステムファイルを提供するbase-filesパッケージがヒットします。
 
-```
+```console
 $ apt-file -F search /etc/motd
 (注釈) 完全一致の-Fオプションでは、何も表示されない。
 
@@ -157,7 +157,7 @@ endif
 
 以下に示す通り、do\_motd()の中で/etc/motdファイルの内容を表示しています。
 
-```
+```c
 /*
  * Display the message of the day.
  */
@@ -191,7 +191,7 @@ do_motd(void)
 
 前述したopenssh-7.9p1/session.cを読んでいた時に気づきましたが、${HOME}/.hushloginファイルが存在する場合は、ログイン時にmotdメッセージを出力しないようです。
 
-```
+```c
 /*
  * Check for quiet login, either .hushlogin or command given.
  */

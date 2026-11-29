@@ -87,14 +87,14 @@ oMm/        .dMMMMMMMMh:      :dMMMMMMMo   Icons: ubuntu-mono-dark [GTK2/3]
 
 Ubuntuの場合は、aptパッケージマネージャーでインストールできます。
 
-```
+```console
 $ sudo apt install shc
 
 ```
 
 最新版をビルドする場合は、以下の手順です。
 
-```
+```console
 $ sudo apt install git build-essential   (注釈) ビルドに必要なツールのインストール
 
 $ git clone https://github.com/neurobin/shc.git
@@ -137,7 +137,7 @@ $ sudo make install         (注釈) インストール
 
 今回の例では、ユーザが管理者権限を持つかどうかを表示するスクリプト（shell.sh）をバイナリ化します。shell.shの内容は、以下の通りです。
 
-```
+```bash
 #!/bin/bash
 
 function errMsg() {
@@ -162,7 +162,7 @@ isRoot
 
 shcコマンドでshell.shをバイナリ化します。-oでバイナリの名前を指定できますが、今回は指定せずにデフォルトの挙動を確認します。
 
-```
+```console
 $ ls
 shell.sh
 
@@ -177,7 +177,7 @@ shell.sh  shell.sh.x  shell.sh.x.c
 
 オリジナルスクリプトとバイナリの実行結果を比較します。同じ結果です。
 
-```
+```console
 $ ./shell.sh
 isRoot: You are not root.
 $ ./shell.sh.x 

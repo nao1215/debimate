@@ -36,7 +36,7 @@ Raspberry Piのデフォルトユーザであるpiユーザ（管理者権限あ
 
 新規ユーザの追加にはuseraddコマンドを使用し、パスワードの設定にはpasswdコマンドを使用します。
 
-```
+```console
 $ sudo useradd -m -d /home/anton -s /bin/bash anton
 $ sudo passwd anton
 ```
@@ -76,7 +76,7 @@ $ sudo useradd -m -d /home/anton -s /bin/dash anton
 
 本記事では、書き間違えが発生しない方法で、新規ユーザ（=anton）がsudoコマンドを使えるようにします。具体的には、新規ユーザをsudoグループに所属させます。
 
-```
+```console
 $ sudo gpasswd -a anton sudo
 
 ```
@@ -90,7 +90,7 @@ $ sudo gpasswd -a anton sudo
 
 まずは、piユーザのグループを確認した後に、usermodコマンドで新規ユーザのグループ情報をpiユーザに合わせます。usermodコマンドは、-Gオプションの後に追加したいグループ名をカンマ区切りで記載します。後ほど削除するpiグループは、追加不要です。
 
-```
+```console
 $ groups pi
 pi : pi adm dialout cdrom sudo audio video plugdev games users input netdev spi i2c gpio
 
@@ -100,7 +100,7 @@ $ sudo usermod -G adm,dialout,cdrom,sudo,audio,video,plugdev,games,users,input,n
 
 所属グループ情報が正しく更新されているかどうかは、groupsコマンドで確認できます。　　　　　　
 
-```
+```console
 $ groups anton
 anton : anton adm dialout cdrom sudo audio video plugdev games users input netdev pi spi i2c gpio
 
@@ -113,7 +113,7 @@ anton : anton adm dialout cdrom sudo audio video plugdev games users input netde
 
 Raspberry Piは、CLIもしくはGUI環境にpiユーザで自動ログインするかどうかを設定できます。piユーザは後ほど削除するため、自動ログイン設定を変更しておきます。
 
-```
+```console
 $ sudo raspi-config
 
 ※ 以下の順番で画面を移動してください。
@@ -135,7 +135,7 @@ GUI環境にする場合：[B3 Desktop]を選択
 
 userdelコマンドの実行時にエラーが発生する場合は、piユーザでログインしている可能性が高いです。piユーザがログアウトしている状態で、以下の手順を新規ユーザ（=anton）で実行してください。
 
-```
+```console
 $ sudo userdel  pi
 
 ※ ホームディレクトリを消す場合

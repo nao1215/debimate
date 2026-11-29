@@ -86,7 +86,7 @@ PostgreSQL公式サイトからパッケージを取得する場合（[公式手
 
 まず、PostgreSQL公式リポジトリからパッケージを取得できるよう、aptパッケージマネージャの設定ファイルを編集（追加）します。管理者権限で、/etc/apt/sources.list.d/pgdg.listを作成します。
 
-```
+```console
 $ sudo vim /etc/apt/sources.list.d/pgdg.list
 
 （注釈）：pgdg.listを開いた後、以下の文字列を挿入し、保存。
@@ -96,7 +96,7 @@ deb http://apt.postgresql.org/pub/repos/apt/ buster-pgdg main
 
 次に、PostgreSQL公式サイトの認証鍵を取得し、パッケージ情報をアップデートします。
 
-```
+```console
 $ wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
 $ sudo apt update
 $ sudo apt upgrade
@@ -105,7 +105,7 @@ $ sudo apt upgrade
 
 最後に、PostgreSQLをインストールします。
 
-```
+```console
 $ sudo apt install postgresql-11
 
 ```
@@ -114,7 +114,7 @@ Debian公式サイトからパッケージを取得する場合
 
 特に準備は、不要です。aptパッケージマネージャからPostgreSQLを取得します。
 
-```
+```console
 $ sudo apt update
 $ sudo apt upgrade
 $ sudo apt install postgresql-11
@@ -200,7 +200,7 @@ postgres=# ALTER USER postgres with encrypted password '任意のパスワード
 
 postgresユーザでDBを操作する事もできますが、OS管理ユーザ（普段使用しているユーザ）でDBを操作したい場合もあります。そのため、OS管理ユーザと同名ユーザをDBに対して追加します。
 
-```
+```console
 $ su - postgres              (注釈)：postgresユーザとしてログイン
 
 $ createuser --pwprompt --interactive 任意のユーザ名
@@ -228,7 +228,7 @@ psql: FATAL: password authentication failed for user "postgres"
 
 PEER認証によるエラーの回避策は、/etc/postgresql/11/main/pg\_hba.confを編集し、認証時にMD5を用いる設定に変更する事です。MD5暗号化（ハッシュ化）は、postgresユーザのパスワード変更時にencrypted オプションをつける事で実施済みです。そのため、pg\_hba.confを以下のように編集し、PostgreSQLを再起動すればMD認証が使用できます。
 
-```
+```console
 $ sudo vim /etc/postgresql/11/main/pg_hba.conf
 
 (注釈) 以下のようにpg_hba.confを編集。
@@ -250,7 +250,7 @@ $ sudo systemctl restart postgresql
 
 新規DB作成のため、psqlコマンドでPostgreSQLに接続し、CREATE文を実行します。
 
-```
+```console
 $ psql -U postgres
 postgres=# CREATE DATABASE 任意のDB名
 postgres=# \q         (注釈)：psqlの終了
@@ -259,7 +259,7 @@ postgres=# \q         (注釈)：psqlの終了
 
 DBが作成されているかの確認は、psql -lで確認できます。
 
-```
+```console
 $ psql -l
                                          データベース一覧
    名前    |  所有者  | エンコーディング |  照合順序   | Ctype(変換演算子) |     アクセス権限      

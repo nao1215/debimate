@@ -104,7 +104,7 @@ motdファイルは[base-filesパッケージ](https://packages.ubuntu.com/ja/fo
 
 しかし、Ubuntu環境ではmotdファイルがありません。そのため、別の仕組みでWelcomeメッセージを表示しています。
 
-```
+```console
 $ cat /etc/motd
 cat: /etc/motd: そのようなファイルやディレクトリはありません
 
@@ -119,7 +119,7 @@ UbuntuのWelcomeメッセージは、/etc/update-motd.d以下にある複数のS
 
 以下、/etc/update-motd.d以下の情報例です。
 
-```
+```console
 $ ls -al /etc/update-motd.d/
 合計 68
 drwxr-xr-x   2 root root  4096  8月  4 14:21 .
@@ -141,7 +141,7 @@ drwxr-xr-x 150 root root 12288  8月 14 15:47 ..
 
 例として、00-headerの内容および実行結果を以下に示します。
 
-```
+```console
 $ cat /etc/update-motd.d/00-header 
 #!/bin/sh
 #
@@ -175,7 +175,7 @@ printf "Welcome to %s (%s %s %s)\n" "$DISTRIB_DESCRIPTION" "$(uname -o)" "$(unam
 
 ```
 
-```
+```console
 $  /etc/update-motd.d/00-header 
 Welcome to Ubuntu 21.04 (GNU/Linux 5.11.0-25-generic x86_64)
 
@@ -194,7 +194,7 @@ pam\_motd.soを提供する[libpam-modulesパッケージ](https://packages.ubun
 
 以下、パッチの抜粋です。
 
-```
+```diff
 --- pam.orig/modules/pam_motd/pam_motd.c
 +++ pam/modules/pam_motd/pam_motd.c
 @@ -101,8 +101,10 @@
@@ -221,7 +221,7 @@ pam\_motd.soを提供する[libpam-modulesパッケージ](https://packages.ubun
 
 motd.dynamicの生成処理、つまり"run-parts --lsbsysinit /etc/update-motd.d"を実際に実行した結果は以下の通りです。Welcomeメッセージの最下部（"Last login:〜"）以外は、motd.dynamic内に記載されている事が読み取れます。
 
-```
+```console
 $ run-parts --lsbsysinit /etc/update-motd.d
 Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-80-generic x86_64)
 
@@ -268,7 +268,7 @@ Welcomeメッセージを表示しない方法
 
 以下、実行権限の落とし方の例です。
 
-```
+```console
 $ sudo chmod -x /etc/update-motd.d/*
 
 ```

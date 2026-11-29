@@ -58,7 +58,7 @@ System.out.println(msg1 == msg2);  // true
 
 以下に示すコードでは、exec()メソッドを呼び出す前にstart()メソッドを呼び出す必要があり、メソッドの呼び出しに順序性があります。実装者は、この順序性に注意を払いながら実装する必要があります。
 
-```
+```java
 public class Job {
     /** 状態一覧 */
     enum STATE {IDLE, RUNNING};
@@ -150,7 +150,7 @@ public final class Immutable {
 
 別の方法としては、JobクラスにJobインスタンスを複製するためのコンストラクタをもたせ、それを利用して複製する方法も考えられます。以下に例を示します。
 
-```
+```java
 public class Job {
     /** 状態一覧 */
     enum STATE {IDLE, RUNNING};

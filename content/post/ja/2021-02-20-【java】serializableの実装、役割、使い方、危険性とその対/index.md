@@ -30,7 +30,7 @@ aliases:
 
 私はJava学習の一環として[Java Core API](https://docs.oracle.com/javase/jp/13/docs/api/index.html)のソースコードを読んでおり、その際にjava.io.FileクラスでSerializableインターフェースをimplementsしている記述を見かけました。
 
-```
+```java
 public class File implements Serializable, Comparable<File> {}
 ```
 
@@ -141,7 +141,7 @@ class SampleSerial implements Serializable {
 
 なお、シリアライズしたバイナリの拡張子は、慣習的に".ser"とするようです。
 
-```
+```java
 import java.io.Serializable;
 
 import java.io.FileNotFoundException;

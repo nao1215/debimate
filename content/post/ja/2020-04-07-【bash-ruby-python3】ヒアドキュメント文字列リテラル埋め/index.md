@@ -53,7 +53,7 @@ Bashではなく、RubyやPython3を使った方が好ましい理由は、以�
 
 **Bashの場合**
 
-```
+```bash
 #!/bin/bash
 
 TEST="test"
@@ -152,7 +152,7 @@ printf( <<~_EOS_
 
 **Python3の場合**
 
-```
+```python
 #!/usr/bin/env python3
 
 print('''\
@@ -199,7 +199,7 @@ replace()を使うことで、任意の文字を置換できる。
 
 **Bash、Ruby、Python3の実行例**
 
-```
+```console
 $ ./bash.sh 
 ---
 ヒアドキュメント内は、変数testも展開可能。
