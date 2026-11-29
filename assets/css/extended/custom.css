@@ -1960,3 +1960,16 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
     border-bottom: 1px solid var(--border);
   }
 }
+
+/* 本文の外部リンクに ↗ を付け、内部リンクと見分けられるようにする。
+   http(s) で始まり debimate.jp ではないものが外部。リンクカード・画像や
+   アイコンを包むリンクには付けない (カードはドメインを出しており、
+   画像に印が付くと崩れるため)。読み上げでは印を読ませない。 */
+.post-content a[href^="http"]:not([href^="https://debimate.jp"]):not([href^="http://debimate.jp"]):not([href^="https://www.debimate.jp"]):not(.link-card):not(:has(img, svg, picture, video))::after {
+  content: "↗";
+  content: "↗" / "";
+  margin-left: 0.1em;
+  font-size: 0.75em;
+  vertical-align: 0.35em;
+  line-height: 0;
+}
