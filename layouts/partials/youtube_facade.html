@@ -1,0 +1,17 @@
+{{- /*
+  本文の YouTube の iframe を、サムネイルと再生ボタンに置き換える (assets/js/youtube-facade.js が再生時に iframe へ戻す)。
+  iframe のままだと、再生しない読者にも 1 個あたり数百 KB の読み込みが走る (11 個の記事で 2.8MB・読み込み 5.4 秒)。
+  引数: page (ページ)、content (本文の HTML)。置き換えた時は page.Store の hasYouTube を立てる。
+*/ -}}
+{{- $body := .content -}}
+{{- range findRE `(?s)<iframe\b[^>]*\bsrc="https://www\.youtube(?:-nocookie)?\.com/embed/[A-Za-z0-9_-]{11}[^"]*"[^>]*>\s*</iframe>` $body -}}
+  {{- $m := index (findRESubmatch `\bsrc="(https://www\.youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]{11})[^"]*)"` . 1) 0 -}}
+  {{- $src := index $m 1 -}}
+  {{- $id := index $m 2 -}}
+  {{- $title := "YouTube の動画" -}}
+  {{- with findRESubmatch `\btitle="([^"]*)"` . 1 }}{{ with index (index . 0) 1 }}{{ if ne . "YouTube video player" }}{{ $title = . }}{{ end }}{{ end }}{{ end -}}
+  {{- $facade := printf `<div class="yt-facade"><button type="button" class="yt-facade-play" data-src="%s" data-title="%s" aria-label="動画を再生: %s"><img src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"></button></div>` $src $title $title $id -}}
+  {{- $body = replace $body . $facade -}}
+  {{- $.page.Store.Set "hasYouTube" true -}}
+{{- end -}}
+{{- return $body -}}

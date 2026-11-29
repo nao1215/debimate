@@ -1,0 +1,67 @@
+/* YouTube のサムネイルと、押した後のプレイヤー (layouts/partials/youtube_facade.html)。
+   元の埋め込みと同じ 560x315 (16:9) の枠に収める。 */
+.post-content .yt-facade {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 var(--content-gap);
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.post-content .yt-facade-play {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* hqdefault は 4:3 で上下に黒帯があるので、16:9 の枠で切り落とす */
+.post-content .yt-facade-play img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+/* 再生ボタン (YouTube の赤い角丸と白い三角) */
+.post-content .yt-facade-play::before,
+.post-content .yt-facade-play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.post-content .yt-facade-play::before {
+  width: 68px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgb(33 33 33 / 0.8);
+  transition: background 0.15s;
+}
+
+.post-content .yt-facade-play:hover::before,
+.post-content .yt-facade-play:focus-visible::before {
+  background: #f00;
+}
+
+.post-content .yt-facade-play::after {
+  margin-left: 3px;
+  border-style: solid;
+  border-width: 11px 0 11px 19px;
+  border-color: transparent transparent transparent #fff;
+}
+
+.post-content .yt-facade iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

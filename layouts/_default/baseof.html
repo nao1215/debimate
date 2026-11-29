@@ -31,8 +31,9 @@
     {{- $hasMermaid := .Store.Get "hasMermaid" | default false -}}
     {{- $hasTwitterEmbed := .Store.Get "hasTwitterEmbed" | default false -}}
     {{- $hasTable := .Store.Get "hasTable" | default false -}}
+    {{- $hasYouTube := .Store.Get "hasYouTube" | default false -}}
     {{- $hasNewBadges := or .IsHome (and (not .IsPage) (in (slice "post" "weeknotes" "notes" "ml") .Section)) -}}
-    {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") $hasMermaid $hasTwitterEmbed $hasNewBadges $hasTable -}}
+    {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") $hasMermaid $hasTwitterEmbed $hasNewBadges $hasTable $hasYouTube -}}
 </body>
 
 </html>

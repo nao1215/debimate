@@ -6,7 +6,7 @@
   if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) return;
   // 本文の画像、記事の冒頭のカバー画像 (OGP 画像)、Games のカードの画像
   const SCOPE = '.post-content img, .post-single > .entry-cover img, .game-card img';
-  const SKIP = 'a, .oss-card-awesome, .nav-preview';
+  const SKIP = 'a, .oss-card-awesome, .nav-preview, .yt-facade';
   // 拡大しても 15% 未満しか大きくならない画像は、開いても見え方が変わらない
   const GAIN = 1.15;
   let dialog;

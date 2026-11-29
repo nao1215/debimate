@@ -51,6 +51,12 @@
 <script src="{{ $zoom.RelPermalink }}" defer></script>
 {{- end }}
 
+{{- /* YouTube のサムネイルを押した時に、本物のプレイヤーへ差し替える。 */ -}}
+{{- if .Store.Get "hasYouTube" }}
+{{- $youtube := resources.Get "js/youtube-facade.js" | minify | fingerprint }}
+<script src="{{ $youtube.RelPermalink }}" defer></script>
+{{- end }}
+
 {{- /* 縦に長い表の見出しの行を画面の上に残す。表のあるページだけ読み込む。 */ -}}
 {{- if .Store.Get "hasTable" }}
 {{- $stickyHead := resources.Get "js/table-sticky-head.js" | minify | fingerprint }}

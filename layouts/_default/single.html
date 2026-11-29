@@ -44,6 +44,9 @@
     {{- .Store.Set "hasTwitterEmbed" true -}}
     {{- $content = $content | replaceRE `(?is)<script\b[^>]*\bsrc=["']https://platform\.twitter\.com/widgets\.js["'][^>]*>\s*</script>` "" -}}
   {{- end -}}
+  {{- if in (string $content) "youtube" -}}
+    {{- $content = partial "youtube_facade.html" (dict "page" . "content" (string $content)) -}}
+  {{- end -}}
   {{- if $content }}
   <div class="post-content">
     {{- if not (.Param "disableAnchoredHeadings") }}
