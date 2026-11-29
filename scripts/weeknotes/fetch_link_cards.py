@@ -38,6 +38,8 @@ TIMEOUT = 15
 MAX_HTML = 2 * 1024 * 1024
 MAX_IMAGE = 15 * 1024 * 1024
 IMAGE_WIDTH = 1200
+RETRIES = 3
+PENDING_RETRY = 300  # seconds between image retries while watching
 SELF_HOSTS = {"debimate.jp", "www.debimate.jp"}
 SKIP_EXT = re.compile(r"\.(?:png|jpe?g|gif|webp|avif|svg|pdf|zip|mp4|mov|mp3)$", re.I)
 
@@ -113,12 +115,21 @@ class MetaParser(HTMLParser):
 
 
 def get(url: str, limit: int) -> tuple[bytes, str, str, str]:
+    """GET with a short backoff on 429 and 5xx, which image CDNs return now and then."""
     req = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "ja,en;q=0.8"})
-    with urlopen(req, timeout=TIMEOUT) as res:
-        body = res.read(limit + 1)
-        if len(body) > limit:
-            raise ValueError(f"larger than {limit} bytes")
-        return body, res.headers.get_content_type(), res.headers.get_content_charset() or "", res.geturl()
+    for attempt in range(RETRIES):
+        try:
+            with urlopen(req, timeout=TIMEOUT) as res:
+                body = res.read(limit + 1)
+                if len(body) > limit:
+                    raise ValueError(f"larger than {limit} bytes")
+                return body, res.headers.get_content_type(), res.headers.get_content_charset() or "", res.geturl()
+        except HTTPError as err:
+            if attempt + 1 == RETRIES or not (err.code == 429 or err.code >= 500):
+                raise
+            wait = err.headers.get("Retry-After", "")
+            time.sleep(min(int(wait), 30) if wait.isdigit() else 2 * 3**attempt)
+    raise AssertionError("unreachable")
 
 
 def decode(body: bytes, charset: str) -> str:
@@ -154,11 +165,20 @@ def fetch_card(url: str, bundle: Path) -> dict:
     }
     image_url = meta.get("og:image:secure_url") or meta.get("og:image") or meta.get("twitter:image") or ""
     if image_url:
-        try:
-            card["image"] = save_image(urljoin(final, image_url), url, bundle)
-        except Exception as err:  # A card without an image is still useful.
-            print(f"  image skipped: {err}", file=sys.stderr)
+        card["image_url"] = urljoin(final, image_url)
+        retry_image(card, url, bundle)
     return card
+
+
+def retry_image(card: dict, url: str, bundle: Path) -> bool:
+    """Save the card image. On failure keep image_url so a later run tries again."""
+    try:
+        card["image"] = save_image(card["image_url"], url, bundle)
+    except Exception as err:  # A card without an image is still useful meanwhile.
+        print(f"  image failed, will retry: {err}", file=sys.stderr)
+        return False
+    del card["image_url"]
+    return True
 
 
 def save_image(image_url: str, page_url: str, bundle: Path) -> str:
@@ -197,6 +217,11 @@ def process(index: Path, refetch: set[str]) -> int:
     for url in urls:
         key = href_key(url)
         if key in cards and url not in refetch:
+            if "image_url" in cards[key]:
+                print(f"{bundle.relative_to(ROOT)}: {url} (image)")
+                if retry_image(cards[key], url, bundle):
+                    print(f"  {cards[key]['image']}")
+                    changed += 1
             continue
         print(f"{bundle.relative_to(ROOT)}: {url}")
         try:
@@ -228,12 +253,18 @@ def main() -> int:
         seen[index] = index.stat().st_mtime
     if not args.watch:
         return 0
+    last_retry = time.monotonic()
     while True:
         time.sleep(2)
+        retry = time.monotonic() - last_retry >= PENDING_RETRY
+        if retry:
+            last_retry = time.monotonic()
         for index in indexes():
             mtime = index.stat().st_mtime
             if seen.get(index) != mtime:
                 seen[index] = mtime
+                process(index, set())
+            elif retry and '"image_url"' in ((index.parent / CARDS_FILE).read_text() if (index.parent / CARDS_FILE).exists() else ""):
                 process(index, set())
 
 
