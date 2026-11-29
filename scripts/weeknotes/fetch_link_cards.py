@@ -146,6 +146,16 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def tidy(title: str, description: str) -> tuple[str, str]:
+    """GitHub titles repeat the description: "GitHub - owner/repo: <desc>".
+    Keep owner/repo as the title and drop the " - owner/repo" tail of the description."""
+    found = re.match(r"^GitHub - ([\w.-]+/[\w.-]+)(?:: .*)?$", title)
+    if found:
+        title = found.group(1)
+        description = re.sub(r" - " + re.escape(title) + r"$", "", description)
+    return title, description
+
+
 def fetch_card(url: str, bundle: Path) -> dict:
     body, ctype, charset, final = get(url, MAX_HTML)
     if ctype not in ("text/html", "application/xhtml+xml"):
@@ -156,10 +166,12 @@ def fetch_card(url: str, bundle: Path) -> dict:
     title = clean(meta.get("og:title") or meta.get("twitter:title") or parser.title)
     if not title:
         raise ValueError("no title")
+    description = clean(meta.get("og:description") or meta.get("twitter:description") or meta.get("description") or "")
+    title, description = tidy(title, description)
     card = {
         "url": url,
         "title": title,
-        "description": clean(meta.get("og:description") or meta.get("twitter:description") or meta.get("description") or ""),
+        "description": description,
         "site": clean(meta.get("og:site_name") or ""),
         "fetched": date.today().isoformat(),
     }
