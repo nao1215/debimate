@@ -38,6 +38,10 @@
         {{- $slot := 520 }}
         {{- if $cover }}{{ $slot = int (math.Min $slot $cover.Width) }}{{ end }}
         {{- $sizesAttr = printf "min(100vw, %dpx)" $slot }}
+        {{- /* 記事は PC で見出しの横に 280px 以内で置く (post-cover-side.css と対で管理) */ -}}
+        {{- if eq .Section "post" }}
+            {{- $sizesAttr = printf "(min-width: 768px) %dpx, %s" (int (math.Min 280 $slot)) $sizesAttr }}
+        {{- end }}
     {{- else if $.IsHome }}
         {{- /* Match the one-, two-, and four-column homepage grid including its padding. */ -}}
         {{- $sizesAttr = "(min-width: 1488px) 312px, (min-width: 901px) calc((100vw - 238px) / 4), (min-width: 701px) calc((100vw - 186px) / 3), (min-width: 481px) calc((100vw - 130px) / 2), calc(100vw - 60px)" }}

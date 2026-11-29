@@ -1,0 +1,10 @@
+/* ページの題名 (記事・技術ノート・weeknotes の .post-title と、一覧の .page-header h1)。
+   テーマ既定の 40px は本文 17px の 2.4 倍で、題名が 2〜4 行に膨らみ最初の画面を取る。
+   note (28px / 本文 16px) と同じくらいの比にする。狭い画面は custom.css の 640px 以下の指定に任せる。 */
+@media (min-width: 641px) {
+  .post-title,
+  .page-header h1 {
+    font-size: 30px;
+    line-height: 1.4;
+  }
+}

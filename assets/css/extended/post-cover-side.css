@@ -1,0 +1,40 @@
+/* 記事 (post) のカバー画像を、PC では見出しの右に小さく置く (layouts/_default/single.html の cover-side)。
+   上に 520px で置くと本文が最初の画面の下 3 割まで押し下げられ、検索から来た読者が目当ての箇所に届かない。
+   画像を大きく見たい時は image-zoom.js の拡大で見る。狭い画面は今まで通り縦に積む。 */
+@media (min-width: 768px) {
+  .post-single.cover-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .post-single.cover-side > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .post-single.cover-side > .post-header {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .post-single.cover-side > .entry-cover {
+    grid-column: 2;
+    grid-row: 1;
+    /* 上端をパンくずの行 (.post-header の上の余白 24px) に揃える */
+    margin: 24px 0 var(--gap);
+  }
+
+  .post-single.cover-side > .entry-cover img {
+    max-width: 280px;
+    max-height: 200px;
+    width: auto;
+    object-fit: contain;
+    border-radius: var(--radius);
+  }
+
+  .post-single.cover-side > .entry-cover figcaption {
+    max-width: 280px;
+  }
+}

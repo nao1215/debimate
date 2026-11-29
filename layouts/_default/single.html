@@ -1,6 +1,9 @@
 {{- define "main" }}
+{{- /* 記事 (post) はカバー画像を見出しの横に小さく置き、本文を最初の画面に入れる。
+       大きく見たい時は image-zoom.js の拡大で見る。並べ方は css/extended/post-cover-side.css。 */}}
+{{- $coverSide := and (eq .Section "post") .Params.cover.image (not ((.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false)) }}
 
-<article class="post-single">
+<article class="post-single{{ if $coverSide }} cover-side{{ end }}">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     <h1 class="post-title entry-hint-parent">
