@@ -113,8 +113,6 @@ aliases:
 
 ここでの個人的なハイライトは、待ち時間中に「アラジンの主人公って誰だっけ？ジャファーでもジニーでもなくて……」と真剣に考えていた愚か者が居た事ですよ。**ええ、私です。**
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/ICtiNN97kMU" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
-
 次に向かったのは、[フランダーのフライングフィッシュコースター](https://www.tokyodisneyresort.jp/tds/attraction/detail/237/)。恐らく、ディズニーシーの中では、最も遅いコースターでしょう。ディズニーランドの[ガジェットのゴーコースター](https://www.tokyodisneyresort.jp/tdl/attraction/detail/179/)と同系統と言えます。以前、ゴーコースターを10分程度で乗れたため、乗るまでに70分かかったフィッシュコースターは期待値を上回ってきませんでした。
 
 ![](images/人魚.webp)

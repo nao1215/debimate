@@ -37,8 +37,6 @@ aliases:
 
 ### The Ultra-Violence（DEATH ANGEL）
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/0tQI4DhWypY" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
-
 The Ultra-Violenceは、1987年リリースのDEATH ANGEL 1stアルバム。レコーディング時のメンバーは平均年齢が20歳以下という若さであり、演奏やボーカルから若さがヒシヒシと感じ取れます。ボーカルのシャウトは、スクリームというより金切り声（奇声）に近い。だが、それが良い！
 
 楽曲の構成は安直な印象を受ける部分（リフを段々速く演奏する等）もありますが、ストレートなスラッシュメタルは聴いてて心地良いです。**個人的には、The Ultra-Violenceは2021年に聴いた中でベストアルバム。**惜しむらくは、この音楽性は次作以降で薄れ、3rdアルバムではファンク要素が強くなってしまいます。そして、DEATH ANGELは1990年から2004年までブランク期間ができてしまうという……この音楽性で突き進む未来も見たかった。
@@ -112,8 +110,6 @@ Post Human：Survival Horrorは、Bring Me the Horizonの2021年リリースア�
 
 ### Slipknot（Slipknot）
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/7f-eMdzXfFg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
-
 Slipknotは、1999年リリースのSlipknot 1stアルバム（バンド名と同名）。2曲目の"(sic)"を聴いた瞬間、「**the GazettEじゃないか**」と思いました。「Slipknotが先出、the GazettEが後出」なのは知っていましたし、the GazettEがパクリバンドと揶揄されていた事実も知っています。しかし、サウンドがここまで似通っているとは思いませんでした。
 
 不思議な事にドラムは軽めの音なんですが、気にならない。Metallicaの軽いドラムサウンド（4th、8th）は、メチャクチャ気になるのに。Slipknotはドラム以外にもリズム隊がいるからか（楽器が沢山鳴っているからか）、ドラムが軽い音を出していてもサウンド全体は軽くないんですよね。Metallicaは、絶対的な音数が少ないので、ドラムが軽いと致命的。
@@ -124,8 +120,6 @@ Slipknotは、1999年リリースのSlipknot 1stアルバム（バンド名と�
 
 
 ### WE ARE X（X JAPAN）
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/xgA_mWt55j0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
 
 WE ARE Xは、2017年リリースのX JAPANドキュメンタリーのサウンドトラック。基本的には、ライブ音源を含むベストアルバムという認識で間違いがなく、目玉はドキュメンタリー用に作曲された「La Venus」
 

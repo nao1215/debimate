@@ -44,7 +44,7 @@ aliases:
 
 本作のLive映像が一部ですが、Youtubeにあります。この映像は、"[A Special From The Spectrum Live Concert Performance](https://www.discogs.com/ja/Dio-A-Special-From-The-Spectrum-Live-Concert-Performance/release/5494574)(US限定発売、2005年にWe Rockとして再発)"と思われます。
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/sH3xtXb8gFw" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
+（動画は2026年11月30日時点で再生できません）
 
 本作は、1984年8月25日のPhiladelphia(Spectrum)公演から、"Holy Diver"を除いた全12曲が収録されています。オフィシャル盤として、CDがリリースされた事はないようです(映像作品は、前述の通り存在します)。
 

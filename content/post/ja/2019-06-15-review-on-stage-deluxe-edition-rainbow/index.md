@@ -92,7 +92,7 @@ Rithcieは、同曲をRainbowの「[1st(銀嶺の覇者)](https://debimate.jp/po
 
 下動画は、本作に収録されているStill I'm Sadの加工元となったNurnberg公演(ドイツ、1976年9月28日)の演奏です。
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/tJX2dvQwDZ0" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
+（動画は2026年11月30日時点で再生できません）
 
 ---
 

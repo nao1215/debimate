@@ -109,8 +109,6 @@ Live映像を見始めたばかりの段階では、
 
 と、小さい事を楽しむ余裕がありました。しかし、Spotlight Kidの締めを聞いた段階で、「演奏面は期待できない」と悟りました。例えば、Spotlight Kidは弾き始めの遅さから不穏な空気がありましたが、ドラムの緊張感の無さが致命的で、締めのフレーズ(Kill the Kingアウトロの引用)もヘロヘロでした。
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/vJDvwGhFdJs" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
-
 復活Liveを支えていたのは、「新加入のRonnie Romero」と「キーボーディストのJens Johansson」でした。この点に関しては、多くの方が賛同すると思います。実際、Ronnie Romeroは貢献度が高く、彼自身もRainbowの一ファンである事が歌唱から滲み出ており、彼のボーカル(声量)が演奏全体を下支えていました。さらに、その声質のおかげで"Man On The Silver Mountain"や"Stargazer"がセットリストに組み込まれましたし、Ritchie Blackmoreがステージ上で「"soldier of fortune"の歌詞を知っているか」と尋ねてきて、彼が歌詞を覚えていたからセットリストに組み込まれた事実も見過ごせません(本作品には、未収録ですが)。
 
 ---
@@ -121,7 +119,5 @@ Live映像を見始めたばかりの段階では、
 Catch The Rainbow
 
 バラード系は、比較的安定して聴けます。
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/v8Eo6UUQ7Zk" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen"></iframe>
 
 [メモリーズ・イン・ロック ライヴ・アット・モンスターズ・オブ・ロック2016](https://www.amazon.co.jp/dp/B01LYXMX8P?tag=debimate07-22)
