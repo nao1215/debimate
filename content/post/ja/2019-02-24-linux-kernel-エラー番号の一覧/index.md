@@ -52,9 +52,10 @@ Linux Kernel内で誤ったエラー番号を使用した場合、その影響�
 | <KERNEL\_TOP>/include/uapi/asm-generic/errno.h | errno-base.hで表しきれなかったエラー状態を説明するためのエラー番号（35〜133） |
 | <KERNEL\_TOP>/include/linux/errno.h | Kernel空間のみで使用するエラー番号（512〜518、521〜530） |
 
-| <KERNEL\_TOP>/include/uapi/asm-generic/errno-base.h |  |  |  |
-| --- | --- | --- | --- |
+`<KERNEL_TOP>/include/uapi/asm-generic/errno-base.h`
+
 | 名称 | 値 | 原文 | 和訳 |
+| --- | --- | --- | --- |
 | EPERM | 1 | Operation not permitted | 許可されていない操作である |
 | ENOENT | 2 | No such file or directory | ファイルまたはディレクトリが存在しない |
 | ESRCH | 3 | No such process | 指定されたプロセスが存在しない |
@@ -90,9 +91,10 @@ Linux Kernel内で誤ったエラー番号を使用した場合、その影響�
 | EDOM | 33 | Math argument out of domain of func | 数値引数が領域外である |
 | ERANGE | 34 | Math result not representable | 結果が大き過ぎる |
 
-| <KERNEL\_TOP>/include/uapi/asm-generic/errno.h |  |  |  |
-| --- | --- | --- | --- |
+`<KERNEL_TOP>/include/uapi/asm-generic/errno.h`
+
 | 名称 | 値 | 原文 | 和訳（補足説明） |
+| --- | --- | --- | --- |
 | EDEADLK | 35 | Resource deadlock would occur |   リソースデッドロックが発生する見込みである。（EDEADLOCKでも定義されている）Kernel内部のデッドロック検知システム[lockdep](http://www.intellilink.co.jp/article/column/oss16.html)などで、デッドロック検知時に使われる。   |
 | ENAMETOOLONG | 36 | File name too long | ファイル名が長過ぎる |
 | ENOLCK | 37 | No record locks available | 利用できるレコードロックが無い |
@@ -192,9 +194,10 @@ Linux Kernel内で誤ったエラー番号を使用した場合、その影響�
 | EHWPOISON | 133 | Memory page has hardware error | メモリページはHWエラーがあります。 |
 
 
-| <KERNEL\_TOP>/include/linux/errno.h |  |  |  |
-| --- | --- | --- | --- |
+`<KERNEL_TOP>/include/linux/errno.h`
+
 | 名称 | 値 | 原文 | 和訳（補足説明） |
+| --- | --- | --- | --- |
 | ERESTARTSYS | 512 |   (無し)   | [system callが再起動可能である事を示す](https://stackoverflow.com/questions/9576604/what-does-erestartsys-used-while-writing-linux-driver) |
 | ERESTARTNOINTR | 513 | (無し) | systemcallを必ず再実行する |
 | ERESTARTNOHAND | 514 |  restart if no handler. | ハンドラが無ければ再実行する  |

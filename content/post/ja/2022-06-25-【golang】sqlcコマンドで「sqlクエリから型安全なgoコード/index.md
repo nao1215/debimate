@@ -150,7 +150,7 @@ Query annotationsの文法は\`-- name: $関数名 $返り値の種類\`であ�
 
 以下に、SQLクエリ定義（query.sql）の例を示します。
 
-`user`テーブルに対して、「SELECT、INSERT、UPDATE、UPSERT、DELETEするクエリ」および「 \`user\` , \`department\` ,  \`user\_department\_relation\` をJOINして、ユーザー名と部署名を表示するクエリ」を実装しています。
+`user`テーブルに対して、「SELECT、INSERT、UPDATE、UPSERT、DELETEするクエリ」および「`user`、`department`、`user_department_relation` をJOINして、ユーザー名と部署名を表示するクエリ」を実装しています。
 
 ```
 -- name: GetUser :one
