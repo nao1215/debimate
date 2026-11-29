@@ -57,3 +57,23 @@ OSS は、稼げない。ビジネスモデルとして成立しづらい。最�
 私は開発量を増やす立ち回りをしがちなので、認知負債・意図負債を抱えている。しかも、現職で初めて、コードを殆ど自力で読まずに LLM パワーで開発している。前職では自分の脳内にコードマップがあったが、今は殆どない。最後の砦は設計意図や機能に対する理解度だと考えているが、一昔前と比べて記憶に定着していない。その弊害が出ていて、MTG でパッと処理を答えられない。記憶がおぼろげなのだ。ゆっくり開発したいが、手は止められない。
 
 前職の方は、質実剛健で私に強い影響を与える人が多かった。芯がある人が多かった。抽象より具体を重んじたり、オーバーエンジニアリングに苦言を呈したり、異様に開発速度が速かったり……今回の understand-mode も、正面から課題と向き合ってて好感を持った。自分にない発想だった。私は自分自身が大したことない人間だと考えているので、周りの人の良い点を積極的に真似するようにしている。私も誰かに影響を与える立場になる日が来るのだろうか。
+
+----
+
+#### BlueskyターミナルクライアントがSNSクライアント集に変わった
+
+私は、[SNS 離れ](/post/ja/2026-09-27-xから離れたらweeknotesを書く個人サイトが出来上がった/)をしている。そんな私が SNS クライアントを大量に作ってしまった。[social-terminal-clients](https://github.com/nao1215/social-terminal-clients) には、[Bluesky](https://bsky.app/)、[Misskey](https://misskey-hub.net/)、[Mastodon](https://joinmastodon.org/)、[Nostr](https://nostr.com/) クライアントがあり、CLI・TUI を提供している。各 SNS には互換性がある別サービス（例：[Pleroma](https://pleroma.social/)）が存在し、それらのサーバーが OSS 公開されているケースがある。テスト環境が作れるのであれば、対応する方針とした。互換サーバーは CI（GitHub Actions）上で立ててテストする。public リポジトリなら [GitHub Actions が無料](https://docs.github.com/ja/billing/concepts/product-billing/github-actions)なので、それを使い倒すスタイル。
+
+現状は、各 SNS を統合して扱えるシングルバイナリにしていない。画像や動画を表示する機能などを共通化し、残りはプロトコルや API の特徴に合わせてコマンドを分けた。各 SNS で機能が異なり、抽象化しづらく、かつ私が SNS を使い分けるタイプでもないので素直にバイナリを分けた。
+
+{{< figure src="social-terminal-clients-msky.webp" alt="msky のタイムライン。上にクライアント名とタブの帯、投稿の左にアイコン、本文の下に水族館の写真が4枚、下にキーの案内の帯" caption="msky（Misskey クライアント）の画面。写真は作者の撮影、投稿者は架空" width="700" align="center" >}}
+
+開発理由は、二つある。一つ目は、技術検証。二つ目は、自動投稿と[エゴサ](/weeknotes/2026-10-12/0404098e4daf/)がしたかったから。TUI で画像と動画をインライン表示する方法を数年前から探しており（方法自体は薄々気づいていたが）、Go では期待通りに実装できず、Rust なら実現性があることを [Bluesky クライアント](/weeknotes/2026-09-21/fd51992b31e2/)で検証した。この検証結果は、9/24時点で OSS 公開していた。11/13から自動投稿に Bluesky クライアントを使い始め、本サイトの記事・技術ノート・weeknotes を自動投稿している。TUI としては利用していないが、CLI としては便利に使っている。
+
+{{< figure src="auto-post-at-bluesky.webp" link="https://bsky.app/profile/nchika.bsky.social/post/3n25mw3tgis2t" alt="Bluesky ターミナルクライアントに CLI 機能があるので、サイトの新規更新を通知するようにした。1 日 1 回。" caption="Bluesky への自動投稿開始ポストのスクショ" width="400" align="center" >}}
+
+「投稿先は多い方が効果的だろう」と思い立ち、まずは Misskey クライアントを新規リポジトリで開発し始めた（余談だが、Misskey の独特な文化に面食らった）。そのタイミングで、「[sqly](https://github.com/nao1215/sqly)・[sqluv](https://github.com/nao1215/sqluv)（両方ともファイルに SQL を実行するツール）の開発と同じで、共通機能をライブラリ化する羽目になるな」と、メンテナンスに関する懸念が思い浮かんだ。
+
+リポジトリを統合する方針に切り替え、ついでに Mastodon、Nostr も対応した。なお、Nostr クライアントを作るのは2回目である（1回目は、[nao1215/honeycomb](https://github.com/nao1215/honeycomb)）。他にも SNS は世の中にあるが、自動投稿とエゴサの目的を考えると、もう対応を増やさなくて良いと判断した。開発者が OSS に対してコメントしてくれるような SNS には、リーチできている筈だ。
+
+エゴサ文脈では、X（旧 Twitter）や Reddit のクライアントが欲しい。X は [API が従量課金](https://docs.x.com/x-api/introduction)で、Reddit は API を自由に使えないので、気軽に扱えない。
