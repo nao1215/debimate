@@ -2096,3 +2096,30 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   line-height: 1;
   cursor: pointer;
 }
+
+/* 404 のページ (layouts/404.html)。テーマの .not-found は画面中央に絶対配置なので、流れに戻す。 */
+.not-found-page .not-found {
+  position: static;
+  height: auto;
+  margin: 24px 0 8px;
+  font-size: 96px;
+  line-height: 1;
+}
+
+.not-found-page {
+  text-align: center;
+}
+
+.not-found-lead {
+  color: var(--secondary);
+}
+
+/* 候補は「次に読む」と同じカード (.related-posts) で並べる */
+.not-found-suggest {
+  margin-top: 32px;
+  text-align: left;
+}
+
+.not-found-links {
+  margin-top: 32px;
+}

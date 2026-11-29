@@ -1,0 +1,39 @@
+{{- define "main" }}
+{{- /* 404 になった URL の語から、近いページを示す。
+       候補の一覧 (タイトル・URL・タグだけ) は 404 のページでしか読み込まない。
+       GitHub Pages はどの深さの URL にもこのページを返すので、パスは必ずルートからにする。 */ -}}
+{{- /* 判定用の一覧は [URL, タイトル, タグ] を平らに並べる (append は入れ子の slice を平らにする)。
+       カードの HTML は別のファイル ([URL, HTML] を平らに並べる) にし、候補が 1 件以上ある時だけ読み込む。
+       カードは「次に読む」(related_posts.html) と同じ partial で作り、見た目を揃える。 */ -}}
+{{- $pages := slice -}}
+{{- $cards := slice -}}
+{{- range site.RegularPages -}}
+  {{- if not (or .Params.searchHidden (in (slice "archives" "search") .Layout)) -}}
+    {{- $card := "" -}}
+    {{- if in (slice "notes" "ml") .Section -}}
+      {{- $card = partial "home_note_card.html" . -}}
+    {{- else -}}
+      {{- $card = partial "home_post_card.html" (dict "page" . "IsHome" true "PageNumber" 1 "Index" 1) -}}
+    {{- end -}}
+    {{- /* 候補は数枚しか出さないので、srcset・sizes を外して src の 1 枚にし、URL もルートからにして軽くする */ -}}
+    {{- $card = replace (string $card) site.BaseURL "/" | replaceRE `\s(?:srcset|sizes)=(?:'[^']*'|"[^"]*")` "" | replaceRE `\s+` " " | replaceRE `>\s+<` "><" | strings.TrimSpace -}}
+    {{- $pages = $pages | append (slice .RelPermalink (.Title | plainify) (delimit (.Params.tags | default slice) " ")) -}}
+    {{- $cards = $cards | append (slice .RelPermalink $card) -}}
+  {{- end -}}
+{{- end -}}
+{{- /* jsonify は < > & を \u003c などに書き換えて HTML が膨らむので、JSON として正しいまま元の文字に戻す */ -}}
+{{- $data := resources.FromString "js/not-found-pages.json" (jsonify $pages) | fingerprint -}}
+{{- $json := replace (replace (replace (jsonify $cards) "\\u003c" "<") "\\u003e" ">") "\\u0026" "&" -}}
+{{- $cardData := resources.FromString "js/not-found-cards.json" $json | fingerprint -}}
+{{- $js := resources.Get "js/not-found.js" | minify | fingerprint -}}
+<div class="not-found-page">
+  <div class="not-found">404</div>
+  <p class="not-found-lead">ページが見つかりませんでした。URL が変わったか、ページを削除した可能性があります。</p>
+  <section class="not-found-suggest related-posts" hidden>
+    <h2 class="related-posts-title">近いページ</h2>
+    <div class="related-posts-list"></div>
+  </section>
+  <p class="not-found-links"><a href="{{ "search/" | relURL }}">サイト内を検索</a> ・ <a href="{{ "" | relURL }}">トップへ</a></p>
+</div>
+<script src="{{ $js.RelPermalink }}" data-pages="{{ $data.RelPermalink }}" data-cards="{{ $cardData.RelPermalink }}" defer></script>
+{{- end }}{{/* end main */ -}}
