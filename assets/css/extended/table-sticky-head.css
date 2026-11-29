@@ -1,0 +1,26 @@
+/* 画面より縦に長い表の見出しの行を、画面の上端に重ねて出す複製 (assets/js/table-sticky-head.js)。
+   見た目は本文の表 (.post-content table th) に揃える。 */
+.table-sticky-head {
+  position: fixed;
+  top: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: var(--theme);
+  box-shadow: 0 1px 0 var(--border), 0 2px 6px rgb(0 0 0 / 0.06);
+  pointer-events: none;
+}
+
+.table-sticky-head table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 1rem;
+}
+
+.table-sticky-head th {
+  padding: 8px 5px;
+  line-height: 1.5;
+  text-align: start;
+  font-weight: 700;
+  color: var(--primary);
+  box-sizing: border-box;
+}

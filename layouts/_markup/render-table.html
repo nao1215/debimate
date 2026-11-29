@@ -4,6 +4,7 @@
   （--main-width）を超える表は素で見切れる。列数の多い比較表は詰めても収まらない
   ので、表の中だけを横スクロールさせる。
 */ -}}
+{{- .Page.Store.Set "hasTable" true -}}
 <div class="table-wrap{{ if .Page.Params.wrapTables }} table-wrap-fit{{ end }}">
   <table>
     <thead>
