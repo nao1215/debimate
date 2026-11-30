@@ -1,8 +1,6 @@
 <section class="home-weeknotes" aria-labelledby="home-weeknotes-title">
-  <div class="home-section-heading">
-    <h2 id="home-weeknotes-title">Weeknotes</h2>
-    <a href="{{ "/weeknotes/" | relURL }}">一覧 →</a>
-  </div>
+  {{- partial "home_section_heading.html" (dict "id" "home-weeknotes-title" "title" "Weeknotes" "href" ("/weeknotes/" | relURL) "label" "一覧 →"
+    "help" "話題縛りのない週報。技術的な思いつき、日常の気づき、遊んだゲームなどを、話題ごとに短く書いています。") }}
   {{- $topics := partial "weeknotes/topics.html" . }}
   {{- $cards := slice -}}
   {{- range $topics }}

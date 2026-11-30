@@ -1,0 +1,13 @@
+{{- /*
+  トップの区分の見出し。見出しの横の「?」に、その区分が何かの説明を出す
+  （Weeknotes などは一般的な呼び名ではないため）。マウスを載せる・タップ・Tab のどれでも出る。
+  引数: id（見出しの id）、title、help（説明）、href、label（一覧へのリンクの文字）。
+*/ -}}
+<div class="home-section-heading">
+  <div class="home-section-name">
+    <h2 id="{{ .id }}">{{ .title }}</h2>
+    <button type="button" class="home-section-help" aria-expanded="false" aria-describedby="{{ .id }}-help" aria-label="{{ .title }}とは">?</button>
+    <span class="home-section-tip" id="{{ .id }}-help" role="tooltip">{{ .help }}</span>
+  </div>
+  <a href="{{ .href }}">{{ .label }}</a>
+</div>

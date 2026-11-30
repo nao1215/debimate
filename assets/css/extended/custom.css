@@ -1492,6 +1492,46 @@ html[data-theme="dark"] .home-notes .post-entry { background: #292f32; }
   margin: 8px 0;
 }
 .home-section-heading h2 { font-size: 25px; white-space: nowrap; }
+/* 区分の説明（layouts/partials/home_section_heading.html）。見出しに載せる・「?」をタップ・Tab で出す */
+.home-section-name { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.home-section-help {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--entry);
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: help;
+}
+.home-section-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(300px, 80vw);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #2b2b2b;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+  pointer-events: none;
+}
+html[data-theme="dark"] .home-section-tip { background: #f0f0f0; color: #1d1e20; }
+/* 右端の区分は画面の外へはみ出さないよう、説明を左へ伸ばす */
+.home-columns section:last-child .home-section-tip { left: auto; right: 0; }
+.home-section-name:hover .home-section-tip,
+.home-section-help:focus-visible + .home-section-tip,
+.home-section-help[aria-expanded="true"] + .home-section-tip { visibility: visible; opacity: 1; }
 .home-section-heading a { font-size: 13px; color: var(--secondary); }
 .home-columns .post-entry {
   min-width: 0;

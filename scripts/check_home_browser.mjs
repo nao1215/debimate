@@ -17,7 +17,7 @@ try {
     const initial = await section.locator('.post-entry').count();
     // 記事は 1 段で 1 回 3 件。最初の 1 回分以上・読み込み過ぎない範囲
     assert.ok(initial >= 3 && initial <= 36, `Initial preload must be bounded: ${initial}`);
-    const buttons = section.locator('button');
+    const buttons = section.locator('.home-list-status button');
     // Scroll to the end of the first list; automatic fetch must add cards.
     await buttons.scrollIntoViewIfNeeded();
     await page.waitForFunction(count => document.querySelectorAll('.home-posts .post-entry').length > count, initial);
@@ -65,9 +65,9 @@ try {
   await section.getByRole('button', { name: '再試行' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.home-posts .post-entry').length === 6);
   // Follow every remaining batch through the real DOM.
-  while (await section.locator('button:visible').count()) {
+  while (await section.locator('.home-list-status button:visible').count()) {
     const count = await section.locator('.post-entry').count();
-    await section.locator('button').click();
+    await section.locator('.home-list-status button').click();
     await page.waitForFunction(n => document.querySelectorAll('.home-posts .post-entry').length > n, count);
   }
   const urls = await section.locator('.entry-link').evaluateAll(links => links.map(a => a.href));
