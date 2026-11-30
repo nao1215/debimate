@@ -81,3 +81,59 @@ date: 2026-11-30T00:00:00+09:00
 <br>
 
 細かい作り込みの話は、終わりがないので割愛する。ムジュラの仮面が来年に発売されると嬉しい。
+
+----
+
+#### カッとなって高速な Mutation Testing ツール（gomagi）をリリース
+
+最近、私が公開している OSS には、[Mutation Testing](/notes/software-testing/mutation-testing/) が導入されている。Mutation Testing は、テスト対象のコードを 1 か所だけ書き換え、テストがその変化を検知できるかで、テストの良し悪しを測る手法である。なお、検知できても仕様の正しさは保証しないし、存在しない機能（例：不正対策）はそもそも評価できない。
+
+[go-gremlins/gremlins](https://github.com/go-gremlins/gremlins) を利用させていただいていたが、あまりに遅かった。1 時間以上かかるのがデフォで、フルテストで数時間かかるケースさえあった。Pull Request 1 個に数時間もかかるのは、開発者体験が著しく悪い。その他にも、[Windows 対応が不十分](https://github.com/go-gremlins/gremlins/issues/222)であったり、[E2E テストが無かったり](https://github.com/go-gremlins/gremlins/issues/28)と、私と価値観が合わなかった。コントリビュートして gremlins を改善する選択肢は即座に消えた。
+
+<br>
+
+そこで、護摩木（gomagi）を開発した。クロスプラットフォームかつ高速な Mutation Testing ツールだ。正確なデータは採取中だが、gremlins より 5〜25 倍速い（テスト構成に影響される）。同じ仕組みは Go だけでなく Rust にも使えそうだが、まだ対応していない。
+
+https://github.com/nao1215/gomagi
+
+<br>
+
+護摩木とは、護摩祈祷で炎にくべて焚き上げる木片である。Mutation Testing では、書き換えたコードをミュータント（mutant）と呼ぶが、それを護摩木に見立ててお焚き上げしているイメージから採用した。私は、テスティングツールを女性名と火で揃えており、防火の神様が祀られている神社から借用した [atago（CLI 向け E2E）](https://github.com/nao1215/atago)、ダークソウルの火防女から借用した [himorime（パフォーマンス計測）](https://github.com/nao1215/himorime) がある。
+
+護摩木が火に関係するのは前述の通りだが、女性と絡ませたつもりで絡んでいなかった。開発前は goma"ki" だと勘違いしてて、「ゴマキ（後藤真希、元モーニング娘。）と絡めれば女性になるな！」と考えながら開発を進めてしまった。ちなみに、命名の流れは「時のオカリナで"加護（kago）"という単語あったから、go ツールに使えるな」「でも、加護は今回のツールに合わない」「加護といえば...ゴマキ...（カタカタッ）...護摩木とかピッタシなやつあるやん」という感じだった。開発を始めてから、読み仮名を間違えていた事実に気づいた。大事な点だが、ゴマキに思い入れはない。
+
+{{< figure src="goto-maki.webp" link="https://commons.wikimedia.org/wiki/File:MakiGoto.jpg" alt="赤い幕の前のステージで、マイクを持った後藤真希が笑顔で立っている写真" caption="後藤真希（2010年6月3日のミニライブ）<br>出典：[MakiGoto.jpg](https://commons.wikimedia.org/wiki/File:MakiGoto.jpg)（alexzjensenfan、[CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)）。WebP に変換して掲載" width="500" align="center" >}}
+
+<br>
+
+gomagi がなぜ高速なのかを下表に示す。Mutation Testing ツールは素朴に作ると gremlins と同じ作りになりやすく、私が Gleam で開発した [metamon（Mutation Testing 機能を含むライブラリ）](https://github.com/nao1215/metamon) が似た実装だ。gomagi では、gremlins の遅い部分を一つずつ潰した。
+
+| 工夫 | gremlins | gomagi |
+|---|---|---|
+| コンパイル | mutant ごとにソースを書き換え、go test し直す | 全 mutant 入りのバイナリを 1 回だけビルドし、有効にする mutant を環境変数で選ぶ |
+| 流すテスト | パッケージの全テスト | 書き換えた箇所を通るテストだけ |
+| 流す順番 | ― | 速いテストから倍々に増やして流し、最初の FAIL で止める |
+| 無限ループ | 全テスト時間 × 係数のタイムアウトまで待つ | その箇所が元のコードの 100 倍以上走ったら打ち切る |
+| 作業場所 | 作業ごとにモジュールを丸ごとコピーする | 書き換えたファイルを -overlay でコンパイラに渡すだけ |
+
+<br>
+
+gomagi がテストを流す流れは下図の通りである。まず書き換えた箇所を通るテストを、速い順に流す。途中でテストが FAIL すれば、mutant を検知できたとみなして終了する。それらのテストで mutant を検知できなかったときだけ、同じパッケージの残りのテスト（書き換えた箇所を通らなかったテスト）も流す。
+
+```mermaid
+sequenceDiagram
+    participant G as gomagi
+    participant B as テストバイナリ
+
+    G->>B: mutant なしで、テストを 1 本ずつカバレッジ付きで流す
+    B-->>G: 各テストが通った箇所と所要時間
+    loop mutant ごと
+        G->>B: その mutant を有効にし、書き換えた箇所を通るテストを速い順に流す
+        alt いずれかのテストが FAIL
+            B-->>G: 検知した（残りのテストは流さない）
+        else 全てのテストが PASS
+            G->>B: 同じパッケージの残りのテストを流す
+            B-->>G: テストが FAIL すれば検知、全て PASS すれば生き残った
+        end
+    end
+```

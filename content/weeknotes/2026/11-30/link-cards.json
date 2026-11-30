@@ -1,0 +1,10 @@
+{
+  "https://github.com/nao1215/gomagi": {
+    "url": "https://github.com/nao1215/gomagi",
+    "title": "nao1215/gomagi",
+    "description": "Mutation testing for Go, fast enough for every pull request: one test binary per package, each mutant runs only the tests that reach it",
+    "site": "GitHub",
+    "fetched": "2026-11-30",
+    "image": "card-e1ce395407.webp"
+  }
+}
