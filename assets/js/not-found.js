@@ -86,6 +86,13 @@
       .catch(() => {});
   };
 
+  // 一覧のページ送りは件数を変えると後ろのページが消える（Weeknotes を 1 回 4 週にした 2026-11-30 など）。
+  // 消えたページ番号に来たら、その一覧の先頭へ移す
+  const pager = location.pathname.match(/^(\/(?:weeknotes|post)\/)page\/\d+\/?$/);
+  if (pager) {
+    location.replace(pager[1]);
+    return;
+  }
   // WordPress 時代の URL の末尾に /embed/ などを付けたもの。外した URL に転送ページ (aliases) があれば移る。
   const tail = location.pathname.match(/^(\/.+\/)(?:embed|amp|feed)\/?$/);
   if (tail) {

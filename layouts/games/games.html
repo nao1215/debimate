@@ -1,9 +1,12 @@
 {{- define "main" }}
 <header class="page-header games-header">
   {{ partial "breadcrumbs.html" . }}
+  <div class="section-help-wrap">
   <h1>{{ .Title }}</h1>
-  <p><a href="https://ebitengine.org/ja/">Ebitengine</a>{{ strings.TrimPrefix "Ebitengine" .Description }}</p>
+  {{ partial "section_help.html" (dict "id" "page-help" "title" .Title "help" (partial "section_help_text.html" .)) }}
+  </div>
 </header>
+{{ partial "section_help_script.html" . }}
 {{- $firstDemo := true -}}
 {{- range $group := slice "tools" "games" }}
 {{- if eq $group "games" }}<hr class="games-divider">{{ end }}

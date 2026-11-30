@@ -1,9 +1,13 @@
 {{- define "main" }}
 <header class="page-header">
   {{ partial "breadcrumbs.html" . }}
+  <div class="section-help-wrap">
   <h1>{{ .Title }}{{ with .OutputFormats.Get "rss" }} <a class="weeknotes-rss" href="{{ .RelPermalink }}" aria-label="Weeknotes RSS">RSS</a>{{ end }}</h1>
+  {{ partial "section_help.html" (dict "id" "page-help" "title" .Title "help" (partial "section_help_text.html" .)) }}
+  </div>
 </header>
-<div class="post-content weeknotes-intro">{{ .Content }}</div>
+{{ partial "section_help_script.html" . }}
+{{- with .Content }}<div class="post-content weeknotes-intro">{{ . }}</div>{{ end }}
 <div class="weeknotes-index" data-archive-list="weeks">
   {{- $cardIndex := 0 }}
   {{- $topics := partial "weeknotes/topics.html" . }}
@@ -44,7 +48,7 @@
             {{- $image = partial "weeknotes/topic_image.html" $topic }}
             {{- $attrs = merge $attrs (dict "src" $image) }}
           {{- end }}
-          {{- $sizes := "(min-width: 1488px) 274px, (min-width: 901px) calc((100vw - 120px) / 5), (min-width: 541px) calc((100vw - 72px) / 2), calc(100vw - 48px)" }}
+          {{- $sizes := "(min-width: 1248px) 174px, (min-width: 901px) calc(100vw / 6 - 34px), (min-width: 701px) calc((100vw - 122px) / 3), calc(50vw - 37px)" }}
           {{- $attrs = merge $attrs (dict "width" 960 "height" 540 "sizes" (printf "auto, %s" $sizes)) }}
           {{- if eq $cardIndex 0 }}
             {{- $attrs = merge $attrs (dict "loading" "eager" "fetchpriority" "high" "sizes" $sizes) }}

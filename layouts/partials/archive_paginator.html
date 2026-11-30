@@ -11,7 +11,9 @@
       {{- if eq .Key $.Params.year -}}{{- $pager = $.Paginate .Pages 1 -}}{{- end -}}
     {{- end -}}
   {{- else if eq .RelPermalink (site.GetPage "/weeknotes").RelPermalink -}}
-    {{- $pager = .Paginate .RegularPages.ByDate.Reverse 2 -}}
+    {{- /* 1 回に 4 週。カードを 1 行 6 枚の小さな形にしたので、2 週では 1 回の読み込みが半画面ほどしかなく、
+         Space で読み進めると続きの読み込みが追いつかなかった（2026-11-30） */ -}}
+    {{- $pager = .Paginate .RegularPages.ByDate.Reverse 4 -}}
   {{- end -}}
 {{- end -}}
 {{- return $pager -}}

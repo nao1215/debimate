@@ -1,6 +1,5 @@
 <section class="home-weeknotes" aria-labelledby="home-weeknotes-title">
-  {{- partial "home_section_heading.html" (dict "id" "home-weeknotes-title" "title" "Weeknotes" "href" ("/weeknotes/" | relURL) "label" "一覧 →"
-    "help" "話題縛りのない週報。技術的な思いつき、日常の気づき、遊んだゲームなどを、話題ごとに短く書いています。") }}
+  {{- partial "home_section_heading.html" (dict "id" "home-weeknotes-title" "page" (site.GetPage "/weeknotes") "href" ("/weeknotes/" | relURL) "label" "一覧 →") }}
   {{- $topics := partial "weeknotes/topics.html" . }}
   {{- $cards := slice -}}
   {{- range $topics }}

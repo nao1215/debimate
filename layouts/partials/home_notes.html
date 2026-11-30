@@ -1,6 +1,5 @@
 <section class="home-notes" aria-labelledby="home-notes-title">
-  {{- partial "home_section_heading.html" (dict "id" "home-notes-title" "title" "技術ノート" "href" ("notes/" | relURL) "label" "全ノート →"
-    "help" "分野ごとに、技術の仕組みを図と手元の実験で確かめながら解説するノート。生成 AI を使って書いています。") }}
+  {{- partial "home_section_heading.html" (dict "id" "home-notes-title" "page" (site.GetPage "/notes") "href" ("notes/" | relURL) "label" "全ノート →") }}
   {{- $notes := where site.RegularPages "Section" "in" (slice "notes" "ml") -}}
   {{- $notes = where $notes "Params.hiddenInHomeList" "ne" true -}}
 {{- $cards := slice -}}

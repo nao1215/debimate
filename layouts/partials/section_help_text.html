@@ -1,0 +1,4 @@
+{{- /* 区分の説明。front matter の help、無ければ description。/post/ja/ などは /post/ の値を使う */ -}}
+{{- $page := . -}}
+{{- if and (eq .Section "post") (ne .RelPermalink "/post/") }}{{ $page = site.GetPage "/post" }}{{ end -}}
+{{- return ($page.Params.help | default $page.Description) -}}

@@ -1,12 +1,10 @@
-body:has(.oss-directory) { --main-width: 1100px; }
+body:has(.oss-directory) { --main-width: 1200px; }
 .oss-directory { font-size: 14px; line-height: 1.7; padding-bottom: 24px; }
 .oss-directory [hidden] { display: none !important; }
 .oss-directory :is(a, input, select, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .oss-directory a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.oss-intro { padding: 12px 0 16px; margin-bottom: 8px; }
-.oss-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.oss-intro h1 { font-size: 32px; }
-.oss-page-description { margin-top: 12px; color: var(--secondary); font-size: 14px; }
+.oss-intro { padding: 0 0 16px; margin-bottom: 8px; }
+.oss-title-row { display: flex; align-items: center; gap: 8px; }
 #oss-stars, #oss-all { font-size: 18px; margin-bottom: 12px; }
 .oss-star-history { margin-bottom: 28px; }
 .oss-star-history figure { margin: 0; }

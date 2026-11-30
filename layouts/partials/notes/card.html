@@ -25,7 +25,7 @@
   {{- $cover := false }}
   {{- with $page.Params.cover.image }}{{ $cover = $page.Resources.GetMatch (printf "*%s*" .) }}{{ end }}
   <a class="listing-card-link" href="{{ $page.RelPermalink }}">
-    {{ partial "card_image.html" (dict "loading" $loading "resource" $cover "src" $image "fallback" $fallback "sizes" "(min-width: 1488px) 272px, (min-width: 901px) calc((100vw - 120px) / 5), (min-width: 541px) calc((100vw - 72px) / 2), calc(100vw - 32px)") }}
+    {{ partial "card_image.html" (dict "loading" $loading "resource" $cover "src" $image "fallback" $fallback "sizes" "(min-width: 1248px) 174px, (min-width: 901px) calc(100vw / 6 - 34px), (min-width: 701px) calc((100vw - 122px) / 3), calc(50vw - 37px)") }}
     <div class="listing-card-body">
       <h3>{{ $page.Title }}</h3>
       <time datetime="{{ $page.PublishDate.Format "2006-01-02" }}"><span class="listing-card-kind">ブログ記事</span><br>{{ $page.PublishDate.Format "2006/01/02" }}</time>

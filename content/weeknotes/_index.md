@@ -4,6 +4,7 @@ aliases:
   - /weekly/page/1/
 title: "Weeknotes"
 summary: "週報を書き溜めているセクション"
+help: "話題縛りのない週報。技術的な思いつき、日常の気づき、遊んだゲームなどを、話題ごとに短く書いています。"
 description: ""
 cover:
   image: "image/weekly-ogp-owl.webp"
@@ -16,5 +17,3 @@ cascade:
     image: "/weeknotes/image/weekly-ogp-owl.webp"
     hidden: true
 ---
-
-話題縛りのない週報。思いついたタイミングで追記する。目標は、カジュアルに書くこと、文字の壁を作ること。技術的な思いつき、日常での気づき、直近のインプット・アウトプット、大きなイベントについて書くことが多い。流し読みしたい方は「全週報」と書かれたリンクがオススメ。

@@ -2,6 +2,7 @@
 
 <header class="page-header">
   {{- partial "breadcrumbs.html" . }}
+  <div class="section-help-wrap">
   <h1>
     {{ .Title }}
     {{- with .OutputFormats.Get "rss" }}
@@ -15,12 +16,15 @@
     </a>
     {{- end }}
   </h1>
+  {{ partial "section_help.html" (dict "id" "page-help" "title" .Title "help" (partial "section_help_text.html" .)) }}
+  </div>
   {{- if .Description }}
   <div class="post-description">
     {{ .Description | markdownify }}
   </div>
   {{- end }}
 </header>
+{{ partial "section_help_script.html" . }}
 
 {{- $loading := "eager" }}
 {{- $pager := partial "archive_paginator.html" . -}}
@@ -53,7 +57,7 @@
       {{- /* Resolve the current article's bundle, not the list page's. */}}
       {{- $page := . }}
       {{- with .Params.cover.image }}{{ $cover = $page.Resources.GetMatch (printf "*%s*" .) }}{{ end }}
-      {{ partial "card_image.html" (dict "loading" $loading "resource" $cover "src" $image "fallback" $fallback "sizes" "(min-width: 1488px) 272px, (min-width: 901px) calc((100vw - 120px) / 5), (min-width: 541px) calc((100vw - 72px) / 2), calc(100vw - 32px)") }}
+      {{ partial "card_image.html" (dict "loading" $loading "resource" $cover "src" $image "fallback" $fallback "sizes" "(min-width: 1248px) 174px, (min-width: 901px) calc(100vw / 6 - 34px), (min-width: 701px) calc((100vw - 122px) / 3), calc(50vw - 37px)") }}
       <div class="listing-card-body">
         <h3>{{ .Title }}</h3>
         <time datetime="{{ .PublishDate.Format "2006-01-02" }}">{{ .PublishDate.Format "2006/01/02" }}</time>

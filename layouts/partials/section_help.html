@@ -1,0 +1,9 @@
+{{- /*
+  見出しの横の「?」と、その区分が何かの説明（トップの区分の見出しと、各一覧ページの h1 で使う）。
+  マウスを載せる・タップ・Tab のどれでも出る。タップの開け閉めは assets/js/section-help.js。
+  引数: id（説明の要素の id）、title（区分の名前）、help（説明）。help が空なら何も出さない。
+*/ -}}
+{{- with .help }}
+<button type="button" class="section-help" aria-expanded="false" aria-describedby="{{ $.id }}" aria-label="{{ $.title }}とは">?</button>
+<span class="section-help-tip" id="{{ $.id }}" role="tooltip">{{ . }}</span>
+{{- end }}

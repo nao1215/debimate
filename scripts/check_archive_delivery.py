@@ -61,7 +61,7 @@ def check(root, baseline=None):
             if path.startswith('/post/'):
                 assert 0 < len(page.cards) <= 20
             elif path == '/weeknotes/':
-                assert 0 < page.weeks <= 2
+                assert 0 < page.weeks <= 4  # layouts/partials/archive_paginator.html の 1 回 4 週
             else:
                 assert len(page.entries) == 1
             cards.extend(page.cards)

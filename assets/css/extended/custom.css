@@ -1,14 +1,10 @@
 :root {
   --main-width: 820px;
 
-  /* ヘッダの幅を本文と揃える。
-
-     テーマ既定はヘッダだけ --nav-width: 1024px で本文（--main-width）より
-     広く、メニューが本文の右端よりさらに右へ離れて見えていた。本文と同じ
-     変数を見るようにすると、Search の右端が本文の右端に、ロゴの左端が
-     本文の左端に揃う。トップは body.home で --main-width を 1024px に
-     しているので、そちらは従来どおりの幅のまま */
-  --nav-width: var(--main-width);
+  /* ヘッダの幅はどのページでも 1200px に固定する（2026-11-30 著者の指定）。本文の幅に
+     合わせるとページを移るたびにロゴとメニューが動いた。一覧ページは本文も 1200px、
+     記事や About などの読み物は 820px で中央に置く */
+  --nav-width: 1200px;
 
   /* 背景色をサイト全体で揃える。
 
@@ -26,10 +22,6 @@
   --secondary: rgb(100, 100, 100);
 }
 
-/* :root の --nav-width は :root の --main-width (820px) で値が決まり、そのまま子へ
-   伝わる。トップや一覧が body で --main-width を広げてもヘッダは 820px のまま
-   内側に寄っていたので、body でもう一度計算させてヘッダの両端を本文の両端に揃える。 */
-body { --nav-width: var(--main-width); }
 
 :root[data-theme="dark"] {
   /* ダークテーマの --code-bg に対しても 4.5:1 以上を保つ */
@@ -1475,8 +1467,8 @@ html[data-theme="dark"] .home-weeknotes .post-entry { background: #2c3035; }
   text-underline-offset: 3px;
 }
 .weeknote-week-suffix { white-space: nowrap; }
-@media (max-width: 700px) {
-  /* スマホの 2 枚並びでは「の週から」まで入らないので日付だけ（読み上げは aria-label） */
+@media (max-width: 1199px) {
+  /* カードが 190px より狭い幅では「の週から」まで 1 行に入らないので日付だけ（読み上げは aria-label） */
   .weeknote-week-suffix { display: none; }
 }
 .weeknote-week-link:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
@@ -1491,10 +1483,10 @@ html[data-theme="dark"] .home-notes .post-entry { background: #292f32; }
   gap: 12px;
   margin: 8px 0;
 }
-.home-section-heading h2 { font-size: 25px; white-space: nowrap; }
-/* 区分の説明（layouts/partials/home_section_heading.html）。見出しに載せる・「?」をタップ・Tab で出す */
-.home-section-name { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.home-section-help {
+.home-section-heading h2 { font-size: 20px; white-space: nowrap; }
+/* 区分の説明（layouts/partials/section_help.html）。見出しに載せる・「?」をタップ・Tab で出す */
+.section-help-wrap { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.section-help {
   flex: none;
   width: 20px;
   height: 20px;
@@ -1507,7 +1499,7 @@ html[data-theme="dark"] .home-notes .post-entry { background: #292f32; }
   line-height: 18px;
   cursor: help;
 }
-.home-section-tip {
+.section-help-tip {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
@@ -1526,12 +1518,20 @@ html[data-theme="dark"] .home-notes .post-entry { background: #292f32; }
   transition: opacity 0.12s;
   pointer-events: none;
 }
-html[data-theme="dark"] .home-section-tip { background: #f0f0f0; color: #1d1e20; }
+html[data-theme="dark"] .section-help-tip { background: #f0f0f0; color: #1d1e20; }
 /* 右端の区分は画面の外へはみ出さないよう、説明を左へ伸ばす */
-.home-columns section:last-child .home-section-tip { left: auto; right: 0; }
-.home-section-name:hover .home-section-tip,
-.home-section-help:focus-visible + .home-section-tip,
-.home-section-help[aria-expanded="true"] + .home-section-tip { visibility: visible; opacity: 1; }
+.home-columns section:last-child .section-help-tip { left: auto; right: 0; }
+.section-help-wrap:hover .section-help-tip,
+.section-help:focus-visible + .section-help-tip,
+.section-help[aria-expanded="true"] + .section-help-tip { visibility: visible; opacity: 1; }
+/* 一覧ページの見出しの上の余白を揃える。テーマは記事用の post-single.css でだけ
+   .page-header に 24px を付けるので、それを読み込まない記事一覧・Weeknotes では 0 だった */
+.main .page-header { margin-top: 24px; }
+/* パンくずの見た目も post-single.css にだけあるので、読み込まないページへ写す */
+.main .page-header .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; color: var(--secondary); font-size: 14px; }
+.main .page-header .breadcrumbs a { font-size: 16px; }
+/* 一覧ページの h1 の横 */
+.page-header .section-help-wrap h1 { margin-bottom: 0; }
 .home-section-heading a { font-size: 13px; color: var(--secondary); }
 .home-columns .post-entry {
   min-width: 0;
@@ -1619,11 +1619,17 @@ body.home main.main { row-gap: 20px; }
 
 .page-header + .listing-cards { margin-top: 24px; }
 
-/* Give the article/topic archives the same width as the homepage. */
-body.card-list-page { --main-width: 1440px; }
-@media (min-width: 901px) {
-  .card-list-page .listing-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
-}
+/* 一覧ページはトップと同じ 1200px で、カードもトップと同じ大きさ（1 行 6 枚・題名 14px） */
+body.card-list-page { --main-width: 1200px; }
+.card-list-page .listing-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { .card-list-page .listing-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .card-list-page .listing-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card-list-page .listing-card { border-radius: var(--radius); }
+.card-list-page .listing-card-link { padding: 8px; }
+.card-list-page .listing-card-link > :is(img, figure) { border-radius: 6px; }
+.card-list-page .listing-card-link > .note-card-figure { padding: 4px; border: 1px solid var(--border); }
+.card-list-page .listing-card-body { padding: 5px 0 0; gap: 2px; }
+.card-list-page .listing-card-body :is(h2,h3) { height: 4.35em; font-size: 14px; line-height: 1.45; }
 
 .listing-year { margin-top: 32px; }
 .listing-year > h2 { margin-bottom: 20px; font-size: 26px; }
@@ -1638,7 +1644,7 @@ body.card-list-page { --main-width: 1440px; }
 }
 
 /* Games: playable demos beside each description. */
-body.games-page { --main-width: 1100px; }
+body.games-page { --main-width: 1200px; }
 .games-header { margin-bottom: 28px; }
 .games-header > p { margin-top: 16px; color: var(--secondary); font-size: 16px; line-height: 1.8; }
 .games-section { margin-bottom: 40px; }
@@ -1884,6 +1890,22 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
 /* 狭い画面では説明文が右下の「OSS 一覧」と重なるので、その分だけ下を空ける（2026-11-11）。 */
 @media (max-width: 640px) {
   .home-cards .oss-pick { padding-bottom: 2.1rem; }
+}
+/* トップの 2 つの帯の文字はカードに合わせて小さく（名前 16px・説明 13px・リンク 12px） */
+.home-cards :is(.oss-pick-name, .game-pick-name) { font-size: 16px; }
+.home-cards :is(.oss-pick-desc, .game-pick-desc) { font-size: 13px; }
+.home-cards :is(.game-pick-action, .oss-pick-more) { font-size: 12px; }
+/* 帯は高さ 84px に詰める（2026-11-30。145px あり、カードが一画面に入りにくかった）。
+   説明は 1 行。1000px 未満では文字が折り返して収まらないので、そこは元の高さ */
+@media (min-width: 1000px) {
+  .home-cards .oss-pick, .home-cards .game-pick { min-height: 0; height: 84px; }
+  .home-cards .oss-pick { padding: 10px 14px; }
+  .home-cards :is(.oss-pick-label, .game-pick-label) { margin-bottom: 0; font-size: .75rem; line-height: 1.5; }
+  .home-cards .game-pick-head { margin-top: 0; }
+  .home-cards :is(.oss-pick-desc, .game-pick-desc) { -webkit-line-clamp: 1; margin-top: 2px; line-height: 1.6; }
+  .home-cards .game-pick-body { padding: 10px 12px 10px 14px; }
+  .home-cards .game-pick-action { margin-top: 2px; line-height: 1.6; }
+  .home-cards .oss-pick-more { bottom: 8px; }
 }
 
 /* 前後リンクは小さな表紙を添え、本文末尾を占有しすぎないようにする。 */
@@ -2179,3 +2201,27 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
 .not-found-links {
   margin-top: 32px;
 }
+
+/* 文字の大きさの段階（2026-11-30 著者の指定で全ページを揃えた）。
+   ページの題名 30px、区分の見出し 20px、小見出しと大きなカードの名前 16px、
+   カードと一覧の題名 14〜16px、補足と日付 12〜13px。本文（.post-content）は別。 */
+main .listing-year > h2,
+main .weeknotes-index-year-header h2,
+main .notes-category-head h2,
+main .games-section > h2,
+main #oss-stars, main #oss-all,
+main .archive-year-header { font-size: 20px; }
+main .weeknotes-index-week-header h3,
+main .weeknotes-read-week,
+main .notes-topic > h3,
+main .archive-month-header,
+main .game-body h3 { font-size: 16px; }
+main .archive-entry-title,
+main .tag-entry .entry-header h2,
+body:not(.home) main .post-entry .entry-header h2 { font-size: 16px; }
+main .search-label { font-size: 14px; }
+main #searchInput { font-size: 16px; }
+main .search-page-header .post-description { font-size: 14px; }
+main .search-status { font-size: 13px; }
+main #searchResults { font-size: 16px; }
+main .terms-tags a { font-size: 15px; }

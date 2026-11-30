@@ -6,8 +6,12 @@
 {{- $groups := partial "notes/categories.html" . }}
 <header class="page-header">
   {{- partial "breadcrumbs.html" . }}
+  <div class="section-help-wrap">
   <h1>{{ .Title }}{{ with .OutputFormats.Get "rss" }} <a class="weeknotes-rss" href="{{ .RelPermalink }}" aria-label="RSS">RSS</a>{{ end }}</h1>
+  {{ partial "section_help.html" (dict "id" "page-help" "title" .Title "help" (partial "section_help_text.html" .)) }}
+  </div>
 </header>
+{{ partial "section_help_script.html" . }}
 <div class="notes-directory">
 {{- with .Content }}<div class="post-content notes-intro">{{ . }}</div>{{ end }}
 <div class="oss-categories notes-tabs" role="group" aria-label="カテゴリ" data-notes-tabs data-js-only>

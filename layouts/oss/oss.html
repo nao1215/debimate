@@ -4,9 +4,11 @@
 <div class="oss-directory">
 <header class="page-header oss-intro">
   {{ partial "breadcrumbs.html" . }}
-  <div class="oss-title-row"><h1>OSS</h1></div>
-  <p class="oss-page-description">{{ .Description }}</p>
+  <div class="oss-title-row section-help-wrap"><h1>OSS</h1>
+  {{ partial "section_help.html" (dict "id" "page-help" "title" .Title "help" (partial "section_help_text.html" .)) }}
+  </div>
 </header>
+{{ partial "section_help_script.html" . }}
 <section class="oss-star-history" aria-labelledby="oss-stars">
   <h2 id="oss-stars">GitHub Star の推移</h2>
   {{- /* スポンサー（支えてくれる人・自分が支えている人）はビルドごとに scripts/fetch_sponsors.py が取り直す。

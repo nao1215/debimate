@@ -1,0 +1,2 @@
+{{- $help := resources.Get "js/section-help.js" | minify | fingerprint }}
+<script src="{{ $help.RelPermalink }}" defer></script>
