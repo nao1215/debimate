@@ -17,7 +17,7 @@
 </head>
 
 {{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
-<body class="list{{ if .IsHome }} home{{ end }}{{ if and .IsSection (ne .Layout "year") (in (slice "post" "weeknotes" "notes" "ml") .Section) }} card-list-page{{ end }}" id="top">
+<body class="list{{ if .IsHome }} home{{ end }}{{ if and .IsSection (ne .Layout "year") (in (slice "post" "weeknotes" "notes" "ml") .Section) }} card-list-page{{ end }}{{ if eq .Section "about" }} about-page{{ end }}" id="top">
 {{- else }}
 {{- $bodyClass := slice }}
 {{- if eq .Layout "games" }}{{ $bodyClass = $bodyClass | append "games-page" }}{{ end }}

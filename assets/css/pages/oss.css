@@ -8,7 +8,7 @@ body:has(.oss-directory) { --main-width: 1200px; }
 #oss-stars, #oss-all { font-size: 18px; margin-bottom: 12px; }
 .oss-star-history { margin-bottom: 28px; }
 .oss-star-history figure { margin: 0; }
-.oss-star-history img { display: block; width: 100%; max-width: 808px; height: auto; margin: 0 auto; }
+.oss-star-history img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .oss-star-history .oss-star-history-dark, [data-theme="dark"] .oss-star-history .oss-star-history-light { display: none; }
 [data-theme="dark"] .oss-star-history .oss-star-history-dark { display: block; }
 .oss-star-history figcaption { margin-top: 6px; text-align: center; color: var(--secondary); font-size: 12px; }
@@ -16,7 +16,8 @@ body:has(.oss-directory) { --main-width: 1200px; }
 /* スポンサーの枠は Star History の右に並べ、グラフの画像と同じ高さに伸ばす。figure を display: contents にして
    画像と説明文を別々の格子に置き、枠は画像の行だけに揃える。色と角丸はグラフの SVG の枠と同じ値。
    ピンクは GitHub の Sponsor ボタンと同じくハートだけに使う */
-.oss-star-row { display: grid; grid-template-columns: minmax(0, 808px) 248px; grid-template-areas: "chart thanks" "caption ."; column-gap: 16px; justify-content: center; }
+/* グラフは残りの幅いっぱいに伸ばし、両端を本文の端に揃える（2026-11-30） */
+.oss-star-row { display: grid; grid-template-columns: minmax(0, 1fr) 248px; grid-template-areas: "chart thanks" "caption ."; column-gap: 16px; }
 .oss-star-row figure { display: contents; }
 .oss-star-row figure > a { grid-area: chart; }
 .oss-star-row figcaption { grid-area: caption; }

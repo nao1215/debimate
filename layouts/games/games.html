@@ -26,7 +26,7 @@
     </figure>
     <div class="game-body">
       {{- $image := $.Resources.Get .image }}
-      {{ partial "card_image.html" (dict "loading" "lazy" "resource" $image "src" $image.RelPermalink "alt" (printf "%sの紹介画像" .name) "class" "game-ogp" "sizes" "(min-width: 641px) 320px, calc(100vw - 80px)") }}
+      {{ partial "card_image.html" (dict "loading" "lazy" "resource" $image "src" $image.RelPermalink "alt" (printf "%sの紹介画像" .name) "class" "game-ogp" "sizes" "(min-width: 1248px) 510px, (min-width: 641px) calc(43.5vw - 33px), calc(100vw - 56px)") }}
       <h3 id="game-{{ .name | anchorize }}">{{ .name }}</h3>
       <p class="game-description">{{ .description }}</p>
       <div class="game-links">
