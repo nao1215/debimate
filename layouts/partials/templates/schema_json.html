@@ -71,7 +71,8 @@
 {{- $isTopic := and (eq .Section "weeknotes") (eq .Layout "topic") -}}
 {{- if $isTopic -}}
   {{- range where (partial "weeknotes/topics.html" .) "page.RelPermalink" .RelPermalink -}}
-    {{- $body = .body -}}
+    {{- /* Match the topic page, which turns lone links into link cards. */ -}}
+    {{- $body = partial "weeknotes/link_cards.html" (dict "body" .body "week" .week) -}}
     {{- $lastmod = .week.Lastmod -}}
   {{- end -}}
 {{- end -}}
