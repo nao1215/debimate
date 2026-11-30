@@ -139,6 +139,16 @@
       "website": "https://nao1215.github.io/himorime/"
     },
     {
+      "name": "gomagi",
+      "category": "dev",
+      "language": "Go",
+      "kind": "CLI",
+      "tagline": "Mutation Testing を PR ごとに回す",
+      "description": "テストが変更を検知できるかを、コードを書き換えて確かめる Mutation Testing ツール。テストバイナリを 1 回だけビルドし、書き換えた箇所を通るテストだけを流すので速く、Windows でも動きます。",
+      "stars": 1,
+      "website": "https://nao1215.github.io/gomagi/"
+    },
+    {
       "name": "prompt",
       "category": "web",
       "language": "Go",
@@ -488,6 +498,15 @@
       "tagline": "Ebitengine の CI 環境構築",
       "description": "Ebitengine に必要な Linux パッケージを導入する GitHub Action。Xvfb を使うヘッドレステストや cgo ビルドの準備にも対応します。",
       "stars": 3
+    },
+    {
+      "name": "setup-gomagi",
+      "category": "dev",
+      "language": "Shell",
+      "kind": "GitHub Action",
+      "tagline": "GitHub Actions に gomagi を導入",
+      "description": "ビルド済みの gomagi を取得し、CI で Mutation Testing を回す準備をする GitHub Action。Linux・macOS・Windows に対応します。",
+      "stars": 0
     },
     {
       "name": "setup-gozen",

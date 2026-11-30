@@ -272,6 +272,13 @@
   "stars": 1,
   "archived": true
  },
+ "gomagi": {
+  "name": "gomagi",
+  "description": "Fast mutation testing for Go, built to run on every pull request",
+  "language": "Go",
+  "stars": 1,
+  "archived": false
+ },
  "gorky": {
   "name": "gorky",
   "description": "gorky - powerful & bitter utility library in golang",
@@ -697,6 +704,13 @@
   "description": "Set up your GitHub Actions workflow with ebitengine dependencies",
   "language": "Shell",
   "stars": 3,
+  "archived": false
+ },
+ "setup-gomagi": {
+  "name": "setup-gomagi",
+  "description": "Install the gomagi mutation testing CLI in GitHub Actions",
+  "language": "Shell",
+  "stars": 0,
   "archived": false
  },
  "setup-gozen": {
