@@ -91,3 +91,4 @@ computer-systems__unicode-text-length	一覧	その他	Unicode Text Handling - �
 blockchain-systems__onchain-monitoring	場面	その他	On-chain Monitoring - 通知の欠けは監視ツールの外から確かめる
 blockchain-systems__address-poisoning	予想	その他	Address Poisoning - 履歴に並ぶ送金先は自分が送った相手とは限らない
 blockchain-systems__eip-7708	主張	その他	EIP-7708 - ETH の送金もトークンと同じ Transfer ログに載る
+software-testing__flaky-test	予想	その他	Flaky Test - 再実行で通るテストにも本体のバグが隠れる
