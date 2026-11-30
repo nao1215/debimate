@@ -26,6 +26,11 @@
   --secondary: rgb(100, 100, 100);
 }
 
+/* :root の --nav-width は :root の --main-width (820px) で値が決まり、そのまま子へ
+   伝わる。トップや一覧が body で --main-width を広げてもヘッダは 820px のまま
+   内側に寄っていたので、body でもう一度計算させてヘッダの両端を本文の両端に揃える。 */
+body { --nav-width: var(--main-width); }
+
 :root[data-theme="dark"] {
   /* ダークテーマの --code-bg に対しても 4.5:1 以上を保つ */
   --secondary: rgb(170, 171, 172);
@@ -1427,28 +1432,34 @@ body.home .post-entry .entry-header h2 {
   }
 }
 
-/* Homepage: two article columns, one weeknote column, and one note column. */
+/* Homepage: small cards, Weeknotes 3 columns, notes 2 columns, articles 1 column. */
 /* Appending cards must not move the viewport with the sentinel or footer. */
-body.home { --main-width: 1440px; overflow-anchor: none; }
+body.home { --main-width: 1200px; overflow-anchor: none; }
 body.home .home-columns {
   grid-column: 1 / -1;
   display: grid;
-  /* 記事 2 段・技術ノート 2 段・Weeknotes 1 段の 5 段。技術ノートを 1 段にすると
-     件数（172）が多く、最後まで読み込んだ時に技術ノートだけが大きく下へ伸びる
-     （2026-11-10 著者の指定）。 */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* 同じ形の小さいカードを 1 行に 6 枚。Weeknotes 3 段・技術ノート 2 段・記事 1 段で、
+     HTML もこの順に並ぶ（2026-11-30 著者の指定。人の手で書く Weeknotes を左上に置き、
+     更新の少ない記事は右端へ。スマホでも Weeknotes が先に来る）。カードを小さくして、
+     ノート PC の最初の画面に入る枚数を 5 枚から 12 枚に増やした。 */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: start;
-  gap: 18px;
+  /* 区分の間もカードの間と同じにして、全部のカードを同じ幅（同じ高さ）にする */
+  gap: 10px;
+}
+@media (min-width: 901px) {
+  /* 区分の間が狭いので、「一覧 →」と隣の見出しの間を空ける */
+  .home-columns section:not(:last-child) .home-section-heading { padding-right: 16px; }
 }
 .home-columns section {
   min-width: 0;
   display: grid;
-  gap: 18px;
+  gap: 10px;
   align-content: start;
 }
-.home-columns .home-posts { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-columns .home-weeknotes { grid-column: span 3; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-columns .home-notes { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.home-columns .home-weeknotes { grid-template-columns: minmax(0, 1fr); }
+.home-columns .home-posts { grid-template-columns: minmax(0, 1fr); }
 .home-posts .post-entry { background: #fff; }
 .home-weeknotes .post-entry { background: #f5f8f9; }
 html[data-theme="dark"] .home-weeknotes .post-entry { background: #2c3035; }
@@ -1463,6 +1474,11 @@ html[data-theme="dark"] .home-weeknotes .post-entry { background: #2c3035; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.weeknote-week-suffix { white-space: nowrap; }
+@media (max-width: 700px) {
+  /* スマホの 2 枚並びでは「の週から」まで入らないので日付だけ（読み上げは aria-label） */
+  .weeknote-week-suffix { display: none; }
+}
 .weeknote-week-link:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
 .home-notes .post-entry { background: #faf8f5; }
 html[data-theme="dark"] .home-posts .post-entry { background: #302e2b; }
@@ -1475,36 +1491,33 @@ html[data-theme="dark"] .home-notes .post-entry { background: #292f32; }
   gap: 12px;
   margin: 8px 0;
 }
-.home-section-heading h2 { font-size: 25px; }
+.home-section-heading h2 { font-size: 25px; white-space: nowrap; }
 .home-section-heading a { font-size: 13px; color: var(--secondary); }
 .home-columns .post-entry {
   min-width: 0;
   margin: 0;
-  padding: 12px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
 }
 body.home .home-columns .entry-header h2,
-.home-columns .entry-header h3 { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.home-columns .entry-header h3 { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 body.home .home-columns .entry-cover img { aspect-ratio: 16 / 9; }
 @media (min-width: 701px) and (max-width: 900px) {
   body.home .home-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .home-columns .home-posts { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
-  .home-columns .home-notes { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  .home-columns :is(.home-weeknotes, .home-notes) { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
 }
+/* スマホも小さいカードを 2 枚ずつ並べ、最初の画面に入る数を増やす */
 @media (max-width: 700px) {
   body.home .home-columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .home-columns .home-posts { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-columns .home-notes { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 480px) {
-  .home-columns .home-posts,
-  .home-columns .home-notes { grid-template-columns: minmax(0, 1fr); }
+  .home-columns :is(.home-weeknotes, .home-notes, .home-posts) { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Reserve identical text areas so both lists keep the same row height. */
-body.home .home-columns .entry-cover { margin: 0 0 10px; }
-body.home .home-columns .entry-header { height: 72px; overflow: hidden; }
+body.home .home-columns .entry-cover { margin: 0 0 5px; }
+body.home .home-columns .note-card-figure { margin-bottom: 5px; padding: 4px; }
+/* 14px × 1.45 × 3 行 */
+body.home .home-columns .entry-header { height: 61px; overflow: hidden; }
 body.home .home-columns .entry-header :is(h2,h3) {
   margin: 0;
   display: -webkit-box;
@@ -1516,9 +1529,9 @@ body.home .home-columns .entry-footer {
   display: flex;
   align-items: center;
   position: relative;
-  top: 5px;
+  top: 0;
   height: 24px;
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: 12px;
   line-height: 20px;
   overflow: hidden;
@@ -1539,7 +1552,7 @@ body.home .home-columns .entry-footer > span {
 /* Keep the list headings close to the home banners. */
 body.home .home-info { min-height: 0; justify-content: flex-start; }
 body.home main.main { row-gap: 20px; }
-.home-section-heading { margin-top: 6px; }
+.home-section-heading { margin: 0 0 2px; }
 
 /* Article archives and individual Weeknotes topics. */
 .listing-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }

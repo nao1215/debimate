@@ -114,15 +114,15 @@ def check(root: Path) -> None:
             assert image.get(attribute), f"Missing {attribute}: {image.get('src')}"
         candidates = [item.strip().rsplit(" ", 1)[-1] for item in image["srcset"].split(",") if item.strip()]
         assert len(candidates) == len(set(candidates)), f"Duplicate srcset widths: {image.get('src')}"
+        # トップは同じ大きさのカードが PC で 6 枚、タブレットで 3 枚、スマホで 2 枚並ぶ
         expected_sizes = (
-            "(min-width: 1488px) 312px, "
-            "(min-width: 901px) calc((100vw - 238px) / 4), "
-            "(min-width: 701px) calc((100vw - 186px) / 3), "
-            "(min-width: 481px) calc((100vw - 130px) / 2), "
-            "calc(100vw - 60px)"
+            "(min-width: 1248px) 174px, "
+            "(min-width: 901px) calc(100vw / 6 - 34px), "
+            "(min-width: 701px) calc((100vw - 122px) / 3), "
+            "calc(50vw - 37px)"
         )
         if image["weeknote"]:
-            expected_sizes = "auto, " + expected_sizes.replace("(min-width: 481px) calc((100vw - 130px) / 2), ", "")
+            expected_sizes = "auto, " + expected_sizes
             # Generated covers use WebP so animated sources keep moving.
             for candidate in image["srcset"].split(","):
                 url, width = candidate.strip().rsplit(" ", 1)

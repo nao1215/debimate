@@ -8,5 +8,5 @@
   {{- range $topics }}
   {{- $cards = $cards | append (partial "home_weeknote_card.html" .) -}}
   {{- end }}
-{{ partial "home_list.html" (dict "cards" $cards "batch" 3 "key" "weeknotes") }}
+{{ partial "home_list.html" (dict "cards" $cards "batch" 6 "key" "weeknotes") }}
 </section>

@@ -15,7 +15,8 @@ try {
     await page.waitForTimeout(300);
     const section = page.locator('.home-posts');
     const initial = await section.locator('.post-entry').count();
-    assert.ok(initial >= 6 && initial <= 36, `Initial preload must be bounded: ${initial}`);
+    // 記事は 1 段で 1 回 3 件。最初の 1 回分以上・読み込み過ぎない範囲
+    assert.ok(initial >= 3 && initial <= 36, `Initial preload must be bounded: ${initial}`);
     const buttons = section.locator('button');
     // Scroll to the end of the first list; automatic fetch must add cards.
     await buttons.scrollIntoViewIfNeeded();
@@ -40,7 +41,7 @@ try {
   await noJS.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   const staticPage = await noJS.newPage();
   await staticPage.goto(origin);
-  // 記事 6・技術ノート 6（2 段）・Weeknotes 3 の初期表示
+  // Weeknotes 6・技術ノート 6（2 段）・記事 3 の初期表示
   assert.equal(await staticPage.locator('.home-columns .post-entry').count(), 15);
   assert.equal(await staticPage.getByRole('link', { name: '全記事 →' }).count(), 1);
   assert.equal(await staticPage.locator('.home-list-status button:visible').count(), 0);
@@ -58,10 +59,11 @@ try {
   const total = Number(await section.locator('.home-list-status').getAttribute('data-total'));
   await section.getByRole('button', { name: 'もっと見る' }).click();
   await section.getByRole('button', { name: '再試行' }).waitFor();
-  assert.equal(await section.locator('.post-entry').count(), 6);
+  // 記事は 1 段なので 1 回 3 件。失敗した時は最初の 3 件のまま、再試行で 6 件
+  assert.equal(await section.locator('.post-entry').count(), 3);
   fail = false;
   await section.getByRole('button', { name: '再試行' }).click();
-  await page.waitForFunction(() => document.querySelectorAll('.home-posts .post-entry').length === 12);
+  await page.waitForFunction(() => document.querySelectorAll('.home-posts .post-entry').length === 6);
   // Follow every remaining batch through the real DOM.
   while (await section.locator('button:visible').count()) {
     const count = await section.locator('.post-entry').count();

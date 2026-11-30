@@ -36,7 +36,8 @@
   {{- if not (.Param "hideMeta") }}
   <footer class="entry-footer">
     <span>
-    {{- partial "post_meta.html" . -}}
+    {{- /* トップの小さいカードは幅が狭いので日付だけ（他のカードと同じ形） */ -}}
+    {{- if $home }}{{ .Date.Format "2006/01/02" }}{{ else }}{{ partial "post_meta.html" . }}{{ end -}}
     </span>
   </footer>
   {{- end }}

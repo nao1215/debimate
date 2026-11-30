@@ -43,8 +43,8 @@
             {{- $sizesAttr = printf "(min-width: 768px) %dpx, %s" (int (math.Min 280 $slot)) $sizesAttr }}
         {{- end }}
     {{- else if $.IsHome }}
-        {{- /* Match the one-, two-, and four-column homepage grid including its padding. */ -}}
-        {{- $sizesAttr = "(min-width: 1488px) 312px, (min-width: 901px) calc((100vw - 238px) / 4), (min-width: 701px) calc((100vw - 186px) / 3), (min-width: 481px) calc((100vw - 130px) / 2), calc(100vw - 60px)" }}
+        {{- /* トップのカード幅に合わせる（PC は 6 枚並びで約 190px、タブレットは 3 列、スマホは 2 列） */ -}}
+        {{- $sizesAttr = "(min-width: 1248px) 174px, (min-width: 901px) calc(100vw / 6 - 34px), (min-width: 701px) calc((100vw - 122px) / 3), calc(50vw - 37px)" }}
     {{- end }}
 
     {{- if $addLink }}

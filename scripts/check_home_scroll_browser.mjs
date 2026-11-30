@@ -19,7 +19,8 @@ try {
     // Let initial bounded preloading settle; no per-scroll wait for requests.
     await page.waitForTimeout(1000);
     const initialCards = await page.locator('.home-columns .post-entry').count();
-    assert.ok(initialCards <= 72, `Unbounded initial preloading: ${initialCards} cards`);
+    // カードを小さくしたので、同じ先読みの範囲に入る枚数は前より多い（画像は loading=lazy）
+    assert.ok(initialCards <= 96, `Unbounded initial preloading: ${initialCards} cards`);
     const steps = [];
     results.push({ viewport, delayMs: 200, initialCards, steps });
     for (let i = 0; i < 12; i++) {
