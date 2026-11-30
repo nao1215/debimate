@@ -1,0 +1,10 @@
+{
+ "path": "content/notes/blockchain-systems/address-poisoning/index.md",
+ "overall": 5,
+ "product": 81,
+ "blob": "1bc5bf337b3caea93cf414f021fb029846ad3ac4",
+ "by": "別エージェント（抜き出しの採点、基準 5 本と比較。事実確認と yomiyasu の推敲の後）",
+ "baseline": [],
+ "scored_at": "",
+ "standard": "gate-v1"
+}

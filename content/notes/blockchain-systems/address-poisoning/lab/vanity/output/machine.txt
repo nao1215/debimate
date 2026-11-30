@@ -1,0 +1,3 @@
+model name	: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+32
+go version go1.26.4 linux/amd64

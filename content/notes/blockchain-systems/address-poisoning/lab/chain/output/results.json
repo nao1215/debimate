@@ -1,0 +1,171 @@
+{
+ "V": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+ "F": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+ "A": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+ "L": "0x70990F9D0f895Ee0877B086dfE2086e0be8b79C8",
+ "real_token": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+ "fake_token": "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+ "steps": [
+  {
+   "name": "normal",
+   "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+   "block": 3,
+   "tx": "0x0f47dfd9c3323a0e8dd2a95bd3d421e654b39d245ee751c613d2ff2fe78d3d7e",
+   "logs": 1,
+   "gasUsed": 51640
+  },
+  {
+   "name": "zero",
+   "sender": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+   "block": 4,
+   "tx": "0x169561ecfff86f550f9dde38383c644376192eaf489bd55e813bd36ac47500ad",
+   "logs": 1,
+   "gasUsed": 32026
+  },
+  {
+   "name": "dust",
+   "sender": "0x70990F9D0f895Ee0877B086dfE2086e0be8b79C8",
+   "block": 6,
+   "tx": "0x52efc532abd39e099ba101de77b34bf5e326fa10d12a2b3010383f0104c9b4ea",
+   "logs": 1,
+   "gasUsed": 29716
+  },
+  {
+   "name": "fake",
+   "sender": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+   "block": 8,
+   "tx": "0x3ef4f7a324974e45377e6c06841105d9259f96b98ded732172466127f1761a64",
+   "logs": 1,
+   "gasUsed": 24254
+  },
+  {
+   "name": "eth0",
+   "sender": "0x70990F9D0f895Ee0877B086dfE2086e0be8b79C8",
+   "block": 9,
+   "tx": "0x040b13f167c310217d53fdb492db63b493f31de5941c98bcde02f36f2837065a",
+   "logs": 0,
+   "gasUsed": 21000
+  },
+  {
+   "name": "eth1",
+   "sender": "0x70990F9D0f895Ee0877B086dfE2086e0be8b79C8",
+   "block": 10,
+   "tx": "0x64dcf32f9760e7d1d3a6eb8a993581541a905f4c382e829a5cd767158881f996",
+   "logs": 0,
+   "gasUsed": 21000
+  }
+ ],
+ "log_rows": [
+  {
+   "block": 3,
+   "contract": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+   "token": "real",
+   "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "value": 1000000000
+  },
+  {
+   "block": 4,
+   "contract": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+   "token": "real",
+   "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "to": "0x70990f9d0f895ee0877b086dfe2086e0be8b79c8",
+   "value": 0
+  },
+  {
+   "block": 6,
+   "contract": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+   "token": "real",
+   "from": "0x70990f9d0f895ee0877b086dfe2086e0be8b79c8",
+   "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "value": 1
+  },
+  {
+   "block": 8,
+   "contract": "0x9baab117304f7d6517048e371025db8f89a8dbe5",
+   "token": "fake",
+   "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "to": "0x70990f9d0f895ee0877b086dfe2086e0be8b79c8",
+   "value": 1000000000
+  }
+ ],
+ "tx_rows": [
+  {
+   "block": 3,
+   "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "to": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+   "value_wei": 0,
+   "input": "0xa9059cbb"
+  },
+  {
+   "block": 9,
+   "from": "0x70990f9d0f895ee0877b086dfe2086e0be8b79c8",
+   "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "value_wei": 0,
+   "input": "0x"
+  },
+  {
+   "block": 10,
+   "from": "0x70990f9d0f895ee0877b086dfe2086e0be8b79c8",
+   "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "value_wei": 1,
+   "input": "0x"
+  }
+ ],
+ "balances": {
+  "V_real": 9000000001,
+  "F_real": 1000000000,
+  "L_real": 0,
+  "L_fake": 0
+ },
+ "short_forms": {
+  "4+4": [
+   "0x7099…79C8",
+   "0x7099…79C8",
+   true
+  ],
+  "6+4": [
+   "0x709979…79C8",
+   "0x70990F…79C8",
+   false
+  ],
+  "4+6": [
+   "0x7099…dc79C8",
+   "0x7099…8b79C8",
+   false
+  ],
+  "6+6": [
+   "0x709979…dc79C8",
+   "0x70990F…8b79C8",
+   false
+  ]
+ },
+ "filters": {
+  "none": [
+   "dust",
+   "fake",
+   "normal",
+   "zero"
+  ],
+  "hide_zero": [
+   "dust",
+   "fake",
+   "normal"
+  ],
+  "known_token_only": [
+   "dust",
+   "normal",
+   "zero"
+  ],
+  "hide_zero_and_known_token": [
+   "dust",
+   "normal"
+  ],
+  "hide_zero_known_token_and_dust_lt_0.01": [
+   "normal"
+  ]
+ },
+ "similar_flagged": [
+  "0x70990f9d0f895ee0877b086dfe2086e0be8b79c8"
+ ]
+}
