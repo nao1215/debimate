@@ -1658,7 +1658,8 @@ body.about-page { --main-width: 1200px; }
 /* width: auto は srcset と sizes の値から幅が決まり、枠より細くなって左右に帯が出る。枠の幅に合わせ、縦長の動画だけ縦横比を保って縮める。 */
 .game-demo img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
 .game-demo figcaption { width: 100%; padding: 8px 12px; font-size: 12px; color: #e5e7eb; background: #171a20; text-align: center; }
-.game-body { padding: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+/* 上揃え。中央寄せだと説明の長さで画像の上端がカードごとにずれた（2026-11-30） */
+.game-body { padding: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 /* 右の欄いっぱいに出す（2026-11-30。320px だと欄の中で小さく見えた） */
 .game-ogp { display: block; width: 100%; height: auto; border-radius: 7px; margin: 0 0 12px; }
 .game-label { color: var(--secondary); font-size: 13px; }
@@ -1898,14 +1899,16 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
 .home-cards :is(.oss-pick-name, .game-pick-name) { font-size: 16px; }
 .home-cards :is(.oss-pick-desc, .game-pick-desc) { font-size: 13px; }
 .home-cards :is(.game-pick-action, .oss-pick-more) { font-size: 12px; }
-/* 帯は高さ 84px に詰める（2026-11-30。145px あり、カードが一画面に入りにくかった）。
-   説明は 1 行。1000px 未満では文字が折り返して収まらないので、そこは元の高さ */
-@media (min-width: 1000px) {
-  .home-cards .oss-pick, .home-cards .game-pick { min-height: 0; height: 84px; }
+/* 帯は高さ 88px に詰める（2026-11-30。145px あり、カードが一画面に入りにくかった）。
+   OSS の説明は 2 行まで（文字の欄を 85% に広げると、長い説明も 2 行に入る）、Gozen は 1 行。
+   1150px 未満では収まらないので、そこは元の高さ */
+@media (min-width: 1150px) {
+  .home-cards .oss-pick, .home-cards .game-pick { min-height: 0; height: 88px; }
   .home-cards .oss-pick { padding: 10px 14px; }
-  .home-cards :is(.oss-pick-label, .game-pick-label) { margin-bottom: 0; font-size: .75rem; line-height: 1.5; }
+  .home-cards .oss-pick-body { max-width: 85%; }
   .home-cards .game-pick-head { margin-top: 0; }
-  .home-cards :is(.oss-pick-desc, .game-pick-desc) { -webkit-line-clamp: 1; margin-top: 2px; line-height: 1.6; }
+  .home-cards :is(.oss-pick-desc, .game-pick-desc) { margin-top: 2px; line-height: 1.6; }
+  .home-cards .game-pick-desc { -webkit-line-clamp: 1; }
   .home-cards .game-pick-body { padding: 10px 12px 10px 14px; }
   .home-cards .game-pick-action { margin-top: 2px; line-height: 1.6; }
   .home-cards .oss-pick-more { bottom: 8px; }
