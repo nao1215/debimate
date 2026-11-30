@@ -1,0 +1,221 @@
+{
+ "fork": "osaka",
+ "results": [
+  {
+   "case": "plain",
+   "status": 1,
+   "gas_used": 21000,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000031855186587000",
+   "fee_wei": "31855186587000",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "21000000000000"
+  },
+  {
+   "case": "zero",
+   "status": 1,
+   "gas_used": 21000,
+   "logs": [],
+   "value_calls_in_trace": [],
+   "sender_balance_change_wei": "-30500187942000",
+   "fee_wei": "30500187942000",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "21000000000000"
+  },
+  {
+   "case": "self",
+   "status": 1,
+   "gas_used": 21000,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "alice",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-29314326993000",
+   "fee_wei": "29314326993000",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "21000000000000"
+  },
+  {
+   "case": "wallet",
+   "status": 1,
+   "gas_used": 33750,
+   "logs": [
+    {
+     "kind": "contract event",
+     "address": "Wallet",
+     "logIndex": 0
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CALL",
+     "from": "Wallet",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000045444360757500",
+   "fee_wei": "45444360757500",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "33750000000000"
+  },
+  {
+   "case": "rejected",
+   "status": 1,
+   "gas_used": 34170,
+   "logs": [
+    {
+     "kind": "contract event",
+     "address": "Wallet",
+     "logIndex": 0
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CALL",
+     "from": "Wallet",
+     "to": "Rejecter",
+     "wei": "1000000000000000000",
+     "failed": true
+    }
+   ],
+   "sender_balance_change_wei": "-1000044533234235280",
+   "fee_wei": "44533234235280",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "34170000000000"
+  },
+  {
+   "case": "reverted",
+   "status": 0,
+   "gas_used": 32529,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "failed": true
+    },
+    {
+     "type": "CALL",
+     "from": "Wallet",
+     "to": "Rejecter",
+     "wei": "1000000000000000000",
+     "failed": true
+    }
+   ],
+   "sender_balance_change_wei": "-41164160440788",
+   "fee_wei": "41164160440788",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "32529000000000"
+  },
+  {
+   "case": "proxy",
+   "status": 1,
+   "gas_used": 36825,
+   "logs": [
+    {
+     "kind": "contract event",
+     "address": "Proxy",
+     "logIndex": 0
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Proxy",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CALL",
+     "from": "Proxy",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000045381280869450",
+   "fee_wei": "45381280869450",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "36825000000000"
+  },
+  {
+   "case": "create",
+   "status": 1,
+   "gas_used": 65966,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Factory",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CREATE",
+     "from": "Factory",
+     "to": "0xd8058efe0198ae9dd7d563e1b4938dcbc86a1f81",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000079381991325556",
+   "fee_wei": "79381991325556",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "65966000000000"
+  },
+  {
+   "case": "selfdestr",
+   "status": 1,
+   "gas_used": 29457,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "SELFDESTRUCT",
+     "from": "Bomb",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-34702319501172",
+   "fee_wei": "34702319501172",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "29457000000000"
+  }
+ ]
+}

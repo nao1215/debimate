@@ -96,7 +96,7 @@ receipt = rpc('eth_getTransactionReceipt', eth_tx)
 
 <br>
 
-ETH の送金でも Transfer と同じ形のログを出す改善提案 [EIP-7708](https://eips.ethereum.org/EIPS/eip-7708) があり、2026 年 11 月 21 日時点では、意見募集の締切だった 11 月 1 日を過ぎても、最後の意見募集となる Last Call の段階のままです。採用されても、それより前のブロックは今のままなので、過去の ETH を追うには trace が必要です。
+ETH の送金でも Transfer と同じ形のログを出す改善提案 [EIP-7708](https://eips.ethereum.org/EIPS/eip-7708) があり、テストネットの Sepolia では 2026 年 10 月 6 日から有効です。メインネットの日付は未定で、試した結果は [EIP-7708 のノート](../eip-7708/)にあります。有効になる前のブロックは今のままなので、過去の ETH を追うには trace が必要です。
 
 ---
 

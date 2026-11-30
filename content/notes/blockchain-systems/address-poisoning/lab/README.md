@@ -12,7 +12,7 @@
 計測した PC は AMD Ryzen AI Max+ 395（16 コア 32 スレッド）、Go 1.26.4。計測中は他の重い処理を止めました（output/machine.txt）。
 output/lookalike.json は、lab/chain で使った偽アドレス（Anvil の開発用アカウント 1 番と先頭 4 桁・末尾 4 桁が一致）です。
 
-## chain: 履歴に行を足す手口
+## chain: 履歴に記録を混ぜる手口
 
 Anvil（Foundry 1.7.1）と solc 0.8.28 で、0 トークンの transferFrom、少額の送金、偽トークン、0 ETH、1 wei を送り、
 Transfer のログから集めた履歴と、トランザクションから集めた履歴を output/results.json に残します。

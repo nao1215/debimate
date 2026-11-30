@@ -1,0 +1,48 @@
+{
+ "fork_timestamp": 1791294816,
+ "first_block": 11856337,
+ "rows": [
+  {
+   "block": 11856334,
+   "timestamp": 1791294780,
+   "has_bal_hash": false,
+   "transfer_logs": 87,
+   "from_system_address": 0
+  },
+  {
+   "block": 11856335,
+   "timestamp": 1791294792,
+   "has_bal_hash": false,
+   "transfer_logs": 48,
+   "from_system_address": 0
+  },
+  {
+   "block": 11856336,
+   "timestamp": 1791294804,
+   "has_bal_hash": false,
+   "transfer_logs": 20,
+   "from_system_address": 0
+  },
+  {
+   "block": 11856337,
+   "timestamp": 1791294816,
+   "has_bal_hash": true,
+   "transfer_logs": 34,
+   "from_system_address": 18
+  },
+  {
+   "block": 11856338,
+   "timestamp": 1791294828,
+   "has_bal_hash": true,
+   "transfer_logs": 48,
+   "from_system_address": 27
+  },
+  {
+   "block": 11856339,
+   "timestamp": 1791294840,
+   "has_bal_hash": true,
+   "transfer_logs": 86,
+   "from_system_address": 34
+  }
+ ]
+}

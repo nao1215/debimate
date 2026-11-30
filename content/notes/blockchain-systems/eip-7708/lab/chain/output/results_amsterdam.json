@@ -1,0 +1,287 @@
+{
+ "fork": "amsterdam",
+ "results": [
+  {
+   "case": "plain",
+   "status": 1,
+   "gas_used": 21000,
+   "logs": [
+    {
+     "kind": "ETH Transfer",
+     "from": "alice",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "logIndex": 0
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000032289460266000",
+   "fee_wei": "32289460266000",
+   "eth_logged_out_of_sender_wei": "1000000000000000000",
+   "coinbase_balance_change_wei": "21000000000000"
+  },
+  {
+   "case": "zero",
+   "status": 1,
+   "gas_used": 15000,
+   "logs": [],
+   "value_calls_in_trace": [],
+   "sender_balance_change_wei": "-22057323855000",
+   "fee_wei": "22057323855000",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "15000000000000"
+  },
+  {
+   "case": "self",
+   "status": 1,
+   "gas_used": 12000,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "alice",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-16940832432000",
+   "fee_wei": "16940832432000",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "12000000000000"
+  },
+  {
+   "case": "wallet",
+   "status": 1,
+   "gas_used": 36450,
+   "logs": [
+    {
+     "kind": "ETH Transfer",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "logIndex": 0
+    },
+    {
+     "kind": "ETH Transfer",
+     "from": "Wallet",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "logIndex": 1
+    },
+    {
+     "kind": "contract event",
+     "address": "Wallet",
+     "logIndex": 2
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CALL",
+     "from": "Wallet",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000049583307008700",
+   "fee_wei": "49583307008700",
+   "eth_logged_out_of_sender_wei": "1000000000000000000",
+   "coinbase_balance_change_wei": "36450000000000"
+  },
+  {
+   "case": "rejected",
+   "status": 1,
+   "gas_used": 36870,
+   "logs": [
+    {
+     "kind": "ETH Transfer",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "logIndex": 0
+    },
+    {
+     "kind": "contract event",
+     "address": "Wallet",
+     "logIndex": 1
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CALL",
+     "from": "Wallet",
+     "to": "Rejecter",
+     "wei": "1000000000000000000",
+     "failed": true
+    }
+   ],
+   "sender_balance_change_wei": "-1000048498092861250",
+   "fee_wei": "48498092861250",
+   "eth_logged_out_of_sender_wei": "1000000000000000000",
+   "coinbase_balance_change_wei": "36870000000000"
+  },
+  {
+   "case": "reverted",
+   "status": 0,
+   "gas_used": 35229,
+   "logs": [],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Wallet",
+     "wei": "1000000000000000000",
+     "failed": true
+    },
+    {
+     "type": "CALL",
+     "from": "Wallet",
+     "to": "Rejecter",
+     "wei": "1000000000000000000",
+     "failed": true
+    }
+   ],
+   "sender_balance_change_wei": "-44954147478243",
+   "fee_wei": "44954147478243",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "35229000000000"
+  },
+  {
+   "case": "proxy",
+   "status": 1,
+   "gas_used": 39925,
+   "logs": [
+    {
+     "kind": "ETH Transfer",
+     "from": "alice",
+     "to": "Proxy",
+     "wei": "1000000000000000000",
+     "logIndex": 0
+    },
+    {
+     "kind": "ETH Transfer",
+     "from": "Proxy",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "logIndex": 1
+    },
+    {
+     "kind": "contract event",
+     "address": "Proxy",
+     "logIndex": 2
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Proxy",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CALL",
+     "from": "Proxy",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000049572050401375",
+   "fee_wei": "49572050401375",
+   "eth_logged_out_of_sender_wei": "1000000000000000000",
+   "coinbase_balance_change_wei": "39925000000000"
+  },
+  {
+   "case": "create",
+   "status": 1,
+   "gas_used": 312038,
+   "logs": [
+    {
+     "kind": "ETH Transfer",
+     "from": "alice",
+     "to": "Factory",
+     "wei": "1000000000000000000",
+     "logIndex": 0
+    },
+    {
+     "kind": "ETH Transfer",
+     "from": "Factory",
+     "to": "Child",
+     "wei": "1000000000000000000",
+     "logIndex": 1
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "CALL",
+     "from": "alice",
+     "to": "Factory",
+     "wei": "1000000000000000000",
+     "failed": false
+    },
+    {
+     "type": "CREATE",
+     "from": "Factory",
+     "to": "Child",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-1000378035922645634",
+   "fee_wei": "378035922645634",
+   "eth_logged_out_of_sender_wei": "1000000000000000000",
+   "coinbase_balance_change_wei": "312038000000000"
+  },
+  {
+   "case": "selfdestr",
+   "status": 1,
+   "gas_used": 23857,
+   "logs": [
+    {
+     "kind": "ETH Transfer",
+     "from": "Bomb",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "logIndex": 0
+    }
+   ],
+   "value_calls_in_trace": [
+    {
+     "type": "SELFDESTRUCT",
+     "from": "Bomb",
+     "to": "bob",
+     "wei": "1000000000000000000",
+     "failed": false
+    }
+   ],
+   "sender_balance_change_wei": "-28285283162747",
+   "fee_wei": "28285283162747",
+   "eth_logged_out_of_sender_wei": "0",
+   "coinbase_balance_change_wei": "23857000000000"
+  }
+ ]
+}
