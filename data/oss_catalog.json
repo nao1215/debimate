@@ -546,7 +546,7 @@
       "language": "Rust",
       "kind": "GUI",
       "tagline": "大量の写真と動画をすばやく見る",
-      "description": "数万件のフォルダでも速い写真・動画ビューワ。最大 4 画面で同時に再生でき、Linux・Windows・macOS と 11 言語に対応します。",
+      "description": "数万件単位でも高速に動作する写真・動画ビューアー。最大 4 画面で同時に再生でき、Linux・Windows・macOS と 11 言語に対応します。",
       "stars": 0
     }
   ]
