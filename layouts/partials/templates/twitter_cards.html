@@ -1,18 +1,8 @@
-{{- $noteBanner := partial "note_ogp_url.html" . -}}
-{{- if $noteBanner -}}
+{{- with partial "ogp_image_url.html" . -}}
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{{ $noteBanner }}">
-{{- else if .Params.cover.image -}}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{{ partial "cover_url.html" . }}">
-{{- else }}
-{{- $images := partial "templates/_funcs/get-page-images" . -}}
-{{- with index $images 0 -}}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{{ .Permalink }}">
+<meta name="twitter:image" content="{{ . }}">
 {{- else -}}
 <meta name="twitter:card" content="summary">
-{{- end -}}
 {{- end }}
 {{- $title := .Title -}}
 {{- with .Store.Get "paginationPageNumber" -}}

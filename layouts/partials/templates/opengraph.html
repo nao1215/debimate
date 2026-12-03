@@ -35,17 +35,8 @@
   <meta property="og:type" content="website">
 {{- end }}
 
-{{- $noteBanner := partial "note_ogp_url.html" . -}}
-{{- if $noteBanner -}}
-    <meta property="og:image" content="{{ $noteBanner }}">
-{{- else if .Params.cover.image -}}
-    <meta property="og:image" content="{{ partial "cover_url.html" . }}">
-{{- else }}
-  {{- with partial "_funcs/get-page-images" . }}
-    {{- range . | first 6 }}
-      <meta property="og:image" content="{{ .Permalink }}">
-    {{- end }}
-  {{- end }}
+{{- with partial "ogp_image_url.html" . }}
+  <meta property="og:image" content="{{ . }}">
 {{- end }}
 
 {{- with .Params.audio }}

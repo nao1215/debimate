@@ -1,0 +1,35 @@
+{{- /*
+  SNS で共有されたときの画像（og:image・twitter:image・JSON-LD の image）の絶対URLを返す。
+
+  選ぶ画像はサイト内のカードと同じ（ノートの OGP 画像 → cover.image →
+  週報トピックの最初の画像 → images パラメータ）。ただし GIF と WebP は
+  アニメーションのことがあるので、最初のコマだけの JPEG（幅は最大 1200px）に
+  描き直す。X はアニメーションの WebP をカードに描かず、5MB を超える画像も
+  描かない。サイト内のカードは cover_url.html・weeknotes/topic_image.html の
+  まま動く画像を使う。
+*/ -}}
+{{- $url := partial "note_ogp_url.html" . -}}
+{{- if not $url -}}
+  {{- $res := false -}}
+  {{- $url = partial "cover_url.html" . -}}
+  {{- with .Params.cover.image -}}
+    {{- $res = ($.Resources.ByType "image").GetMatch (printf "*%s*" .) -}}
+  {{- end -}}
+  {{- if and (eq .Section "weeknotes") (eq .Layout "topic") -}}
+    {{- range where (partial "weeknotes/topics.html" .) "page.RelPermalink" .RelPermalink -}}
+      {{- $res = partial "weeknotes/topic_image_resource.html" . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $url -}}
+    {{- with index (partial "templates/_funcs/get-page-images" .) 0 -}}
+      {{- $url = .Permalink -}}
+      {{- with .Image -}}{{- $res = . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $res -}}
+    {{- if in (slice "gif" "webp") .MediaType.SubType -}}
+      {{- $url = (.Resize (printf "%dx jpg q85" (int (math.Min 1200 .Width)))).Permalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

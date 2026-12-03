@@ -95,13 +95,8 @@
   "wordCount": {{ .WordCount }},
   {{- end }}
   "inLanguage": {{ .Language.Lang | default "ja" }},
-  {{ if .Params.cover.image -}}
-  "image": {{ partial "cover_url.html" . }},
-  {{- else }}
-    {{- $images := partial "templates/_funcs/get-page-images" . -}}
-    {{- with index $images 0 -}}
-  "image": {{ .Permalink }},
-    {{- end }}
+  {{ with partial "ogp_image_url.html" . -}}
+  "image": {{ . }},
   {{- end -}}
   "datePublished": {{ .PublishDate }},
   "dateModified": {{ $lastmod }},
