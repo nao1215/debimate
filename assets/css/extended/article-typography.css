@@ -1,0 +1,102 @@
+/* 記事・技術ノート・週報の本文を、構造が目で追えて日本語の組版が整うように揃える。
+   色はサイトの無彩色のまま、--primary の濃さと --border の線だけで区別する。 */
+
+/* 日本語の改行と約物 */
+.post-content {
+  line-break: strict;
+  text-spacing-trim: trim-start;
+}
+
+.post-content :is(p, li) {
+  text-wrap: pretty;
+}
+
+.post-title,
+.post-content :is(h1, h2, h3, h4, h5, h6) {
+  /* balance だけだと「入力 / を」のように語の途中で折れるので、文節で折り返す（lang="ja" で効く） */
+  word-break: auto-phrase;
+  text-wrap: balance;
+  font-feature-settings: "palt";
+  letter-spacing: 0.02em;
+}
+
+/* 下線は残し、線の色だけ文字より薄くして段落のざわつきを抑える */
+.post-content a:not(.anchor) {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.post-content a:not(.anchor):hover {
+  text-decoration-color: currentColor;
+}
+
+/* 章の見出し: 記事の ###（h2.heading-level-3）、技術ノートの ###（h3）、週報のトピック（h4）。
+   罫線は章の区切りとして残し（2026-12-03 著者の指定）、見出しには左の縦線を付ける */
+.post-content > h2.heading-level-3,
+.note-page .post-content > h3,
+.post-content.weeknotes-content > h4 {
+  margin: 2.6em 0 0.9em;
+  padding: 0.15em 0 0.15em 0.65em;
+  border-left: 4px solid var(--primary);
+  line-height: 1.45;
+}
+
+.post-content.weeknotes-content > h4 {
+  font-size: 1.2rem;
+}
+
+/* 罫線の直後は罫線自身の余白があるので、見出しの上を詰める */
+.post-content > :is(h2.heading-level-3, h3, h4):first-child,
+.post-content > hr + :is(h2.heading-level-3, h3, h4) {
+  margin-top: 0.4em;
+}
+
+/* 図・スクリーンショット・コードは角を丸め、地色との境目に薄い線を引く */
+.post-content figure img,
+.post-content > p > img {
+  border-radius: 6px;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+.post-content .highlight,
+.post-content .highlight pre {
+  border-radius: 6px;
+}
+
+/* 技術ノートと記事の節の見出し（####）。章に縦線を付けたぶん本文に埋もれるので、
+   少し大きくして下に細い線を引き、章との階層を見せる */
+.note-page .post-content > h4,
+.post-content > h3.heading-level-4 {
+  margin: 2em 0 0.8em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+
+/* インラインコードの前後の空きを詰め、読点や括弧と並んでも間延びしないようにする */
+.post-content :not(pre) > code {
+  margin: 0 0.15em;
+  padding: 0.15em 0.4em;
+  font-size: 0.85em;
+  border-radius: 4px;
+}
+
+/* 図と説明文を近づけ、どの図の説明かが一目で分かるようにする。
+   :is() で #center 付きの画像の指定（テーマの margin: 1rem auto）より詳細度を上げる */
+.post-content figure :is(img, img[src*="#center"]) {
+  margin-bottom: 0.35rem;
+}
+
+.post-content figure > figcaption {
+  margin-top: 0;
+}
+
+.post-content figure > figcaption > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.post-content .weeknotes-captioned-image img {
+  margin-bottom: 0.35rem;
+}
