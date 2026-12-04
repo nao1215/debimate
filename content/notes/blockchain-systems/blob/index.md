@@ -31,7 +31,7 @@ Dencun の後は書き込み先が blob に移りました。[Vitalik Buterin �
 - 使用量が少ないのに、今の手数料が 1 wei まで下がらないのはなぜか。
 - 小さなデータでも、calldata より blob の方が安いのか。
 
-手元の実験は [Foundry](https://getfoundry.sh/) の anvil と cast を使います。anvil は開発用のチェーンを手元で動かすツールで、cast はそのチェーンへトランザクションを送るコマンドです。手数料は mainnet のブロックヘッダーから計算し、実資産は送りません。手数料に使う wei は ETH の最小単位で、1 gwei は 10 億 wei、1 ETH は 10 の 18 乗 wei です。
+ローカルの実験は [Foundry](https://getfoundry.sh/) の anvil と cast を使います。anvil は開発用のチェーンをローカルで動かすツールで、cast はそのチェーンへトランザクションを送るコマンドです。手数料は mainnet のブロックヘッダーから計算し、実資産は送りません。手数料に使う wei は ETH の最小単位で、1 gwei は 10 億 wei、1 ETH は 10 の 18 乗 wei です。
 
 ---
 

@@ -258,7 +258,7 @@ def history_figure():
 # ---------------------------------------------------------------- 4. 偽アドレスの並び
 
 PAIRS = [
-    ("手元の実験", None, None),  # 実行時に lab/chain の F と L を入れる
+    ("ローカルの実験", None, None),  # 実行時に lab/chain の F と L を入れる
     ("WBTC の事件", "0xd9a1b0b1e1ae382dbdc898ea68012ffcb2853a91", "0xd9a1c3788d81257612e2581a6ea0ada244853a91"),
     ("USDT の事件", "0xbaf4b1af7e3b560d937da0458514552b6495f8b5", "0xBaFF2F13638C04B10F8119760B2D2aE86b08f8b5"),
 ]

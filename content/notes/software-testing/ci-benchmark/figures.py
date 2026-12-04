@@ -338,7 +338,7 @@ def pair_figure():
     ax2.set_ylabel("head / base − 1（%）")
     ax2.set_title("ラウンドごとの比", loc="left", fontsize=11.5)
     ax2.grid(axis="y", color="#eeeeee", lw=0.8)
-    fig.suptitle("20% 遅くした変更を、揺れの大きい手元の機械で測った 1 回", x=0.02, y=1.04, ha="left", fontsize=13)
+    fig.suptitle("20% 遅くした変更を、揺れの大きいローカルのマシンで測った 1 回", x=0.02, y=1.04, ha="left", fontsize=13)
     fig.tight_layout()
     save(fig, "pair.webp")
 

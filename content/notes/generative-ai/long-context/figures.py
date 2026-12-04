@@ -3,7 +3,7 @@
 python3 figures.py
   - Lost in the Middle の論文（arXiv 2307.03172）の付録 Table 6 の値
   - Anthropic のシステムカード（Opus 4.6 / 4.7 / 4.8、Mythos 5）に載った値
-  - lab/results_needle.jsonl と lab/results_twohop.jsonl（手元の実験）
+  - lab/results_needle.jsonl と lab/results_twohop.jsonl（ローカルの実験）
   - MRCR と GraphWalks の課題の形（データセットの説明を縮めて描いた概念図。SVG を Chrome で WebP にする）
 """
 import json

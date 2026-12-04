@@ -5,6 +5,6 @@ draft: false
 ShowBreadCrumbs: true
 ShowToc: false
 description: ""
-help: "分野ごとに、技術の仕組みを図と手元の実験で確かめながら解説するノート。生成 AI を使って書いています。"
+help: "分野ごとに、技術の仕組みを図とローカルの実験で確かめながら解説するノート。生成 AI を使って書いています。"
 ---
 
