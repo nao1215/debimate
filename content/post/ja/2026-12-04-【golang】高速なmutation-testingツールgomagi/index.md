@@ -64,7 +64,7 @@ Go の Mutation Testing ツールでは、[go-gremlins/gremlins](https://github.
 
 gremlins の利用で、テスト品質は上がったかもしれません。しかし、実行時間が長すぎました。embargo の開発では全パッケージの Mutation Testing が 81 分かかり、重い検査をまとめた CI ワークフローでは Mutation Testing のジョブが 2 時間、長い回で 2 時間 45 分かかりました。CI は10 分を超えると、開発者体験が悪いです（個人の感想です）。
 
-この他に、gremlins は [Windows 対応が不十分](https://github.com/go-gremlins/gremlins/issues/222)で、[E2E テストがありません](https://github.com/go-gremlins/gremlins/issues/28)。私は OSS 開発でクロスプラットフォーム対応、ガチガチの E2E テストを前提としているため、音楽性の違いを感じました。
+この他に、私が使っていた頃の gremlins は [Windows 対応が不十分](https://github.com/go-gremlins/gremlins/issues/222)で、[E2E テストがありませんでした](https://github.com/go-gremlins/gremlins/issues/28)。私は OSS 開発でクロスプラットフォーム対応、ガチガチの E2E テストを前提としているため、音楽性の違いを感じました。開発も止まっており、v0.6.0（2025 年 12 月）の後は約 1 年リリースが無く、2026 年 4 月から 11 月下旬まではコミットもありませんでした。
 
 ---
 
