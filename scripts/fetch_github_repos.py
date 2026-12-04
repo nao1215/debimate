@@ -12,6 +12,13 @@ import sys
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'data/github_repos.json'
 
+# GitHub の判定が実態と違う repo の言語。gozen (Go) の YAML で書いたゲームは .go が無く、
+# 素材の生成に使う Python のツールだけが数えられて Python と出る
+LANGUAGE_OVERRIDES = {
+    'lottery6': 'Go',
+    'succubus-live': 'Go',
+}
+
 
 def snapshot(repos):
     result = {}
@@ -23,7 +30,7 @@ def snapshot(repos):
         result[repo['name'].lower()] = {
             'name': repo['name'],
             'description': (repo.get('description') or '').strip(),
-            'language': language.get('name') or '',
+            'language': LANGUAGE_OVERRIDES.get(repo['name'].lower(), language.get('name') or ''),
             'stars': repo.get('stargazerCount') or 0,
             'archived': bool(repo.get('isArchived')),
         }

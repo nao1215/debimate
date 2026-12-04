@@ -17,7 +17,7 @@
   "name": "atago",
   "description": "Tests CLI behavior from plain YAML: exit codes, output, files, snapshots, and interactive terminals (PTY/TUI)",
   "language": "Go",
-  "stars": 17,
+  "stars": 18,
   "archived": false
  },
  "automata": {
@@ -276,7 +276,7 @@
   "name": "gomagi",
   "description": "Fast mutation testing for Go, built to run on every pull request",
   "language": "Go",
-  "stars": 1,
+  "stars": 3,
   "archived": false
  },
  "gorky": {
@@ -290,14 +290,14 @@
   "name": "gozen",
   "description": "Create 2D RPGs, visual novels and strategy games with YAML and a CLI. No coding required. Powered by Ebitengine.",
   "language": "Go",
-  "stars": 5,
+  "stars": 7,
   "archived": false
  },
  "gup": {
   "name": "gup",
   "description": "Fast manager for Go-installed binaries in $GOBIN: update, export/import, and migrate toolsets across machines",
   "language": "Go",
-  "stars": 631,
+  "stars": 633,
   "archived": false
  },
  "hasher": {
@@ -450,7 +450,7 @@
  "lottery6": {
   "name": "lottery6",
   "description": "A 6-of-43 number lottery played on a phone, with a gyaru who spends her friend's money, for web browsers, Windows, macOS, and Linux",
-  "language": "Python",
+  "language": "Go",
   "stars": 3,
   "archived": false
  },
@@ -477,7 +477,7 @@
  },
  "metamon": {
   "name": "metamon",
-  "description": "Property-based testing and metamorphic testing combinator library for Gleam",
+  "description": "Property-based, metamorphic and mutation testing for Gleam",
   "language": "Gleam",
   "stars": 7,
   "archived": false
@@ -671,6 +671,20 @@
   "stars": 0,
   "archived": false
  },
+ "rosier": {
+  "name": "rosier",
+  "description": "Fast viewer for huge folders of pictures and videos. Watch up to four at once. Linux, Windows and macOS.",
+  "language": "Rust",
+  "stars": 1,
+  "archived": false
+ },
+ "scoop-bucket": {
+  "name": "scoop-bucket",
+  "description": "Scoop bucket for nao1215's command line tools and apps",
+  "language": "PowerShell",
+  "stars": 0,
+  "archived": false
+ },
  "selfish": {
   "name": "selfish",
   "description": "selfish - the shell dyed in your selfish colors.",
@@ -757,9 +771,9 @@
  },
  "social-terminal-clients": {
   "name": "social-terminal-clients",
-  "description": "Unofficial terminal clients for Bluesky (bsky), Misskey (msky), Mastodon (mstdn) and Nostr (nstr): full-screen clients and commands that show pictures and videos in the terminal (kitty graphics, sixel, iTerm2).",
+  "description": "Bluesky, Misskey, Mastodon and Nostr clients for the terminal, with pictures and videos inline",
   "language": "Rust",
-  "stars": 7,
+  "stars": 8,
   "archived": false
  },
  "spare": {
@@ -808,7 +822,7 @@
   "name": "sqly",
   "description": "executes SQL against CSV, TSV, LTSV, JSON, JSONL, Parquet, Microsoft Excel™ , ACH, and Fedwire files with shell.",
   "language": "Go",
-  "stars": 197,
+  "stars": 198,
   "archived": false
  },
  "ssevents": {
@@ -835,7 +849,7 @@
  "succubus-live": {
   "name": "succubus-live",
   "description": "A streaming-site game with succubus VTubers for web browsers, Windows, macOS, and Linux",
-  "language": "Python",
+  "language": "Go",
   "stars": 1,
   "archived": false
  },
