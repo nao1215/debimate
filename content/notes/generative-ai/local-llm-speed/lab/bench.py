@@ -24,7 +24,7 @@ import urllib.request
 import uuid
 
 HOST = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
-OTHER_OLLAMA = "127.0.0.1:11435"          # 同じ機械で動く別の Ollama（他の作業が使う）
+OTHER_OLLAMA = "127.0.0.1:11435"          # 同じマシンで動く別の Ollama（他の作業が使う）
 COMFY = "127.0.0.1:8188"
 GPU_BUSY = "/sys/class/drm/card1/device/gpu_busy_percent"
 LOCK_DIR = os.environ.get("LOCK_DIR", "")  # ollama.lock・comfy.lock を置くディレクトリ（空なら見ない）

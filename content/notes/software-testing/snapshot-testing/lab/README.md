@@ -23,7 +23,7 @@ cd -
 ## 2. atago の正規化（exp_atago.sh）
 
 `specs/` の 5 つの spec を、atago v0.4.2 と v0.26.1 で、golden を書く実行（record）と比べる実行（verify）に分けて回します。
-HOME を変えて、golden を書いた機械と比べる機械が違う場合を作ります。結果は `output/atago.txt` です。
+HOME を変えて、golden を書いたマシンと比べるマシンが違う場合を作ります。結果は `output/atago.txt` です。
 
 ```sh
 ./exp_atago.sh /path/to/workdir

@@ -122,7 +122,7 @@ def cpu_figure(jobs):
     ax.set_title(f"同じコードでも、ジョブが引いた CPU で {lo:.0f}〜{hi:.0f} ms（{hi / lo:.2f} 倍）",
                  loc="left", fontsize=13, color=INK, pad=12)
     i74 = order.index("AMD EPYC 9V74 80-Core Processor")
-    ax.annotate("同じ型番でも約 142 ms の機械（4 回）", xy=(141.4, i74 - 0.1), xytext=(117, i74 - 0.75),
+    ax.annotate("同じ型番でも約 142 ms のマシン（4 回）", xy=(141.4, i74 - 0.1), xytext=(117, i74 - 0.75),
                 fontsize=10, color=RED, arrowprops=dict(arrowstyle="->", color=RED, lw=1))
     ax.grid(axis="x", color="#e6e6e6", lw=0.8)
     ax.set_axisbelow(True)
@@ -320,7 +320,7 @@ def pair_figure():
     ax.plot(x, b, "-o", color=ACCENT, ms=3.5, lw=1.1, label=f"base（中央値 {st.median(b):.0f} ms）")
     ax.plot(x, h, "-o", color=RED, ms=3.5, lw=1.1, label=f"head（中央値 {st.median(h):.0f} ms）")
     slower = sum(y > x0 for x0, y in zip(b, h))
-    ax.set_xlabel(f"ラウンド（base と head を 1 回ずつ測る組）。{len(b)} ラウンドのうち {slower} ラウンドで head が遅い")
+    ax.set_xlabel(f"ラウンド（base と head を 1 回ずつ測る組）\n{len(b)} ラウンドのうち {slower} ラウンドで head が遅い")
     ax.set_ylabel("実行時間（ms）")
     ax.set_xticks([1, 5, 10, 15, 20])
     ax.legend(frameon=False, fontsize=9.5, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2)

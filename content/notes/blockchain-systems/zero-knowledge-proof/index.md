@@ -305,7 +305,7 @@ x を知っている人が同じ計算をやり直す時間は、0.05 ms から 
 <details>
 <summary>計測の条件</summary>
 
-数値は、他の処理も動いている 32 コアの機械で、15 回の最小を 3 回取り、項目ごとに 3 回の最小を選んだ値です。そのため、図の 1 つの N の値が同じ回の計測とは限りません。
+数値は、他の処理も動いている 32 コアのマシンで、15 回の最小を 3 回取り、項目ごとに 3 回の最小を選んだ値です。そのため、図の 1 つの N の値が同じ回の計測とは限りません。
 
 やり直す時間は JavaScript の BigInt で同じ計算を繰り返した時間、検証の時間は Node.js 上の snarkjs で測りました。実行ごとに 2 倍ほどぶれました。測定のコードは [bench.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/circom/bench.mjs) で、3 回分の記録は [bench_runs.tsv](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/output/bench_runs.tsv) にあります。
 
