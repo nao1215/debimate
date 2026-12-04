@@ -100,3 +100,14 @@
 .post-content .weeknotes-captioned-image img {
   margin-bottom: 0.35rem;
 }
+
+/* 番号・記号が本文の左端に張り付かないよう、リストを字下げする（テーマ既定は 20px） */
+.post-content :is(ol, ul) {
+  padding-inline-start: 2.5em;
+}
+
+@media (max-width: 600px) {
+  .post-content :is(ol, ul) {
+    padding-inline-start: 1.8em;
+  }
+}
