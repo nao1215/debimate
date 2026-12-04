@@ -96,6 +96,8 @@ gremlins、go-mutesting と比較した結果を下表に示します。どの�
 
 合計時間で比べると、gomagi は gremlins より約 5〜9 倍、go-mutesting より約 12〜34 倍速いです。KILLED・LIVED・スコアを含む全ての数値と計測条件は、[Compare](https://nao1215.github.io/gomagi/compare/) をご確認ください。
 
+※追記：gremlins 側でも高速化が始まり、差がなくなる可能性があります。
+
 ---
 
 ### 高速化ポイント：ビルドは 1 回だけ
