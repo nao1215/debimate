@@ -52,30 +52,32 @@ rosier は Rust 製であり、GUI には Zed エディタの GUI ライブラ�
 
 ### 起動の速さ
 
-写真 1 枚を指定して起動し、写真が表示されるまでの秒数を下図に示します。rosier は 12 MP の JPEG を 0.14 秒、50 MP の JPEG を 0.20 秒、12 MP の HEIC を 0.24 秒で表示しました。
+写真 1 枚を指定して起動し、写真が表示されるまでの秒数を下図に示します。高速なビューアーとして知られる nsxiv・imv・pqiv・feh も比較対象に加えました。rosier は 12 MP の JPEG を 0.11 秒、50 MP の JPEG を 0.13 秒、12 MP の HEIC を 0.17 秒で表示しました。12 MP の JPEG は nsxiv（0.10 秒）とほぼ同じで、50 MP の JPEG と HEIC は比較した中で最速です。
 
-{{< figure src="images/bench-open.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 1 枚を指定して起動してから表示されるまでの秒数。rosier 0.14 秒（12 MP JPEG）、0.20 秒（50 MP JPEG）、0.24 秒（12 MP HEIC）。qimgv 0.27、0.40、HEIC は開けない。qView 0.49、0.74、0.94。Gwenview 0.47、0.47、1.27。Loupe 0.65、0.71、0.94" caption="写真 1 枚を開くまでの秒数（10 回の中央値、短いほど速い）" width="700" align="center" >}}
-
-<br>
-
-写真 20,000 枚のフォルダーを指定して起動し、最初の画面にサムネイルが並ぶまでの秒数を下図に示します。rosier は初回 0.23 秒、2 回目 0.11 秒でした。
-
-{{< figure src="images/bench-folder.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 20,000 枚のフォルダーを指定して起動してから、最初の画面のサムネイルが並ぶまでの秒数。rosier は初回 0.23 秒、2 回目 0.11 秒。qimgv 0.71 と 0.53。Gwenview 3.20 と 1.73" caption="写真 20,000 枚のフォルダーを開くまでの秒数" width="700" align="center" >}}
+{{< figure src="images/bench-open.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 1 枚を指定して起動してから表示されるまでの秒数（12 MP JPEG、50 MP JPEG、12 MP HEIC の順）。rosier 0.11、0.13、0.17。nsxiv 0.10、0.28、0.61。imv 0.12、0.24、0.64。pqiv 0.26、0.58、0.75。feh 0.13、0.37、0.64。qimgv 0.21、0.34、HEIC は開けない。qView 0.26、0.55、0.75。geeqie 0.39、0.51、0.90。Gwenview 0.47、0.62、1.34。Loupe 0.50、0.67、1.00" caption="写真 1 枚を開くまでの秒数（10 回の中央値、短いほど速い）" width="700" align="center" >}}
 
 <br>
 
-計測条件は以下の通りです。最初の画面に並ぶサムネイルの数は、rosier が約 30 枚、qimgv が 50 枚、Gwenview が 77 枚で、ビューアーごとに違います。
+写真 20,000 枚のフォルダーを指定して起動し、最初の画面にサムネイルが並ぶまでの秒数を下図に示します。rosier は初回 0.18 秒、2 回目 0.09 秒でした。初回は nsxiv と同じで、2 回目は nsxiv の約 1.7 倍の速さです。imv・qView・geeqie・Loupe はサムネイルの一覧を表示する機能がないため、図では「no thumbnail grid」としています。
+
+{{< figure src="images/bench-folder.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 20,000 枚のフォルダーを指定して起動してから、最初の画面のサムネイルが並ぶまでの秒数（初回と 2 回目）。rosier 0.18 と 0.09。nsxiv 0.18 と 0.16。pqiv 11.94 と 11.84。feh は 180 秒以内に表示されない。qimgv 0.83 と 0.53。Gwenview 1.66 と 1.68。imv・qView・geeqie・Loupe はサムネイル一覧の機能がない" caption="写真 20,000 枚のフォルダーを開くまでの秒数" width="700" align="center" >}}
+
+<br>
+
+計測条件は以下の通りです。最初の画面に並ぶサムネイルの数は、rosier が約 30 枚、nsxiv と pqiv が 91 枚、qimgv が 50 枚、Gwenview が 77 枚で、ビューアーごとに違います。
 
 | 項目 | 条件 |
 |---|---|
 | PC | Ubuntu 26.04、AMD Ryzen AI Max+ 395 |
 | ウィンドウ | 各ビューアーを 1920 × 1080 で最大化 |
 | 計測方法 | 起動から画面が変わらなくなるまで、10 回の中央値 |
-| バージョン | qView 7.1、qimgv 1.0.2、Gwenview 25.12.3、Loupe 50.0 |
+| バージョン | nsxiv 33、imv 5.0.1、pqiv 2.13.3、feh 3.11.2、qimgv 1.0.2、qView 7.1、geeqie 2.6.1、Gwenview 25.12.3、Loupe 50.0 |
+| キャッシュ | 初回はビューアーのキャッシュを空にし、2 回目は前回の起動で作ったキャッシュを使用。GPU ドライバーのシェーダーキャッシュは、デスクトップと同じく残す |
+| 計測用の画像 | [scripts/bench/inputs.py](https://github.com/nao1215/rosier/blob/main/scripts/bench/inputs.py) で毎回同じものを生成 |
 
 <br>
 
-上記 PC では、200,000 ファイルのインデックス作成が 2.0 秒、2 回目の起動が 0.04 秒、21,000 枚のスクロールが 60 fps、4 本の動画（4K と 1080p）の同時再生が CPU 1.3〜1.8 コア分でした。
+上記 PC では、200,000 ファイルのインデックス作成が 0.23 秒（ファイルが OS のキャッシュにある状態）、2 回目の起動が 0.04 秒、21,000 枚のスクロールが 60 fps、4 本の動画（4K と 1080p）の同時再生が CPU 1.3〜1.8 コア分でした。
 
 ---
 
@@ -91,6 +93,10 @@ rosier の主な工夫を下表に示します。基本的には、キャッシ�
 | 後続画像を事前に用意 | 表示中に、後続の画像をバックグラウンドでデコード |
 | インデックス結果を先行で表示 | SQLite に保存した一覧を先に表示し、フォルダーの再スキャンは後で実施 |
 | libmpv を後から読み込む | 動画などを開いた時だけ読み込み<br>（JPEG を開く時間が 0.145 秒から 0.126 秒に） |
+| 開いたファイルを先に登録 | 指定されたファイルだけを先にインデックスに入れて表示し、フォルダーの残りは後で読み込む |
+| ウィンドウの準備中にデコード | 指定された写真を、GPU とウィンドウの準備と並行してデコード<br>（上の行と合わせて、12 MP の JPEG を開く時間が 0.18 秒から 0.11 秒に） |
+| HEIC の縮小を 1 スレッドに | libmpv（zimg）が 1 枚の縮小を全コアに分けており、かえって遅かった<br>（12 MP の HEIC の縮小が 0.37 秒から 0.14 秒に） |
+| ファイル情報を全コアで読む | 1 つのフォルダーにある大量のファイルの情報を並列に読み取り<br>（200,000 ファイルのインデックス作成が 0.53 秒から 0.23 秒に） |
 
 ---
 
