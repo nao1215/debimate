@@ -92,9 +92,9 @@ ETH が届くたびに、銀行にまだ 1 ETH 以上あれば `withdraw` を呼
     alice withdraw() -> reverted
 ```
 
-1 回のトランザクションで ETH が 11 回届き、銀行の 11 ETH はすべて攻撃側のコントラクトに移りました。帳簿の上では Alice の預け金は 5 ETH のままですが、銀行に ETH が無いので、Alice の `withdraw` は失敗（revert。トランザクションを取り消して状態を元に戻す）します。後で説明する 3 つの対策（状態を先に更新する CEI 版と、2 種類のロック版）を入れた銀行に、同じ攻撃をした結果と並べたのが次の図です。
+1 回のトランザクションで ETH が 11 回届き、銀行の 11 ETH はすべて攻撃側のコントラクトに移りました。帳簿の上では Alice の預け金は 5 ETH のままですが、銀行に ETH が無いので、Alice の `withdraw` は失敗（revert。トランザクションを取り消して状態を元に戻す）します。後で説明する 3 つの対策（状態を先に更新する CEI と、2 種類のロック）を入れた銀行に、同じ攻撃をした結果と並べたのが次の図です。
 
-{{< figure src="images/reentrancy_balance.webp" alt="横軸は攻撃側に ETH が届いた回数 0〜11、縦軸は銀行の ETH 残高。黄土色の階段の線は 11 から 1 回ごとに 1 ずつ下がり、11 回目で 0 になり赤い×が付く。注記は「被害者の預け金 10 ETH も抜かれる」。青い線は 11 から 1 回目で 10 に下がった後、点線で 10 のまま続き、注記は「2 回目の withdraw が拒否され、攻撃者は自分の 1 ETH だけ受け取る」。凡例は「残高を減らす前に送る銀行」「CEI 版・ロック版 2 種（3 つとも同じ値）」" caption="攻撃中の銀行の残高（Anvil での実測）" align="center" >}}
+{{< figure src="images/reentrancy_balance.webp" alt="横軸は攻撃側に ETH が届いた回数 0〜11、縦軸は銀行の ETH 残高。黄土色の階段の線は 11 から 1 回ごとに 1 ずつ下がり、11 回目で 0 になり赤い×が付く。注記は「被害者の預け金 10 ETH も抜かれる」。青い線は 11 から 1 回目で 10 に下がった後、点線で 10 のまま続き、注記は「2 回目の withdraw が拒否され、攻撃者は自分の 1 ETH だけ受け取る」。凡例は「残高を減らす前に送る銀行」「CEI の銀行・ロックを入れた銀行 2 種（3 つとも同じ値）」" caption="攻撃中の銀行の残高（Anvil での実測）" align="center" >}}
 
 対策を入れた 3 つの銀行では、2 回目の `withdraw` が拒否され、攻撃者は自分の 1 ETH を取り戻しただけで終わりました。出力の全体は [lab/output/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/output/output.txt) にあります。
 
@@ -181,7 +181,7 @@ function _nonReentrantBefore() private {
 
 旗を storage（コントラクトがチェーン上に持ち続ける領域）に置くと、呼び出しのたびに storage を書き換える gas が掛かります。2024 年 3 月の Cancun で入った [EIP-1153](https://eips.ethereum.org/EIPS/eip-1153) の transient storage は、トランザクションが終わると消えるストレージで、ロックの旗のようにトランザクションの間だけ要る値に向いています。
 
-OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGuardTransient](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/utils/ReentrancyGuardTransient.sol) を加えました。v5.7.0 のソースは、storage 版を非推奨とし、v6.0 で transient 版に置き換えると注記しています。
+OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGuardTransient](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/utils/ReentrancyGuardTransient.sol) を加えました。v5.7.0 のソースは、旗を storage に置く ReentrancyGuard を非推奨とし、v6.0 で ReentrancyGuardTransient に置き換えると注記しています。
 
 同じ銀行に Alice が 1 ETH を預けて引き出す、攻撃の無いトランザクションの gas を比べると、次の通りでした。
 
@@ -223,7 +223,7 @@ sequenceDiagram
   TransientGuardedBank: transferBalance rejected: ReentrancyGuardReentrantCall()
 ```
 
-1 ETH の預け金から 2 ETH が引き出され、被害者の預け金が 1 ETH 減りました。3 行目は、旗を transient storage（後述）に置き、`transferBalance` にも `nonReentrant` を付けた銀行です。OpenZeppelin のロックは 1 つのコントラクトで旗を 1 つだけ持つので、どちらの関数に入っても、もう一方の呼び直しを拒否できます。CEI 版の銀行でも、送金の前に残高が 0 になっているので、`transferBalance` は `no balance` で失敗しました。
+1 ETH の預け金から 2 ETH が引き出され、被害者の預け金が 1 ETH 減りました。3 行目は、旗を transient storage（後述）に置き、`transferBalance` にも `nonReentrant` を付けた銀行です。OpenZeppelin のロックは 1 つのコントラクトで旗を 1 つだけ持つので、どちらの関数に入っても、もう一方の呼び直しを拒否できます。CEI の銀行でも、送金の前に残高が 0 になっているので、`transferBalance` は `no balance` で失敗しました。
 
 The DAO でも、関数の組み合わせが穴になっていました。Daian の分析によると、攻撃者は `splitDAO` の最後で残高が 0 にされる前にトークンを別のアカウントへ移し、後で元のアカウントへ戻して、同じ攻撃を繰り返していました。
 

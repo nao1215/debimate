@@ -151,7 +151,7 @@ def balance():
     xs = list(range(len(vul)))
     ax.step(xs, vul, where="post", color=OCHRE, lw=3, label="残高を減らす前に送る銀行")
     ax.step(range(len(safe)), safe, where="post", color=BLUE, lw=3,
-            label="CEI 版・ロック版 2 種（3 つとも同じ値）")
+            label="CEI の銀行・ロックを入れた銀行 2 種（3 つとも同じ値）")
     ax.plot([len(safe) - 1, len(vul) - 1], [safe[-1], safe[-1]], color=BLUE, lw=3, ls=(0, (1, 2)))
     ax.scatter([len(vul) - 1], [0], marker="x", s=160, color=RED, lw=3, zorder=5)
     ax.annotate("被害者の預け金 10 ETH も抜かれる", (len(vul) - 1, 0), (3.2, 1.0),
