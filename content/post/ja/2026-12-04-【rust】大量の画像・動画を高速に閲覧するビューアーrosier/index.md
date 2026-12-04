@@ -13,7 +13,6 @@ cover:
   image: images/tour-cover.webp
   alt: rosier のライブラリに花・女性・フクロウ・ウミガメの写真が並んでいる画面
   hidden: false
-  hiddenInSingle: true
 ---
 
 画面に写っている写真・漫画・動画のライセンスは、記事の末尾に記載しています。
