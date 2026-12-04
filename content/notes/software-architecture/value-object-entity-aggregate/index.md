@@ -19,9 +19,9 @@ Value Object は属性だけで決まる値、Entity は同一性を表す ID �
 
 以下は、注文（`Order`）と明細（`OrderLine`）を例にした 3 つの関係です。
 
-{{< figure src="images/value-object-entity-aggregate_concept.svg" alt="Order 集約と Customer 集約がそれぞれ枠で描かれ、枠の入口は縁に置かれた集約ルートだけになっている。ID 札を持つ Entity の Order と OrderLine、札だけの Value Object の Money と Address が中に入る。外のコードが OrderLine に直接向かう赤い矢印は枠で止められ、Order は Customer を CustomerID だけで指す" caption="注文の集約と顧客の集約。入口は集約ルートだけ" align="center" >}}
+{{< figure src="images/value-object-entity-aggregate_concept.svg" alt="Order 集約と Customer 集約がそれぞれ枠で描かれ、枠の入口は縁に置かれた集約ルートだけになっている。左端に灰色の「ID」が付いた Entity の Order と OrderLine と、ID の無い丸い箱の Value Object の Money と Address が中に入る。外のコードが OrderLine に直接向かう赤い矢印は枠で止められ、Order は Customer を CustomerID だけで指す" caption="注文の集約と顧客の集約。入口は集約ルートだけ" align="center" >}}
 
-上記の図で ID 札を付けた箱が Entity、札だけのものが Value Object です。集約の外側が参照を保持して良いのは、枠の縁にある集約ルートの `Order` だけで、`OrderLine` に直接向かう経路は枠で止まります。`Customer` 集約に向かう点線は、ルート同士を結んでいます。Entity は ID を持つので、他の集約からはその ID で指せます。
+上記の図で、左端に灰色の「ID」が付いた箱が Entity、ID の無い丸い箱が Value Object です。集約の外側が参照を保持して良いのは、枠の縁にある集約ルートの `Order` だけで、`OrderLine` に直接向かう経路は枠で止まります。`Customer` 集約に向かう点線は、ルート同士を結んでいます。Entity は ID を持つので、他の集約からはその ID で指せます。
 
 <br>
 

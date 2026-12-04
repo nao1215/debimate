@@ -57,9 +57,9 @@ materialized view は、この計算を `REFRESH` の時に 1 回だけ実行し
 
 ---
 
-### 元の表と写しの役割
+### 元の表と materialized view の役割
 
-materialized view では、元の表が唯一の書き込み先で、materialized view は読むためだけの写しです。PostgreSQL の materialized view には `INSERT` も `UPDATE` もできず、中身を変える方法は `REFRESH MATERIALIZED VIEW` だけです。
+materialized view では、元の表が唯一の書き込み先で、materialized view は読むためだけのコピーです。PostgreSQL の materialized view には `INSERT` も `UPDATE` もできず、中身を変える方法は `REFRESH MATERIALIZED VIEW` だけです。
 
 `REFRESH` は、作成時に保存した定義の問い合わせを実行し直し、その結果で中身を置き換えます。
 

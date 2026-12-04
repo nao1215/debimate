@@ -89,7 +89,7 @@ Safe は各署名から署名者のアドレスを復元し、そのアドレス
 
 Ethereum の開発ツール群 [Foundry](https://getfoundry.sh/) の anvil（手元だけで動く Ethereum のノード）に、2-of-3 の Safe を作りました。所有者は EOA 2 個と、ERC-1271 を実装した学習用のコントラクト `StudySigner` 1 個です。
 
-Safe は [safe-smart-account v1.5.0](https://github.com/safe-fndn/safe-smart-account/tree/v1.5.0)（LGPL-3.0-only）をそのままコンパイルしています。鍵は anvil が既定で用意するテスト用の鍵だけで、公開ネットワークには繋いでいません。使った道具の版は [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/safe-multisig/lab/README.txt) に記録しました。`StudySigner` は本記事のために書いたもので、監査を受けていません。
+Safe は [safe-smart-account v1.5.0](https://github.com/safe-fndn/safe-smart-account/tree/v1.5.0)（LGPL-3.0-only）をそのままコンパイルしています。鍵は anvil が既定で用意するテスト用の鍵だけで、公開ネットワークには繋いでいません。使ったツールのバージョンは [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/safe-multisig/lab/README.txt) に記録しました。`StudySigner` は本記事のために書いたもので、監査を受けていません。
 
 ```solidity
 // SPDX-License-Identifier: MIT

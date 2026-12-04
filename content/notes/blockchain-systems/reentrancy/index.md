@@ -187,7 +187,7 @@ OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGua
 
 | 銀行 | deposit（gas） | withdraw（gas） |
 |---|---|---|
-| ロック無し（脆弱な版・CEI 版とも） | 43,623 | 28,729 |
+| ロック無し（脆弱な銀行・CEI の銀行とも） | 43,623 | 28,729 |
 | ReentrancyGuard（storage） | 46,341 | 31,447 |
 | ReentrancyGuardTransient | 44,443 | 29,549 |
 

@@ -157,8 +157,8 @@ def rehash_figure():
     s.box(30, 150, 240, 120, OCHRE, OCHRE_PALE)
     s.text(150, 200, "所有者の EOA", 24)
     s.text(150, 238, "A 向けに署名", 22, cls="sub")
-    rows = [(40, BLUE, BLUE_PALE, "アカウント A（アドレスを混ぜる版）", "keccak256(A のアドレス ‖ hash)", "署名したハッシュと一致"),
-            (240, GRAY, GRAY_PALE, "アカウント B（アドレスを混ぜる版）", "keccak256(B のアドレス ‖ hash)", "別のハッシュ → 無効")]
+    rows = [(40, BLUE, BLUE_PALE, "アカウント A（アドレスを混ぜる実装）", "keccak256(A のアドレス ‖ hash)", "署名したハッシュと一致"),
+            (240, GRAY, GRAY_PALE, "アカウント B（アドレスを混ぜる実装）", "keccak256(B のアドレス ‖ hash)", "別のハッシュ → 無効")]
     for y, st, fi, name, calc, res in rows:
         s.line(270, 210, 350, y + 70)
         s.box(355, y, 575, 140, st, fi)

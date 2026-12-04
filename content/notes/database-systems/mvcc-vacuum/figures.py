@@ -116,9 +116,9 @@ def size_figure():
 
 
 def versions_figure():
-    """UPDATE で古い版が残り、新しい版が足される。xmin と xmax で、どの読み手に見えるかが決まる。"""
-    s = Svg(1000, 400, "ブロックの中に、残高 100 の古い版（xmin 741、xmax 742）と、残高 200 の新しい版"
-                       "（xmin 742、xmax 0）が並ぶ。742 のコミットより前のスナップショットは古い版を、後のスナップショットは新しい版を読む")
+    """UPDATE で古い行バージョンが残り、新しい行バージョンが足される。xmin と xmax で、どの読み手に見えるかが決まる。"""
+    s = Svg(1000, 400, "ブロックの中に、残高 100 の古い行バージョン（xmin 741、xmax 742）と、残高 200 の新しい行バージョン"
+                       "（xmin 742、xmax 0）が並ぶ。742 のコミットより前のスナップショットは古い行バージョンを、後のスナップショットは新しい行バージョンを読む")
     s.box(40, 40, 600, 300, GRAY_PALE, LINE, rx=6)
     s.text(60, 76, "表のブロック 0", 19, anchor="start", cls="sub")
 
@@ -127,8 +127,8 @@ def versions_figure():
         s.text(90, y + 38, title, 21, anchor="start")
         s.text(90, y + 72, f"xmin {xmin}（作った）・xmax {xmax}", 17, anchor="start", cls="sub")
 
-    ver(100, "1 番: id 1、残高 100（古い版）", 741, "742（消した）", "#ffffff", LINE)
-    ver(220, "3 番: id 1、残高 200（新しい版）", 742, "0（まだ消されていない）", BLUE_PALE, BLUE)
+    ver(100, "1 番: id 1、残高 100（古い行バージョン）", 741, "742（消した）", "#ffffff", LINE)
+    ver(220, "3 番: id 1、残高 200（新しい行バージョン）", 742, "0（まだ消されていない）", BLUE_PALE, BLUE)
     s.arrow(600, 160, 600, 214)
     s.text(800, 120, "742 のコミットより前の", 18)
     s.text(800, 146, "スナップショット", 18)
@@ -141,26 +141,26 @@ def versions_figure():
 
 
 def horizon_figure():
-    """古いスナップショットより後に消された版は、VACUUM が消せない。"""
+    """古いスナップショットより後に消された行バージョンは、VACUUM が消せない。"""
     s = Svg(1000, 360, "トランザクション ID の軸の上に、古いスナップショットの境目 797 と、今の ID 817 がある。"
-                       "797 より前に消された版は VACUUM で消せる。797 から 817 の間の 10 回の UPDATE で消された 100 万の版は消せない")
+                       "797 より前に消された行バージョンは VACUUM で消せる。797 から 817 の間の 10 回の UPDATE で消された 100 万の行バージョンは消せない")
     s.line(60, 170, 950, 170, SUB, 3)
     s.text(60, 200, "トランザクション ID →", 16, anchor="start", cls="sub")
     s.box(60, 110, 340, 50, GRAY_PALE, LINE, rx=4)
-    s.text(230, 142, "ここで消された版は消せる", 18)
+    s.text(230, 142, "ここで消された行バージョンは消せる", 18)
     s.box(420, 110, 400, 50, OCHRE_PALE, OCHRE, rx=4)
-    s.text(620, 142, "ここで消された版は消せない", 18)
+    s.text(620, 142, "ここで消された行バージョンは消せない", 18)
     for k in range(10):
         x = 440 + k * 38
         s.p.append(f'<circle cx="{x}" cy="170" r="5" fill="{OCHRE}"/>')
-    s.text(620, 228, "10 回の UPDATE（消された版は合わせて 100 万）", 16, cls="sub")
+    s.text(640, 228, "10 回の UPDATE（消された分は合わせて 100 万）", 16, cls="sub")
     s.line(410, 70, 410, 250, RED, 4)
     s.text(410, 40, "797：古いスナップショットの境目", 18, fill=RED)
     s.text(410, 64, "（backend_xmin = removable cutoff）", 15, fill=RED)
     s.line(840, 90, 840, 190, INK, 3)
     s.text(840, 80, "今（817 前後）", 17)
     s.text(500, 300, "境目を持つトランザクションは、797 以降にコミットした変更を見ないので、", 17, cls="sub")
-    s.text(500, 328, "797 以降の更新で消された古い版を、まだ読むかもしれない", 17, cls="sub")
+    s.text(500, 328, "797 以降の更新で消された古い行バージョンを、まだ読むかもしれない", 17, cls="sub")
     s.save("mvcc-vacuum_horizon.webp")
 
 
@@ -168,7 +168,7 @@ def wrap_figure():
     """32 ビットのトランザクション ID の円。今の ID から見て、前の半周が過去、後の半周が未来。"""
     import math
     s = Svg(1000, 470, "トランザクション ID を約 40 億で一周する円で描く。今の ID から見て、反時計回りの半周（約 20 億）が過去、"
-                       "時計回りの半周が未来。凍結していない古い版の xmin は、今の ID が進むと過去の半周から外れ、未来の側に入って見えなくなる")
+                       "時計回りの半周が未来。凍結していない古い行バージョンの xmin は、今の ID が進むと過去の半周から外れ、未来の側に入って見えなくなる")
     cx, cy, r = 300, 240, 170
     s.p.append(f'<path d="M{cx},{cy - r} A{r},{r} 0 0,0 {cx},{cy + r}" fill="none" stroke="{BLUE}" stroke-width="22"/>')
     s.p.append(f'<path d="M{cx},{cy + r} A{r},{r} 0 0,0 {cx},{cy - r}" fill="none" stroke="{OCHRE}" stroke-width="22"/>')
@@ -181,14 +181,15 @@ def wrap_figure():
     a = math.radians(115)
     px, py = cx + r * math.cos(a), cy + r * math.sin(a)
     s.p.append(f'<circle cx="{px:.0f}" cy="{py:.0f}" r="9" fill="#ffffff" stroke="{RED}" stroke-width="4"/>')
-    s.text(px + 10, py + 44, "古い版の xmin（過去の端の近く）", 16, anchor="middle", fill=RED)
+    s.text(px + 10, py + 44, "古い行バージョンの xmin（過去の端の近く）", 16, anchor="middle", fill=RED)
     s.text(cx, cy + 6, "32 ビット", 18, cls="sub")
     s.text(cx, cy + 30, "約 40 億で一周", 18, cls="sub")
     s.text(600, 140, "今の ID が進むと、円の上の「今」も回る。", 18, anchor="start")
-    s.text(600, 175, "今がさらに進むと、古い版の xmin は", 18, anchor="start")
-    s.text(600, 205, "未来の側に入り、その版は見えなくなる。", 18, anchor="start")
-    s.text(600, 265, "VACUUM が古い版に凍結の印を付けると、", 18, anchor="start")
-    s.text(600, 295, "xmin を比べずに常に過去として扱う。", 18, anchor="start")
+    s.text(600, 175, "今がさらに進むと、古い行バージョンの", 18, anchor="start")
+    s.text(600, 205, "xmin は未来の側に入り、", 18, anchor="start")
+    s.text(600, 235, "その行バージョンは見えなくなる。", 18, anchor="start")
+    s.text(600, 290, "VACUUM が古い行バージョンを凍結すると、", 18, anchor="start")
+    s.text(600, 320, "xmin を比べずに常に過去として扱う。", 18, anchor="start")
     s.save("mvcc-vacuum_wrap.webp")
 
 
