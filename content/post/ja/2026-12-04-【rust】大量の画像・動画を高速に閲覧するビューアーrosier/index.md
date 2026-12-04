@@ -11,7 +11,7 @@ tags:
 - oss
 cover:
   image: images/tour-cover.webp
-  alt: rosier のライブラリに花と動物の写真が並んでいる画面
+  alt: rosier のライブラリに花・女性・フクロウ・ウミガメの写真が並んでいる画面
   hidden: false
   hiddenInSingle: true
 ---
@@ -26,7 +26,7 @@ cover:
 
 rosier は、数万枚の写真や動画が入ったフォルダーを高速に表示します。最大 4 つの画像・動画を同時に表示でき、漫画も読めます。Linux・Windows・macOS で動作し、11 の言語に対応しています。フォルダーはその場で読み込むだけで、ファイルの移動・名前の変更・アップロードはしません。View 以外の機能をもたせると、機能追加をし続ける羽目になるので、意図的に機能を絞っています。
 
-{{< figure src="images/tour.webp" link="https://github.com/nao1215/rosier" alt="rosier の一通りの操作。ライブラリを見て、フクロウの写真を順に見て拡大し、動画を再生し、漫画を 2 ページずつ読み、4 つのスライドショーを同時に流し、ライブラリの上にピクチャーインピクチャーを出す" caption="rosier の一通りの操作（Linux で録画。一部は 2 倍速）" width="700" align="center" >}}
+{{< figure src="images/tour.webp" link="https://github.com/nao1215/rosier" alt="rosier の一通りの操作。ライブラリを見て、フクロウの写真を順に見て拡大し、動画を再生し、漫画を 2 ページずつ読み、4 つのスライドショーを同時に流し、ライブラリの上にピクチャーインピクチャーを出す" caption="rosier の一通りの操作（Linux で録画。実際の速さのまま）" width="700" align="center" >}}
 
 <br>
 
@@ -104,7 +104,7 @@ rosier の主な工夫を下表に示します。基本的には、キャッシ�
 
 フォルダーを登録すると、写真と動画をサムネイルで一覧します。名前・撮影日・更新日・サイズで並べ替えられ、お気に入りと星（1〜5）を付けられます。透過した画像は、背景を市松模様で表示します（標準的な仕組み）。起動中にフォルダーへ追加したファイルも、自動で同期して一覧に表示します。
 
-{{< figure src="images/library.webp" link="https://github.com/nao1215/rosier#features" alt="ライブラリの画面。透過した背景の花が市松模様の上に並び、キツネとカワセミの写真もある" caption="ライブラリ（透過した画像は市松模様の上に表示）" width="700" align="center" >}}
+{{< figure src="images/library.webp" link="https://github.com/nao1215/rosier#features" alt="ライブラリの画面。透過した背景の花が市松模様の上に並び、女性・フクロウ・ウミガメ・海の写真もある" caption="ライブラリ（透過した画像は市松模様の上に表示）" width="700" align="center" >}}
 
 <br>
 
