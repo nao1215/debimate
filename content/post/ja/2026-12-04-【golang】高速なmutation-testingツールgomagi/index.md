@@ -192,6 +192,8 @@ gomagi の仕組み上、次の傾向があるパッケージは遅くなりま�
 
 遅いテストを持つパッケージは Pull Request の対象から外し、定期実行で回す運用になります。テストを削減する判断も要るかもしれません。
 
+コードとテストが前回から変わっていないパッケージは、`--cache` を付けると[前回の結果を再利用](https://nao1215.github.io/gomagi/github-actions/#reusing-results-between-runs)します。例えば、jose/internal/cmd に対する実行では、1 回目が 26.9 秒、2 回目が 4.5 秒でした。
+
 ---
 
 ### Rust 対応は諦めた
