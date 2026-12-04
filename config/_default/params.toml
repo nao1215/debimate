@@ -22,6 +22,11 @@ enableOpenGraph = true
 enableTwitterCards = true
 ShowRssButtonInSectionTermList = true
 
+# サイト名の左に GitHub と同じアイコンを出し、記事と OSS の作者を結び付ける（2026-12-05）
+[label]
+  icon = "/images/nao1215-avatar.webp"
+  iconHeight = 28
+
 [relatedPosts]
   enabled = true
   count = 4

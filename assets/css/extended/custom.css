@@ -2231,3 +2231,8 @@ main .search-page-header .post-description { font-size: 14px; }
 main .search-status { font-size: 13px; }
 main #searchResults { font-size: 16px; }
 main .terms-tags a { font-size: 15px; }
+
+/* ヘッダーのサイト名の左に出す GitHub のアイコン（params.toml の label.icon） */
+.logo a img {
+  border-radius: 50%;
+}
