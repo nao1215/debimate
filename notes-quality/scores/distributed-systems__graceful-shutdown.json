@@ -1,0 +1,10 @@
+{
+ "path": "content/notes/distributed-systems/graceful-shutdown/index.md",
+ "overall": 5,
+ "product": 54,
+ "blob": "780115c0cea41a05c1fdb531852a38fccb21bd83",
+ "by": "別エージェントの採点（rubric の抜き出し＋全文と図 7 枚・lab の出力と照合）。指摘の図の重なり 2 か所と PID 1 の 1 文を直した後の版を記録",
+ "baseline": [],
+ "scored_at": "2026-12-05",
+ "standard": "gate-v1"
+}

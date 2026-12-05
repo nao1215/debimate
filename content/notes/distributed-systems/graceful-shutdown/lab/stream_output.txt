@@ -1,0 +1,4 @@
+mode         shutdown_took    shutdown_err               stream_saw                               work_saw
+plain        5s               context deadline exceeded  cut at 6.000s (unexpected EOF), last="data: 28" 200 "done" at 1.501s
+cancel       1ms              nil                        closed at 1.001s, last="data: server is shutting down" 500 "canceled" at 1.001s
+stream-only  528ms            nil                        closed at 1.001s, last="data: server is shutting down" 200 "done" at 1.502s

@@ -150,7 +150,7 @@ main: finished 2026-11-11T14:12:38Z exit 0
 log-shipper: finished 2026-11-11T14:12:39Z exit 0
 ```
 
-`log-shipper` は `main` の 1 秒後に終了コード 0 で止まり、Job は冒頭の図の 3 段目のとおり 12 秒で完了しました。Sidecar Containers が決めるのは「いつ止めるか」で、「止まれるか」は sidecar 自身の作りに残ります。実際のログ転送のソフトウェアなら、SIGTERM を受けた時に、溜めたログを送り切ってから止まるかどうかも確認しておきたい所です。
+`log-shipper` は `main` の 1 秒後に終了コード 0 で止まり、Job は冒頭の図の 3 段目のとおり 12 秒で完了しました。Sidecar Containers が決めるのは「いつ止めるか」で、「止まれるか」は sidecar 自身の作りに残ります。実際のログ転送のソフトウェアなら、SIGTERM を受けた時に、溜めたログを送り切ってから止まるかどうかも確認しておきたい所です。処理中の仕事を終えてから止まる手順は、[Graceful Shutdown](/notes/distributed-systems/graceful-shutdown/) のノートで説明しています。
 
 ---
 

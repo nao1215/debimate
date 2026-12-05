@@ -1,0 +1,15 @@
+mode         sent    ok  refused  reset   other  events
+none          898   808       75     15       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=2.52s
+exit-early    898   808       75     15       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=2.52s
+shutdown      898   822       75      1       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=3.07s
+drain         898   898        0      0       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=7.52s
+mode         sent    ok  refused  reset   other  events
+none          898   807       75     16       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=2.52s
+exit-early    898   808       75     15       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=2.52s
+shutdown      898   823       75      0       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=3.07s
+drain         898   898        0      0       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=7.52s
+mode         sent    ok  refused  reset   other  events
+none          898   807       75     16       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=2.52s
+exit-early    898   808       75     15       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=2.52s
+shutdown      898   823       75      0       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=3.07s
+drain         898   898        0      0       0  SIGTERM to A=2.52s lb removed A=4.02s A exited=7.52s

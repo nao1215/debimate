@@ -1,0 +1,31 @@
+# 完了のチェックリスト: distributed-systems/graceful-shutdown（2026-12-05 新規）
+
+| 項目 | 結果（数値・回数・URL など） |
+|---|---|
+| Skill ツールで debimate-visual-notes を起動した | はい（ユーザーが /debimate-visual-notes で起動、メインで執筆） |
+| 読解の確認（初学者役の別エージェントが上から読む）の回数と、最後の判定（A/B/C）と残った指摘 | 全文 1 回（B、★ 2 件: readiness の未定義と liveness との混同の恐れ、BaseContext で全要求を取り消すコードを正解と持ち帰る恐れ）→ ★ と、未定義語（LB・goroutine・待ち受け・Keep-Alive・コントロールプレーン・Service・Ingress・GKE）、表の列、図にしか無い数値など 15 件を直した → 差分だけの読み直し 1 回（★ 1 件: readiness probe とロードバランサー自身のヘルスチェックの関係）を直して打ち切り。残した指摘: `draining` の定義がコード抜粋より後（抜粋と断っている）、cancel の last が bye の次の data 行である理由（last は最後の行と書いた） |
+| 事実確認（一次資料と照合。別エージェントか自分か）と、直した件数 | 別エージェント（Go 1.26.4 の server.go・os/signal・runtime、kubernetes.io、kubelet の worker.go、Phil Pearl さんの記事、VictoriaMetrics のブログ、docker の文書、lab の出力と CSV）。反証 1 件を直した: Pod の削除中は kubelet が liveness probe を確かめないので「止まる前に再起動される」は誤り（worker.go 349 行目を自分でも確認）。不正確・裏付け不足 9 件を直した: VictoriaMetrics は期限切れに限らず Shutdown の後に取り消す、sleep アクションの根拠は KEP-3960 の「sleep コマンドが要らない」、EndpointSlice の更新と停止は「同時に始まる」まで、1 回目の reset 1 件は推定、閉じた接続への失敗は書き込みか読み取り、Shutdown の戻り値は待ち受けを閉じた時のエラー、BaseContext の取り消しで止まるのは context を見る処理、docker stop の 10 秒は Linux コンテナ、図のデータの本数（last=28 まで） |
+| 文体の照合: omokage nao-tech の点数と、本人の実文（最近の記事・weeknotes）と比べて直した言い回しの例 | omokage 90%。「健康チェック」を分野の言い方の「ヘルスチェック」に、「振り先」を「振り分け先」に、「止める印」（直訳語の警告）を「停止中のフラグ」に。接続詞が少ないという style_check の指摘で「例えば、」「つまり、」を足した |
+| 訳語: 本文で英語と併記した訳語（関門が「語（english）」から拾う）と、題材の中心の用語ごとに、英語の語・分野の日本語資料（訳書・公式文書の日本語版・主要な解説）での言い方・URL。分野の言い方と違えば本文を直し、避ける語を style/terms.tsv に足す | graceful shutdown → グレースフルシャットダウン（併記）。health check → ヘルスチェック、terminationGracePeriodSeconds → 猶予期間（Kubernetes 日本語文書 https://kubernetes.io/ja/docs/concepts/workloads/pods/pod-lifecycle/ ）。listener → 待ち受け（listener）と併記し定義。Terminating → 終了中。readiness probe・liveness probe・preStop・EndpointSlice は英語のまま（日本語文書もそのまま）。request は初稿で「要求」としたが、著者の指摘（2026-12-05）で、本人の記事・weeknotes の HTTP の用法に合わせて「リクエスト」に直した（glossary.tsv に追記、calque-words.tsv に warn で追加） |
+| 表記: 太字 0、「を、」0、ユーザー/サーバー/ブラウザ等の表記、形式名詞 | 太字 0、「を、」0。style_check.sh と check_note.py で OK |
+| 図: 全て WebP、背景が白、図の文字に太字なし、caption と alt あり | 画像 8 枚（うち動く WebP 1 枚）とも WebP・白背景・caption と alt あり。Mermaid 2 枚、note-steps 1 つ。2 回目に Codex へ図の要る所を聞き、挙がった 6 か所全てに図を入れた: exit-early と shutdown の要求の終わり方（Mermaid から実測の図へ。goroutine が main に頼むように見える矢印を除いた）、Shutdown の前後の接続の状態、Kubernetes の 2 つの経路（Mermaid から概念図へ。自分で /healthz を呼ぶ LB を分けた）、shutdown と drain の動画、stream の 3 通り（期限切れと srv.Close() の切断を分けた）、猶予期間の 2 段（延長の例を別の段に）。LB のシーケンス図の向きが逆の矢印と、表紙の「503 を返し」の対象も直した |
+| 図の入れ方（scripts/textruns.py の結果）: 700 字以上の文字だけの区間 0 個、200 字超の段落は基準の Wallet（5 個）並み。長さは削らなくてよいが、文字だけの区間は図か区切りで割る | 700 字以上の区間 0、200 字超の段落 8（定義を本文の文にした分で増えた） |
+| 図の中の文字は日本語（コードの識別子・仕様の固有名・単位を除く）。英語のラベルが残っていない | 残っていない。none・exit-early・shutdown・drain はモード名、SIGTERM・Shutdown・BaseContext・event: bye・unexpected EOF・preStop・SIGKILL は識別子 |
+| 図ごとの確認（別エージェントの読解の確認で、図 1 枚ずつ）: (1) 理解を促すか（読者が何を掴めるか、文章の言い直しでないか）、(2) 公式の図・実画面を出典付きで引用した方が伝わらないか、(3) 文章と食い違っていないか（用語・数値・要素） | 3 枚で実施。rolling_results は段とモード名の対応が無い・LB が本文に無いと指摘され、段にモード名を入れ、本文の初出で LB と併記した。stream_shutdown は bye の語を本文と揃えた。budget は数値が図にしか無いと指摘され、本文に割り当ての文を足した。公式の図の方が良い図は無し |
+| 図のラベルと本文の用語の併記（図の直後の初出） | ロードバランサー（図では LB）、モード名は本文と図で同じ |
+| 副題: その技術の一般的な知見を現在形で書いたか（著者のプロジェクト・「手元の実験」を主題にしていないか。測った値・データ名・その場の設定の数を置いていないか） | 「新しい要求が来なくなってから接続を閉じる」。実験の数値・設定は置いていない |
+| 冒頭の型（フラット/場面/結果/誤解/問い/予想/主張/感覚/一覧/身近/症状/歴史/やめた話/話題/戸惑い/先に断る/他の手/道具を認め。型の名前を先に書く）と選んだ理由 | 結果（デプロイの 502 の場面を 1 文置き、止め方 4 通りの失敗の件数の図を先に見せる。実験が記事の中心で、Shutdown を正しく使っても 75 件失敗するという結果がそのまま核心のため。直前の 3 本は予想・主張・予想） |
+| 面白さの 4 因子（意外性・具体性・独自性・関連性、各 0〜3）と、その根拠（冒頭か本筋のどこにあるか） | 意外性 3（冒頭: Shutdown の完了を待っても 75 件失敗、Shutdown を呼んでも main が先に終わると何もしないのと同じ。本筋: 終わらないストリームで Shutdown が上限まで待つ）、具体性 3（1.5 秒 × 50 件 = 75 件のように件数と時刻が合う実測、Go のソースの行）、独自性 2（自作のロードバランサーで 4 通りを同じ条件で比べた）、関連性 3（Kubernetes・Go でサーバーを動かす人がデプロイで出会う 5xx と、確かめる 5 点） |
+| 読者の場面（使おうとしている人 / 出会った人）と、書く前に挙げた「最初に知りたい問い」の箇条書き | 止め方を書こうとしている人と、デプロイのたびの 5xx に出会った人。問い: SIGTERM で何を失うか／Shutdown は何をどの順に止めるか／Shutdown を待っても 502 が出る理由／終わらない要求で Shutdown はどうなるか／待ち時間を猶予期間にどう収めるか |
+| 結び: 利点・欠点の型で閉じていないか。閉じるなら、比べて選ぶのが核心の題材である理由 | 型で閉じていない。ロードバランサーの 5xx を見て、確かめる 5 点で閉じる |
+| 同じ題材の人気記事を見たか（はてブ・HN）と、取り入れた切り口 | HN の Algolia で上位 2 本（Phil Pearl「Problems with graceful shutdown in Kubernetes」255 点、VictoriaMetrics「Graceful Shutdown in Go: Practical Patterns」248 点）を読んだ。前者の「Shutdown を正しくしても Ingress の遅れで 502」を冒頭の結果と本筋に、後者の「readiness に 503 を返して待つ」「BaseContext」「猶予期間の配分」を drain・終わらない要求・猶予期間の節に入れた。はてブは検索で日本語の記事が見つからなかった |
+| 実験の図: 実験ごとに図があるか、図のラベル・数値がコードの出力と一致するか | rolling は rolling_results・exit_early・rolling_animation（results/*.csv と *_events.txt を読む）、stream は stream_shutdown（stream_output.txt の 3 通りの時間・終わり方・last を読む）。stream の実験に、普通の要求と stream-only を足して取り直した（plain 5s・cancel 1ms で普通の要求は 500・stream-only 528ms で普通の要求は 200） |
+| 図の多さ: 本文の字数と、画像・Mermaid・note-steps の数、図の無い節。基準は Graceful Shutdown（約 8,650 字に画像 8・Mermaid 2・note-steps 1、結び以外の全節に図、2,000 字超の節は 2 つ以上）。完了前に Codex（codex exec --sandbox read-only）へ図が要る所と既存の図の食い違いを聞き、挙がった所への対応 | 本記事が基準（2026-12-05 著者の指定）。約 8,650 字に画像 8・Mermaid 2・note-steps 1・表 1。図の無い節は結びだけ。Codex が挙げた 6 か所に全て図を入れた |
+| 時間で変わる所（順番・遅れ・溜まる・消える・入れ替わる・段階・どれが残るか）を挙げ、それぞれ動く WebP にしたか、止め絵にした理由。無ければ「無し」と書く | SIGTERM からロードバランサーが外すまでの遅れは動く WebP（rolling_animation、shutdown と drain を上下に並べ、実測の時刻を 0.25 倍速で再生、何も起きない 4.6〜7.3 秒は削った。ユーザーの「やや速い」で 0.5 倍速から落とした）。表紙の rolling_results は 4 通りの最終結果を比べるので止め絵。Shutdown の待ち（stream_shutdown）と exit-early の切断は 3 通り・2 通りを同じ時間軸で比べることが主なので止め絵。Shutdown の前後の接続は 3 つの時点を横に並べた止め絵 |
+| 前置き無しの固有名詞（EIP 番号・フォーク名・関数名・バージョン）が無いこと | 無い。Server.Shutdown・BaseContext・RegisterOnShutdown・kubelet・EndpointSlice・preStop・readiness probe は初出で説明。Go 1.26.4・Kubernetes 1.34 は、読んだソースと GA になったバージョンとして前置き |
+| バージョン・digest・計測中の負荷の断り書きを本文から lab か details へ移したこと | OS・CPU・Go のバージョンは lab/README.md。本文は「自分の PC で動かした」「ロードバランサーは簡単な自作」だけ |
+| 相互リンク: 他のノートへ足した数、逆向きに足すべきリンクの提案 | 本記事から Heartbeat・Retry and Backoff・Idempotency・Sidecar の 4 本。逆向きに Sidecar の「溜めたログを送り切ってから止まるか」の段落から本記事へ足した |
+| 内部リンクが全て実在、外部リンクが 200 | 内部 4 本は実在。外部は 200（kubelet の worker.go と KEP は gh で確認）。lab の rolling/main.go・stream/main.go への 2 本は push 後に確認 |
+| PC 幅 1280 とダークモードで撮影して確かめた（スマホは横はみ出しだけ） | 撮影した。note-steps の YAML がコロンで壊れていたのを直した。図は白背景でダークモードでも読める。Mermaid 4 枚の描画を確認 |
+| ページと /notes/ が 200 | 200 |
+| 本文の字数（前 → 後） | 新規 0 → 約 8,600 字（コード・図・表を除く。stream の 3 通り目と図の読み方の文で増えた） |

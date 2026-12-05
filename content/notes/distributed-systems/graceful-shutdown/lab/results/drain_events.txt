@@ -1,0 +1,3 @@
+SIGTERM to A=2.52s
+lb removed A=4.02s
+A exited=7.52s
