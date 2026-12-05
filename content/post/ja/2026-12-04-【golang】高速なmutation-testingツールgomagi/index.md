@@ -22,7 +22,7 @@ Gopher は Renée French 氏によってデザインされ、[CC BY 4.0 ライ�
 
 ### 前書き
 
-Go 向けの Mutation Testing ツール [nao1215/gomagi](https://github.com/nao1215/gomagi) をリリースしました。v0.1.0 は 2026 年 12 月 1 日に公開し、本記事の時点の最新は v0.4.1 です（2026 年 12 月 5 日に速度の節を更新）。自称高速です。競合比較では、[gremlins](https://github.com/go-gremlins/gremlins) より 18〜46 倍、[go-mutesting](https://github.com/jonbaldie/go-mutesting) より 84〜151 倍高速でした（[競合との速度比較](#競合との速度比較)）。
+Go 向けの Mutation Testing ツール [nao1215/gomagi](https://github.com/nao1215/gomagi) をリリースしました。v0.1.0 は 2026 年 12 月 1 日に公開し、本記事の時点の最新は v0.5.1 です（2026 年 12 月 6 日に速度の節を更新）。自称高速です。競合比較では、[gremlins](https://github.com/go-gremlins/gremlins) より 2.4〜23 倍、[go-mutesting](https://github.com/jonbaldie/go-mutesting) より 3.9〜48 倍高速でした（[競合との速度比較](#競合との速度比較)）。
 
 ![gomagi を nao1215/jose に実行した様子](./images/demo.gif)
 
@@ -85,19 +85,27 @@ gremlins が遅い原因を調査した結果、根本的な作り替えが必�
 
 ### 競合との速度比較
 
-gremlins、go-mutesting と比較した結果を下表に示します。どのツールも 4 並列で、1 つのパッケージに対して 1 回ずつ実行しました。実行環境は、AMD RYZEN AI MAX+ 395（32 スレッド）と go1.26.4 です。ツールごとに作るミュータント数が違うため、合計時間に加えて 1 ミュータントあたりの時間も載せています。
+gremlins、go-mutesting と比較した結果を下表に示します。対象は有名な OSS 9 個で、どのツールも既定の設定と 4 並列で、モジュール全体（`./...`）に対して 1 回ずつ実行しました。実行環境は、AMD RYZEN AI MAX+ 395（32 スレッド）と go1.26.4 です。ツールごとに作るミュータント数が違うため、合計時間に加えて 1 ミュータントあたりの時間も載せています。
 
-| 対象 | gomagi v0.4.1 | gremlins 0.7.0 | go-mutesting 2.10.46 |
+| 対象 | gomagi v0.5.1 | gremlins 0.7.0 | go-mutesting 2.10.46 |
 |---|---:|---:|---:|
-| [imaging](https://github.com/nao1215/imaging/tree/ef8bef5f1a49010be465d109964dbef5de37fc68) | 11.3 秒<br>（1,493 個、8 ms/個） | 5 分 38 秒<br>（1,680 個、201 ms/個） | 15 分 53 秒<br>（4,844 個、197 ms/個） |
-| [jose/internal/cmd](https://github.com/nao1215/jose/tree/3cc5388acfa992235102c282af1498c00fd9a22d/internal/cmd) | 5.6 秒<br>（301 個、19 ms/個） | 1 分 40 秒<br>（359 個、278 ms/個） | 9 分 20 秒<br>（1,248 個、449 ms/個） |
-| [sqly/shell](https://github.com/nao1215/sqly/tree/ff4b9622dd4e9c84f0e2c0df37ac35cbff916981/shell) | 20.2 秒<br>（1,245 個、16 ms/個） | 15 分 31 秒<br>（1,543 個、603 ms/個） | 50 分 47 秒<br>（3,847 個、792 ms/個） |
+| [spf13/cobra](https://github.com/spf13/cobra/tree/adbc8813901bba65827259daa8e22ff94ec1f30e) | 5.8 秒<br>（607 個、10 ms/個） | 1 分 54 秒<br>（758 個、150 ms/個） | 4 分 37 秒<br>（2,885 個、96 ms/個） |
+| [spf13/pflag](https://github.com/spf13/pflag/tree/45c23e5380f6004325d018c001c548012bec00aa) | 2.9 秒<br>（415 個、7 ms/個） | 1 分 8 秒<br>（574 個、119 ms/個） | 1 分 33 秒<br>（2,394 個、39 ms/個） |
+| [sirupsen/logrus](https://github.com/sirupsen/logrus/tree/954b418844d9dd2b6321f3fa09f8aad97e3015de) | 6.9 秒<br>（194 個、36 ms/個） | 33.3 秒<br>（246 個、135 ms/個） | 1 分 34 秒<br>（1,099 個、85 ms/個） |
+| [go-chi/chi](https://github.com/go-chi/chi/tree/c64ed7d6635f33a8b2feaff7dcfa55677023ac7d) | 5 分 8 秒<br>（530 個、582 ms/個） | 17 分 53 秒<br>（685 個、1,566 ms/個） | 1 時間超で打ち切り ※ |
+| [gorilla/mux](https://github.com/gorilla/mux/tree/db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265) | 3.3 秒<br>（246 個、13 ms/個） | 33.2 秒<br>（285 個、116 ms/個） | 1 分 7 秒<br>（1,013 個、66 ms/個） |
+| [BurntSushi/toml](https://github.com/BurntSushi/toml/tree/d733fc535e4a9f3c454e421a87b90ade5d49bf31) | 4.8 秒<br>（842 個、6 ms/個） | 1 分 47 秒<br>（993 個、108 ms/個） | 1 分 39 秒<br>（1,988 個、50 ms/個） |
+| [google/uuid](https://github.com/google/uuid/tree/2d3c2a9cc518326daf99a383f07c4d3c44317e4d) | 10.4 秒<br>（205 個、51 ms/個） | 25.1 秒<br>（217 個、116 ms/個） | 40.3 秒<br>（800 個、50 ms/個） |
+| [uber-go/zap](https://github.com/uber-go/zap/tree/4892335e05f14bce8a98a69a577fcf3844a42623) | 13.4 秒<br>（428 個、31 ms/個） | 1 分 47 秒<br>（543 個、197 ms/個） | 9 分 59 秒<br>（2,612 個、229 ms/個） |
+| [gin-gonic/gin](https://github.com/gin-gonic/gin/tree/eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8) | 43.0 秒<br>（939 個、46 ms/個） | 4 分 55 秒<br>（1,132 個、261 ms/個） | 13 分 31 秒<br>（3,645 個、222 ms/個） |
 
 <br>
 
-合計時間で比べると、gomagi は gremlins より約 18〜46 倍、go-mutesting より約 84〜151 倍速いです。KILLED・LIVED・スコアを含む全ての数値と計測条件は、[Compare](https://nao1215.github.io/gomagi/compare/) をご確認ください。
+合計時間で比べると、gomagi は gremlins より約 2.4〜23 倍、go-mutesting より約 3.9〜48 倍速いです。chi や uuid のように、テストに時間がかかるモジュールでは差が縮みます。KILLED・LIVED・スコアを含む全ての数値と計測条件は、[Compare](https://nao1215.github.io/gomagi/compare/) をご確認ください。
 
-※追記：gremlins は約 1 年リリースが止まっていましたが、2026 年 12 月に [v0.7.0](https://github.com/go-gremlins/gremlins/releases/tag/v0.7.0) が出て、開発が急に動き出し、高速化が始まりました。この展開は予想していなかった......。負けないように大幅にチューニングしました。上表は gremlins v0.7.0 と gomagi v0.4.1 で 2026 年 12 月 5 日に測り直した結果です。
+※ go-mutesting は chi で、テストが既定の制限時間（10 秒）を超えるため、ミュータントを 1 つも試さずに止まりました。`--timeout-coefficient 10` を付けた実行は、計測の上限の 1 時間で打ち切りました。
+
+※追記：gremlins は約 1 年リリースが止まっていましたが、2026 年 12 月に [v0.7.0](https://github.com/go-gremlins/gremlins/releases/tag/v0.7.0) が出て、開発が急に動き出し、高速化が始まりました。この展開は予想していなかった......。負けないように大幅にチューニングしました。上表は gremlins v0.7.0 と gomagi v0.5.1 で 2026 年 12 月 6 日に測り直した結果です。対象も、自作の OSS 3 個のパッケージから、有名な OSS 9 個のモジュール全体に変えました。
 
 ---
 
@@ -191,11 +199,18 @@ gomagi の仕組み上、次の傾向があるパッケージは遅くなりま�
 | LIVED が多い | 生き残ったミュータントは、テストを流し直して、本当に生き残ったかを確かめる |
 | 並列に流せないテストがある | 固定のポートを使うテストなどは、他のテストを止めて単独で流す |
 | 結果が安定しないテストがある | FAIL が繰り返し起きるかを確かめるため、流し直す |
-| TIMED OUT が多い | 制限時間を延ばして、もう一度流す |
+| TIMED OUT が多い | マシンの負荷で遅れた可能性がある実行は、制限時間を延ばして、もう一度流す |
 
-遅いテストを持つパッケージは Pull Request の対象から外し、定期実行で回す運用になります。テストを削減する判断も要るかもしれません。
+どのテストが遅さの原因かは、v0.5.0 から実行の最後に出る HINT 行で分かります。時間を多く使ったテスト、制限時間まで止まったミュータント、並列に流せないテスト、結果が安定しないテストを、テスト名かソースの行番号で示します。目立つものが無ければ、HINT 行は出ません。下は go-chi/chi に対する実行の例です。
 
-コードとテストが前回から変わっていないパッケージは、`--cache` を付けると[前回の結果を再利用](https://nao1215.github.io/gomagi/github-actions/#reusing-results-between-runs)します。例えば、jose/internal/cmd に対する実行では、1 回目が 26.9 秒、2 回目が 4.5 秒でした。
+```
+HINT github.com/go-chi/chi/v5/middleware: TestThrottleTriggerGatewayTimeout: 16 runs of 10.04s, 29% of the mutants' time
+HINT github.com/go-chi/chi/v5/middleware: TestWrapWriterHTTP2: fails beside a second copy of the suite, so its runs go one at a time
+```
+
+`--output` で出力する JSON にも同じ内容が入るので、LLM に渡してテストを直させることもできます。それでも遅いパッケージは Pull Request の対象から外し、定期実行で回す運用になります。テストを削除する判断も要るかもしれません。
+
+コードとテストが前回から変わっていないパッケージは、`--cache` を付けると[前回の結果を再利用](https://nao1215.github.io/gomagi/github-actions/#reusing-results-between-runs)します。uber-go/zap のモジュール全体に対する実行では、1 回目が 20.5 秒、2 回目が 3.2 秒でした。
 
 ---
 
