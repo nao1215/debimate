@@ -962,3 +962,9 @@ software-testing	async wait / concurrency / test order dependency	非同期の�
 software-testing	race detector	データ競合検出器	データ競合検出器／レース検出器	どちらも通用	弱	content/notes/software-testing/flaky-test/index.md	Go 公式 https://go.dev/doc/articles/race_detector（英語）。日本語の解説で両方を見る	2026-11-30
 distributed-systems	request (HTTP)	要求	リクエスト	要修正	中	content/notes 全体（約 70 本）	本人の記事・weeknotes の HTTP の用法（リクエストを送る・リクエスト ID）	2026-12-05 著者「要求はリクエストじゃない？」。graceful-shutdown は直した。他のノートは未着手。「要求仕様」「〜を要求する」の求める意味は残す
 distributed-systems	response (HTTP)	応答	レスポンス	要修正	中	content/notes 全体（約 60 本）	本人の記事・weeknotes の HTTP の用法	2026-12-05 著者「応答もレスポンスかな」。HTTP・RPC の意味なら直す。応答時間は HTTP の文脈ならレスポンスタイム
+image-processing	interpolation	補間	補間	一致	強	content/notes/image-processing/image-resampling/index.md	https://ja.wikipedia.org/wiki/内挿	2026-12-05
+image-processing	window function	窓関数	窓関数	一致	強	content/notes/image-processing/image-resampling/index.md	https://ja.wikipedia.org/wiki/窓関数	2026-12-05
+image-processing	Nyquist frequency	ナイキスト周波数	ナイキスト周波数	一致	強	content/notes/image-processing/image-resampling/index.md	https://ja.wikipedia.org/wiki/ナイキスト周波数	2026-12-05
+image-processing	image scaling attack	画像スケーリング攻撃	画像スケーリング攻撃	一致	弱	content/notes/image-processing/image-resampling/index.md	https://gigazine.net/news/20250825-weaponizing-image-scaling-ai-systems	2026-12-05。Trail of Bits の記事を紹介した日本語のニュース記事
+image-processing	nearest neighbor	ニアレストネイバー	ニアレストネイバー／最近傍補間	どちらも通用	中	content/notes/image-processing/image-resampling/index.md	https://ja.wikipedia.org/wiki/最近傍補間	2026-12-05。教科書は最近傍補間、ライブラリの解説はニアレストネイバー
+image-processing	zone plate	ゾーンプレート	ゾーンプレート	未確定	弱	content/notes/image-processing/image-resampling/index.md	http://cameraworks.g1.xrea.com/resource/zoneplate/index_j.html	2026-12-05。試験パターンとしての日本語資料が少ない。本文で定義

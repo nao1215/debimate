@@ -1,0 +1,10 @@
+{
+ "path": "content/notes/image-processing/image-resampling/index.md",
+ "overall": 5,
+ "product": 54,
+ "blob": "a7d846a5900a755fa8c3d861979408b947eef97c",
+ "by": "別エージェントの採点（rubric と decisions に沿って全文・図 13 枚・lab の出力と照合）。指摘の縮小率の谷の説明（2・4・8 で下がる、2 では広げないバイリニアも 2 画素を平均）・図の alt 2 件・段落の分け方・FID の括弧を直した後の版を記録",
+ "baseline": [],
+ "scored_at": "",
+ "standard": "gate-v1"
+}
