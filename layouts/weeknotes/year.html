@@ -3,6 +3,7 @@
 <header class="page-header">
   {{ partial "breadcrumbs.html" . }}
   <h1>{{ .Title }}</h1>
+  <div class="post-meta">Author: {{ partial "author.html" . }}</div>
   <p><a href="{{ "/weeknotes/" | relURL }}">Weeknotes の目次</a></p>
 </header>
 {{- with $pager -}}

@@ -19,6 +19,7 @@
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     <h1 class="post-title">{{ .Title }}</h1>
+    <div class="post-meta">Author: {{ partial "author.html" . }}</div>
   </header>
 
   {{- if .Content }}

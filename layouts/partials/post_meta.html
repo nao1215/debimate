@@ -18,7 +18,7 @@
 
 {{- if not (.Param "hideAuthor") -}}
 {{- with (partial "author.html" .) }}
-{{- $scratch.Add "meta" (slice (printf "<span>%s</span>" .)) }}
+{{- $scratch.Add "meta" (slice (printf "<span>Author: %s</span>" .)) }}
 {{- end }}
 {{- end }}
 
