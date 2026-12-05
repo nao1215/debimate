@@ -375,7 +375,7 @@ def church_figure():
 
 def upscale_figure():
     names = ["NEAREST", "BILINEAR", "BICUBIC", "LANCZOS"]
-    items = [(Image.open(OUT / f"up8_{n}.png").crop((172, 150, 364, 294)), f"Pillow {n}") for n in names]
+    items = [(Image.open(OUT / f"up8_{n}.png").crop((49, 141, 241, 285)), f"Pillow {n}") for n in names]
     _panels(items, 2, "upscale.webp", gap=12, fs=14, scale=2)
 
 

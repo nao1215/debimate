@@ -17,9 +17,9 @@ FILTERS = {
 
 def main():
     OUT.mkdir(exist_ok=True)
-    # フクロウの目のあたりを 1/16 に縮めて 64x48 にしたものを、8 倍の 512x384 に戻す
-    owl = Image.open(HERE / "photos/owl.jpg").convert("RGB")
-    small = owl.crop((1940, 400, 2964, 1168)).resize((64, 48), Image.Resampling.LANCZOS)
+    # 亀の頭のあたりを 1/16 に縮めて 64x48 にしたものを、8 倍の 512x384 に戻す
+    tortoise = Image.open(HERE / "photos/tortoise.jpg").convert("RGB")
+    small = tortoise.crop((1100, 1950, 2124, 2718)).resize((64, 48), Image.Resampling.LANCZOS)
     small.save(OUT / "up_small.png")
     for name, f in FILTERS.items():
         small.resize((512, 384), f).save(OUT / f"up8_{name}.png")
