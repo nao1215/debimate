@@ -1,4 +1,7 @@
 ---
+# 生成 AI で書いたノートなので、著者の表示で分かるようにする（2026-12-05 著者の指定）
+cascade:
+  author: "nchika（LLM）"
 title: "Machine Learning"
 date: 2026-05-24
 draft: false
