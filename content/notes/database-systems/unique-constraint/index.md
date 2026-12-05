@@ -15,7 +15,7 @@ topics: ["Data Modeling"]
 
 同じアドレスの登録が 2 件同時に届いた時に、一意制約の有無で何が変わるのかを以下に示します。
 
-{{< figure src="images/unique-constraint_concept.svg" alt="上は一意制約が無い場合で、要求 B が SELECT で存在を確認してから INSERT するまでの隙間に要求 A の INSERT が入り、2 件とも登録される。下は一意制約がある場合で、B の INSERT は A のコミットを待ってから弾かれ、1 件だけ残る。" caption="同時に届いた 2 件の登録と、一意制約の有無" align="center" >}}
+{{< figure src="images/unique-constraint_concept.svg" alt="上は一意制約が無い場合で、リクエスト B が SELECT で存在を確認してから INSERT するまでの隙間にリクエスト A の INSERT が入り、2 件とも登録される。下は一意制約がある場合で、B の INSERT は A のコミットを待ってから弾かれ、1 件だけ残る。" caption="同時に届いた 2 件の登録と、一意制約の有無" align="center" >}}
 
 入力時の事前確認や `SELECT` での確認は、重複を早く見つけてユーザーに案内するために使えます。ただし、上記の図の黄土色の隙間は塞げません。一意制約は、並行する書き込みを含めて、重複した状態がコミットされるのを最後に止めます。
 
@@ -35,16 +35,16 @@ topics: ["Data Modeling"]
 
 ### 存在確認してから INSERT しても重複する理由
 
-アプリケーションで重複を防ぐ素直な書き方は、`SELECT` で同じ値のレコードを探し、無ければ `INSERT` する手順です。1 件ずつ順番に処理される限り、この手順は正しく動きます。壊れるのは、同じ値を持つ要求が同時に届いた時です。
+アプリケーションで重複を防ぐ素直な書き方は、`SELECT` で同じ値のレコードを探し、無ければ `INSERT` する手順です。1 件ずつ順番に処理される限り、この手順は正しく動きます。壊れるのは、同じ値を持つリクエストが同時に届いた時です。
 
-以下は、2 つの要求が重なった時の順序です。
+以下は、2 つのリクエストが重なった時の順序です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
-    participant A as 要求 A
+    participant A as リクエスト A
     participant DB as DB
-    participant B as 要求 B
+    participant B as リクエスト B
     A->>DB: SELECT ... WHERE email = 'taro@example.com'
     DB-->>A: 0 件
     B->>DB: SELECT ... WHERE email = 'taro@example.com'
@@ -86,8 +86,8 @@ SELECT id, email FROM users ORDER BY id;
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    A["要求 A<br/>INSERT email='taro@example.com'"] --> U{"一意索引で競合を検査"}
-    B["要求 B<br/>INSERT email='taro@example.com'"] --> U
+    A["リクエスト A<br/>INSERT email='taro@example.com'"] --> U{"一意索引で競合を検査"}
+    B["リクエスト B<br/>INSERT email='taro@example.com'"] --> U
     U --> W["先に検査を通った方の<br/>結果を待つ"]
     W -->|"先行がコミット"| E["後続は<br/>unique_violation"]
     W -->|"先行が取り消し"| S["後続が挿入できる"]
@@ -96,7 +96,7 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-先ほどの実験を `email TEXT NOT NULL UNIQUE` の表でやり直すと、要求 B の `INSERT` はすぐには返らず、要求 A のコミットを待ってから失敗しました（出力は抜粋）。待った約 1 秒は、B の `INSERT` から A の `COMMIT` までの、実験で決めた間隔です。
+先ほどの実験を `email TEXT NOT NULL UNIQUE` の表でやり直すと、リクエスト B の `INSERT` はすぐには返らず、リクエスト A のコミットを待ってから失敗しました（出力は抜粋）。待った約 1 秒は、B の `INSERT` から A の `COMMIT` までの、実験で決めた間隔です。
 
 ```text
 INSERT INTO users VALUES (2, 'taro@example.com');
@@ -109,7 +109,7 @@ Time: 1001.301 ms (00:01.001)
 
 <br>
 
-同じアドレスの要求が 2 件より多く重なった時の結果は、PostgreSQL 付属の負荷試験の道具である [pgbench](https://www.postgresql.org/docs/current/pgbench.html) で測りました。c 本の接続が user1 から user1000 までを同じ順に登録するので、各アドレスに c 件の要求がほぼ同時に届きます。
+同じアドレスのリクエストが 2 件より多く重なった時の結果は、PostgreSQL 付属の負荷試験の道具である [pgbench](https://www.postgresql.org/docs/current/pgbench.html) で測りました。c 本の接続が user1 から user1000 までを同じ順に登録するので、各アドレスに c 件のリクエストがほぼ同時に届きます。
 
 1 回の登録は、以下のように `SELECT` で 0 件を確認してから `INSERT` します。`register_unique()` は `INSERT` を実行し、`23505` を受け取ったら回数を記録する関数です。
 
@@ -123,7 +123,7 @@ SELECT register_unique('user' || :i);
 
 一意制約の無い表にも同じ手順を流し、c ごとに 3 回繰り返しました（[lab/run.sh](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/unique-constraint/lab/run.sh)）。以下は、c ごとに 3 回の平均を描いた図です。3 回分の数値は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/unique-constraint/lab/output.txt) にあります。
 
-{{< figure src="images/unique-constraint_race.svg" alt="左の図では、一意制約の無い表に残るアドレス 1 件あたりのレコード数が、同時の要求 2・8・32 件で約 2・7.9・31.7 件と要求数にほぼ等しく、一意制約のある表では常に 1 件。右の図は一意制約のある表が返した 23505 の回数で、アドレス 1 件あたり要求数の約半分" caption="pgbench で同時の要求を増やした時の結果（3 回の平均）" align="center" >}}
+{{< figure src="images/unique-constraint_race.svg" alt="左の図では、一意制約の無い表に残るアドレス 1 件あたりのレコード数が、同時のリクエスト 2・8・32 件で約 2・7.9・31.7 件とリクエスト数にほぼ等しく、一意制約のある表では常に 1 件。右の図は一意制約のある表が返した 23505 の回数で、アドレス 1 件あたりリクエスト数の約半分" caption="pgbench で同時のリクエストを増やした時の結果（3 回の平均）" align="center" >}}
 
 <br>
 
@@ -144,9 +144,9 @@ clients run table rows_per_email emails_with_dup unique_violation
 
 <br>
 
-一意制約の無い表（凡例の no UNIQUE）では、同時に届いた要求（Concurrent requests）のほぼ全てが 0 件を確認して挿入しました。一意制約のある表は常に 1 件で、代わりに要求の約半分が `23505` で失敗しています。残りの要求は、`SELECT` の時点で先行の挿入が確定していたので `INSERT` に進みませんでした。
+一意制約の無い表（凡例の no UNIQUE）では、同時に届いたリクエスト（Concurrent requests）のほぼ全てが 0 件を確認して挿入しました。一意制約のある表は常に 1 件で、代わりにリクエストの約半分が `23505` で失敗しています。残りのリクエストは、`SELECT` の時点で先行の挿入が確定していたので `INSERT` に進みませんでした。
 
-この経路を想定外の失敗として扱い、HTTP の 500 を返す実装にすると、業務のエラーとして返せる要求まで障害になります。
+この経路を想定外の失敗として扱い、HTTP の 500 を返す実装にすると、業務のエラーとして返せるリクエストまで障害になります。
 
 ---
 

@@ -342,7 +342,7 @@ Raft は、複数のサーバーに同じ操作の列（ログ）を同じ順で
 broadcastTime ≪ electionTimeout ≪ MTBF
 ```
 
-左から、全サーバーへ並列に RPC を送って応答を受け取るまでの平均時間、選出の待ち時間、1 台の故障の平均間隔 MTBF（Mean Time Between Failures）で、この順に大きく離れている必要があります。
+左から、全サーバーへ並列に RPC を送ってレスポンスを受け取るまでの平均時間、選出の待ち時間、1 台の故障の平均間隔 MTBF（Mean Time Between Failures）で、この順に大きく離れている必要があります。
 
 Paxos でも、提案を出すノードどうしが番号を競り合うと何も選ばれないまま進まなくなる場合があり、[Leader and Followers](../leader-and-followers/) のノートで図にしています。
 

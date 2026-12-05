@@ -84,11 +84,11 @@ def groups(mode):
 
 
 def poison_figure():
-    """表紙。ポイズンピル 1 回で落ちた台（赤）と、要求が失敗した顧客の数。"""
+    """表紙。ポイズンピル 1 回で落ちた台（赤）と、リクエストが失敗した顧客の数。"""
     s = Svg(1200, 590)
     s.text(40, 50, "ポイズンピルを 1 回送った後", 24, anchor="start")
     s.text(580, 50, "8 台（赤は落ちた台）", 20, SUB)
-    s.text(1050, 50, "要求が失敗した顧客", 20, SUB)
+    s.text(1050, 50, "リクエストが失敗した顧客", 20, SUB)
     y = 90
     for mode, label in MODES:
         res = load(mode)
@@ -145,14 +145,14 @@ def structure_figure():
     s.text(385, 465, "セルを作る・消す", 15, SUB)
     s.text(385, 490, "顧客を移す・表を書く", 15, SUB)
     s.line(385, 400, 385, 346, color=SUB, dash="6 4", arrow=True, sw=2)
-    s.text(1070, 255, "要求は表が指す", 16, SUB)
+    s.text(1070, 255, "リクエストは表が指す", 16, SUB)
     s.text(1070, 280, "1 つのセルの中で", 16, SUB)
     s.text(1070, 305, "完結する", 16, SUB)
     s.save_webp("cell_structure.webp")
 
 
 def timeline_figure():
-    """台の状態と、失敗した要求の割合を実測の時刻で動かす（動く WebP）。
+    """台の状態と、失敗したリクエストの割合を実測の時刻で動かす（動く WebP）。
 
     落ちて起動し直す 2〜5 秒は 0.5 倍速、それ以外は 1 倍速で再生する。
     nginx が台を外している時間は、台が落ちた時刻から fail_timeout の 10 秒とする（設定からの値で、実測ではない）。
@@ -189,7 +189,7 @@ def timeline_figure():
     while t <= t_end + 1e-9:
         im = Image.new("RGB", (W * S, H * S), "#ffffff")
         d = ImageDraw.Draw(im)
-        d.text((40 * S, 22 * S), "ポイズンピルの後の 8 台と、失敗した要求の割合（2〜5 秒は 0.5 倍速、他は 1 倍速）", font=font(22), fill=INK)
+        d.text((40 * S, 22 * S), "ポイズンピルの後の 8 台と、失敗したリクエストの割合（2〜5 秒は 0.5 倍速、他は 1 倍速）", font=font(22), fill=INK)
         d.text((40 * S, 60 * S), f"経過 {t:4.1f} 秒", font=font(22), fill=INK)
         # 時間の帯
         d.rectangle([X(0), 66 * S, X(14), 82 * S], fill=FILL, outline=LINE)
@@ -224,7 +224,7 @@ def timeline_figure():
                 x += 58
             r = fail_rate(res, t - step, t) if t > 0 else 0.0
             bx = x0 + 8 * 58 + 16 * 3 + 40
-            d.text((bx * S, (y - 4) * S), "直前 0.5 秒に失敗した要求", font=font(13), fill=SUB)
+            d.text((bx * S, (y - 4) * S), "直前 0.5 秒に失敗したリクエスト", font=font(13), fill=SUB)
             d.rectangle([bx * S, (y + 20) * S, (bx + 180) * S, (y + 44) * S], outline=LINE, width=S)
             d.rectangle([bx * S, (y + 20) * S, (bx + 180 * r) * S, (y + 44) * S], fill=RED)
             d.text(((bx + 190) * S, (y + 18) * S), f"{r:.0%}", font=font(18), fill=RED if r else INK)

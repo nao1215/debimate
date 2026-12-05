@@ -81,7 +81,7 @@ stateDiagram-v2
 
 上記の図の `Released` は、仕事が終わった Holder が期限を待たずに自分から返す経路です。一方で、`Expired` への遷移には誰の操作も必要ありません。返却が届かなかった場合の受け皿が `Expired` で、Lease の特徴はこの経路にあります。
 
-Holder と Grantor が数えるのは経過時間だけで、絶対時刻は見ません。Holder は要求を送った時刻から数え、Grantor は応答を返した時刻から数えます。通信の往復にかかった分だけ Holder の期限が先に来るため、Holder が権利を手放してから Grantor が次の相手に貸すまでに空白ができます。
+Holder と Grantor が数えるのは経過時間だけで、絶対時刻は見ません。Holder はリクエストを送った時刻から数え、Grantor はレスポンスを返した時刻から数えます。通信の往復にかかった分だけ Holder の期限が先に来るため、Holder が権利を手放してから Grantor が次の相手に貸すまでに空白ができます。
 
 ---
 
@@ -93,7 +93,7 @@ Lease の安全性（同じ時点に権利を持つ者が 2 人にならない�
 
 以下は、前節の起点のずれとこのマージンを 1 回の貸し出しの時間軸に並べた図です。
 
-{{< figure src="images/lease_margin.svg" alt="上段の Grantor は、Holder の要求を受けて応答した時点から黄土色の帯で貸し、期限の後に点線のマージンを置いてから次に貸す。下段の Holder は、要求を送った時点から青い帯で使い、期限より点線のマージンの分だけ早く手放す。手放してから次に貸すまでの灰色の区間が、誰も持たない空白" caption="起点のずれとマージンで生まれる、誰も持たない空白（目盛りは説明用）" align="center" >}}
+{{< figure src="images/lease_margin.svg" alt="上段の Grantor は、Holder のリクエストを受けてレスポンスを返した時点から黄土色の帯で貸し、期限の後に点線のマージンを置いてから次に貸す。下段の Holder は、リクエストを送った時点から青い帯で使い、期限より点線のマージンの分だけ早く手放す。手放してから次に貸すまでの灰色の区間が、誰も持たない空白" caption="起点のずれとマージンで生まれる、誰も持たない空白（目盛りは説明用）" align="center" >}}
 
 ---
 
@@ -107,11 +107,11 @@ Lease は時計の仮定に加えて、Holder が保護対象を操作する時�
 
 ところが、移す前に master が確認すると、GC から戻ったこのサーバーは「まだ担当している」と応えたので、master は移すのをやめました。直後にこのサーバーは故障扱いを知って自ら停止し、-ROOT- は master を再起動するまで誰も担当しない状態になりました。
 
-止まっていたサーバーは、Lease が切れたことを知らないまま古い権利で応えていたわけです。時計の進む速さがずれていなくても起きるため、時計の仮定を強めても防げません。[修正](https://github.com/apache/hbase/commit/f26e14a1b1e2ef51e8bca9132d98ccd29270ec19)後の master は、故障扱いにしたサーバーからのこの応答を採用しません。
+止まっていたサーバーは、Lease が切れたことを知らないまま古い権利で応えていたわけです。時計の進む速さがずれていなくても起きるため、時計の仮定を強めても防げません。[修正](https://github.com/apache/hbase/commit/f26e14a1b1e2ef51e8bca9132d98ccd29270ec19)後の master は、故障扱いにしたサーバーからのこのレスポンスを採用しません。
 
 <br>
 
-古い権利からの応答を受け手が捨てる、という同じ考え方を番号で実現するのが [fencing token](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html) です。fencing token は権利を貸すたびに大きくなる番号で、Grantor が権利と一緒に渡します。番号は減らないため、保護対象は大小の比較だけで古い権利からの操作を拒否できます。以下は、失効に気付かない Holder の書き込みを拒否する流れです。
+古い権利からのレスポンスを受け手が捨てる、という同じ考え方を番号で実現するのが [fencing token](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html) です。fencing token は権利を貸すたびに大きくなる番号で、Grantor が権利と一緒に渡します。番号は減らないため、保護対象は大小の比較だけで古い権利からの操作を拒否できます。以下は、失効に気付かない Holder の書き込みを拒否する流れです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -136,7 +136,7 @@ sequenceDiagram
 
 ### 古い書き込みの再現
 
-停止していた A が復帰した時、保存先が token を調べなければ何が起きるでしょうか。[再現コード](lab/run.py)では、先ほどの図と同じ順序で SQLite に書き込みます。A の token は 33、次の保持者 B は 34 とし、B の書き込み後に A の遅れた要求を届けます。時計や GC の待ち時間は再現せず、問題になる到着順を固定します。
+停止していた A が復帰した時、保存先が token を調べなければ何が起きるでしょうか。[再現コード](lab/run.py)では、先ほどの図と同じ順序で SQLite に書き込みます。A の token は 33、次の保持者 B は 34 とし、B の書き込み後に A の遅れたリクエストを届けます。時計や GC の待ち時間は再現せず、問題になる到着順を固定します。
 
 以下が `run.py` の全体です。
 
@@ -191,14 +191,14 @@ final=B:new token=34
 | token を比較しない | 古い A の `A:delayed` |
 | token を比較する | 新しい B の `B:new` |
 
-違いは、保存先の更新条件にあります。`token <= ?` の右辺には要求の token を渡します。同じ保持者による複数回の書き込みを許しつつ、保存済みの番号より小さい要求を拒否します。
+違いは、保存先の更新条件にあります。`token <= ?` の右辺にはリクエストの token を渡します。同じ保持者による複数回の書き込みを許しつつ、保存済みの番号より小さいリクエストを拒否します。
 
 ```sql
 UPDATE resource SET value = ?, token = ?
 WHERE id = 1 AND token <= ?;
 ```
 
-番号の比較と値の更新は、1 つの SQL 文で実行します。アプリで番号を読んでから無条件で更新すると、間に別の書き込みが入り得ます。この保存先の検査が、[fencing token で遅れた要求を拒否する仕組み](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)に相当します。
+番号の比較と値の更新は、1 つの SQL 文で実行します。アプリで番号を読んでから無条件で更新すると、間に別の書き込みが入り得ます。この保存先の検査が、[fencing token で遅れたリクエストを拒否する仕組み](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)に相当します。
 
 ここで拒否できるのは、保存先がすでに 34 を受け取った後の 33 です。Lease の期限が切れただけでは、保存先の番号は変わりません。実際のシステムでは、Grantor が再起動しても番号を巻き戻さず発行する仕組みと、すべての書き込みがこの検査を通る設計も必要です。
 

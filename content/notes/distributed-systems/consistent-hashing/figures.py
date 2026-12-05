@@ -243,7 +243,7 @@ def hot():
     x = range(len(servers))
     ax.bar([i - 0.18 for i in x], [d["keys"][s] * 100 for s in servers], width=0.34, color="#d9d9d9", label="キーの数")
     ax.bar([i + 0.18 for i in x], [d["requests"][s] * 100 for s in servers], width=0.34,
-           color="#666666", label="要求の数")
+           color="#666666", label="リクエストの数")
     for i, s in enumerate(servers):
         # 25% の破線と重ならないよう、値は棒の内側の根元に書く
         ax.text(i - 0.18, 1.5, f"{d['keys'][s] * 100:.1f}", ha="center", va="bottom", fontsize=10, color=INK)

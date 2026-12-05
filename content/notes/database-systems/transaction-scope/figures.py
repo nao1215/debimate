@@ -85,7 +85,7 @@ def concept_figure():
     top = 70
     row(f, top, "広い範囲", 920, 920)
     step(f, 212, 120, top + 20, "引き当て")
-    step(f, 344, 420, top + 20, "決済 API の応答待ち", external=True)
+    step(f, 344, 420, top + 20, "決済 API のレスポンス待ち", external=True)
     step(f, 776, 132, top + 20, "注文作成")
 
     # Narrow: only the DB updates are inside; the API is called afterwards.
@@ -93,7 +93,7 @@ def concept_figure():
     row(f, top, "狭い範囲", 500, 500)
     step(f, 212, 120, top + 20, "引き当て")
     step(f, 344, 144, top + 20, "注文と依頼")
-    step(f, 520, 400, top + 20, "決済 API の応答待ち", external=True)
+    step(f, 520, 400, top + 20, "決済 API のレスポンス待ち", external=True)
 
     f.line(220, 510, 270, 510, INK, sw=3, dash="10 7")
     f.text(282, 518, "トランザクション", 24, SUB, anchor="start")
@@ -105,7 +105,7 @@ def concept_figure():
 def lock_wait_figure():
     """The PostgreSQL 17.10 run in the note: A waits 5 s inside the transaction,
     B updates the same row 1 s after A and waits 4,006 ms for the row lock."""
-    f = Svg(960, 540, "注文 A の応答待ちの間、注文 B がロック待ちで止まる時間")
+    f = Svg(960, 540, "注文 A のレスポンス待ちの間、注文 B がロック待ちで止まる時間")
     x0, sec = 180, 125
 
     def X(t):
@@ -114,7 +114,7 @@ def lock_wait_figure():
     # Order A: holds the row lock from its UPDATE to COMMIT.
     f.text(40, 132, "注文 A", 26, anchor="start")
     f.box(X(0), 92, 5 * sec, 64, PALE, ACCENT, sw=2.5, rx=8)
-    f.text(X(2.5), 133, "決済の応答待ち（5 秒）", 24)
+    f.text(X(2.5), 133, "決済のレスポンス待ち（5 秒）", 24)
     f.text(X(0), 78, "UPDATE", 24, SUB)
     f.text(X(5), 78, "COMMIT", 24, SUB)
     f.box(X(0), 166, 5 * sec, 16, ACCENT, rx=4)

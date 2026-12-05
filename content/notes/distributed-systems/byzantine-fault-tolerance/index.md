@@ -202,11 +202,11 @@ n=4 quorum=3 faulty=backup  cases=27 split= 0 nobody_prepared= 0
 
 ### PBFT の通常動作
 
-[PBFT（Practical Byzantine Fault Tolerance）](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)は、Castro 氏と Liskov 氏が 1999 年に OS の学会 OSDI で発表した、状態機械の複製（全ノードが同じ要求を同じ順序で実行する構成）のアルゴリズムです。
+[PBFT（Practical Byzantine Fault Tolerance）](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)は、Castro 氏と Liskov 氏が 1999 年に OS の学会 OSDI で発表した、状態機械の複製（全ノードが同じリクエストを同じ順序で実行する構成）のアルゴリズムです。
 
-3f+1 台のうち 1 台が primary として要求に通し番号を振り、残りの backup が番号を検証します。primary を務める期間を view と呼び、view の番号ごとに primary が替わります。
+3f+1 台のうち 1 台が primary としてリクエストに通し番号を振り、残りの backup が番号を検証します。primary を務める期間を view と呼び、view の番号ごとに primary が替わります。
 
-以下は、4 台（f=1）で 1 つの要求を処理する流れです。R0 が primary で、R3 は故障して何も送らない場合を描いています。
+以下は、4 台（f=1）で 1 つのリクエストを処理する流れです。R0 が primary で、R3 は故障して何も送らない場合を描いています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -231,7 +231,7 @@ sequenceDiagram
     R1->>R2: commit
     R2->>R0: commit
     R2->>R1: commit
-    Note over R0,R2: 2f+1 個の commit で<br/>確定し、要求を実行
+    Note over R0,R2: 2f+1 個の commit で<br/>確定し、リクエストを実行
     R0-->>C: reply
     R1-->>C: reply
     R2-->>C: reply
@@ -239,19 +239,19 @@ sequenceDiagram
     Note over R0,R3: R3 宛ての prepare と<br/>commit は省略
 ```
 
-pre-prepare は、primary が「view v で、この要求に通し番号 s を振る」と宣言するメッセージです。backup はそれを受け入れると、同じ内容の prepare を全員に送ります。各段階で揃える票と、その段階が防ぐことは以下の通りです。
+pre-prepare は、primary が「view v で、このリクエストに通し番号 s を振る」と宣言するメッセージです。backup はそれを受け入れると、同じ内容の prepare を全員に送ります。各段階で揃える票と、その段階が防ぐことは以下の通りです。
 
 | 段階 | 次に進む条件 | 防ぐこと |
 |---|---|---|
-| prepare | pre-prepare と、異なる backup からの一致した 2f 個の prepare（prepared） | 同じ view で 1 つの番号に 2 つの要求が入ること |
-| commit | prepared に加えて、一致した 2f+1 個の commit（自分の分を含む）。番号の小さい要求を実行し終えていれば実行する | primary の交代後に、確定した要求が消えること |
+| prepare | pre-prepare と、異なる backup からの一致した 2f 個の prepare（prepared） | 同じ view で 1 つの番号に 2 つのリクエストが入ること |
+| commit | prepared に加えて、一致した 2f+1 個の commit（自分の分を含む）。番号の小さいリクエストを実行し終えていれば実行する | primary の交代後に、確定したリクエストが消えること |
 | reply | Client が異なるノードから f+1 個の同じ結果を受け取る | 嘘つきの返した結果を Client が受け入れること |
 
-prepare で揃える票は合わせて 2f+1 票で、前節の quorum と同じ台数です。2 つの 2f+1 票は f+1 台以上で重なり、その中の正直なノードは同じ番号に 2 つの prepare を送りません。そのため、primary が二枚舌を使っても、prepared まで進めるのは片方の要求だけです。
+prepare で揃える票は合わせて 2f+1 票で、前節の quorum と同じ台数です。2 つの 2f+1 票は f+1 台以上で重なり、その中の正直なノードは同じ番号に 2 つの prepare を送りません。そのため、primary が二枚舌を使っても、prepared まで進めるのは片方のリクエストだけです。
 
 <br>
 
-しかし、prepared は自分の手元で順序が揃ったことを示すだけで、他のノードが同じ状態にあるかは分かりません。commit の段階で 2f+1 個の一致した commit が揃えば、少なくとも f+1 台の正直なノードがその要求を prepared にしています。この f+1 台の証明が、次の節の View Change で引き継がれます。
+しかし、prepared は自分の手元で順序が揃ったことを示すだけで、他のノードが同じ状態にあるかは分かりません。commit の段階で 2f+1 個の一致した commit が揃えば、少なくとも f+1 台の正直なノードがそのリクエストを prepared にしています。この f+1 台の証明が、次の節の View Change で引き継がれます。
 
 つまり、prepare が守るのは view の中の順序で、commit が守るのは view をまたいだ確定です。
 
@@ -259,11 +259,11 @@ prepare で揃える票は合わせて 2f+1 票で、前節の quorum と同じ�
 
 ### View Change
 
-View Change は、primary が止まった時や、順序を進めない時に、次の primary に交代する手続きです。backup は、受け取った要求を一定時間内に実行できないとタイマーを切らし、交代を求める VIEW-CHANGE を全員に送ります。
+View Change は、primary が止まった時や、順序を進めない時に、次の primary に交代する手続きです。backup は、受け取ったリクエストを一定時間内に実行できないとタイマーを切らし、交代を求める VIEW-CHANGE を全員に送ります。
 
-[Leader and Followers](../leader-and-followers/) の Raft では、Follower は[ハートビート](../heartbeat/)の途絶で Leader を疑います。PBFT の backup が要求の実行を見張るのは、嘘をつく primary はハートビートを送り続けたまま順序だけを止められるからです。次の view の primary は、投票ではなく view の番号をノード数で割った余りで決まります。
+[Leader and Followers](../leader-and-followers/) の Raft では、Follower は[ハートビート](../heartbeat/)の途絶で Leader を疑います。PBFT の backup がリクエストの実行を見張るのは、嘘をつく primary はハートビートを送り続けたまま順序だけを止められるからです。次の view の primary は、投票ではなく view の番号をノード数で割った余りで決まります。
 
-VIEW-CHANGE には、送り主が prepared にした要求の証明を入れます。証明は、pre-prepare と 2f 個の一致した prepare をまとめたものです。署名付きのメッセージを束ねているので、嘘つきは存在しない prepared をでっち上げられません。VIEW-CHANGE には古い記録を捨てるためのチェックポイントの情報も入りますが、本記事では省略します。
+VIEW-CHANGE には、送り主が prepared にしたリクエストの証明を入れます。証明は、pre-prepare と 2f 個の一致した prepare をまとめたものです。署名付きのメッセージを束ねているので、嘘つきは存在しない prepared をでっち上げられません。VIEW-CHANGE には古い記録を捨てるためのチェックポイントの情報も入りますが、本記事では省略します。
 
 ここまでの説明は、全てのメッセージに署名する前提で書かれた論文の 4 節の手順です。論文の実装は通常の往復を MAC（Message Authentication Code、共有鍵で作る認証符号）で認証し、MAC では第三者に真正性を示せないので、[5 節](https://www.usenix.org/legacy/events/osdi99/full_papers/castro/castro_html/node5.html)にある通り VIEW-CHANGE と NEW-VIEW にだけ署名を使います。View Change も MAC だけで認証する手順は、[同じ著者の技術メモ](https://dspace.mit.edu/handle/1721.1/149288)で説明されています。
 
@@ -287,15 +287,15 @@ sequenceDiagram
 
 新しい primary は、自分の分と合わせて 2f+1 通の VIEW-CHANGE を集めると、新しい view の開始を告げる NEW-VIEW を送ります。NEW-VIEW には、集めた VIEW-CHANGE と番号ごとの pre-prepare を入れます。
 
-prepared の証明がある番号では最も新しい view の証明にある要求を出し直し、証明が無い番号には何もしない要求（null request）を割り当てます。
+prepared の証明がある番号では最も新しい view の証明にあるリクエストを出し直し、証明が無い番号には何もしないリクエスト（null request）を割り当てます。
 
-証明を引き継ぐ理由は、前の view で確定した要求を消さないためです。ある要求が正直なノードの 1 台でも確定していれば、f+1 台の正直なノードが prepared の証明を持っています。2f+1 通の VIEW-CHANGE には、その中の 1 台が必ず含まれます。
+証明を引き継ぐ理由は、前の view で確定したリクエストを消さないためです。あるリクエストが正直なノードの 1 台でも確定していれば、f+1 台の正直なノードが prepared の証明を持っています。2f+1 通の VIEW-CHANGE には、その中の 1 台が必ず含まれます。
 
 NEW-VIEW の中身は添えられた VIEW-CHANGE から計算し直せるので、新しい primary が嘘つきでも、計算と合わない NEW-VIEW は backup に拒否されます。
 
 <br>
 
-View Change を始めるきっかけは、タイマーという時間の仮定です。PBFT は「遅延が時間の経過より速く際限なく伸び続けはしない」という弱い仮定に、処理を進め続ける性質（liveness）でだけ頼ります。タイマーが早く切れすぎても、確定した要求は覆りません。
+View Change を始めるきっかけは、タイマーという時間の仮定です。PBFT は「遅延が時間の経過より速く際限なく伸び続けはしない」という弱い仮定に、処理を進め続ける性質（liveness）でだけ頼ります。タイマーが早く切れすぎても、確定したリクエストは覆りません。
 
 遅延に上限が無いネットワークでは、1 台が止まり得るだけで、必ず終わる決定的な合意アルゴリズムを作れないことが [FLP Impossibility](/notes/distributed-systems/flp-impossibility/) として示されています。
 
@@ -319,7 +319,7 @@ Ethereum の [Finality](/notes/blockchain-systems/finality/) を決める [Caspe
 
 <br>
 
-メッセージの数も、参加者を絞る理由になります。PBFT の prepare と commit では各ノードが他の全員に送るので、要求 1 つあたりのメッセージ数はノード数の 2 乗（O(n²)）で増えます。100 台なら、1 段階で約 1 万通です。
+メッセージの数も、参加者を絞る理由になります。PBFT の prepare と commit では各ノードが他の全員に送るので、リクエスト 1 つあたりのメッセージ数はノード数の 2 乗（O(n²)）で増えます。100 台なら、1 段階で約 1 万通です。
 
 Tendermint は全員への直接の送信ではなくゴシップ（隣接するノード同士でメッセージを中継する方式）で配りますが、全員の票を全員に届け、2/3 を超える重みの票を集める点は変わりません。全員の票を集めずに、無作為に選んだ少数への問い合わせを繰り返して通信量を抑える方式は [Snowman](/notes/blockchain-systems/snowman/) のノートで説明しています。
 
@@ -328,7 +328,7 @@ Tendermint は全員への直接の送信ではなくゴシップ（隣接する
 ### 利点
 
 - 嘘をつくノードや、相手ごとに違う値を送るノードが f 台いても、正直なノードの決定が割れない
-- 安全性を遅延の仮定に頼らないので、ネットワークが遅れても確定済みの要求は覆らない
+- 安全性を遅延の仮定に頼らないので、ネットワークが遅れても確定済みのリクエストは覆らない
 - 全てのメッセージに署名する構成なら、相反する署名から二枚舌をしたノードを後から特定できる
 
 ---
@@ -348,6 +348,6 @@ BFT は、誰も信用しない前提で票を数えます。その代わりに�
 
 - 1 つの組織が全ノードを管理し、停止と分断だけを想定すれば足りる場合。Raft の方が台数もメッセージも少ない
 - 参加者の入れ替わりが激しく、誰が投票できるかを決められない場合
-- 要求ごとに非常に多くのノードの票を短い待ち時間で集める必要がある場合
+- リクエストごとに非常に多くのノードの票を短い待ち時間で集める必要がある場合
 
 欠点の最後に挙げた共通のバグは、台数を増やしても防げません。PBFT の論文でもこれを認めたうえで、ノードが独立に故障する前提を置き、その手段として、ノードごとに実装・OS・管理者を変えることや、N-version programming（別々のチームによる実装）を挙げています。

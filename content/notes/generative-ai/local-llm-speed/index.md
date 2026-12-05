@@ -86,7 +86,7 @@ read_b = groups["other"]["bytes"] + groups["experts"]["bytes"] * frac + embed_ro
 
 ### 実験の条件
 
-2026 年 11 月 11 日に、Ollama 0.22.1 の [/api/chat](https://docs.ollama.com/api/chat) へ同じ形の依頼を送り、応答の `prompt_eval_count` と `prompt_eval_duration` から prefill、`eval_count` と `eval_duration` から decode の速さを出しました。
+2026 年 11 月 11 日に、Ollama 0.22.1 の [/api/chat](https://docs.ollama.com/api/chat) へ同じ形の依頼を送り、レスポンスの `prompt_eval_count` と `prompt_eval_duration` から prefill、`eval_count` と `eval_duration` から decode の速さを出しました。
 
 機材は AMD Ryzen AI Max+ 395、Radeon 8060S、RAM 128GB（うち 64GB を GPU に割り当て）です。以下は [lab/bench.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/bench.py) で依頼を送る部分です。
 

@@ -387,7 +387,7 @@ def keystroke_animation():
 def ttl_figure():
     W, H = 1000, 310
     c = Canvas(W, H)
-    c.text(24, 16, "有効期限を一定の幅に丸めて署名する URL に、2 回続けて要求を送る", size=16)
+    c.text(24, 16, "有効期限を一定の幅に丸めて署名する URL に、2 回続けてリクエストを送る", size=16)
     X0, X1 = 200, 960
     n = 4
     cw = (X1 - X0) / n
@@ -407,7 +407,7 @@ def ttl_figure():
         c.text(X1, y + 64, "同じ URL" if same else "expires が違い、URL が変わる", size=13, color=col, anchor="rt")
 
     for k in range(n):
-        c.text(X0 + k * cw + cw / 2, 56, f"この幅の要求は expires = {k + 1}", size=11, color=SUB, anchor="mm")
+        c.text(X0 + k * cw + cw / 2, 56, f"この幅のリクエストは expires = {k + 1}", size=10, color=SUB, anchor="mm")
     lane(80, "幅の中で 2 回", 1.35, 1.6)
     lane(190, "区切りをまたいで 2 回", 1.85, 2.1)
     c.text(24, H - 26, "縦の線は丸める幅の区切り。2 回の間隔が同じでも、区切りに当たるかで結果が変わる", size=12, color=SUB)

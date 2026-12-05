@@ -110,7 +110,7 @@ OZ Monitor は、スマートコントラクトのライブラリで知られる
 }
 ```
 
-ノードへの問い合わせには、手続きの名前と引数を JSON で送る JSON-RPC という形式を使います。監視ツールとノードの間に置いた中継（faultproxy.py）は、要求が触れるブロックの番号を調べ、指定した番号なら JSON-RPC のエラーを返します。全部を失敗させることもできます。以下は判定する部分の抜粋で、全体は [faultproxy.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/onchain-monitoring/lab/faultproxy.py) にあります。
+ノードへの問い合わせには、手続きの名前と引数を JSON で送る JSON-RPC という形式を使います。監視ツールとノードの間に置いた中継（faultproxy.py）は、リクエストが触れるブロックの番号を調べ、指定した番号なら JSON-RPC のエラーを返します。全部を失敗させることもできます。以下は判定する部分の抜粋で、全体は [faultproxy.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/onchain-monitoring/lab/faultproxy.py) にあります。
 
 ```python
 def touched_blocks(req):

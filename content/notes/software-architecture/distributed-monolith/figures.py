@@ -191,7 +191,7 @@ def expand_contract_figure():
     for i, cx in enumerate(cols):
         f.text(cx, 62, heads[i], 26)
         f.box(cx - 140, 92, 280, 128, FILL, SUB, rx=12)
-        f.text(cx, 128, "注文 API の応答", 24, SUB)
+        f.text(cx, 128, "注文 API のレスポンス", 24, SUB)
         old, nw = api[i]
         if old:
             f.box(cx - 128, 148, 124, 56, OCHRE_PALE, OCHRE, rx=8)
@@ -212,7 +212,7 @@ def expand_contract_figure():
         f.line(a + 150, 160, b - 158, 160, SUB, sw=3)
         f.parts.append(
             f'<path d="M{b - 158},152 L{b - 146},160 L{b - 158},168 z" fill="{SUB}"/>')
-    f.text(480, 508, "どの時点でも、全員が読める項目が応答に残っている", 24, SUB)
+    f.text(480, 508, "どの時点でも、全員が読める項目がレスポンスに残っている", 24, SUB)
     f.save(HERE / "images" / "distributed-monolith_expand_contract.svg")
 
 

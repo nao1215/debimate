@@ -210,7 +210,7 @@ def fig_tokens():
     ax.text(90.5, 10.3, "容量 10", color=SUB, fontsize=9.5)
     rej = [a for a, ok in passed if not ok]
     ax.plot(rej, [-0.6] * len(rej), "|", color=OCHRE, ms=8)
-    ax.text(108.8, -0.6, "断った要求", color=OCHRE, fontsize=9.5, ha="right", va="center")
+    ax.text(108.8, -0.6, "断ったリクエスト", color=OCHRE, fontsize=9.5, ha="right", va="center")
     ax.set_ylim(-1.2, 11.5)
     ax.set_xlim(90, 140)
     ax.set_ylabel("残りのトークン")
@@ -228,7 +228,7 @@ def fig_split(rows):
     ax.text(0.5, 63, "60 秒に 60 件を送る（上限ちょうど）", color=SUB, fontsize=9.5)
     ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_xticklabels(["50%", "60%", "70%", "80%", "90%", "100%"])
-    ax.set_xlabel("同じ利用者の要求のうち、サーバー 1 に届いた割合")
+    ax.set_xlabel("同じ利用者のリクエストのうち、サーバー 1 に届いた割合")
     ax.set_ylabel("60 秒に通した件数")
     ax.legend(frameon=False, loc="lower left", fontsize=10)
     save(fig, "ratelimit_split.webp")

@@ -84,7 +84,7 @@ RESULT = json.loads((HERE / "lab" / "result.json").read_text())
 
 def concept_figure():
     """共有のスレッドでは、止まった呼び出し先を待つ A が全体を埋める。A に上限を置くと、A は 10 本までで止まる。"""
-    s = Svg(1000, 410, "左は仕切りの無いスレッド 40 本で、止まった呼び出し先を待つ要求 A が 40 本全てを埋め、要求 B は入れない。"
+    s = Svg(1000, 410, "左は仕切りの無いスレッド 40 本で、止まった呼び出し先を待つリクエスト A が 40 本全てを埋め、リクエスト B は入れない。"
                        "右は A が同時に使える数を 10 本までにした場合で、A は 10 本だけを使い、残りの 30 本で B を処理できる")
 
     def hull(x0, title, n_a, limit):
@@ -104,9 +104,9 @@ def concept_figure():
     hull(40, "仕切りなし（スレッド 40 本を共有）", 40, False)
     hull(540, "Bulkhead（A は 10 本まで）", 10, True)
     s.box(150, 352, 26, 26, OCHRE_PALE, OCHRE, rx=3, sw=1.5)
-    s.text(186, 372, "止まった呼び出し先を待つ要求 A", 18, anchor="start")
+    s.text(186, 372, "止まった呼び出し先を待つリクエスト A", 18, anchor="start")
     s.box(560, 352, 26, 26, BLUE_PALE, BLUE, rx=3, sw=1.5)
-    s.text(596, 372, "要求 B が使えるスレッド", 18, anchor="start")
+    s.text(596, 372, "リクエスト B が使えるスレッド", 18, anchor="start")
     s.text(500, 402, "呼び出し先が止まって 15 秒後（25 秒の時点）のスレッドの使われ方", 16, cls="sub")
     s.save("bulkhead_concept.webp")
 
@@ -131,7 +131,7 @@ def timeline_figure():
         ax.spines[["top", "right"]].set_visible(False)
     ax1.set_ylabel("B を処理できた割合（%）")
     ax1.set_ylim(0, 110)
-    ax1.text(25, 104, "呼び出し先が応答しない 30 秒", ha="center", fontsize=9, color=SUB)
+    ax1.text(25, 104, "呼び出し先がレスポンスを返さない 30 秒", ha="center", fontsize=9, color=SUB)
     ax1.legend(loc="lower right", frameon=False, fontsize=9)
     ax2.set_ylabel("A が使うスレッド（本）")
     ax2.axhline(40, color=LINE, lw=1, ls=":")

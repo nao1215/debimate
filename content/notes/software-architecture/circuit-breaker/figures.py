@@ -156,10 +156,10 @@ def configs_figure():
              "3 attempts, no breaker": "試行 3 回、ブレーカーなし",
              "Retry(CircuitBreaker), 3 attempts": "Retry(CircuitBreaker)",
              "CircuitBreaker(Retry), 3 attempts": "CircuitBreaker(Retry)"}
-    f = Svg(960, 540, "6 つの構成で、停止中に処理できた要求 B と下流に届いた呼び出し")
+    f = Svg(960, 540, "6 つの構成で、停止中に処理できたリクエスト B と下流に届いた呼び出し")
     total = int(blocks[0][3])
     bx, cx = 340, 670
-    f.text(bx, 52, "処理できた要求 B", 24, SUB, anchor="start")
+    f.text(bx, 52, "処理できたリクエスト B", 24, SUB, anchor="start")
     f.text(cx, 52, "下流に届いた呼び出し", 24, SUB, anchor="start")
     max_calls = max(int(b[1]) for b in blocks)
     for i, (name, calls, served, _) in enumerate(blocks):
@@ -174,7 +174,7 @@ def configs_figure():
         f.box(cx, y + 4, max(w2, 2), 36, fill, stroke, sw=2, rx=3)
         f.text(cx + w2 + 10, y + 31, f"{int(calls):,}", 24, anchor="start")
     f.path(f"M20,{84 + 3 * 64 + 10} H940", "#d9d9d9", 2)
-    f.text(480, 524, f"下流が黙っていた 30 秒間の件数（要求 B は {total:,} 件中）。青はブレーカーあり", 24, SUB)
+    f.text(480, 524, f"下流が黙っていた 30 秒間の件数（リクエスト B は {total:,} 件中）。青はブレーカーあり", 24, SUB)
     f.save(HERE / "images" / "circuit-breaker_configs.svg")
 
 

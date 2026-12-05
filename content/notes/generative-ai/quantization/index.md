@@ -400,7 +400,7 @@ q4_K_M : (3.44 + 0.11) ÷ (1.18 + 0.11) ≈ 2.8
 
 <br>
 
-[lab/bench_speed.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/quantization/lab/bench_speed.py) で、Ollama の [/api/chat](https://docs.ollama.com/api/chat) に 950 トークンのプロンプトを送り、128 トークンを生成させました。応答に入っている `eval_count`（生成したトークン数）を `eval_duration`（生成にかかったナノ秒）で割ると、生成の速さになります。
+[lab/bench_speed.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/quantization/lab/bench_speed.py) で、Ollama の [/api/chat](https://docs.ollama.com/api/chat) に 950 トークンのプロンプトを送り、128 トークンを生成させました。レスポンスに入っている `eval_count`（生成したトークン数）を `eval_duration`（生成にかかったナノ秒）で割ると、生成の速さになります。
 
 ```python
 # lab/bench_speed.py から抜粋

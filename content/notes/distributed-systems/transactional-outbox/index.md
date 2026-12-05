@@ -218,7 +218,7 @@ def relay_by_xmin(stop, sent):
 
 つまり、落ちる可能性のあるプロセスが、ブローカーへの送信と DB の更新の 2 つに書く以上、片方だけ残る隙間はどこかに残ります。outbox は、その隙間で起きることを「届かない」から「2 回届く」へ変える仕組みです。relay は届くまで[送り直し](/notes/distributed-systems/retry-backoff/)を続けるので、少なくとも 1 回は届き、2 回以上届くこともあります。この送り方を at-least-once と呼びます。
 
-microservices.io の[説明](https://microservices.io/patterns/data/transactional-outbox.html)も、relay は同じメッセージを 2 回以上送り得るので、受け取る側を冪等にする必要がある、としています。冪等とは、同じ要求を何度受け取っても結果を 1 回分に保つ性質で、仕組みは [Idempotency](/notes/distributed-systems/idempotency/) で扱っています。ブローカーから受け取る側へ配る段でも、ブローカーの配送保証によっては同じメッセージが再び配られるので、relay だけを直しても重複は消えません。outbox では、行の id かイベントごとの UUID を送り、受け取る側が処理済みの ID を記録して、2 回目を捨てる形がよく使われます。
+microservices.io の[説明](https://microservices.io/patterns/data/transactional-outbox.html)も、relay は同じメッセージを 2 回以上送り得るので、受け取る側を冪等にする必要がある、としています。冪等とは、同じリクエストを何度受け取っても結果を 1 回分に保つ性質で、仕組みは [Idempotency](/notes/distributed-systems/idempotency/) で扱っています。ブローカーから受け取る側へ配る段でも、ブローカーの配送保証によっては同じメッセージが再び配られるので、relay だけを直しても重複は消えません。outbox では、行の id かイベントごとの UUID を送り、受け取る側が処理済みの ID を記録して、2 回目を捨てる形がよく使われます。
 
 ```sql
 -- 受け取る側の DB。処理済みのイベント ID の記録と、在庫の引き当てを同じトランザクションで行う

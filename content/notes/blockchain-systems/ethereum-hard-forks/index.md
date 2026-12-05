@@ -260,7 +260,7 @@ bash content/notes/blockchain-systems/ethereum-hard-forks/lab/run.sh
 
 右の 2 列は、同じスロットを 1 回の `eth_call` 内で（同じトランザクションの中と同じ扱いで）2 回読んだ SLOAD のガスです。Istanbul で 4 倍になり、Berlin からは 1 回目と 2 回目で 21 倍の差が付いています。
 
-SLOAD のガスは、残りのガスを返す GAS 命令を SLOAD の前後に置き、差から間の PUSH1・POP・GAS の 7 ガスを引いて求めています。以下は [lab/probe.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/probe.py) の抜粋です。`rpc(fork, ...)` は、そのフォークの Anvil に JSON-RPC で要求を送る補助関数です。
+SLOAD のガスは、残りのガスを返す GAS 命令を SLOAD の前後に置き、差から間の PUSH1・POP・GAS の 7 ガスを引いて求めています。以下は [lab/probe.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/probe.py) の抜粋です。`rpc(fork, ...)` は、そのフォークの Anvil に JSON-RPC でリクエストを送る補助関数です。
 
 ```python
 RETURN_WORD = '60005260206000f3'  # PUSH1 0 MSTORE PUSH1 32 PUSH1 0 RETURN

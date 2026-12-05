@@ -9,7 +9,7 @@
 <rect x="212" y="90" width="120" height="64" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="272.0" y="131.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">引き当て</text>
 <rect x="344" y="90" width="420" height="64" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
-<text x="554.0" y="131.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">決済 API の応答待ち</text>
+<text x="554.0" y="131.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">決済 API のレスポンス待ち</text>
 <rect x="776" y="90" width="132" height="64" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="842.0" y="131.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">注文作成</text>
 <text x="100" y="362" font-size="28" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">狭い範囲</text>
@@ -20,7 +20,7 @@
 <rect x="344" y="320" width="144" height="64" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="416.0" y="361.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">注文と依頼</text>
 <rect x="520" y="320" width="400" height="64" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
-<text x="720.0" y="361.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">決済 API の応答待ち</text>
+<text x="720.0" y="361.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">決済 API のレスポンス待ち</text>
 <line x1="220" y1="510" x2="270" y2="510" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 7"/>
 <text x="282" y="518" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">トランザクション</text>
 <rect x="540" y="496" width="50" height="28" rx="4" fill="#7aa6c2" stroke="none" stroke-width="2.5"/>

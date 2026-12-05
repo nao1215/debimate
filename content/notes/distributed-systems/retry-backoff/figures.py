@@ -140,7 +140,7 @@ def summary_figure(data):
     ax2.set_xlim(500, 2e8)
     ax2.axvline(1000, color=GREEN, lw=1.2)
     ax2.text(1100, ys[-1] - 0.75, "1,000（クライアントの数）", color=SUB, fontsize=9)
-    ax2.set_title("サーバーに届いた要求の総数（平均、対数軸）", loc="left", fontsize=10.5)
+    ax2.set_title("サーバーに届いたリクエストの総数（平均、対数軸）", loc="left", fontsize=10.5)
     fig.tight_layout()
     save(fig, "retry-backoff_summary")
 
@@ -164,9 +164,9 @@ def budget_figure(data):
         ax.set_ylabel("1 秒あたりの到着数")
     axes[0].text(27.5, 700, "停止が終わった後も\n過負荷で落ち続ける", ha="center",
                  color="#ffffff", fontsize=10)
-    axes[0].text(39.5, 1380, "黄土の線: 新しい要求  緑: 容量  破線: 落ちる閾値",
+    axes[0].text(39.5, 1380, "黄土の線: 新しいリクエスト  緑: 容量  破線: 落ちる閾値",
                  ha="right", color=SUB, fontsize=9)
-    axes[1].text(39.5, 1150, "黒の線: 新しい要求  緑: 容量  破線: 落ちる閾値",
+    axes[1].text(39.5, 1150, "黒の線: 新しいリクエスト  緑: 容量  破線: 落ちる閾値",
                  ha="right", color=SUB, fontsize=9)
     axes[1].set_xlabel("経過時間（s）。黄土の帯は下流が止まっていた 5〜15 s")
     fig.tight_layout()

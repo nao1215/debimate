@@ -7,18 +7,18 @@
 <text x="787.0" y="432" font-size="24" text-anchor="middle" style="fill:#666666">誰も持たない</text>
 <text x="30" y="134" font-size="28" text-anchor="start" style="fill:#1f1f1f">Grantor</text>
 <rect x="274" y="100" width="540" height="50" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
-<text x="544.0" y="134" font-size="24" text-anchor="middle" style="fill:#1f1f1f">応答から数えて貸す</text>
+<text x="544.0" y="134" font-size="24" text-anchor="middle" style="fill:#1f1f1f">レスポンスから数えて貸す</text>
 <text x="814" y="184" font-size="24" text-anchor="middle" style="fill:#666666">期限</text>
 <rect x="814" y="100" width="54" height="50" rx="8" fill="#ffffff" stroke="#d4a24c" stroke-width="2.5" stroke-dasharray="7 5"/>
 <text x="868" y="86" font-size="24" text-anchor="middle" style="fill:#666666">次に貸す</text>
 <text x="30" y="284" font-size="28" text-anchor="start" style="fill:#1f1f1f">Holder</text>
 <rect x="220" y="250" width="486" height="50" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="463.0" y="284" font-size="24" text-anchor="middle" style="fill:#1f1f1f">要求から数えて使う</text>
+<text x="463.0" y="284" font-size="24" text-anchor="middle" style="fill:#1f1f1f">リクエストから数えて使う</text>
 <text x="760" y="334" font-size="24" text-anchor="middle" style="fill:#666666">期限</text>
 <rect x="706" y="250" width="54" height="50" rx="8" fill="#ffffff" stroke="#7aa6c2" stroke-width="2.5" stroke-dasharray="7 5"/>
 <text x="706" y="236" font-size="24" text-anchor="middle" style="fill:#666666">手放す</text>
 <line x1="220" y1="250" x2="274" y2="156" stroke="#666666" stroke-width="3" marker-end="url(#m-sub)"/>
-<text x="220" y="332" font-size="24" text-anchor="middle" style="fill:#666666">要求</text>
+<text x="220" y="332" font-size="24" text-anchor="middle" style="fill:#666666">リクエスト</text>
 <rect x="220" y="470" width="44" height="30" rx="4" fill="#ffffff" stroke="#666666" stroke-width="2.5" stroke-dasharray="7 5"/>
 <text x="276" y="494" font-size="24" text-anchor="start" style="fill:#666666">時計のずれに見込むマージン</text>
 </svg>

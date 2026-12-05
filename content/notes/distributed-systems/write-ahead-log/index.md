@@ -81,7 +81,7 @@ rmgr: Transaction len (rec/tot):  34/  34, tx: 755, lsn: 0/01794090, desc: COMMI
 
 PostgreSQL のプロセスが落ちると、そのメモリにある WAL バッファが消えます。OS のページキャッシュは OS のメモリなので、PostgreSQL が落ちても残り、後で OS がディスクへ書き出します。OS が止まったり電源が切れたりすると、ページキャッシュも消えます。冒頭の `docker kill` はプロセスを止めるだけなので、消えるのは図で左にある箱だけです。
 
-ディスクに届いた後に落ちても、別の問題が残ります。コミットが済んでから成功の応答がクライアントに届くまでの間に落ちると、クライアントからは成功したかどうかが分かりません。その要求を送り直すと、同じ変更が 2 回適用されることがあります。WAL はこの重複を防がないので、[Idempotency](/notes/distributed-systems/idempotency/) のように、送り直しても結果が変わらない作りが別に必要です。
+ディスクに届いた後に落ちても、別の問題が残ります。コミットが済んでから成功のレスポンスがクライアントに届くまでの間に落ちると、クライアントからは成功したかどうかが分かりません。そのリクエストを送り直すと、同じ変更が 2 回適用されることがあります。WAL はこの重複を防がないので、[Idempotency](/notes/distributed-systems/idempotency/) のように、送り直しても結果が変わらない作りが別に必要です。
 
 ---
 
@@ -336,7 +336,7 @@ PostgreSQL の同期レプリケーションでは、synchronous_commit の値�
 
 High-Water Mark は、自分のログを切り詰める位置に使うと問題を起こします。再起動した Follower では、ログの末尾に、前の Leader から受け取ったものの確定しなかった記録が残っていることがあります。その記録は、今の Leader が持つログと食い違っているかもしれません。そこで Follower は、確定していると分かる位置までログを切り詰めてから、Leader に続きを取りに行きます。
 
-以前の Kafka は、この位置に、Follower が自分で知っている High-Water Mark を使っていました。ところが、High-Water Mark は、Follower が次に続きを取りに行った時の応答で遅れて伝わるので、Follower が知っている値は古いことがあります。以下は、この問題を直した Kafka の改善提案 [KIP-101](https://cwiki.apache.org/confluence/display/KAFKA/KIP-101+-+Alter+Replication+Protocol+to+use+Leader+Epoch+rather+than+High+Watermark+for+Truncation) に載っている、確定した記録が消える流れを簡単にしたものです。
+以前の Kafka は、この位置に、Follower が自分で知っている High-Water Mark を使っていました。ところが、High-Water Mark は、Follower が次に続きを取りに行った時のレスポンスで遅れて伝わるので、Follower が知っている値は古いことがあります。以下は、この問題を直した Kafka の改善提案 [KIP-101](https://cwiki.apache.org/confluence/display/KAFKA/KIP-101+-+Alter+Replication+Protocol+to+use+Leader+Epoch+rather+than+High+Watermark+for+Truncation) に載っている、確定した記録が消える流れを簡単にしたものです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -361,7 +361,7 @@ sequenceDiagram
 
 冒頭の 2 つの設定に戻ると、どちらも速さは同じくらいで、守るものが違いました。synchronous_commit = off は PostgreSQL が落ちた時に直近の数百 ms のコミットを失い、fsync = off は OS や電源が落ちた時に DB ごと壊れ得ます。選ぶ前に確認することは、次の 4 つです。
 
-最初は、成功の応答を受けて、外へ何かをするかです。メールを送る、在庫を引き当てる、他のシステムに通知するといった処理が、成功を前提に動くなら、synchronous_commit = off は使えません。例えば、ATM が現金を出したことを記録するトランザクションがこれに当たります。
+最初は、成功のレスポンスを受けて、外へ何かをするかです。メールを送る、在庫を引き当てる、他のシステムに通知するといった処理が、成功を前提に動くなら、synchronous_commit = off は使えません。例えば、ATM が現金を出したことを記録するトランザクションがこれに当たります。
 
 synchronous_commit はトランザクションごとに変えられるので、アクセスログのように失っても困らない書き込みだけを off にする手もあります。
 

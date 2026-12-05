@@ -91,9 +91,9 @@ sequenceDiagram
 
 Tymshare では、使う権限を切り替えるシステムコールを足しましたが、一部のアプリケーションでは出どころが 2 つでは足りませんでした。capability 型の解決では、コンパイラは統計ファイルへの capability を最初から持ち、デバッグ出力は利用者が渡した capability に書きます。
 
-Web にも似た構図があります。[CSRF](https://owasp.org/www-community/attacks/csrf)（Cross-Site Request Forgery）では、ブラウザが別サイトから起動された要求にも Cookie を付けて送ります（`SameSite` 属性の扱いはブラウザと設定で異なります）。ブラウザが代理人として利用者の権限を使い、サーバーは Cookie の持ち主の操作として処理します。
+Web にも似た構図があります。[CSRF](https://owasp.org/www-community/attacks/csrf)（Cross-Site Request Forgery）では、ブラウザが別サイトから起動されたリクエストにも Cookie を付けて送ります（`SameSite` 属性の扱いはブラウザと設定で異なります）。ブラウザが代理人として利用者の権限を使い、サーバーは Cookie の持ち主の操作として処理します。
 
-[SSRF](https://owasp.org/www-community/attacks/Server_Side_Request_Forgery)（Server-Side Request Forgery）では、サーバーが代理人です。利用者の指定した URL を取得し、サーバーだけが届く内部のネットワークに要求を出します。どちらも対策は Cookie の属性や接続先の制限など個別に用意されており、capability だけで解決するわけではありません。
+[SSRF](https://owasp.org/www-community/attacks/Server_Side_Request_Forgery)（Server-Side Request Forgery）では、サーバーが代理人です。利用者の指定した URL を取得し、サーバーだけが届く内部のネットワークにリクエストを出します。どちらも対策は Cookie の属性や接続先の制限など個別に用意されており、capability だけで解決するわけではありません。
 
 ---
 
@@ -335,7 +335,7 @@ Linux の fd にも、渡した後に送り手が取り上げる汎用の仕組�
 | Unix の fd | 開いた後の fd。書き込みは開いた時のモードで判断される | パス名での `open()` や `connect()` は UID などで判断される（ambient authority） |
 | [Capsicum](https://www.usenix.org/conference/usenixsecurity10/capsicum-practical-capabilities-unix)（FreeBSD） | fd と、その fd に許す操作の範囲 | `cap_enter()` を呼ぶまでの処理。その間に開いた fd は、権限を絞らないと広いまま残る |
 | [WASI](https://github.com/WebAssembly/WASI) のファイルシステム | ホストが事前に開いて渡したディレクトリ（preopened directory） | どのディレクトリを渡すかは、ホストの設定で決まる |
-| 署名付き URL | URL（対象・操作・期限が署名で固定される） | 要求は、URL を生成した IAM 主体の資格情報と権限で処理される |
+| 署名付き URL | URL（対象・操作・期限が署名で固定される） | リクエストは、URL を生成した IAM 主体の資格情報と権限で処理される |
 | OAuth の Access Token | Token と、その scope | Token に何を許すかは、発行時の同意と認可サーバーの判断で決まる |
 
 [capsicum(4)](https://man.freebsd.org/cgi/man.cgi?query=capsicum&sektion=4) によると、Capsicum は fd を capability にし、`cap_enter()` で capability mode に入ったプロセスからファイルシステムなどのグローバルな名前空間を取り上げます。この状態では、`openat()` も渡されたディレクトリの fd の下しか開けません。

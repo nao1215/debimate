@@ -143,7 +143,7 @@ def margin_figure():
     yg = 100
     text(30, yg + 34, "Grantor", 28, "start")
     rect(X(1), yg, X(11) - X(1), 50, OCHRE_PALE, OCHRE, 2.5)
-    text((X(1) + X(11)) / 2, yg + 34, "応答から数えて貸す", 24)
+    text((X(1) + X(11)) / 2, yg + 34, "レスポンスから数えて貸す", 24)
     text(X(11), yg + 84, "期限", 24, color=SUB)
     rect(X(11), yg, X(12) - X(11), 50, "#ffffff", OCHRE, 2.5, "7 5")
     text(X(12), yg - 14, "次に貸す", 24, color=SUB)
@@ -152,7 +152,7 @@ def margin_figure():
     yh = 250
     text(30, yh + 34, "Holder", 28, "start")
     rect(X(0), yh, X(9) - X(0), 50, PALE, ACCENT, 2.5)
-    text((X(0) + X(9)) / 2, yh + 34, "要求から数えて使う", 24)
+    text((X(0) + X(9)) / 2, yh + 34, "リクエストから数えて使う", 24)
     text(X(10), yh + 84, "期限", 24, color=SUB)
     rect(X(9), yh, X(10) - X(9), 50, "#ffffff", ACCENT, 2.5, "7 5")
     text(X(9), yh - 14, "手放す", 24, color=SUB)
@@ -160,7 +160,7 @@ def margin_figure():
     # Request and reply.
     p.append(f'<line x1="{X(0)}" y1="{yh}" x2="{X(1)}" y2="{yg + 56}" stroke="{SUB}" '
              f'stroke-width="3" marker-end="url(#m-sub)"/>')
-    text(X(0), yh + 82, "要求", 24, color=SUB)
+    text(X(0), yh + 82, "リクエスト", 24, color=SUB)
 
     # Legend for the dashed part.
     rect(220, 470, 44, 30, "#ffffff", SUB, 2.5, "7 5", rx=4)

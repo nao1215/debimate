@@ -232,7 +232,7 @@ if __name__ == "__main__":
 
 採点は 3 段です。応答の文字列全体が `json.loads()` で読めるか（パース）、読めた JSON がスキーマに合うか（Python の [jsonschema](https://github.com/python-jsonschema/jsonschema) で検証）、スキーマに合った上で 3 つの値が全て正解と一致するか、の順に数えます。前の段を通らなかったものは、後の段も不合格です。
 
-[lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/structured-output/lab/run.py) は、Python の標準ライブラリだけで /api/chat に要求を送ります。以下は、1 件を送る関数です。方式ごとの違いは、`format` を付けるかどうかと、その値だけです。
+[lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/structured-output/lab/run.py) は、Python の標準ライブラリだけで /api/chat にリクエストを送ります。以下は、1 件を送る関数です。方式ごとの違いは、`format` を付けるかどうかと、その値だけです。
 
 ```python
 # lab/run.py から抜粋（PROMPT はキー名と日付の形式を書いた指示文、fmt は None / "json" / SCHEMA）
@@ -804,7 +804,7 @@ Ollama は、`"think": true` の時だけ、応答から `<think>` と `</think>
 
 そのため、取り出した値は、[アプリケーション側で検証する](/notes/software-architecture/parse-dont-validate/)必要があります。例えば、日付が実在するか、金額が入力の文字列に現れる数と一致するか、といった検証です。
 
-「上限で切れない限り」も重要な条件です。生成するトークン数の上限に達すると、文法の途中で生成が止まり、閉じ括弧の無い JSON が返ります。Ollama の応答では、`done_reason` が `length` になります。[OpenAI のドキュメント](https://developers.openai.com/api/docs/guides/structured-outputs)も、上限に達した場合と、モデルが安全上の理由で答えを拒否した場合は、スキーマに合わない応答が返り得ると断っています。
+「上限で切れない限り」も重要な条件です。生成するトークン数の上限に達すると、文法の途中で生成が止まり、閉じ括弧の無い JSON が返ります。Ollama のレスポンスでは、`done_reason` が `length` になります。[OpenAI のドキュメント](https://developers.openai.com/api/docs/guides/structured-outputs)も、上限に達した場合と、モデルが安全上の理由で答えを拒否した場合は、スキーマに合わない応答が返り得ると断っています。
 
 ---
 

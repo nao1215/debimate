@@ -17,7 +17,7 @@ Redis は、書き込みを受け付ける 1 台の master と、その複製を
 
 {{< figure src="images/ambassador_stop.webp" alt="横軸は master の redis-a を止めてからの秒で、4 つのアプリの結果を 100ms ごとのマスで並べた図。直接 IP に繋ぐアプリは 0.2 秒から 20.8 秒まで失敗し続け、a が戻った後の約 10 秒は成功と返るが 99 件すべてが消え、その後は READONLY で拒否される。ライブラリ（Sentinel）は 2.4 秒、ambassador（接続を保つ）は 1.7 秒、ambassador（毎回繋ぐ）は 2.2 秒で書けるようになる。ただし毎回繋ぐアプリは、a が戻ってから replica にされるまでの間、成功と消えたが交互に並び、48 件が消える" caption="master の redis-a を止めて 20 秒後に戻した時の、繋ぎ方ごとの書き込みの結果" align="center" >}}
 
-図の `READONLY` は、replica が書き込みを拒否した時の応答です。図の ambassador は localhost のプロキシで、これを通した 2 つのアプリは、ライブラリと同じく約 2 秒で書けるようになりました。
+図の `READONLY` は、replica が書き込みを拒否した時のレスポンスです。図の ambassador は localhost のプロキシで、これを通した 2 つのアプリは、ライブラリと同じく約 2 秒で書けるようになりました。
 
 ところが書くたびに接続を繋ぎ直すアプリは、止めた redis-a が戻って送り先に入った 21.0 秒から、replica にされた 30.7 秒までの約 10 秒間に「成功」と返った 97 件のうち、48 件が最後の master に残っていませんでした。
 
@@ -57,11 +57,11 @@ ambassador がアプリから隠すのは、相手の台数と、どれが maste
 
 ambassador の強みは最後の列です。Go と Python と Ruby のアプリが同じ Redis を使っていても、HAProxy の設定は 1 つで済み、アプリのコードに Sentinel は出てきません。
 
-ただし、ambassador を置けば切り替えに追随できるわけではありません。Burns 氏らが 2016 年に出した[論文](https://www.usenix.org/conference/hotcloud16/workshop-program/presentation/burns)が 4.2 節で ambassador の例に挙げた [twemproxy](https://github.com/twitter/twemproxy) は、[memcached](https://memcached.org/) や Redis への要求を複数台に分けるプロキシで、master の切り替わりを見る機能は持ちません。
+ただし、ambassador を置けば切り替えに追随できるわけではありません。Burns 氏らが 2016 年に出した[論文](https://www.usenix.org/conference/hotcloud16/workshop-program/presentation/burns)が 4.2 節で ambassador の例に挙げた [twemproxy](https://github.com/twitter/twemproxy) は、[memcached](https://memcached.org/) や Redis へのリクエストを複数台に分けるプロキシで、master の切り替わりを見る機能は持ちません。
 
 追随するかどうかは、ambassador の実装と設定で決まります。追随しない実装でも、宛先を書き換える場所はアプリから ambassador の設定に移るので、アプリのコードには触れずに済みます。
 
-一方で、どれが master かを選ぶ根拠は、ambassador の health check に移ります。実験の HAProxy は、各 Redis に `INFO replication` を送り、応答に `role:master` が含まれるサーバーにだけ送ります。
+一方で、どれが master かを選ぶ根拠は、ambassador の health check に移ります。実験の HAProxy は、各 Redis に `INFO replication` を送り、レスポンスに `role:master` が含まれるサーバーにだけ送ります。
 
 ```text
 backend redis_master
@@ -269,7 +269,7 @@ ambassador の設定で直せたのは、接続の張り直しだけでした。
 
 次に、送り先から外したサーバーにつないだままの接続がどうなるかを見ます。HAProxy の既定では切らないので、接続を保つアプリは古いサーバーに繋がったまま残ります。`on-marked-down shutdown-sessions` が無ければ、付けるかどうかを決めます。
 
-アプリでは、接続を使い回すのか、要求のたびに繋ぐのかを見ます。同じ ambassador でも、冒頭の図では使い回すアプリが 0 件、繋ぎ直すアプリが 48 件を失いました。どちらが安全かは場面で入れ替わり、止めずに切り替えた時は、使い回すアプリの方が `READONLY` のまま戻りませんでした。
+アプリでは、接続を使い回すのか、リクエストのたびに繋ぐのかを見ます。同じ ambassador でも、冒頭の図では使い回すアプリが 0 件、繋ぎ直すアプリが 48 件を失いました。どちらが安全かは場面で入れ替わり、止めずに切り替えた時は、使い回すアプリの方が `READONLY` のまま戻りませんでした。
 
 書き込みを失って良いかも決めます。キャッシュなら、消えても次の読み込みで作り直せます。消えて困るなら、ambassador ではなく Redis に `min-replicas-to-write` を付け、切り替えの間は書き込みが失敗として返ることを受け入れます。
 
@@ -289,13 +289,13 @@ min-replicas-max-lag 10
 
 送り直しを ambassador に任せる設定もあります。その場合、ambassador が送り直したことはアプリから見えず、`INCR` が二重に増えても、アプリは 1 回分の成功しか受け取りません。
 
-ambassador は届いた要求が送り直して良い操作かを知らないので、送り直す条件はアプリが伝えます。例えば Envoy は、要求の [x-envoy-retry-on](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/router_filter#x-envoy-retry-on) ヘッダーで、その要求を送り直す条件を指定できます。
+ambassador は届いたリクエストが送り直して良い操作かを知らないので、送り直す条件はアプリが伝えます。例えば Envoy は、リクエストの [x-envoy-retry-on](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/router_filter#x-envoy-retry-on) ヘッダーで、そのリクエストを送り直す条件を指定できます。
 
 #### ambassador を置く前に
 
 これから置くなら、まず ambassador が必要かを考えます。言語が 1 つで、そのクライアントが Sentinel に対応しているなら、ライブラリでも冒頭の図と同じく約 2 秒で書けるようになりました。ambassador が役に立つのは、言語が多い時や、TLS や[接続の束ね方](/notes/database-systems/connection-pool/)を 1 か所に寄せたい時です。
 
-相手のプロトコルを扱える ambassador があるかも見ます。実験の HAProxy が master を選べたのは、Redis に `INFO replication` を送って応答を読めたからです。中身を見て選ぶ処理や読み書きの振り分けは、ambassador が対応するプロトコルに限られ、独自のプロトコルで話す相手には使えません。
+相手のプロトコルを扱える ambassador があるかも見ます。実験の HAProxy が master を選べたのは、Redis に `INFO replication` を送ってレスポンスを読めたからです。中身を見て選ぶ処理や読み書きの振り分けは、ambassador が対応するプロトコルに限られ、独自のプロトコルで話す相手には使えません。
 
 ambassador を置くと、経路が 1 段増える分の遅延と、Pod ごとに動く分のメモリと CPU が掛かります。その分を嫌ってマシンごとに 1 つだけ置く構成も採れますが、localhost で届く前提が外れ、その ambassador が止まると同じマシンで動く全てのアプリが外と通信できなくなります。障害を調べる時、アプリのログに残る宛先は `127.0.0.1:6380` だけで、実際にどのサーバーに書いたかは ambassador のログを見ます。
 

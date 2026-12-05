@@ -157,7 +157,7 @@ Netflix が 2025 年 7 月に公開した[技術ブログ](https://netflixtechbl
 
 全ての画面で遅れを消す必要はありません。多くの場合に困るのは、書いた本人が直後に見る画面だけです。実験の `wait_for` のように、コマンドの応答で返した位置まで読み取りモデルが進むのを待つ方法の他に、本人が保存の直後に見る表示だけは書き込みモデルから読む方法や、送信した内容を画面側でそのまま一覧に足しておく方法があります。
 
-[MediaWiki](https://www.mediawiki.org/) は、書き込みを受け付ける primary の DB と、読み取りの大半を返す複製を分けていて、編集した本人の投稿履歴に、保存した編集がすぐには出ないことがあります。[ChronologyProtector](https://doc.wikimedia.org/mediawiki-core/master/php/classWikimedia_1_1Rdbms_1_1ChronologyProtector.html) は、書き込んだ要求の終わりに primary の位置を記録し、約 10 秒以内に同じ利用者から来た要求では、複製がその位置に追い付くまで最大で数秒待ちます。追い付かなければ待つのを打ち切り、古い値を返します。実験の `wait_for` と同じ考え方で、read replica の遅れを扱う例です。
+[MediaWiki](https://www.mediawiki.org/) は、書き込みを受け付ける primary の DB と、読み取りの大半を返す複製を分けていて、編集した本人の投稿履歴に、保存した編集がすぐには出ないことがあります。[ChronologyProtector](https://doc.wikimedia.org/mediawiki-core/master/php/classWikimedia_1_1Rdbms_1_1ChronologyProtector.html) は、書き込んだリクエストの終わりに primary の位置を記録し、約 10 秒以内に同じ利用者から来たリクエストでは、複製がその位置に追い付くまで最大で数秒待ちます。追い付かなければ待つのを打ち切り、古い値を返します。実験の `wait_for` と同じ考え方で、read replica の遅れを扱う例です。
 
 どれを選ぶにしても、画面ごとに許せる遅れを先に決めておくと、後から「保存したのに無い」という問い合わせに答えられます。
 

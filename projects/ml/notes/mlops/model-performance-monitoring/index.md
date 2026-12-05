@@ -330,7 +330,7 @@ groups:
         for: 10m
 ```
 
-最後の 2 つのアラートは、監視そのものが止まった時のためのものです。予測を返すサーバーや Prometheus のスクレイプが止まると、正解率もシグナルも値が来ないだけで、閾値を割るアラートは鳴りません。値が来ないこと自体を `absent` で拾うのは、[Heartbeat](/notes/distributed-systems/heartbeat/) と同じ考え方です。ただし `absent` は系列が消えた時にしか鳴らず、サーバーが動いたまま予測の要求だけが止まった時は、0 のまま残る系列を `increase(...) == 0` で拾います。Python のコードでラベルごとの系列を先に作っておいたのは、最初の予測が来る前に系列が無いと、起動直後に `absent` が鳴るためです。
+最後の 2 つのアラートは、監視そのものが止まった時のためのものです。予測を返すサーバーや Prometheus のスクレイプが止まると、正解率もシグナルも値が来ないだけで、閾値を割るアラートは鳴りません。値が来ないこと自体を `absent` で拾うのは、[Heartbeat](/notes/distributed-systems/heartbeat/) と同じ考え方です。ただし `absent` は系列が消えた時にしか鳴らず、サーバーが動いたまま予測のリクエストだけが止まった時は、0 のまま残る系列を `increase(...) == 0` で拾います。Python のコードでラベルごとの系列を先に作っておいたのは、最初の予測が来る前に系列が無いと、起動直後に `absent` が鳴るためです。
 
 [`histogram_quantile`](https://prometheus.io/docs/prometheus/latest/querying/functions/) に `sum by (le)` で足してから渡すのは、サーバーごとに求めた[分位数](../../math/quantile/)を平均しても、全体の分位数にはならないためです。Prometheus の[ヒストグラムとサマリーの文書](https://prometheus.io/docs/practices/histograms/)にも同じ注意があります。
 
@@ -361,7 +361,7 @@ for win in [1, 7]:
 <details>
 <summary>入力の値を Gauge で出さない理由</summary>
 
-入力の値を Prometheus に出す時は、Gauge を使わないようにします。Gauge は最後に `set()` した値だけを持ち、Prometheus は[既定で 1 分ごと](https://prometheus.io/docs/prometheus/latest/configuration/configuration/)にしか読みに来ないので、その間の要求は最後の 1 件しか残りません。Gauge と [Summary](https://prometheus.io/docs/concepts/metric_types/#summary) の両方に、価格 0.04、0.05、0.06、0.09 の 4 件を入れて比べました。
+入力の値を Prometheus に出す時は、Gauge を使わないようにします。Gauge は最後に `set()` した値だけを持ち、Prometheus は[既定で 1 分ごと](https://prometheus.io/docs/prometheus/latest/configuration/configuration/)にしか読みに来ないので、その間のリクエストは最後の 1 件しか残りません。Gauge と [Summary](https://prometheus.io/docs/concepts/metric_types/#summary) の両方に、価格 0.04、0.05、0.06、0.09 の 4 件を入れて比べました。
 
 ```python
 from prometheus_client import Gauge, Summary, generate_latest

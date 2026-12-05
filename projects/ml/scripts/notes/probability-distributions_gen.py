@@ -269,7 +269,7 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
 x = np.linspace(0, 3, 600)
 for lam, c, ls in [(2, RED, "-"), (1, BLUE, "-"), (0.5, GRAY, "--")]:
     axes[0].plot(x, stats.expon(scale=1 / lam).pdf(x), color=c, lw=2, ls=ls, label=f"λ = {lam}（平均 {1 / lam:g} 秒）")
-axes[0].set_xlabel("次の要求が届くまでの時間（秒）")
+axes[0].set_xlabel("次のリクエストが届くまでの時間（秒）")
 axes[0].set_ylabel("確率密度")
 axes[0].set_title("指数分布: 0 で最も高く、右へ単調に下がる", fontsize=10)
 axes[0].legend(frameon=False, fontsize=9)

@@ -148,8 +148,8 @@ def timeout_frame(now, t, end, final=False):
     c.box(530, 150, 638, 456, "#ffffff", LINE, 2)
     c.text(550, 164, "クライアントから見えたこと", 16, SUB)
     log = [
-        (t["v2_start"], "v2 を QUORUM で書く（2 台の応答が必要）", INK),
-        (t["timeout"], "WriteTimeout: 応答は 1 台だけ", RED),
+        (t["v2_start"], "v2 を QUORUM で書く（2 台のレスポンスが必要）", INK),
+        (t["timeout"], "WriteTimeout: レスポンスは 1 台だけ", RED),
         (t["read_q1"], "q1 を ONE で読む → v2", NEW),
         (t["down_q2"], "q1 が q2 を DOWN と判定", SUB),
         (t["down_q3"], "q1 が q3 を DOWN と判定", SUB),

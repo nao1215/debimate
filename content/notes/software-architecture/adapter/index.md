@@ -43,7 +43,7 @@ Adapter が揃える向きは、出力だけではありません。
 | 向き | adapter がすること | 例 |
 |---|---|---|
 | 中から外へ | アプリの出力を外が読める形にする | 本記事の postgres_exporter |
-| 外から中へ | 外から来た要求をアプリが受ける形にする | 古い形式しか受けないアプリの前に立つ受け口 |
+| 外から中へ | 外から来たリクエストをアプリが受ける形にする | 古い形式しか受けないアプリの前に立つ受け口 |
 
 どちらも外に揃った姿を見せる点は同じなので、Adapter と [Ambassador](../ambassador/) は通信の向きではなく、誰に何を見せるかで分かれます。メトリクスの他に、書き方がまちまちなログを 1 つの構造に揃える用途や、生死を判定する窓口を共通にする用途もあります。
 
@@ -92,7 +92,7 @@ postgres 17: 24.98MiB / 61.43GiB
 
 exporter 1 個は 10MiB 足らずで、何も処理していない PostgreSQL 17 の 25MiB より小さい量です。ただし DB の数だけ動くので、数百の DB を持つ環境では総量が無視できなくなります。
 
-3 行目の [multi-target](https://prometheus.io/docs/guides/multi-target-exporter/) は、1 つの exporter が、要求ごとに `/probe?target=` で指定された DB を読む方式です。postgres_exporter の README によると、この方式は sidecar として置けないクラウドの管理サービス向けです。
+3 行目の [multi-target](https://prometheus.io/docs/guides/multi-target-exporter/) は、1 つの exporter が、リクエストごとに `/probe?target=` で指定された DB を読む方式です。postgres_exporter の README によると、この方式は sidecar として置けないクラウドの管理サービス向けです。
 
 4 行目は、[OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) の [postgresql receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/postgresqlreceiver) のように、値を集める部品が DB を読む方式です。監視する DB の種類が増えるたびに、集める側の設定と receiver に手を入れることになり、変換の誤りや重さは、全ての値を集める部品そのものに及びます。監視の仕組みにアプリごとのコードを抱えさせる構成は、論文で、関心の分離がきれいでないと指摘されています。
 

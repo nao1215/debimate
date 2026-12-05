@@ -960,3 +960,5 @@ computer-systems	halfwidth katakana voiced sound mark (U+FF9E)	半角濁点	濁�
 software-testing	flaky test	フレーキーテスト（Flaky Test）／flaky なテスト	フレーキーテスト／flaky テスト／不安定なテスト	一致	弱	content/notes/software-testing/flaky-test/index.md	CircleCI 日本語ブログ https://circleci.com/ja/blog/fix-flaky-tests-with-chunk/ 、Zenn https://zenn.dev/kameoncloud/articles/0182e15840a92d	2026-11-30。訳書は見つからず
 software-testing	async wait / concurrency / test order dependency	非同期の待ち／並行性／テストの実行順に頼る	（日本語の定訳なし）	未確定	弱	content/notes/software-testing/flaky-test/index.md	Luo et al. FSE 2014 の分類名を本文で英語と併記	2026-11-30。日本語の資料で定まった訳を見つけられなかった
 software-testing	race detector	データ競合検出器	データ競合検出器／レース検出器	どちらも通用	弱	content/notes/software-testing/flaky-test/index.md	Go 公式 https://go.dev/doc/articles/race_detector（英語）。日本語の解説で両方を見る	2026-11-30
+distributed-systems	request (HTTP)	要求	リクエスト	要修正	中	content/notes 全体（約 70 本）	本人の記事・weeknotes の HTTP の用法（リクエストを送る・リクエスト ID）	2026-12-05 著者「要求はリクエストじゃない？」。graceful-shutdown は直した。他のノートは未着手。「要求仕様」「〜を要求する」の求める意味は残す
+distributed-systems	response (HTTP)	応答	レスポンス	要修正	中	content/notes 全体（約 60 本）	本人の記事・weeknotes の HTTP の用法	2026-12-05 著者「応答もレスポンスかな」。HTTP・RPC の意味なら直す。応答時間は HTTP の文脈ならレスポンスタイム

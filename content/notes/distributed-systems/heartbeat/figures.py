@@ -153,13 +153,13 @@ def gray_figure():
         to = [e["sent"] for e in ev if e["ev"] == "timeout"]
         dead = [e["t"] for e in ev if e["ev"] == "dead"]
         ax.scatter(hb, [1] * len(hb), s=14, color=ACCENT, label="monitor に届いたハートビート")
-        ax.scatter(ok, [0] * len(ok), s=14, color=INK, label="300 ms 以内に返った要求")
-        ax.scatter(to, [0] * len(to), s=40, color=RED, marker="x", label="返らなかった要求")
+        ax.scatter(ok, [0] * len(ok), s=14, color=INK, label="300 ms 以内に返ったリクエスト")
+        ax.scatter(to, [0] * len(to), s=40, color=RED, marker="x", label="返らなかったリクエスト")
         for t in dead:
             ax.axvline(t, color=RED, lw=1.5)
             ax.text(t + 0.05, 1.35, f"{t:.2f} 秒に落ちたと判定", color=RED, fontsize=10)
         ax.axvline(2.0, color=SUB, lw=1, ls="--")
-        ax.set_yticks([1, 0], ["ハートビート", "要求"])
+        ax.set_yticks([1, 0], ["ハートビート", "リクエスト"])
         ax.set_ylim(-0.6, 1.7)
         ax.set_title(f"ハートビートを{labels[mode]}", loc="left", fontsize=12)
         for sp in ("top", "right"):

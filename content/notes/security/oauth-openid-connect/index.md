@@ -67,7 +67,7 @@ OIDC の ID Token は、この穴を埋めるために client 宛てに発行さ
 
 ### Authorization Code Flow
 
-Authorization Code Flow は、authorization server がまず短命の authorization code（以下 code）を返し、client が別の経路で code を token と交換するやり方です。OIDC のログインでは、この要求の `scope` に `openid` を含め、交換の応答で ID Token も受け取ります。流れは以下の通りです。
+Authorization Code Flow は、authorization server がまず短命の authorization code（以下 code）を返し、client が別の経路で code を token と交換するやり方です。OIDC のログインでは、このリクエストの `scope` に `openid` を含め、交換のレスポンスで ID Token も受け取ります。流れは以下の通りです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -77,7 +77,7 @@ sequenceDiagram
     participant AS as authorization server
     participant RS as resource server
     C->>B: /authorize へリダイレクト<br/>client_id, redirect_uri, state
-    B->>AS: 認可の要求
+    B->>AS: 認可のリクエスト
     AS->>B: ログインと同意の画面
     AS-->>B: redirect_uri へ戻す<br/>code と state
     B->>C: code と state を届ける
@@ -89,7 +89,7 @@ sequenceDiagram
 
 上記の図で、code はブラウザの URL に載って client に届きます。ブラウザを経由する経路をフロントチャネルと呼び、URL は履歴やログなどから外に出ることがあります。
 
-一方で、`/token` への要求は client から authorization server への直接の HTTPS 通信で、バックチャネルと呼びます。token をバックチャネルだけに載せるために、フロントチャネルには code という引換券だけを流すわけです。
+一方で、`/token` へのリクエストは client から authorization server への直接の HTTPS 通信で、バックチャネルと呼びます。token をバックチャネルだけに載せるために、フロントチャネルには code という引換券だけを流すわけです。
 
 code にも制約があります。[RFC 6749 §4.1.2](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2) は、code の有効期限を短くし（最大 10 分を推奨）、1 度しか使えないようにすることを求めています。さらに、client が自分のシークレットを持てる場合は、交換の時に authorization server が client を認証します。
 
@@ -107,7 +107,7 @@ PKCE では、client がログインを始めるたびに code_verifier（43〜1
 - code_challenge は `/authorize` に、code_verifier は `/token` に送る
 - authorization server は、届いた code_verifier をハッシュして、保存した code_challenge と比べる
 
-一致しなければ `invalid_grant` で拒否します（[§4.6](https://www.rfc-editor.org/rfc/rfc7636.html#section-4.6)）。code を横取りした相手は URL に載った code_challenge を見られても、ハッシュから code_verifier を逆算できません。code_verifier はフロントチャネルに載らず、バックチャネルの `/token` への要求にだけ載るからです。
+一致しなければ `invalid_grant` で拒否します（[§4.6](https://www.rfc-editor.org/rfc/rfc7636.html#section-4.6)）。code を横取りした相手は URL に載った code_challenge を見られても、ハッシュから code_verifier を逆算できません。code_verifier はフロントチャネルに載らず、バックチャネルの `/token` へのリクエストにだけ載るからです。
 
 なお、ハッシュせずに送る `plain` 方式もありますが、`S256` を使える client は `S256` を使う必要があります（§4.2）。code_verifier は推測されると意味が無いので、[Random Number](../random-number/) のノートで見た暗号用の乱数生成器で作ります。
 
@@ -172,7 +172,7 @@ def login_with_id_token(self, session, id_token):
 python3 lab/run.py
 ```
 
-以下が[実行結果](lab/output.txt)です。`pkce=0` などは、その client が PKCE・state・nonce を使うかどうかを表します。`challenge=0` は攻撃者が自分の要求から code_challenge を外したこと、`as_check` は authorization server が後述の downgrade 対策をするかどうかです。
+以下が[実行結果](lab/output.txt)です。`pkce=0` などは、その client が PKCE・state・nonce を使うかどうかを表します。`challenge=0` は攻撃者が自分のリクエストから code_challenge を外したこと、`as_check` は authorization server が後述の downgrade 対策をするかどうかです。
 
 ```text
 (a) no PKCE, stolen code:   token 200 -> userinfo {'sub': 'alice'}
@@ -193,11 +193,11 @@ python3 lab/run.py
 
 (c) の 1 行目では、被害者のブラウザが mallory としてログインしました。この状態で被害者が写真をアップロードすると、写真は mallory のアカウントに入ります。この攻撃を login CSRF（Cross-Site Request Forgery）と呼びます。
 
-(c) の 2〜4 行目の通り、攻撃者が client の通常の手順で要求を作った場合は、state・PKCE・nonce のどれか 1 つを検証すれば止まります。つまり、どれも「この callback は、このブラウザが始めたログインの続きか」を別々の値で確認しています。
+(c) の 2〜4 行目の通り、攻撃者が client の通常の手順でリクエストを作った場合は、state・PKCE・nonce のどれか 1 つを検証すれば止まります。つまり、どれも「この callback は、このブラウザが始めたログインの続きか」を別々の値で確認しています。
 
-しかし、PKCE だけに頼る client は条件付きです。5 行目では、攻撃者が自分の要求から code_challenge を外しました。code_challenge の無い code に被害者の code_verifier が添えられても、authorization server が比べる値を持たないので交換が通ります。これを PKCE downgrade と呼びます。
+しかし、PKCE だけに頼る client は条件付きです。5 行目では、攻撃者が自分のリクエストから code_challenge を外しました。code_challenge の無い code に被害者の code_verifier が添えられても、authorization server が比べる値を持たないので交換が通ります。これを PKCE downgrade と呼びます。
 
-[RFC 9700 §2.1.1](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1) は、code_challenge の無い要求で発行した code に code_verifier が届いたら拒否することを authorization server に MUST で求めており、6 行目はその対策を入れた結果です。最後の行のように、ログインを始めていないセッションへの callback も拒否します。
+[RFC 9700 §2.1.1](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1) は、code_challenge の無いリクエストで発行した code に code_verifier が届いたら拒否することを authorization server に MUST で求めており、6 行目はその対策を入れた結果です。最後の行のように、ログインを始めていないセッションへの callback も拒否します。
 
 (d) では、access token で通ったログインが、ID Token では `aud` の確認で止まりました。
 
@@ -219,7 +219,7 @@ redirect URI（code を送り返す先の URL）は、authorization server が�
 
 state は、client がログインの開始時にセッションに保存しておく推測できない値で、callback で戻ってきた値と比べます（[RFC 6749 §10.12](https://www.rfc-editor.org/rfc/rfc6749.html#section-10.12)）。[RFC 9700 §2.1](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1) は、authorization server が PKCE に対応していることを確認した client なら、PKCE による CSRF 対策に頼って良いとしています。上記の downgrade 対策も、その対応に含まれます。
 
-nonce は OIDC の値で、client が認証要求に入れ、authorization server が ID Token の `nonce` クレームにそのまま写します。nonce の目的は、client のセッションと ID Token を結び付け、[replay](/notes/blockchain-systems/replay-protection/)（過去の値を送り直す攻撃）を緩和することです（[OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken)）。
+nonce は OIDC の値で、client が認証リクエストに入れ、authorization server が ID Token の `nonce` クレームにそのまま写します。nonce の目的は、client のセッションと ID Token を結び付け、[replay](/notes/blockchain-systems/replay-protection/)（過去の値を送り直す攻撃）を緩和することです（[OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken)）。
 
 RFC 9700 §2.1 によると、OIDC のフローでは nonce が CSRF 対策になります。nonce はログインを始めたセッションに保存され、ID Token に写った値と比べられるので、他人のログインで発行された ID Token は一致しないからです。replay を防ぐ値として予測できないことが必要になる点は、[Nonce](../nonce/) のノートで見た認証の challenge と同じです。
 
@@ -252,7 +252,7 @@ ID Token の署名の検証には、authorization server が公開する鍵を�
 2025 年 1 月に公開された [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)（OAuth 2.0 Security Best Current Practice、BCP 240）は、RFC 6749 の後に見つかった攻撃を踏まえて、次のように推奨を改めています。redirect URI の完全一致と PKCE downgrade の対策は、前の節までで見た通りです。
 
 - public client は PKCE を使わなければならない（MUST）。confidential client も PKCE の利用を推奨する（§2.1.1）
-- implicit grant（`/authorize` の応答で token を URL に載せて返すやり方）は使うべきではない（SHOULD NOT、§2.1.2）
+- implicit grant（`/authorize` のレスポンスで token を URL に載せて返すやり方）は使うべきではない（SHOULD NOT、§2.1.2）
 - resource owner password credentials grant（利用者の Password を client が受け取り、token と交換するやり方）は使ってはならない（MUST NOT、§2.4）
 
 implicit grant は token をフロントチャネルに載せ、password grant は OAuth が避けたかった Password の受け渡しを client に許します。

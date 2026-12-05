@@ -163,16 +163,16 @@ def slot_figure():
     Ollama 0.22.1 の runner/ollamarunner/cache.go は、スロットに残ったトークン列と新しい入力を
     先頭から比べ、一致した数だけ使い回す。実測ではなく、コードの動きを描いた模式。
     """
-    s = Svg(960, 470, "スロットが 1 つの時に別の要求が挟まると、共通のプレフィックスだけが残る")
+    s = Svg(960, 470, "スロットが 1 つの時に別のリクエストが挟まると、共通のプレフィックスだけが残る")
     s.rect(300, 28, 28, 28, PALE, ACCENT, 2.5)
     s.text(338, 50, "枠から使い回す", 24, "start")
     s.rect(560, 28, 28, 28, OCHRE_PALE, OCHRE, 2.5)
     s.text(598, 50, "計算する", 24, "start")
-    x0, unit = 300, 30
+    x0, unit = 340, 28
     # (表示名, [(区間の名前, 長さ, 使い回すか)])
-    rows = (("1 要求 A", [("プレフィックス", 6, False), ("資料 A と質問", 14, False)]),
-            ("2 要求 B", [("プレフィックス", 6, True), ("資料 B と質問", 14, False)]),
-            ("3 要求 A をもう一度", [("プレフィックス", 6, True), ("資料 A と質問", 14, False)]))
+    rows = (("1 リクエスト A", [("プレフィックス", 6, False), ("資料 A と質問", 14, False)]),
+            ("2 リクエスト B", [("プレフィックス", 6, True), ("資料 B と質問", 14, False)]),
+            ("3 リクエスト A をもう一度", [("プレフィックス", 6, True), ("資料 A と質問", 14, False)]))
     for i, (label, segs) in enumerate(rows):
         y = 100 + i * 90
         s.text(30, y + 33, label, 24, "start")
@@ -183,7 +183,7 @@ def slot_figure():
             s.rect(x, y, w, 48, fill, stroke, 2.5)
             s.text(x + w / 2, y + 33, name, 22)
             x += w
-    s.text(480, 400, "3 の時、スロットには 2 の要求 B が入っているので、資料 A の K・V は残っていない", 22, "middle", "sub")
+    s.text(480, 400, "3 の時、スロットには 2 のリクエスト B が入っているので、資料 A の K・V は残っていない", 22, "middle", "sub")
     s.text(480, 440, "並列数 1。Ollama 0.22.1 の cache.go の動きを描いた模式（実測ではない）", 22, "middle", "sub")
     s.save("ollama-context-length_slot.webp")
 

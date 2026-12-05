@@ -63,11 +63,11 @@ class Svg:
 
 
 def concept_figure():
-    f = Svg(960, 540, "要求が届かなかった場合と応答だけ失われた場合")
+    f = Svg(960, 540, "リクエストが届かなかった場合とレスポンスだけ失われた場合")
     f.text(162, 44, "クライアント", 26, weight="normal")
     f.text(788, 44, "決済 API", 26, weight="normal")
     f.box(24, 66, 276, 408, "none", ACCENT, sw=3, dash="10 7", rx=14)
-    rows = [(178, "要求が届かなかった", False), (378, "応答だけ失われた", True)]
+    rows = [(178, "リクエストが届かなかった", False), (378, "レスポンスだけ失われた", True)]
     for cy, label, charged in rows:
         f.box(50, cy - 55, 224, 110, PALE, ACCENT)
         f.text(162, cy + 9, "504 が返る", 28)

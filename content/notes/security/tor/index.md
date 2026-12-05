@@ -44,11 +44,11 @@ TCP/IP の通信では、パケットの先頭に送信元 IP アドレスと宛
 flowchart LR
     C["Client"] --> I["ISP・経路上の装置"] --> S["Web サーバー"]
     I -.- N1["接続元 IP<br/>接続先 IP<br/>通信量と時刻"]
-    S -.- N2["接続元 IP<br/>要求の内容"]
+    S -.- N2["接続元 IP<br/>リクエストの内容"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の ISP（Internet Service Provider、契約している回線業者）と経路上の装置は、中身を読めなくても「誰が、どこに、いつ、どれだけ」を記録できます。接続先の Web サーバーは、要求の中身に加えて、接続してきた相手の IP アドレスを受け取ります。
+上記の図の ISP（Internet Service Provider、契約している回線業者）と経路上の装置は、中身を読めなくても「誰が、どこに、いつ、どれだけ」を記録できます。接続先の Web サーバーは、リクエストの中身に加えて、接続してきた相手の IP アドレスを受け取ります。
 
 素朴な対策は、プロキシを 1 台挟んで接続元を付け替える方法です。この形では、そのプロキシ 1 台が接続元と接続先の両方を知ります。単純なプロキシは、[Tor Project の説明](https://support.torproject.org/about/how-is-tor-different-from-other-proxies/)の言う「a single point of trust and failure」（信頼と障害が集まる単一の点）になります。Tor はこれに対して、層状に暗号化したうえで通信を複数のリレーに通します。
 
@@ -152,7 +152,7 @@ c=0.10 fixed guard   C=    1:  0.94% (exact  1.00%)  C=   10:  6.49% (exact  6.5
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    C["Client<br/>K3・K2・K1 の順に包む"] --> G["Guard<br/>K1 の層を剥がす"] --> M["Middle<br/>K2 の層を剥がす"] --> E["Exit<br/>K3 の層を剥がす"] --> W["Web サーバー<br/>元の要求"]
+    C["Client<br/>K3・K2・K1 の順に包む"] --> G["Guard<br/>K1 の層を剥がす"] --> M["Middle<br/>K2 の層を剥がす"] --> E["Exit<br/>K3 の層を剥がす"] --> W["Web サーバー<br/>元のリクエスト"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 

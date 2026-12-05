@@ -65,8 +65,8 @@ ax.set_xscale("log")
 ax.set_xlim(9, 1500)
 ax.set_xticks([10, 20, 50, 100, 200, 500, 1000])
 ax.set_xticklabels(["10", "20", "50", "100", "200", "500", "1000"])
-ax.set_xlabel("応答時間（ms、対数の軸）。灰色の点は 10 個の元の値")
-ax.set_title("同じ 10 個の応答時間の 90 パーセンタイル", fontsize=11, loc="left", pad=16)
+ax.set_xlabel("レスポンスタイム（ms、対数の軸）。灰色の点は 10 個の元の値")
+ax.set_title("同じ 10 個のレスポンスタイムの 90 パーセンタイル", fontsize=11, loc="left", pad=16)
 ax.grid(axis="x", color="#eeeeee")
 save(fig, "q_cover.webp")
 
@@ -90,7 +90,7 @@ for (label, p), c, ty in zip(pos.items(), [BLUE, GREEN, ORANGE, RED], [130, 280,
 ax.set_ylim(0, 950)
 ax.set_xticks(ranks)
 ax.set_xlabel("小さい順に並べた時の順位")
-ax.set_ylabel("応答時間（ms）")
+ax.set_ylabel("レスポンスタイム（ms）")
 ax.grid(color="#eeeeee")
 save(fig, "q_positions.webp")
 
@@ -155,7 +155,7 @@ ax.text(105, 92, "100 件", color=GRAY, fontsize=9)
 ax.set_xscale("log")
 ax.set_xticks(sizes)
 ax.set_xticklabels([f"{s:,}" for s in sizes], fontsize=8.5)
-ax.set_xlabel("1 回に集めた応答の件数")
+ax.set_xlabel("1 回に集めたレスポンスの件数")
 ax.set_ylabel("本当の p99 に対する割合（%）")
 ax.set_ylim(0, 100)
 ax.legend(frameon=False, fontsize=9)
@@ -178,7 +178,7 @@ for k, v in p99s.items():
 print(f"3 台の p99 の平均: {avg_p99:.1f} ms、全ての応答をまとめた p99: {all_p99:.1f} ms")
 
 fig, ax = plt.subplots(figsize=(7.6, 3.2))
-labels = list(p99s) + ["3 台の p99 の平均", "全ての応答の p99"]
+labels = list(p99s) + ["3 台の p99 の平均", "全てのレスポンスの p99"]
 vals = list(p99s.values()) + [avg_p99, all_p99]
 colors = [BLUE, BLUE, BLUE, RED, GREEN]
 slo = 100  # 説明用の目標値
@@ -234,8 +234,8 @@ ax.axvspan(l1, l3, color=GREEN, alpha=0.15)
 ax.axvline(l_hi, color=RED, linestyle="--", linewidth=1)
 ax.text(l_hi + 2, ax.get_ylim()[1] * 0.85, f"上のフェンス {l_hi:.0f} ms\n超えた {(lat > l_hi).sum()} 件",
         color=RED, fontsize=8.5)
-ax.set_title("応答時間 500 件（右に長い分布）", fontsize=10, loc="left")
-ax.set_xlabel("応答時間（ms、緑の帯が IQR）")
+ax.set_title("レスポンスタイム 500 件（右に長い分布）", fontsize=10, loc="left")
+ax.set_xlabel("レスポンスタイム（ms、緑の帯が IQR）")
 ax.set_ylabel("件数")
 save(fig, "q_iqr.webp")
 

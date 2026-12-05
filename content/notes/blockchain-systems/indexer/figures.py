@@ -344,7 +344,7 @@ def types_figure():
     c.box(210, y, 26, 18, RED_PALE, RED, 1, 3)
     c.text(244, y, "表がずれている", size=13, color=SUB)
     c.box(390, y, 26, 18, FILL, GHOST, 1, 3)
-    c.text(424, y, "応答なし", size=13, color=SUB)
+    c.text(424, y, "レスポンスなし", size=13, color=SUB)
     save_webp(c.final(), "types.webp")
 
 

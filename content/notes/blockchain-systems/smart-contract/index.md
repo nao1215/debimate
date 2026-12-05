@@ -85,7 +85,7 @@ state root は、全アカウントの残高やストレージをまとめて 1 
 <details>
 <summary>送り直したコードと実験の細部</summary>
 
-送り直す部分のコードは次の通りです。コードの `rpc` は指定したノードに JSON-RPC（ノードに照会や送信を頼む HTTP の API）の要求を送る関数、`receipt` はトランザクションの実行結果を記したレシート（receipt）を待って返す関数です。
+送り直す部分のコードは次の通りです。コードの `rpc` は指定したノードに JSON-RPC（ノードに照会や送信を頼む HTTP の API）のリクエストを送る関数、`receipt` はトランザクションの実行結果を記したレシート（receipt）を待って返す関数です。
 
 ```python
 def exp_replay():
@@ -243,7 +243,7 @@ contract Quiz {
 
 ストレージは 32 バイトずつのスロット（slot）に分かれていて、変数は宣言の順に slot 0 から入ります。
 
-ノードには、照会やトランザクションの送信を頼む JSON-RPC という HTTP の API があります。正解の `tsukimi` でデプロイし、slot 1 を JSON-RPC の `eth_getStorageAt` で読みました。コードの `rpc` は、指定したノードに JSON-RPC の要求を送る関数です。
+ノードには、照会やトランザクションの送信を頼む JSON-RPC という HTTP の API があります。正解の `tsukimi` でデプロイし、slot 1 を JSON-RPC の `eth_getStorageAt` で読みました。コードの `rpc` は、指定したノードに JSON-RPC のリクエストを送る関数です。
 
 ```python
 slot1 = rpc("A", "eth_getStorageAt", quiz, "0x1", "latest")
@@ -271,7 +271,7 @@ decoded: tsukimi
 
 ### 読み取りの呼び出し
 
-ここまでの値の読み取りでは、トランザクションを送らずに、JSON-RPC でノードに直接照会しました。関数の呼び出しにも [eth_call](https://ethereum.org/ja/developers/docs/apis/json-rpc/#eth-call) という同じ種類の要求があり、問い合わせたノードが今の状態で関数を実行して、結果だけを返します。ブロックには入らず、チェーンの手数料も掛かりません。
+ここまでの値の読み取りでは、トランザクションを送らずに、JSON-RPC でノードに直接照会しました。関数の呼び出しにも [eth_call](https://ethereum.org/ja/developers/docs/apis/json-rpc/#eth-call) という同じ種類のリクエストがあり、問い合わせたノードが今の状態で関数を実行して、結果だけを返します。ブロックには入らず、チェーンの手数料も掛かりません。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
