@@ -22,7 +22,7 @@ Gopher は Renée French 氏によってデザインされ、[CC BY 4.0 ライ�
 
 ### 前書き
 
-Go 向けの Mutation Testing ツール [nao1215/gomagi](https://github.com/nao1215/gomagi) をリリースしました。v0.1.0 は 2026 年 12 月 1 日に公開し、本記事の時点の最新は v0.4.1 です（2026 年 12 月 5 日に速度の節を更新）。自称高速です。
+Go 向けの Mutation Testing ツール [nao1215/gomagi](https://github.com/nao1215/gomagi) をリリースしました。v0.1.0 は 2026 年 12 月 1 日に公開し、本記事の時点の最新は v0.4.1 です（2026 年 12 月 5 日に速度の節を更新）。自称高速です。手元の 3 パッケージでは、[gremlins](https://github.com/go-gremlins/gremlins) より 18〜46 倍、[go-mutesting](https://github.com/jonbaldie/go-mutesting) より 84〜151 倍速く終わりました（[競合との速度比較](#競合との速度比較)）。
 
 ![gomagi を nao1215/jose に実行した様子](./images/demo.gif)
 
