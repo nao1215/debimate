@@ -119,6 +119,15 @@ if bad:
 if not imgs:
     ng.append("図が無い")
 first_para = re.split(r"\n\s*\n", nocode.strip())
+# 冒頭の段落を「例えば」で始めない（2026-12-05 著者「冒頭が例えば始まりは確定でNG」）。
+# 「例えば、」は前の文の主張を裏付ける例に付ける語で、前に何も無い冒頭には付けない
+for para in first_para:
+    t = para.strip()
+    if not t or t.startswith(("{{", "#", "<", "|", ">", "!", "---")):
+        continue
+    if t.startswith("例えば"):
+        ng.append(f"冒頭の段落が「例えば」で始まっている（場面や主張をそのまま書く）: {vis(t)[:40]}…")
+    break
 if imgs and nocode.find(imgs[0]) > nocode.find("本記事では") > 0:
     warn.append("最初の図が「本記事では」より後ろ（表紙は冒頭の結果か場面の図にする）")
 gen = [os.path.join(os.path.dirname(p), "figures.py")]

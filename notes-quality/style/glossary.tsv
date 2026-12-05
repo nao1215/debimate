@@ -968,3 +968,7 @@ image-processing	Nyquist frequency	ナイキスト周波数	ナイキスト周�
 image-processing	image scaling attack	画像スケーリング攻撃	画像スケーリング攻撃	一致	弱	content/notes/image-processing/image-resampling/index.md	https://gigazine.net/news/20250825-weaponizing-image-scaling-ai-systems	2026-12-05。Trail of Bits の記事を紹介した日本語のニュース記事
 image-processing	nearest neighbor	ニアレストネイバー	ニアレストネイバー／最近傍補間	どちらも通用	中	content/notes/image-processing/image-resampling/index.md	https://ja.wikipedia.org/wiki/最近傍補間	2026-12-05。教科書は最近傍補間、ライブラリの解説はニアレストネイバー
 image-processing	zone plate	ゾーンプレート	ゾーンプレート	未確定	弱	content/notes/image-processing/image-resampling/index.md	http://cameraworks.g1.xrea.com/resource/zoneplate/index_j.html	2026-12-05。試験パターンとしての日本語資料が少ない。本文で定義
+image-processing	linear light	線形光	線形光（リニアとも）	一致	中	content/notes/image-processing/gamma-correct-resizing/index.md	https://ja.wikipedia.org/wiki/SRGB （事実確認の担当が分野の日本語として一般的と確認）	2026-12-05
+image-processing	gamma	ガンマ	ガンマ	一致	強	content/notes/image-processing/gamma-correct-resizing/index.md	https://ja.wikipedia.org/wiki/ガンマ値	2026-12-05
+image-processing	color space	色空間	色空間	一致	強	content/notes/image-processing/gamma-correct-resizing/index.md	https://ja.wikipedia.org/wiki/色空間	2026-12-05
+image-processing	gamma-correct resizing	ガンマを考慮したリサイズ	リニア（線形）色空間でのリサイズとも	どちらも通用	中	content/notes/image-processing/gamma-correct-resizing/index.md	事実確認の担当の確認（訳として通じる、リニア色空間でのリサイズという言い方も多い）	2026-12-05

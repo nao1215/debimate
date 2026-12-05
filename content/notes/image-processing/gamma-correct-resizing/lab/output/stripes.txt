@@ -1,0 +1,12 @@
+[stripes] 元の画像の光量の平均: [0.5 0.5 0.5]
+  Pillow BILINEAR              真ん中の画素 = (128, 128, 128)
+  Pillow LANCZOS               真ん中の画素 = (127, 127, 127)
+  OpenCV INTER_AREA            真ん中の画素 = (128, 128, 128)
+  光量で平均（Pillow BILINEAR）       真ん中の画素 = (188, 188, 188)
+  光量で平均（Pillow LANCZOS）        真ん中の画素 = (188, 188, 188)
+[checker] 元の画像の光量の平均: [0.5 0.5 0. ]
+  Pillow BILINEAR              真ん中の画素 = (128, 128, 0)
+  Pillow LANCZOS               真ん中の画素 = (127, 127, 0)
+  OpenCV INTER_AREA            真ん中の画素 = (128, 128, 0)
+  光量で平均（Pillow BILINEAR）       真ん中の画素 = (188, 188, 0)
+  光量で平均（Pillow LANCZOS）        真ん中の画素 = (188, 188, 0)

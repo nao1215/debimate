@@ -1,0 +1,6 @@
+ImageMagick: Version: ImageMagick 7.1.2-18 Q16 x86_64 23822 https://imagemagick.org
+  既定の -resize 50%:                         srgb(50.0008%,50.0008%,50.0008%)
+  -colorspace RGB で光量に直してから縮める: srgb(73.5363%,73.5363%,73.5363%)
+Chrome: Google Chrome 158.0.8127.88 （headless、GPU なし）
+  白黒の縞の真ん中の画素: (127, 127, 127)
+  赤緑の市松模様の真ん中の画素: (127, 127, 0)

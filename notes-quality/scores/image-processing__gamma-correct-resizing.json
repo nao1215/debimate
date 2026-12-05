@@ -1,0 +1,10 @@
+{
+ "path": "content/notes/image-processing/gamma-correct-resizing/index.md",
+ "overall": 4,
+ "product": 36,
+ "blob": "d27fd86436b5393a33b2f73b1cbc53bcade1d529",
+ "by": "別エージェントの採点（rubric と decisions に沿って全文・図・lab の出力と照合）。指摘のうち冒頭の場面、最大の差 63 の理由（LANCZOS の負の重みで光量が 0 を下回り切り詰め）、長い段落と括弧を直した後の版を記録。速さの実測と libvips・sharp の実測は未対応",
+ "baseline": [],
+ "scored_at": "",
+ "standard": "gate-v1"
+}
