@@ -43,7 +43,7 @@ SDXL は画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Vari
 
 ### denoise が開始の段を決める
 
-[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）では、[`KSampler`](https://docs.comfy.org/built-in-nodes/sampling/ksampler) ノードの `denoise` が、次の [comfy/samplers.py の set_steps](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L1431-L1441) で sigma の列に変わります。以下は v0.35.0 のタグのコードです（手元の ComfyUI は v0.35.0 より後のコミット `19e1058` ですが、このファイルはタグと同じでした）。
+[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）では、[`KSampler`](https://docs.comfy.org/built-in-nodes/sampling/ksampler) ノードの `denoise` が、次の [comfy/samplers.py の set_steps](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L1431-L1441) で sigma の列に変わります。以下は v0.35.0 のタグのコードです（ローカルの ComfyUI は v0.35.0 より後のコミット `19e1058` ですが、このファイルはタグと同じでした）。
 
 ```python
 def set_steps(self, steps, denoise=None):
@@ -110,7 +110,7 @@ denoise  long_schedule  skipped  sigma_start  keep(1/sqrt(1+s^2))
 
 ### 実験 1: 単純な下絵から denoise を変えて描く
 
-denoise を上げた分だけ絵が下絵から離れるのかを確認するために、2026 年 11 月に、手元の ComfyUI（v0.35.0 のタグより後のコミット `19e1058`、GPU は AMD Radeon 8060S）の API に、下絵と denoise だけを変えたワークフローを 1 枚ずつ送りました。下絵は、[lab/make_sketches.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/make_sketches.py) で、Python の画像ライブラリ [Pillow](https://python-pillow.github.io/) を使って描いた静物の配置図です。壁と机の 2 色の上に、青い長方形（本）、赤い円（りんご）、黄色の楕円（レモン）を置きました。この下絵を 3 種類用意しています。
+denoise を上げた分だけ絵が下絵から離れるのかを確認するために、2026 年 11 月に、ローカルの ComfyUI（v0.35.0 のタグより後のコミット `19e1058`、GPU は AMD Radeon 8060S）の API に、下絵と denoise だけを変えたワークフローを 1 枚ずつ送りました。下絵は、[lab/make_sketches.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/make_sketches.py) で、Python の画像ライブラリ [Pillow](https://python-pillow.github.io/) を使って描いた静物の配置図です。壁と机の 2 色の上に、青い長方形（本）、赤い円（りんご）、黄色の楕円（レモン）を置きました。この下絵を 3 種類用意しています。
 
 | 名前 | 下絵 |
 |---|---|

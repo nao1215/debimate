@@ -11,7 +11,7 @@ topics: ["Transaction / Concurrency Control"]
 
 Deadlock（デッドロック）は、2 本以上のトランザクションが互いのロックの解放を待ち、どれも先に進めなくなる状態です。レコードを更新すると DBMS（Database Management System）はそのレコードにロックを取り、通常はトランザクションが終わるまで解放しません。
 
-デッドロックを検出すると、PostgreSQL は `deadlock detected`、MySQL は `Deadlock found when trying to get lock; try restarting transaction` を返します。手元で 1 本ずつ動かしている間は出ず、同じ処理が同時に走る本番環境で遭遇しやすいです。
+デッドロックを検出すると、PostgreSQL は `deadlock detected`、MySQL は `Deadlock found when trying to get lock; try restarting transaction` を返します。ローカルで 1 本ずつ動かしている間は出ず、同じ処理が同時に走る本番環境で遭遇しやすいです。
 
 1 件目を更新した後に 2 件目を待っている間も、1 件目のロックは持ったままです。例えば、2 本が同じ 2 件を逆の順で触った場合（左）と、同じ順で触った場合（右）を次の図に示します。
 

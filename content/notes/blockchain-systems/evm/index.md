@@ -98,8 +98,6 @@ EVM はスタックマシン（stack machine）です。命令は、値をスタ
 
 スタックの 1 要素（語、word）は 256 ビットで、最大 1,024 要素まで積めます。256 ビットあれば、32 バイトの[ハッシュ値](../hash-function/)も、20 バイトのアドレスも 1 語に収まります。整数の演算は 2 の 256 乗で折り返し、符号付きの命令（SDIV、SLT など）だけが 2 の補数として解釈します。
 
-<br>
-
 #### データ領域と寿命
 
 EVM のコードが読み書きする場所は、スタックの他に複数あります。違いは、寿命と、誰に属するかです。
@@ -117,8 +115,6 @@ memory はフレームごとに新しく作られます。子のフレームに�
 storage は、次のトランザクションにも残る唯一の領域です。2 の 256 乗個の場所を確保しているわけではなく、0 以外の値を書いたキーだけを状態に持ちます。Solidity の変数がどのキー（slot）に置かれるかは、EVM ではなくコンパイラの規則で決まります（[Solidity の storage layout](https://docs.soliditylang.org/en/v0.8.28/internals/layout_in_storage.html)）。この配置が問題になる例は [Upgradeable Proxy](../upgradeable-proxy/#storage-の衝突) のノートで説明しています。
 
 transient storage は、2024 年 3 月の更新（Cancun）で [EIP-1153](https://eips.ethereum.org/EIPS/eip-1153) が加えた領域で、TSTORE と TLOAD で読み書きします。同じトランザクションの中なら複数のフレームから見えますが、トランザクションが終わると消えます。「処理の途中である」ことを示す旗のように、トランザクションの間だけ必要な値に向いています。
-
-<br>
 
 #### プログラムカウンタと JUMPDEST
 
@@ -166,11 +162,9 @@ ADD の 3 に比べて、storage やアカウントに触る命令（図の状�
 
 </details>
 
-<br>
-
 #### 実験の環境
 
-ここからは、ガスの式を実際のノードで確認します。実験では、手元のコンテナで動かした開発用ノードの Anvil を Osaka の規則に固定し、公開のネットワークには繋ぎません。
+ここからは、ガスの式を実際のノードで確認します。実験では、ローカルのコンテナで動かした開発用ノードの Anvil を Osaka の規則に固定し、公開のネットワークには繋ぎません。
 
 <br>
 
@@ -186,8 +180,6 @@ Solidity は solc 0.8.28（optimizer 無し、evmVersion は cancun）でコン�
 <br>
 
 ノードへの問い合わせには、2 つの API を使います。`eth_call` は、トランザクションを作らずにノードにコードを試しに実行させ、返り値だけを受け取る API で、状態は変わりません。`debug_traceTransaction` は、送ったトランザクションで実行された命令とそのガスを 1 つずつ返す API です。実験コードは [probe.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/evm/lab/probe.py) で、コントラクトと手で組み立てたバイトコードは学習用で、監査していません。
-
-<br>
 
 #### memory の拡張
 
@@ -235,8 +227,6 @@ for size in (32, 1024, 32768, 131072):
 {{< figure src="images/evm_memory_gas.webp" alt="横軸が memory の大きさ（バイト）、縦軸が 0 から広げるガス。青い破線の直線の項 3a は直線で、黄土色の合計 3a + a²/512 は大きくなるほど上に反る。実測の黒い点 32,768 バイト → 5,120 と 131,072 バイト → 45,056 が曲線に乗っている" caption="memory を広げるガスの式と実測" align="center" >}}
 
 32 KiB までは直線の項（3a）が大半ですが、128 KiB では二次の項（32,768）が直線の項（12,288）の 2.7 倍になります。memory を大きく使うほど 1 バイトあたりが高くなるので、巨大な memory を確保してノードのメモリを使い切らせる攻撃は割に合いません。
-
-<br>
 
 #### トランザクション全体のガス
 
@@ -341,8 +331,6 @@ CALLDATALOAD で calldata から先頭の 32 バイトを読み、224 ビット�
 
 どちらの場合も、EVM が比べているのは 4 バイトの数値だけです。そのため、別のシグネチャから同じ 4 バイトが出る衝突も起こり得ます。呼び出しを別のコントラクトが持つコードに転送するプロキシ（DELEGATECALL の節で触れます）では、呼び先の関数と管理用の関数で selector が重ならないように設計します（[Upgradeable Proxy](../upgradeable-proxy/#プロキシの型)）。
 
-<br>
-
 #### イベントとログ
 
 `set` にある `emit Changed(msg.sender, x)` は、LOG2 命令になります。ログはレシートに残る一方通行の出力で、storage とは違い、コントラクトが後から読み返す命令はありません。アプリはノードの API でログを取得し、処理結果を追跡します。
@@ -361,7 +349,7 @@ bloom にビットが無ければ、そのブロックに該当のログが無�
 
 ---
 
-### 呼び出しの文脈
+### 呼び出しのコンテキスト
 
 ここまでは 1 つのコントラクトの中を見ました。コントラクトが別のコントラクトを呼ぶと、最初の節で見た子のフレームが作られます。どの命令でも、子が実行するのは呼び先のコードです。しかし、子の中で `msg.sender`（呼び出し元）・`msg.value`（送られた ETH）・`address(this)`（storage の持ち主）が何になるかは、使う命令で決まります。
 
@@ -375,8 +363,6 @@ bloom にビットが無ければ、そのブロックに該当のログが無�
 CALLCODE は最初のバージョンからある古い命令で、今は代わりに DELEGATECALL（[EIP-7](https://eips.ethereum.org/EIPS/eip-7)）を使います。表の 4 つのうち、状態を変更できないのは STATICCALL だけです。
 
 STATICCALL は 2017 年 10 月の更新（Byzantium）の [EIP-214](https://eips.ethereum.org/EIPS/eip-214) で加わり、storage への書き込み、ログ、コントラクトの作成、ETH を送る CALL などを禁止します（TSTORE も EIP-1153 で同じ扱いになりました）。この禁止は孫のフレームにも引き継がれます。
-
-<br>
 
 #### 3 つの命令の比較
 
@@ -451,13 +437,11 @@ storage slot 0 (count) after: Caller=1, Target=1
 balance after (wei): Caller=4, Target=3
 ```
 
-{{< figure src="images/evm_call_context.webp" link="images/evm_call_context.webp" alt="3 つの枠に CALL・DELEGATECALL・STATICCALL。どの枠でも、上の Caller から下の Target に矢印があり、青く塗られているのは Target のコード。CALL では Target の slot 0 が黄土色で書き込まれ、msg.sender = Caller、msg.value = 3 wei。DELEGATECALL では Caller の slot 0 が黄土色で、msg.sender = EOA、msg.value = 7 wei。STATICCALL では Target の slot 0 が赤で、SSTORE が失敗、ok = 0。下に凡例: 青は動いたコード、黄土色は書き込まれた slot、赤は書き込めず失敗" caption="CALL・DELEGATECALL・STATICCALL の文脈の違い" align="center" >}}
+{{< figure src="images/evm_call_context.webp" link="images/evm_call_context.webp" alt="3 つの枠に CALL・DELEGATECALL・STATICCALL。どの枠でも、上の Caller から下の Target に矢印があり、青く塗られているのは Target のコード。CALL では Target の slot 0 が黄土色で書き込まれ、msg.sender = Caller、msg.value = 3 wei。DELEGATECALL では Caller の slot 0 が黄土色で、msg.sender = EOA、msg.value = 7 wei。STATICCALL では Target の slot 0 が赤で、SSTORE が失敗、ok = 0。下に凡例: 青は動いたコード、黄土色は書き込まれた slot、赤は書き込めず失敗" caption="CALL・DELEGATECALL・STATICCALL で異なるコンテキスト" align="center" >}}
 
 DELEGATECALL では、`Target` のコードが動いたのに、`address(this)` は `Caller` で、増えたのも `Caller` の `count` でした。`msg.sender` と `msg.value` も、`Caller` が受け取った EOA と 7 wei のままです。この性質を使うのがプロキシで、仕組みと storage の衝突は [Upgradeable Proxy](../upgradeable-proxy/) で説明しています。
 
 STATICCALL は、書き込む `record()` では失敗し、読むだけの `peek()` では成功しました。失敗しても `run()` のトランザクションは成功しています。この理由は最後の節で説明します。なお、別のコントラクトにある `view` 関数を Solidity が呼ぶ時は STATICCALL を使います（[Solidity の view functions](https://docs.soliditylang.org/en/v0.8.28/contracts.html#view-functions)）。
-
-<br>
 
 #### 子のフレームの終わり方
 
@@ -472,8 +456,6 @@ STOP と RETURN は成功で、状態の変更を残し、使わなかったガ�
 右端の「親へ」の列は、CALL の結果として親のスタックに積まれる値（成功なら 1、失敗なら 0）と、親に返すデータです。最上位のフレーム（トランザクションが直接呼んだフレーム）の場合は、この成否がトランザクションの結果になります。
 
 図の下にある注記のとおり、「残す」とした変更も確定ではなく、親が後で失敗すれば、親の変更と一緒に取り消されます。
-
-<br>
 
 #### 63/64 ルール
 
@@ -530,11 +512,9 @@ contract Deep {
 
 1,000 万ガスで成功した最も深い呼び出しは `down(322)` で、そこでの残りは 5,487 でした。0.9843 倍だけで見積もった約 6 万より少ないのは、1 段ごとにほぼ一定の量を準備に使うので、残りが少ない深い所ほどその分の割合が大きくなるからです。EVM には呼び出しの深さを 1,024 までとする上限もあります。しかし、渡せるガスが段ごとに減るので、通常は深さの上限より先にガスが足りなくなります。
 
-<br>
-
 #### リエントランシー
 
-呼び出しの文脈で最も事故が多いのが[リエントランシー（reentrancy）](../reentrancy/)です。A が B を CALL すると、A のフレームは B が終わるまで途中で止まっています。その間に B が A を呼び返すと、A のコードが、最初の A がまだ更新していない storage を読んで動きます。以下は、A が「残高を読んで送金し、その後で残高を 0 にする」コードだった場合に起きることを時間の順に並べた図です。
+呼び出しのコンテキストで最も事故が多いのが[リエントランシー（reentrancy）](../reentrancy/)です。A が B を CALL すると、A のフレームは B が終わるまで途中で止まっています。その間に B が A を呼び返すと、A のコードが、最初の A がまだ更新していない storage を読んで動きます。以下は、A が「残高を読んで送金し、その後で残高を 0 にする」コードだった場合に起きることを時間の順に並べた図です。
 
 {{< figure src="images/evm_reentrancy.webp" alt="3 行の時間軸。A（1 回目）は青い「残高 10 を読む」、黄土色の「10 を送る CALL の途中」、青い「残高に 0 を書く」と続く。CALL の途中で B が「A を呼び返す」を実行し、A（2 回目）の青い「また 10 を読み、送る」に矢印が下りる。その右に赤い×。下に「×: 0 になる前の残高で 2 回目の送金が起きる（並列ではなく、フレームの入れ子）」" caption="1 本のスレッドの中で起きるリエントランシー" align="center" >}}
 

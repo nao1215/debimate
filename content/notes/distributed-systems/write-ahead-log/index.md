@@ -22,7 +22,7 @@ fsync = off
 
 <br>
 
-消えたのは synchronous_commit = off の方でした。fsync = off は、5 回試して 5 回とも 1 行も失いませんでした。以下は、手元の PostgreSQL 18.6 で、既定の設定と 2 つの設定を 5 回ずつ試した結果です。
+消えたのは synchronous_commit = off の方でした。fsync = off は、5 回試して 5 回とも 1 行も失いませんでした。以下は、ローカルの PostgreSQL 18.6 で、既定の設定と 2 つの設定を 5 回ずつ試した結果です。
 
 {{< figure src="images/wal_kill_result.webp" alt="左は 1 秒あたりに成功が返った INSERT の数の中央値で、既定は 1,438、synchronous_commit = off は 16,590、fsync = off は 16,668。右は docker kill の後に消えていた、成功が返った行の数で、既定と fsync = off は 5 回とも 0 行、synchronous_commit = off は 5 回とも消え、33 行から 6,087 行だった" caption="3 つの設定で 1 行ずつ INSERT し、docker kill で止めた結果（5 回ずつ）" align="center" >}}
 
@@ -72,8 +72,6 @@ rmgr: Transaction len (rec/tot):  34/  34, tx: 755, lsn: 0/01794090, desc: COMMI
 2 件目が行の更新、3 件目がコミットの記録です。PostgreSQL の WAL に書かれるのは SQL の文ではなく、どのページをどう変えたかです。[etcd](https://etcd.io/) のように、状態を変えるコマンドをそのまま書く実装もあります。各行の `lsn` は、ログの先頭からのバイト位置を表す番号です。
 
 コミットが成功するとは、3 件目にある COMMIT の記録が、決められた所まで届いたということです。表のファイル（`rel 1663/5/16384`）は、この時点ではまだ書き換わっていません。
-
-<br>
 
 #### 記録が通る 3 つの置き場
 
@@ -137,17 +135,13 @@ LOG:  redo done at 0/1A19FB8 system usage: CPU: user: 0.01 s, system: 0.00 s, el
 
 ログのファイルは 0/1A1A000 から先が書かれずに 0 のままで、PostgreSQL はそこをログの終わりとして読み直しを終えます。0/1A1A000 は、最後に OS へ渡した位置と同じです。消えた行は、この終わりより後ろにあるはずだった記録です。記録はコミットの順に並んでいるので、後のトランザクションだけが残って前が消えることはありません。synchronous_commit = off で起きるのは直近のコミットを失うことで、DB が壊れることではありません。
 
-<br>
-
 #### fsync = off が手放すもの
 
 fsync = off の PostgreSQL は、コミットの時に `write` で OS に渡すところまでは済ませ、`fsync` だけを省きます。プロセスが落ちても記録はページキャッシュに残るので、冒頭の実験では 1 行も消えませんでした。手放しているのは、OS が止まった時と電源が切れた時の備えです。
 
 この備えが無いと、失うのは直近のコミットだけでは済みません。[fsync](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-FSYNC) を止めると、ログを表のページより先にディスクへ届ける、という WAL の規則も OS 任せになります。そのため、OS やマシンが止まった時には、回復できない形で DB が壊れ得ます。fsync を off にして良いのは、外のデータから DB を作り直せる時だけです。
 
-テストのために毎回作り直す DB は、ちょうどその場合に当たります。手元の環境で電源断は試していないので、本記事の実験が示すのは、プロセスが落ちた時の違いだけです。
-
-<br>
+テストのために毎回作り直す DB は、ちょうどその場合に当たります。自分の PC で電源断は試していないので、本記事の実験が示すのは、プロセスが落ちた時の違いだけです。
 
 #### 他の DB にある同じ設定
 
@@ -172,7 +166,7 @@ MySQL の 2 は PostgreSQL の fsync = off に、0 は synchronous_commit = off 
 
 ### 1 件ずつ同期するのに速くなる理由
 
-既定の設定は、冒頭の実験で 1 秒あたり 1,438 行しか成功を返しませんでした。1 本の接続では、1 件のコミットごとに `fsync` を 1 回待つからです。手元の NVMe SSD では、`fsync` を含めて 1 回のコミットに 1 ms 弱掛かっていました。
+既定の設定は、冒頭の実験で 1 秒あたり 1,438 行しか成功を返しませんでした。1 本の接続では、1 件のコミットごとに `fsync` を 1 回待つからです。実験に使った NVMe SSD では、`fsync` を含めて 1 回のコミットに 1 ms 弱掛かっていました。
 
 ところが、同時に送るクライアントの数を増やすと、既定のままでもコミットの数が増えていきます。PostgreSQL に付属するベンチマークのツール [pgbench](https://www.postgresql.org/docs/18/pgbench.html) で 1 行の INSERT を 1 トランザクションとして 10 秒ずつ流し、[pg_stat_io](https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-IO-VIEW) から、WAL を `fsync` した回数を数えました。
 
@@ -233,8 +227,6 @@ sequenceDiagram
 <br>
 
 [PostgreSQL の wiki](https://wiki.postgresql.org/wiki/Fsync_Errors) には、Linux 4.13 で `fsync` がエラーを報告する仕組みが改善されたことや、InnoDB や MongoDB の WiredTiger でも同じ見直しがあったことが記録されています。2020 年には、ext4・XFS・Btrfs と、その上で動く DB などが `fsync` の失敗をどう扱うかを調べた論文「[Can Applications Recover from fsync Failures?](https://www.usenix.org/conference/atc20/presentation/rebello)」も出ました。
-
-<br>
 
 #### ログを自分で書く時に守ること
 
@@ -339,8 +331,6 @@ PostgreSQL の同期レプリケーションでは、synchronous_commit の値�
 | local | 自分のディスクに届いた（standby は待たない） | 消え得る |
 
 前に描いた 3 つの置き場は、standby にもあります。remote_write は standby だけ fsync = off にしたのに近く、remote_apply は書いた直後の読み取りが standby でも見えることまで待つ設定です。
-
-<br>
 
 #### Kafka で起きた切り詰めの問題
 

@@ -97,8 +97,6 @@ slot2 CALLDATASIZE  0
 
 実験の出力でも、commitment から計算した最終行の値が `BLOBHASH(0)` と一致しています。先頭の 0x01 は、将来 commitment の方式を替えた時に区別するためのバージョン番号です。
 
-<br>
-
 #### 中身を使いたい時
 
 コントラクトが blob の中身を使いたい時は、中身を渡すのではなく、中身についての主張を証明付きで渡します。[KZG commitment](https://dankradfeist.de/ethereum/2020/06/16/kate-polynomial-commitments.html) は、blob を 4096 個の値を通る多項式として扱う方式です。「この blob の多項式は点 z で値 y を取る」という主張は、短い証明で検証できます。検証できるのは blob 全体ではなく、その点の値だけです。
@@ -111,19 +109,15 @@ slot2 CALLDATASIZE  0
 
 計算の正しさを証明で示す zk rollup は、この検証で、証明に使ったデータと blob が同じだと示します。不正の指摘を待つ optimistic rollup は、指摘する時に必要な箇所だけをコントラクトに見せます。0x0a を含むプリコンパイルの一覧は [EVM Opcode History](../evm-opcode-history/#プリコンパイル)、証明の考え方は [Zero-Knowledge Proof](../zero-knowledge-proof/) で扱っています。
 
-<br>
-
 #### 131,072 バイト全部は使えない
 
 KZG commitment の計算では、blob を 32 バイトずつ区切り、それぞれをある素数より小さい整数として扱います。そのため、各 32 バイトの先頭を 0 にして 31 バイトずつ詰める符号化がよく使われます。
 
 cast の符号化では、最初の 32 バイトをデータの長さに使います。実験の blob でも、先頭の 32 バイトに長さの 5 が入り、`hello` は次の 32 バイトから始まっていました。残る 4095 個に 31 バイトずつ詰めるので、1 個の blob に入るのは 4095 × 31 = 126,945 バイトです。一方で、課金は blob の個数で決まります。今回の 5 バイトでも `blobGasUsed` は 131,072 で、1 個を満たした時と同じ額を払っています。
 
-<br>
-
 #### ノードの RPC から取れるもの
 
-anvil は、トランザクションの照会（`eth_getTransactionByHash`）で blob の中身も返します。これは開発用の anvil が手元に持っているからです。mainnet の実行クライアントに同じ照会をしても、返るのは versioned hash だけです。
+anvil は、トランザクションの照会（`eth_getTransactionByHash`）で blob の中身も返します。これは開発用の anvil が blob の中身を手元に持っているからです。mainnet の実行クライアントに同じ照会をしても、返るのは versioned hash だけです。
 
 中身は beacon node の [Beacon API](https://ethereum.github.io/beacon-APIs/) にある `/eth/v1/beacon/blobs/{block_id}` から、ブロックやスロットを指定して取ります。
 
@@ -172,8 +166,6 @@ blob の値段は、ブロックごとに 1 つ決まる blob 専用の base fee
 
 BPO（Blob Parameter Only）は、Fusaka で入った [EIP-7892](https://eips.ethereum.org/EIPS/eip-7892) の仕組みで、blob の個数と単価の変わり方だけを変える小さなアップグレードです。この先の予定は [Ethereum Hard Forks](../ethereum-hard-forks/#今後の予定) で扱っています。2026-11-12 に mainnet のノードへ `eth_config` を問い合わせると、有効な設定は BPO2 で、次の変更は予定されていませんでした。
 
-<br>
-
 #### 溜まった超過分で単価が決まる
 
 各ブロックのヘッダーには、target を超えて使われた blob gas の累計である `excessBlobGas` があります。target より多く載ったブロックの後は増え、少ないブロックの後は減り、0 より下には下がりません。単価は、この累計を指数関数に通した値です。仕様の擬似コードを Python に写すと次のようになります。
@@ -199,7 +191,7 @@ def blob_base_fee(excess, params):
     return fake_exponential(MIN_BASE_FEE_PER_BLOB_GAS, excess, params[2])
 ```
 
-`fake_exponential` は、整数だけで e の excess / fraction 乗を近似する関数です。単価は最低 1 wei で、上限の個数を載せたブロックが続くと、1 ブロックごとに Dencun では 12.5%、Pectra 以降は約 8.2% ずつ上がります。全体は [blobfee.py](lab/blobfee.py) にあり、後で使う EIP-7918 の分岐も入っています。
+`fake_exponential` は、整数だけで e の excess / fraction 乗を近似する関数です。単価は最低 1 wei で、上限の個数を載せたブロックが続くと、1 ブロックごとに Dencun では 12.5%、Pectra 以降は約 8.2% ずつ上がります。全体は [blobfee.py](lab/blobfee.py) にあり、後で使う [EIP-7918](https://eips.ethereum.org/EIPS/eip-7918) の分岐も入っています。
 
 <br>
 
@@ -211,9 +203,7 @@ BPO2 の式: 次のブロックの excessBlobGas が一致 299/299
 BPO2 から EIP-7918 を外した式: 次のブロックの excessBlobGas が一致 100/299
 ```
 
-手元の anvil（Foundry 1.7.1）でも上限の 9 個を 3 ブロック続けて載せましたが、`excessBlobGas` は 0 のまま動きませんでした（[anvil_excess.txt](lab/output/anvil_excess.txt)）。既定の設定で動かした anvil では値上がりを再現できなかったので、以降は mainnet のヘッダーを使います。
-
-<br>
+ローカルの anvil（Foundry 1.7.1）でも上限の 9 個を 3 ブロック続けて載せましたが、`excessBlobGas` は 0 のまま動きませんでした（[anvil_excess.txt](lab/output/anvil_excess.txt)）。既定の設定で動かした anvil では値上がりを再現できなかったので、以降は mainnet のヘッダーを使います。
 
 #### 1 wei から 2 時間で 737 gwei
 
@@ -231,11 +221,9 @@ Dencun から 2 週間ほど、blob の単価は 1 wei のままでした。roll
 
 この後、単価は数十 gwei の辺りで上下しました。Vitalik Buterin は先の振り返りで、blob の値段が初めて需要で決まる段階に入ったと書いています。
 
-<br>
-
 #### 使用量が少なくても下限で止まる
 
-1 wei まで下がる仕組みには、問題もありました。使用量が target を下回る間は単価が 1 wei まで下がり続け、blob の手数料は実行の手数料に比べて無視できるほど小さくなります。その状態から需要が戻ると、上限に近いブロックが 1 時間以上続かないと、需要に見合う値段まで戻りません。上の動画でも、1 gwei に届くまで約 1 時間かかりました。[EIP-7918](https://eips.ethereum.org/EIPS/eip-7918) は、この点を理由に Fusaka で下限を入れました。
+1 wei まで下がる仕組みには、問題もありました。使用量が target を下回る間は単価が 1 wei まで下がり続け、blob の手数料は実行の手数料に比べて無視できるほど小さくなります。その状態から需要が戻ると、上限に近いブロックが 1 時間以上続かないと、需要に見合う値段まで戻りません。上の動画でも、1 gwei に届くまで約 1 時間かかりました。EIP-7918 は、この点を理由に Fusaka で下限を入れました。
 
 下限の目安は、blob 1 個の手数料が実行の 8,192 gas 分（base fee × 8,192）になる値で、blob gas 1 あたりにすると base fee × 8,192 / 131,072 です。単価がこれより安い間は `excessBlobGas` が減らなくなり、blob が載る度に、載った blob gas × (max − target) / max だけ増えます。単価そのものを止めるのではないので、下回ることはありますが、下限の辺りへ押し戻されます。
 
@@ -312,4 +300,4 @@ blob に何かを載せる前に、次の 4 つを見ます。
 
 3 つ目は、beacon node が blob を提供するのが最短 4096 epoch で、その先はノードの設定次第だからです。
 
-4 つ目は、手元の anvil（Foundry 1.7.1、既定の設定）では `excessBlobGas` が動かず、値上がりを再現できなかったからです。本記事の [blobfee.py](lab/blobfee.py) のように、仕様の式とヘッダーの値から計算する方法もあります。式の上では、上限の個数が 1 時間（300 ブロック）続くと仮定すると、今の設定でも単価は約 170 億倍になります。
+4 つ目は、ローカルの anvil（Foundry 1.7.1、既定の設定）では `excessBlobGas` が動かず、値上がりを再現できなかったからです。本記事の [blobfee.py](lab/blobfee.py) のように、仕様の式とヘッダーの値から計算する方法もあります。式の上では、上限の個数が 1 時間（300 ブロック）続くと仮定すると、今の設定でも単価は約 170 億倍になります。

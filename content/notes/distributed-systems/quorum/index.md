@@ -17,7 +17,7 @@ message="Operation timed out - received only 1 responses."
 info={'consistency': 'QUORUM', 'required_responses': 2, 'received_responses': 1, 'write_type': 'SIMPLE'}
 ```
 
-書き込みは失敗したように見えます。ところが、その後に読み方によっては、書いたはずの値が返ってきます。以下は、手元の Cassandra 5.0.6 で 3 台のうち 2 台を止め、上のエラーを起こしてから、止めた 2 台を戻すまでの記録です。図の ONE は 1 台だけから読む指定で、hint は止まった台へ後から送り直す書き込みです。どちらも後の節で説明します。
+書き込みは失敗したように見えます。ところが、その後に読み方によっては、書いたはずの値が返ってきます。以下は、ローカルの Cassandra 5.0.6 で 3 台のうち 2 台を止め、上のエラーを起こしてから、止めた 2 台を戻すまでの記録です。図の ONE は 1 台だけから読む指定で、hint は止まった台へ後から送り直す書き込みです。どちらも後の節で説明します。
 
 {{< figure src="images/quorum_timeout.webp" alt="動く図。上に経過時間と時間の帯、左に q1・q2・q3 の 3 台と各台が持つ値、右にクライアントから見えたことが時刻付きで並ぶ。0.2 秒に q2 と q3 を止め、v2 を QUORUM で書く。2.2 秒に WriteTimeout が返るが、q1 を ONE で読むと v2 が返る。20.8 秒に q1 が q2 を DOWN と判定し、21.8 秒に q3 も DOWN と判定する。22.0 秒に v3 を QUORUM で書くと Unavailable が返る。22.0 秒に 2 台を戻した直後、q2 を ONE で読むと古い v1、QUORUM で読むと v2 が返る。26.7 秒に hint が届いて 3 台とも v2 になり、最後のコマには、エラーになった v2 は残り、v3 はどの台にも無いと書かれている" caption="QUORUM の書き込みがエラーになった後、3 台が持つ値（実測の時刻を 3 倍速で再生）" align="center" >}}
 
@@ -68,7 +68,7 @@ Cassandra では、W と R をクエリごとに consistency level で指定し�
 
 <details><summary>余談: 同時に来た 2 つの書き込み</summary>
 
-書き込みどうしは W > N / 2 で重なりますが、それが役に立つのは、書く前に今のバージョン番号を集めて次の番号を決める方式です。Gifford 氏の重み付き投票がこの形で、出会った台が、手元の番号と元にした番号が一致する時だけ書き込みを受け付ければ（compare-and-set）、成立するのは 1 つに絞れます。
+書き込みどうしは W > N / 2 で重なりますが、それが役に立つのは、書く前に今のバージョン番号を集めて次の番号を決める方式です。Gifford 氏の重み付き投票がこの形で、出会った台が、自分の持つ番号と元にした番号が一致する時だけ書き込みを受け付ければ（compare-and-set）、成立するのは 1 つに絞れます。
 
 Cassandra の QUORUM はバージョン番号を読まずに時刻を付けて書くだけなので、同時に来た 2 つの書き込みはどちらも成功を返し、読む時には時刻の新しい方が選ばれます。片方だけを成立させたいなら、`UPDATE ... IF` のような[条件付きの書き込み](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/dml.html#update-statement)を使います。条件の判定に Paxos を使うので、普通の書き込みより遅くなります。
 
@@ -139,15 +139,13 @@ v2 の書き込みは、ちょうど 2 秒で WriteTimeout になりました。
 
 そのため、q1 は自分のレプリカに v2 を書き終えていて、q2 と q3 の応答だけが来ませんでした。応答が足りなくても、q1 に書いた v2 はそのまま残ります。
 
-<br>
-
 #### 戻った台に届くまで
 
 2 台を戻した直後、q2 だけで読む（ONE）と古い v1 が返り、同じ q2 を coordinator にして過半数で読む（QUORUM）と v2 が返りました。v2 を持つのは q1 だけなので、この回の q2 は読む相手に q1 を選んでいたことになります。
 
 q2 が自分と q3 を選べば、QUORUM で読んでも v1 が返ります。v2 は q1 の 1 台にしか届いておらず、実際の W は 1 だったからです。W + R > N が保証するのは、W 台に届いた書き込み、つまり成功した書き込みだけです。
 
-q2 と q3 が v2 を持ったのは、戻してから 4.7 秒後でした。Cassandra の coordinator は、応答が来なかったレプリカに宛てた書き込みを手元に hint として保存し、そのレプリカが戻ったら送り直します。この仕組みを [hinted handoff](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hints.html) と呼び、タイムアウトした書き込みにも hint を残します。
+q2 と q3 が v2 を持ったのは、戻してから 4.7 秒後でした。Cassandra の coordinator は、応答が来なかったレプリカに宛てた書き込みをローカルに hint として保存し、そのレプリカが戻ったら送り直します。この仕組みを [hinted handoff](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hints.html) と呼び、タイムアウトした書き込みにも hint を残します。
 
 凍っていたのはプロセスだけなので、q2 と q3 に宛てた元の書き込みは、OS が受け取ってソケットに溜めていました。q2 のログを見ると、戻した時にそれを読みましたが、送られてから 23 秒経っていたので古すぎるとして捨てていました。v2 を届けたのは q1 の hint です。以下は、その時の q2 と q1 のログです（抜粋）。MUTATION_REQ は、他の台から届いた書き込みの要求です。
 
@@ -161,8 +159,6 @@ q1: Finished hinted handoff of file cb7dde32-...-2.hints to endpoint /172.22.0.4
 q2 は 23 秒前に送られた書き込みを捨て、その後に q1 が q2（172.22.0.3）と q3（172.22.0.4）へ hint を送り終えています。
 
 こうして、クライアントにはエラーになった v2 が、hint の到着後は 3 台のどこから読んでも返る値になりました。逆に、q1 が故障して hint ごと失われれば、v2 はどこにも広がりません。hint を溜めるのは、既定では止まってから 3 時間（`max_hint_window`）までで、それより長く止まった台には届きません。WriteTimeout の後に v2 が残るかどうかは、クライアントからは分かりません。
-
-<br>
 
 #### 読み取りでも広がる
 
@@ -240,8 +236,6 @@ def on_write_timeout(self, query, consistency, write_type,
 
 これを防ぐ規則が 2 つあります。投票する台は、自分よりログの古い候補には票を入れません。また、前の Leader が作った書き込みは、過半数の台に届いただけではコミットしません。[Raft の論文](https://raft.github.io/raft.pdf)は 5.4.2 節で、1 つ目の規則だけでは、前の任期に過半数へ載った書き込みが後から上書きされる筋書きを示しています。
 
-<br>
-
 #### Kafka の ISR
 
 Kafka は過半数を使いません。メッセージをパーティションごとのログ（追記だけで書く記録）に書き、Leader に追いついているレプリカの集まり（ISR）を保ちます。`acks=all` の書き込みは、ISR の全てが受け取った時にコミットします。過半数なら f 台の故障に耐えるには 2f + 1 台が必要ですが、[設計の文書](https://kafka.apache.org/39/design/design/)にある通り、ISR なら f + 1 台で足ります。遅れた台を ISR から外すのは Leader、止まった台を外すのはコントローラーです。
@@ -255,8 +249,6 @@ Kafka にも、Cassandra と同じ 2 種類の失敗があります。[NotEnough
 | Cassandra の QUORUM | レプリカの過半数が応答 | 3 台で 1 台 | Unavailable | WriteTimeout |
 | Raft（etcd など） | Leader を含む過半数 | 3 台で 1 台 | － | タイムアウト |
 | Kafka の `acks=all` | ISR の全て | 下限を割るまで | NotEnoughReplicas | NotEnoughReplicasAfterAppend |
-
-<br>
 
 #### 過半数より大きい書き込みの数
 

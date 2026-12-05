@@ -303,8 +303,6 @@ done
 
 上記の図にある赤いマスが、出力が行き先に届かなかったのに、終了コード 0 で終わり、何も表示しなかった組み合わせです。言語の既定のまま書いたプログラムの多くが、少なくとも 1 つの状況で、出力が失われたことを報告しません。
 
-<br>
-
 #### 読む側が先に終わる
 
 `yes | head -n 1` では、`head` が 1 行を読んで終了し、パイプの読み口が閉じます。その後に `yes` がパイプへ書くと、カーネルは書いたプロセスに `SIGPIPE` を送ります。プロセスがこのシグナルを無視している場合は、代わりに `write(2)` が `EPIPE` エラーを返します（[pipe(7)](https://man7.org/linux/man-pages/man7/pipe.7.html)）。
@@ -355,8 +353,6 @@ failed printing to stdout: Broken pipe (os error 32)
 <br>
 
 この違いは、[bash の `set -o pipefail`](https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html) を有効にした CI で表に出ます。`pipefail` はパイプラインの途中にあるコマンドの失敗も全体の失敗として扱うので、`some-command | head -n 1` は、`head` が正しく 1 行を取れても、上流の 141 や 101 で失敗になります。
-
-<br>
 
 #### 書き込み先が満杯・標準出力が閉じている
 

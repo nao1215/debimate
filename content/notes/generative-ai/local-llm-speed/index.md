@@ -9,9 +9,9 @@ wrapTables: true
 topics: ["LLM"]
 ---
 
-ローカル LLM（手元の PC で動かす Large Language Model、大規模言語モデル）が質問に答えるまでの時間は、2 つの段に分かれます。1 つは、入力の[トークン](../tokenizer/)（文を区切った単位で、LLM はこの単位で読み書きします）をまとめて読む段で、prefill と呼びます。もう 1 つは、答えを 1 トークンずつ生成する段で、decode と呼びます。[Ollama](https://ollama.com/) では、`ollama run --verbose` の表示の prompt eval rate が prefill、eval rate が decode の速さです。
+ローカル LLM（自分の PC で動かす Large Language Model、大規模言語モデル）が質問に答えるまでの時間は、2 つの段に分かれます。1 つは、入力の[トークン](../tokenizer/)（文を区切った単位で、LLM はこの単位で読み書きします）をまとめて読む段で、prefill と呼びます。もう 1 つは、答えを 1 トークンずつ生成する段で、decode と呼びます。[Ollama](https://ollama.com/) では、`ollama run --verbose` の表示の prompt eval rate が prefill、eval rate が decode の速さです。
 
-以下は、2026 年 11 月に手元の機材（AMD Ryzen AI Max+ 395、内蔵 GPU の Radeon 8060S）で 3 つのモデルに 500〜3.6 万トークンの入力を渡し、2 つの段の速さを分けて測った結果です。
+以下は、2026 年 11 月に自分の機材（AMD Ryzen AI Max+ 395、内蔵 GPU の Radeon 8060S）で 3 つのモデルに 500〜3.6 万トークンの入力を渡し、2 つの段の速さを分けて測った結果です。
 
 {{< figure src="images/speed_by_length.webp" alt="左は prefill、右は decode の速さの折れ線グラフ。横軸は入力のトークン数（500 から 32K、対数）。prefill は gpt-oss-20b が 1,419 から 742、qwen3:8b が 1,032 から 416、qwen3-coder:30b が 1,029 から 307 トークン毎秒に下がる。decode は gpt-oss-20b が 69 から 50、qwen3-coder:30b が 62 から 30、qwen3:8b が 38 から 20 トークン毎秒に下がる" caption="入力の長さと、prefill・decode の速さ（Ollama 0.22.1、3〜4 回の中央値。縦軸の目盛りは左右で 20 倍違う）" align="center" >}}
 
@@ -19,7 +19,7 @@ prefill は 1 秒に 300〜1,400 トークンを読みますが、decode は 1 �
 
 <br>
 
-本記事では、この 2 つの段の速さを左右するものは何か、手元の計測と計算で説明します。扱う疑問は次の通りです。
+本記事では、この 2 つの段の速さを左右するものは何か、自分の機材で測った値と計算で説明します。扱う疑問は次の通りです。
 
 - prefill と decode は、なぜ速さが 1 桁以上違うのか。
 - decode の上限は、メモリ帯域とモデルのファイルからどう見積もれるのか。
@@ -54,11 +54,11 @@ KV キャッシュは、既に読んだトークンの計算結果（注意機�
 
 ### decode の上限を見積もる
 
-式の 2 つの値のうち、メモリ帯域は機材の仕様から計算できます。手元の機材は Ryzen AI Max+ 395 を載せた GMKtec の小型 PC、NucBox EVO-X2 です。
+式の 2 つの値のうち、メモリ帯域は機材の仕様から計算できます。自分の機材は Ryzen AI Max+ 395 を載せた GMKtec の小型 PC、NucBox EVO-X2 です。
 
 EVO-X2 は、GMKtec の[公式ブログ](https://de.gmktec.com/en/blogs/news/high-end-modell-amd-ryzen-ai-max-395-im-gmk-evo-x2-der-ultimative-ai-mini-pc)（2025 年 6 月 27 日）の説明では、LPDDR5X-8000（毎秒 80 億回の転送）のメモリを 32 ビットのメモリコントローラ 8 個（合計 256 ビット幅）でつないでいます。理論上の帯域は、256 ビット × 8,000 MT/s ÷ 8 = 256 GB/s です。
 
-この機材は CPU と GPU が同じメモリを共有するので、GPU に割り当てた 64GB の領域にある重みも、この帯域で読みます。手元の機材のメモリが実際に 8000 で動いているかは確認しておらず、本記事では仕様の上限の 256 GB/s を使います。
+この機材は CPU と GPU が同じメモリを共有するので、GPU に割り当てた 64GB の領域にある重みも、この帯域で読みます。自分の機材で、メモリが実際に 8000 で動いているかは確認しておらず、本記事では仕様の上限の 256 GB/s を使います。
 
 <br>
 

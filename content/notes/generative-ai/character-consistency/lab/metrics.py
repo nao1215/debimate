@@ -3,7 +3,7 @@
   python3 metrics.py faces <PNG のディレクトリ> faces.json            # 顔の切り抜きと CLIP の近さ（torch と transformers）
   python3 metrics.py tags  <PNG のディレクトリ> faces.json metrics.json  # WD tagger のタグ（onnxruntime）
 
-手元では 1 段目を ComfyUI の venv（torch 2.12・transformers 5.17）、2 段目を onnxruntime 1.30 の venv で動かした。
+ローカルでは 1 段目を ComfyUI の venv（torch 2.12・transformers 5.17）、2 段目を onnxruntime 1.30 の venv で動かした。
 
 使うモデル（環境変数で場所を変えられる）
   CLIPSEG_MODEL  CIDAS/clipseg-rd64-refined   文字で指定した物の範囲を推定する。"face" の範囲を顔の切り抜きにする

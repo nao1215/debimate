@@ -93,14 +93,23 @@ for mm in re.finditer(r"<details>", nocode):
     if not nocode[:mm.start()].rstrip().endswith("<br>"):
         ng.append("<details> の前に <br> が無い")
 for mm in re.finditer(r"</details>", nocode):
-    if not nocode[mm.end():].lstrip().startswith("<br>"):
+    after = nocode[mm.end():].lstrip()
+    if not after.startswith("<br>") and not re.match(r"#{2,4} |---", after):
         ng.append("</details> の後に <br> が無い")
+# 見出しの直前の <br> は NG（2026-12-05 著者「文中に入れた<br>は現状だと要らないかもしれない。今は節に下線が付くので」）。
+# 小見出し（####）に上の余白と下線が付いたので、<br> を重ねると間が空きすぎる。2026-11-10 の「#### の前に <br>」は廃止
 prev = ""
 for ln in lines:
-    if ln.startswith("#### ") and prev and not prev.startswith("### ") and prev != "<br>":
-        ng.append(f"#### の前に <br> が無い: {ln.strip()}")
+    if "content/notes/" in os.path.abspath(p) and re.match(r"#{2,4} ", ln) and prev == "<br>":
+        ng.append(f"見出しの前に <br> がある（今は見出しに余白と下線が付くので外す）: {ln.strip()}")
     if ln.strip():
         prev = ln.strip()
+
+# 9. 初出の EIP・ERC のリンク（2026-12-05 著者の指定）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eip_links  # noqa: E402
+for i, name in eip_links.first_unlinked(body):
+    ng.append(f"初めて出た {name} にリンクが無い（EIP の原文か、その EIP のノートへ）: 本文の {i} 行目")
 
 # 9. 図は WebP、図の中の文字は日本語
 imgs = re.findall(r'src="([^"]+)"', body) + re.findall(r"!\[[^\]]*\]\(([^)\s]+)", nocode)

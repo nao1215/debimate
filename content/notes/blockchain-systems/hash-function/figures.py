@@ -91,7 +91,7 @@ def tries_figure():
             label="どれでもよい 2 つ: 実測の平均（各 200 回）")
     ax.plot([32], [poly], "*", color=RED, ms=17, mec=INK, mew=0.6)
     ax.annotate(f"Poly Network で攻撃者が使った名前 f1121318093\nf0 から数えて {poly:,} 回目\n"
-                f"手元の {threads} スレッドで {sec:.0f} 秒",
+                f"自分の PC（{threads} スレッド）で {sec:.0f} 秒",
                 xy=(32, poly), xytext=(21.6, 6e10), fontsize=10, color=INK,
                 arrowprops=dict(arrowstyle="->", color=SUB, lw=0.8))
     c32 = statistics.mean(d[("collide", 32)])

@@ -32,7 +32,7 @@ HOME を変えて、golden を書いたマシンと比べるマシンが違う�
 - root: ホームが / の時に、全ての / が ~ になるか
 - home: ホームが /home/nao の時に、/home/naoki が ~ki になるか
 - crlf: 行末の \r\r\n で、更新の直後に落ちるか
-- secret: 秘密の途中にエスケープがある時に、秘密が golden に残るか
+- secret: シークレットの途中にエスケープがある時に、シークレットが golden に残るか
 - timestamp: マスクした時刻が 1970 年に変わっても通るか
 
 環境は `output/environment.txt` にあります。

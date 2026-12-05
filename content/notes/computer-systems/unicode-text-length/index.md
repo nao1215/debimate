@@ -143,7 +143,7 @@ Firefox の文字コード変換を実装した Henri Sivonen も、ブログ記
 
 ### 上限は仕様が決めた単位で数える
 
-長さの単位が問題になるのは、上限と比べる時です。上限を決めるのはサーバーやファイル形式なので、手元で使う言語の `len` ではなく、その仕様が数える単位で比べる必要があります。
+長さの単位が問題になるのは、上限と比べる時です。上限を決めるのはサーバーやファイル形式なので、自分が使う言語の `len` ではなく、その仕様が数える単位で比べる必要があります。
 
 Bluesky の投稿は、Bluesky が使う通信の仕組みである AT Protocol の [lexicon](https://atproto.com/specs/lexicon)（レコードの形を決める定義）で、本文が 300 書記素クラスターかつ 3000 バイトまでと決まっています。[投稿の定義](https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/feed/post.json)には `maxGraphemes: 300` と `maxLength: 3000` の 2 つがあり、lexicon の仕様は `maxLength` を UTF-8 のバイトで数えると定めています。
 

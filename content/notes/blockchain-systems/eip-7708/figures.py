@@ -200,7 +200,7 @@ def balance_figure():
         c.text(690, y + 18, label, size=13, anchor="lm")
         c.text(690, y + 40, ("ログに載る　" if logged else "ログに載らない　") + note, size=12, color=col, anchor="lm")
         c.arrow(602, 215, 674, y + 28, color=col)
-    c.text(24, H - 34, "失敗した呼び出し・0 ETH・自分宛ての送金もログに載らない。Wallet の例は手元の Anvil（amsterdam）の値",
+    c.text(24, H - 34, "失敗した呼び出し・0 ETH・自分宛ての送金もログに載らない。Wallet の例はローカルの Anvil（amsterdam）の値",
            size=12, color=SUB)
     save_webp(c.final(), "balance.webp")
 

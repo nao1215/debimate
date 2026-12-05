@@ -39,8 +39,6 @@ topics: ["Secret Management"]
 
 どれも、DB に保存するパスワードはハッシュにしていました。漏れたのは、それとは別に値を書き出す経路です。認証の処理を正しく作っても、その途中の値を書くログは別に存在します。
 
-<br>
-
 #### 名前で消すフィルターの限界
 
 ログを書く側で、シークレットを消すフィルターを用意していても漏れます。2022 年 8 月に見つかった件では、暗号資産の Solana を扱うウォレットアプリ Slope から、復元フレーズ（mnemonic）と秘密鍵が、エラー監視サービス [Sentry](https://sentry.io/) に送られていました。送り先は、Slope が自分のサーバーで動かしていたとみられる Sentry です。復元フレーズは、ウォレットが持つ全ての秘密鍵を作り直せる単語の並びで、役割は [Wallet](../../blockchain-systems/wallet/) のノートで扱っています。
@@ -69,8 +67,6 @@ log.Info("import", "params", fmt.Sprintf("%+v", p))
 {{< figure src="images/filter.webp" alt="ImportParams（WalletName: main、Mnemonic: CANARY-…）を 3 通りで log.Info に渡す。キー mnemonic で渡すと ReplaceAttr のキーが一致し、ログは mnemonic=[FILTERED] になって消える。fmt.Sprint(p) と fmt.Sprintf(&quot;%+v&quot;, p) をキー params で渡すと、params は対象外なので、ログに CANARY-abandon-ability-able が残る" caption="キーの名前で消すフィルターは、文字列にまとめた値を見分けない" align="center" >}}
 
 フィルターが見ているのはキーの名前だけです。構造体を `fmt.Sprint` で文字列にした時点で、どの部分が復元フレーズだったかという情報は消えます。ログの手前で値を文字列にまとめる 1 行が、フィルターを迂回する経路になります。
-
-<br>
 
 #### この層の対策
 
@@ -118,8 +114,6 @@ KV v2 というシークレットの保管機能に、REST API で形の崩れ�
 
 エラー文ではありませんが、Vault の [CVE-2020-13223](https://discuss.hashicorp.com/t/hcsec-2020-13-vault-proxy-environment-variable-was-logged-to-stdout/18096) も設定値をそのまま出した似た例です。環境変数 `HTTP_PROXY` の URL を標準出力に書き、URL に含まれるプロキシのユーザー名とパスワードも出ました。
 
-<br>
-
 #### Go 標準ライブラリが返すエラー文
 
 Go の標準ライブラリにも、入力をエラー文に入れる関数があります。偽のシークレットを入れて、次の 3 つを試しました。
@@ -143,8 +137,6 @@ URL.Redacted: https://user:xxxxx@example.com/
 
 [strconv.Atoi](https://pkg.go.dev/strconv#Atoi) と [url.Parse](https://pkg.go.dev/net/url#Parse) は、変換に失敗した入力をそのままエラー文に入れました。URL を表示用の文字列にする時は、[URL.Redacted](https://pkg.go.dev/net/url#URL.Redacted) を使えばパスワードが `xxxxx` になります。しかし、URL としてパースできなかった時のエラー文では、パスワードは伏せられません。
 
-<br>
-
 #### この層の対策
 
 この層で有効なのは、エラーを出口に渡す前に、決めておいた分類に写すことです。`err.Error()` の文字列をそのままログやトレースに入れず、`upstream_request_failed` のような分類コードと、固定の説明だけを出します。元のエラーはアプリ内の制御に使い、外へは出しません。
@@ -160,8 +152,6 @@ URL.Redacted: https://user:xxxxx@example.com/
 この件は、2022 年 8 月 2 日から Solana のウォレット[約 8,000 個](https://www.theregister.com/2022/08/04/solana_wallet_slope/)で資金が抜かれた事件の調査で見つかりました。後の集計では 9,000 個を超えています。
 
 [ITPro の報道](https://www.itpro.com/security/hacking/368730/auditors-blame-4-million-cryptocurrency-heist-on-leaky-logging-tech)によると、調査した監査会社の説明では、そのうち約 1,400 個のアドレス（ウォレットを指す公開の ID）が Sentry のログに含まれていました。残りのアドレスは説明できず、ログからの窃取が流出全体の原因だったかは、Slope の[声明](https://forkast.news/no-conclusive-evidence-solana-loophole/)でも、監査会社から決定的な証拠は出ていないとされています。
-
-<br>
 
 #### OTel の RecordError
 
@@ -189,15 +179,11 @@ main.record({0x69d538, 0x273c589a25a0}, {0xdeadbeefcafe0001, 0x1122334455667788}
 
 SDK のソースでも、`exception.message` に `err.Error()` を入れていることを確認しました（[span.go](https://github.com/open-telemetry/opentelemetry-go/blob/v1.47.0/sdk/trace/span.go)）。
 
-<br>
-
 #### エラー監視サービス自身のログ
 
 本筋の SDK からは少し外れますが、エラー報告の製品も自分のログで漏らします。自分のサーバーで動かす Sentry（self-hosted）には、[CVE-2024-32474](https://github.com/getsentry/security-advisories/issues/11) がありました。
 
 24.3.0 から 24.4.1 の前までは、ユーザー名とパスワードで認証した時、管理者のパスワードを平文で INFO のログに書いていました。管理者の認証を調べるログに、パスワードを含む検証用のオブジェクトを項目として足した変更が原因で、層 1 の値を丸ごと渡す形と同じです。ログの詳しさを下げる運用では防げない、INFO のログで起きた漏れでした。
-
-<br>
 
 #### この層の対策
 
@@ -235,8 +221,6 @@ func panicSign(key [2]uint64) {
 
 `debug.Stack()` は内部で [runtime.Stack](https://pkg.go.dev/runtime#Stack) を呼び、runtime.Stack は `GOTRACEBACK` を見ずに表示の詳しさを自分で決めているためです。`sign` の行にある 2 つ目の `{0x846238?, …}` は文字列 `"x"` の欄で、末尾の `?` は値が正確とは限らないことを示します。文字列の中身は出ません。OTel の `RecordError` もこの `runtime.Stack` を使うので、`GOTRACEBACK=none` ではトレースに入るスタックは消えません。
 
-<br>
-
 #### 訂正されたクラッシュダンプの話
 
 プロセスが落ちた時にメモリを丸ごと書き出すクラッシュダンプは、スタックトレースより多くのシークレットを含みます。Microsoft の署名鍵は、中国を拠点とする攻撃者 Storm-0558 に盗まれ、認証トークンの偽造とメールの閲覧に使われました。
@@ -244,8 +228,6 @@ func panicSign(key [2]uint64) {
 2023 年 9 月、Microsoft はその鍵を手に入れた経路を[説明](https://www.microsoft.com/en-us/msrc/blog/2023/09/results-of-major-technical-investigations-for-storm-0558-key-acquisition)しました。2021 年 4 月に署名のシステムが落ちた時のクラッシュダンプに、競合状態（race condition）で鍵が混ざり、ダンプがデバッグ用の環境へ移され、乗っ取られた技術者のアカウントから取られたという内容です。
 
 ところが 2024 年 3 月 12 日、同じ説明のページに追記が入りました。鍵を含むクラッシュダンプは見つかっていない、という訂正です。鍵が攻撃に使われたことは確かですが、クラッシュダンプの経路は確定していません。この件を根拠に引く時は、仮説のまま扱う必要があります。
-
-<br>
 
 #### この層の対策
 
@@ -265,8 +247,6 @@ Vault の [CVE-2024-8365](https://discuss.hashicorp.com/t/hcsec-2024-18-vault-le
 
 2022 年 5 月には [GitHub](https://github.blog/news-insights/company-news/npm-security-update-oauth-tokens/) が、npm のサービスが出したログの一部で、リクエストに含まれた認証情報を消す処理が適切に働いておらず、平文の認証情報が内部のログ基盤に残っていたと公表しました。GitHub はログを消し、消す処理を改善しています。
 
-<br>
-
 #### 後段の消去は形しか見ない
 
 ログ基盤で消す処理は、シークレットかどうかを文字列の形で判断します。たとえば、アプリから受けたデータを加工して転送する OTel の Collector には、属性を許可リストと値のパターンで消す [redaction processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor) があります。値のパターンで消す時、次の図にある 2 つの値は区別できません。
@@ -275,11 +255,9 @@ Vault の [CVE-2024-8365](https://discuss.hashicorp.com/t/hcsec-2024-18-vault-le
 
 Ethereum や Bitcoin の秘密鍵と、取引を指す公開の ID である取引のハッシュは、どちらも 64 文字の 16 進です。パターンで秘密鍵を消すと、障害の調査に必要な取引のハッシュも消えます。残せば秘密鍵も残ります。どの値がシークレットかを知っているのは、その値を作って受け取ったアプリのコードだけです。
 
-<br>
-
 #### この層の対策
 
-ログ基盤での消去は、アプリの手前で減らした後に残ったものを拾う、最後の網として置きます。ログ基盤に届く前にアプリが手元へ書いたファイルには、この消去は届きません。消す処理そのものもコードなので、Vault の件のように回帰します。テストの出力からシークレットを消す処理が、シークレットの途中に入った文字色の制御コードでシークレットを見つけられなかった例は、[Snapshot Testing](../../software-testing/snapshot-testing/) のノートで扱っています。消す処理には、シークレットの目印を流して消えることを確認するテストを付けます。
+ログ基盤での消去は、アプリの手前で減らした後に残ったものを拾う、最後の網として置きます。ログ基盤に届く前にアプリがサーバーのディスクへ書いたファイルには、この消去は届きません。消す処理そのものもコードなので、Vault の件のように回帰します。テストの出力からシークレットを消す処理が、シークレットの途中に入った文字色の制御コードでシークレットを見つけられなかった例は、[Snapshot Testing](../../software-testing/snapshot-testing/) のノートで扱っています。消す処理には、シークレットの目印を流して消えることを確認するテストを付けます。
 
 ログそのものも、シークレットを含み得るデータとして扱います。読める人を絞り、保存する期間を決め、ログを別のシステムに複製する時も同じ扱いにします。
 
@@ -307,8 +285,6 @@ sequenceDiagram
 
 アカウントが乗っ取られたことと、HAR に有効なトークンが残っていたことは、別々の段階で起きた問題です。どちらか片方が無ければ、セッションの乗っ取りまでは進みませんでした。
 
-<br>
-
 #### この層の対策
 
 この層で有効なのは、渡す前に消すことと、渡したものの寿命を短くすることです。診断ファイルを集める側は、受け取る前か受け取った直後に Cookie やトークンを消し、保存期間を決めます。Tangem のログは 7 日で消える作りで、影響を受けたのは、復元フレーズで有効化してから 7 日以内に、アプリからサポートへ問い合わせた利用者だけでした。
@@ -333,8 +309,6 @@ sequenceDiagram
 1 は設計の段階でしか選べませんが、効く範囲が最も広い対策です。鍵を持たないプロセスは、どの層からも鍵を漏らしません。ただし、パスワードやセッショントークンのように、アプリが受け取るしかないシークレットもあります。それらには 2 番以降が必要です。2 と 3 はコードの書き方で、5 は運用です。
 
 4 は、ほかの対策が効いているかを確認する手段です。型を入れても許可リストを書いても、依存するライブラリや SDK のバージョンを上げれば、エラー文や送る内容は変わります。最後に出口を見るテストが無いと、層 2 や層 4 の漏れは本番で初めて見つかります。
-
-<br>
 
 #### 出口に目印が出ないことのテスト
 

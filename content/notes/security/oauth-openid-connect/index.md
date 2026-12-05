@@ -162,9 +162,9 @@ def login_with_id_token(self, session, id_token):
     return "logged in as " + claims["sub"]
 ```
 
-`main()` では 4 つの場面を順に試します。callback は、state・nonce・code_verifier のうち使う値がセッションに保存されていなければ拒否します。
+`main()` では 4 つのケースを順に試します。callback は、state・nonce・code_verifier のうち使う値がセッションに保存されていなければ拒否します。
 
-(a) と (b) は、alice のログインで返った code を攻撃者が横取りして `/token` に送る場面、(c) は攻撃者 mallory が自分のアカウントで code を取り、交換する前に、ログインを始めた被害者のブラウザにその code を含む URL を開かせる場面です。
+(a) と (b) は、alice のログインで返った code を攻撃者が横取りして `/token` に送るケース、(c) は攻撃者 mallory が自分のアカウントで code を取り、交換する前に、ログインを始めた被害者のブラウザにその code を含む URL を開かせるケースです。
 
 (d) は冒頭の事故で、クイズアプリが受け取った alice の token を写真アプリに持ち込みます。access token を受け付ける `login_with_access_token()` は、`/userinfo` が返した持ち主をそのままログインさせます。
 

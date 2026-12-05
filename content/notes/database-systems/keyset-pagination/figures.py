@@ -1,7 +1,7 @@
 """Generate the figures of the keyset pagination note.
 
 python3 figures.py で images/ の WebP を作り直す。
-数値は lab/bench.csv（PostgreSQL 17.11、手元の 1 回の実行）から取った。
+数値は lab/bench.csv（PostgreSQL 17.11、自分の PC で 1 回実行した結果）から取った。
 """
 
 import subprocess

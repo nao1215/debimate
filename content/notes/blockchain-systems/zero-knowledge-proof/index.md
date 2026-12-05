@@ -11,7 +11,7 @@ crossTopics:
   security: ["Cryptography"]
 ---
 
-ゼロ知識証明（Zero-Knowledge Proof、ZKP）は、秘密の値を相手に見せずに、「その値を知っている」「その値で計算すると結果がこうなる」と相手に納得させる暗号の手法です。証明を作る側を証明者（prover）、受け取って正しいかを判定する側を検証者（verifier）と呼びます。手元で 2 種類のゼロ知識証明を動かし、秘密を知らない人が偽の証明を作れるかを試した結果が次の図です。
+ゼロ知識証明（Zero-Knowledge Proof、ZKP）は、秘密の値を相手に見せずに、「その値を知っている」「その値で計算すると結果がこうなる」と相手に納得させる暗号の手法です。証明を作る側を証明者（prover）、受け取って正しいかを判定する側を検証者（verifier）と呼びます。ローカルで 2 種類のゼロ知識証明を動かし、秘密を知らない人が偽の証明を作れるかを試した結果が次の図です。
 
 {{< figure src="images/zkp_cover.webp" alt="左は Schnorr の証明を Fiat-Shamir で 1 通にしたもの。チャレンジのハッシュに R を入れないと、秘密鍵を知らずに作った証明が 1000 個中 1000 個とも検証を通り、R を入れると 0 個。右は circom で書いた IsZero 回路の Groth16 証明。制約が 1 つ足りない回路では x = 5 を「0 と等しい」とした証明が検証を通り、制約がそろった回路では通らない" caption="秘密を知らない人が作った偽の証明が、検証を通るかどうか（ローカルの実験）" align="center" >}}
 
@@ -67,8 +67,6 @@ x を知らない人が通る確率は、c の取り得る値の数で決まり�
 この「x を知る人は必ず通る」ことを完全性（completeness）、「知らない人はほぼ通らない」ことを健全性（soundness）と呼びます。[ethereum.org の解説](https://ethereum.org/en/zero-knowledge-proofs/)によると、ゼロ知識証明の条件は、この 2 つと、検証者に何も漏れないゼロ知識性の 3 つです。
 
 実際に使う Schnorr の証明では、c を 1 ビットではなく 256 ビットの数から選びます。勘で当たる確率は 2 の 256 乗分の 1 になるので、1 ラウンドで済みます。
-
-<br>
 
 #### 1 ビットのチャレンジで試す
 
@@ -142,8 +140,6 @@ for _ in range(20):
 
 ハッシュの出力は入力を決めるまで予想できないので、R を決めた後でしか c は分かりません。対話で検証者が R の後に c を選んだのと同じ順番が、ハッシュで守られます。Bitcoin の Taproot で使う [BIP340 の Schnorr 署名](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki)はこの方法の実例で、チャレンジを R・公開鍵・メッセージのハッシュから作ります。
 
-<br>
-
 #### R をハッシュに入れない実験
 
 ハッシュに R を入れずに c = H(P, m) とすると、c は R に関係なく誰でも先に計算できます。順番を示した図で右に描いたとおり、シミュレーターと同じ手順で、x を知らなくても検証を通る (R, s) を作れます。偽造した証明を 1000 個作り、R を入れない検証と、R を入れる検証に渡しました。
@@ -169,8 +165,6 @@ for _ in range(TRIALS):
 
 R を入れない検証では、偽造した証明が 1000 個とも通りました。x を知る証明者の証明はどちらの検証でも通るので、正しい証明を流すテストだけでは、この穴は見つかりません。
 
-<br>
-
 #### 実際に見つかった Frozen Heart
 
 この穴は実際のライブラリで見つかっています。Trail of Bits は 2022 年 4 月に、Fiat-Shamir のハッシュに公開値を入れていない実装をまとめて [Frozen Heart](https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/) という名前で公表しました。この公表によると、ハッシュには証明の主張に出てくる全ての公開値と、証明の途中で送る値を入れる必要があります。Schnorr なら P と R が、それに当たります。
@@ -192,8 +186,6 @@ x = 3 なら途中の値 t1 は 10、y は 101 で、2 つの制約をどちら�
 回路の値は普通の整数ではなく、大きな素数で割った余りで計算します。この数の世界を有限体（finite field）と呼び、本記事の実験で使う snarkjs では素数が 77 桁です。有限体では割り算の結果も整数になります。例えば 1/5 は 0.2 ではなく、5 を掛けると余りが 1 になる 76 桁の整数です。
 
 circom は、この回路を書くための言語です。circom の `<==` は値を代入すると同時に制約を足し、`<--` は値を代入するだけで制約を足しません。`<--` で入れた値は証明者が自由に選べるので、他の行に書いた制約で縛っておく必要があります。
-
-<br>
 
 #### IsZero の実験
 
@@ -230,8 +222,6 @@ iszero_ok 偽の witness: 公開値 [out, x] = ["1","5"]  検証 Invalid proof
 
 制約が 1 つ足りない回路では、out = 1 の証明が通りました。制約がそろった回路では、witness を作る段階で止まり、偽の witness を直接渡しても検証で `Invalid proof` になりました。この実験は [iszero.sh](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/circom/iszero.sh) で再現できます。
 
-<br>
-
 #### Tornado Cash の MiMC
 
 同じ形の穴は、2019 年に [Tornado Cash](https://github.com/tornadocash/tornado-core) で見つかりました。Tornado Cash は、預けた ETH を別のアドレスで引き出せるようにして、送金の経路を隠すコントラクトです。引き出しの証明は、自分の預け入れの記録が、コントラクトが持つ Merkle 木に含まれることを示します。木の根を計算するハッシュ関数 MiMC の回路で、出力が `=` で代入されていました。circomlib の[修正](https://github.com/iden3/circomlib/pull/22)は、この `=` を `<==` に変えたものです。
@@ -239,8 +229,6 @@ iszero_ok 偽の witness: 公開値 [out, x] = ["1","5"]  検証 Invalid proof
 当時の circom では、信号への `=` も IsZero の実験で使った `<--` と同じく、制約を足しませんでした。[0xPARC の zk-bug-tracker](https://github.com/0xPARC/zk-bug-tracker) によると、証明者はハッシュの出力を自由に選べるので、偽の Merkle 木の根を作り、他人が預けた ETH を引き出せる状態でした。
 
 [Trail of Bits の解説](https://blog.trailofbits.com/2022/09/15/it-pays-to-be-circomspect/)によると、Tornado Cash のチームは他の人に見つかる前に、自分たちでこの穴を使って資金を引き出し、利用者の資金を守りました。Trail of Bits のこの解説では、circom で `<--` を使った所に警告を出す静的解析のツール Circomspect が紹介されています。Merkle 木と根の役割は [Merkle Tree](../merkle-tree/) で説明しています。
-
-<br>
 
 #### 回路を書かない zkVM
 
@@ -261,7 +249,7 @@ fn main() {
 
 <br>
 
-上のプログラムを RISC Zero 3.0.6 で、17 と 23 を入力にして手元の CPU で証明しました。RISC Zero では、証明と journal をまとめたものを receipt と呼び、どのプログラムを動かしたかを示す image ID と合わせて検証します。image ID はコンパイルしたプログラムから計算するハッシュで、検証する側は、相手が示した値ではなく自分が期待するプログラムの値を使います。
+上のプログラムを RISC Zero 3.0.6 で、17 と 23 を入力にして、自分の CPU で証明しました。RISC Zero では、証明と journal をまとめたものを receipt と呼び、どのプログラムを動かしたかを示す image ID と合わせて検証します。image ID はコンパイルしたプログラムから計算するハッシュで、検証する側は、相手が示した値ではなく自分が期待するプログラムの値を使います。
 
 正しい receipt の検証が通った後に、journal の 1 ビットを反転した receipt と、期待する image ID の 1 ビットを反転した検証を試すと、どちらも失敗しました。証明と 3 回の検証で 8.75 秒でした。
 
@@ -311,8 +299,6 @@ x を知っている人が同じ計算をやり直す時間は、0.05 ms から 
 
 </details>
 
-<br>
-
 #### ZK Rollup で効く所
 
 ZK Rollup が証明を提出するのも、同じ理屈です。Ethereum 本体を L1、その外でトランザクションを処理するチェーンを L2 と呼びます。Ethereum のノードは全てのトランザクションを [EVM](../evm/) で実行し直すので、L2 で処理した数千件のトランザクションをそのまま L1 で実行すると重くなります。代わりに証明を 1 つ検証すれば済むようにするのが ZK Rollup です。
@@ -322,8 +308,6 @@ Groth16 の検証は公開値の数に応じて重くなるので、件数によ
 Groth16 の検証に使う楕円曲線の計算は Ethereum に組み込まれているので、L1 のコントラクトでも安いガスで検証できます。組み込みの経緯は [EVM Opcode History](../evm-opcode-history/) で扱っています。
 
 なお、[ethereum.org の ZK Rollup の解説](https://ethereum.org/developers/docs/scaling/zk-rollups/)によると、有効性の証明を使うだけではトランザクションの中身は秘密になりません。トランザクションのデータは誰でも検証できるように公開されているからです。ZK Rollup で主に役立っているのは、ゼロ知識性ではなく、証明が小さく検証が速いという性質のほうです。
-
-<br>
 
 #### zk-SNARK の方式を比べる
 
@@ -338,7 +322,7 @@ zk-SNARK にも方式がいくつかあり、事前の準備と証明の大き�
 
 Groth16 の点 3 つは、本記事の実験で使った snarkjs では 256 バイトです。Bulletproofs の大きさは、値が 64 ビットに収まることを示す場合です。
 
-本記事の実験では、trusted setup を手元で 1 人分の乱数から作ったので、実験の外には使えません。実際の運用では大勢が乱数を順に混ぜ、1 人でも乱数を捨てれば安全になる手順を踏みます。この手順はセレモニー（ceremony）と呼ばれます。
+本記事の実験では、trusted setup を自分で 1 人分の乱数から作ったので、実験の外には使えません。実際の運用では大勢が乱数を順に混ぜ、1 人でも乱数を捨てれば安全になる手順を踏みます。この手順はセレモニー（ceremony）と呼ばれます。
 
 [Electric Coin Company の告知](https://electriccoin.co/blog/zcash-counterfeiting-vulnerability-successfully-remediated/)によると、Zcash では 2018 年 3 月に、当時の setup が余分な値を公開していて偽のコインを作れることが、社内の暗号学者に見つかりました。同年 10 月の Sapling で新しい setup と Groth16 に移り、悪用の形跡は見つかっていません。STARK は setup の秘密を持たない代わりに証明が大きく、L1 で検証するガスが高くつきます。
 

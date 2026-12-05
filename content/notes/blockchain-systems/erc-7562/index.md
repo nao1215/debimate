@@ -21,9 +21,9 @@ EntryPoint は UserOperation ごとに、アカウントの `validateUserOp`（�
 
 ここで、[トランザクションの手数料](../gas-eip-1559/)を先に払うのは、送り主ではなく Bundler です。Ethereum では、途中で失敗して取り消されたトランザクションでも、使った分の手数料はトランザクションを送った側が払います。
 
-EntryPoint は、検証を通った UserOperation についてだけ、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を Bundler へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前に手元で検証をシミュレーションします。
+EntryPoint は、検証を通った UserOperation についてだけ、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を Bundler へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前にローカルで検証をシミュレーションします。
 
-{{< figure src="images/erc-7562_flow.webp" alt="左の灰色の箱は送り主の UserOperation。中央の破線の枠は Bundler の手元のシミュレーションで、青い箱が 3 つ並ぶ。1 つ目は受け取った時に 1 件だけ検証して規則に合うかを見る。2 つ目はバンドルの前に 1 件ずつ検証して状態の変化を見る。3 つ目は送る直前にバンドル全体を検証して組み合わせを見る。枠の下に、ERC-7562 の規則でここの結果をチェーンでも保つとある。右の黄土色の箱はチェーンの EntryPoint で、検証から実行へ進む。下に、ここで検証が失敗すると手数料は Bundler が払うとある" caption="Bundler が 1 件の UserOperation を送るまでの 3 回の検証" align="center" >}}
+{{< figure src="images/erc-7562_flow.webp" alt="左の灰色の箱は送り主の UserOperation。中央の破線の枠は Bundler がローカルで行うシミュレーションで、青い箱が 3 つ並ぶ。1 つ目は受け取った時に 1 件だけ検証して規則に合うかを見る。2 つ目はバンドルの前に 1 件ずつ検証して状態の変化を見る。3 つ目は送る直前にバンドル全体を検証して組み合わせを見る。枠の下に、ERC-7562 の規則でここの結果をチェーンでも保つとある。右の黄土色の箱はチェーンの EntryPoint で、検証から実行へ進む。下に、ここで検証が失敗すると手数料は Bundler が払うとある" caption="Bundler が 1 件の UserOperation を送るまでの 3 回の検証" align="center" >}}
 
 上記の図にある 3 回の検証は、どれもチェーンにトランザクションを出さずに、ノードに実行だけをさせる呼び出し（`eth_call` など）を使います。1 回目は受け取った時に 1 件だけを検証し、規則に合うかを確認します。
 

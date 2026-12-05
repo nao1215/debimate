@@ -146,8 +146,8 @@ def fig_cover():
     ns = [r["n"] for r in rows]
     ax.plot(ns + [big], [n * 32 for n in ns + [big]], color="#8a8a8a", lw=2.2)
     ax.text(3e4, 3e7, "葉のハッシュを全件（件数 × 32 バイト）", color="#555555", fontsize=11, rotation=24)
-    ax.plot(ns, [r["inclusion"] * 32 for r in rows], "o-", color=ACCENT, lw=2, ms=6, label="包含証明（手元の木）")
-    ax.plot(ns, [r["consistency"] * 32 for r in rows], "s-", color=GREEN, lw=2, ms=5, label="一貫性証明（手元の木）")
+    ax.plot(ns, [r["inclusion"] * 32 for r in rows], "o-", color=ACCENT, lw=2, ms=6, label="包含証明（自分で作った木）")
+    ax.plot(ns, [r["consistency"] * 32 for r in rows], "s-", color=GREEN, lw=2, ms=5, label="一貫性証明（自分で作った木）")
     p = len(inc["audit_path"]) * 32
     ax.plot([big], [p], "o", color=RED, ms=10)
     ax.annotate(f"公開ログ Argon 2026h2\n{big / 1e8:.1f} 億件で包含証明 {p:,} バイト",

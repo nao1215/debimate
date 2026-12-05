@@ -75,7 +75,7 @@ class Svg:
 
 def flow_figure():
     """Cover: the bundler simulates one UserOperation three times, then pays on chain."""
-    f = Svg("送り主の UserOperation を Bundler が手元で 3 回検証し、handleOps を自分の EOA から送る。"
+    f = Svg("送り主の UserOperation を Bundler がローカルで 3 回検証し、handleOps を自分の EOA から送る。"
             "チェーンの上の EntryPoint で検証が失敗すると、手数料は Bundler が払う", 1220, 520)
     # Sender.
     f.box(20, 170, 150, 150, NEUTRAL, SUB)
@@ -84,7 +84,7 @@ def flow_figure():
     f.arrow(172, 245, 206, 245)
     # Off-chain: three simulations inside the bundler.
     f.box(210, 90, 616, 330, "#ffffff", BLUE, rx=16, sw=2.5, dash="9 6")
-    f.text(518, 130, "Bundler の手元（シミュレーション）", 24)
+    f.text(518, 130, "Bundler がローカルで行うシミュレーション", 24)
     steps = [("① 受け取った時", "1 件だけ", "規則に合うか"),
              ("② バンドルの前", "1 件ずつ", "状態の変化"),
              ("③ 送る直前", "バンドル全体", "組み合わせ")]

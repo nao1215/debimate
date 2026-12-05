@@ -15,7 +15,7 @@ topics: ["Introduction"]
 
 メインネット（mainnet）は、市場で価値を持つ通貨が動く本番のネットワークです。テストネット（testnet）は、メインネットとほぼ同じソフトウェアと規則で動く公開のネットワークで、価値を持たない筈の通貨で送金やプログラムを試すために使います。
 
-さらに手元の 1 台だけで動かすローカルのチェーンがあり、Bitcoin のノードのソフトウェアである [Bitcoin Core](https://bitcoincore.org/) の regtest や、[Ethereum](https://ethereum.org/) の開発ツール [Foundry](https://getfoundry.sh/) の [Anvil](https://getfoundry.sh/anvil/overview/)・[Hardhat](https://hardhat.org/) が起動するチェーンが該当します。
+さらにローカルの 1 台だけで動かすチェーンがあり、Bitcoin のノードのソフトウェアである [Bitcoin Core](https://bitcoincore.org/) の regtest や、[Ethereum](https://ethereum.org/) の開発ツール [Foundry](https://getfoundry.sh/) の [Anvil](https://getfoundry.sh/anvil/overview/)・[Hardhat](https://hardhat.org/) が起動するチェーンが該当します。
 
 例えば、[スマートコントラクト](../smart-contract/)の開発者は、ローカルのチェーンで試した後にテストネットで公開し、最後にメインネットにデプロイします。ウォレットの開発者も、利用者の資産を動かす前にテストネットで送金を確認します。
 
@@ -64,8 +64,6 @@ topics: ["Introduction"]
 
 ネットワークを取り違えると、テストのつもりの送金がメインネットで成立したり、テストネット用のトランザクションが別のチェーンで実行されたりします。そのため、ノード同士の通信にも署名済みのトランザクションにも、ネットワークを区別する値が入っています。
 
-<br>
-
 #### Ethereum の chain ID と network ID
 
 chain ID は、トランザクションの署名に入れる、チェーンを区別する番号です。2016 年に [EIP-155](https://eips.ethereum.org/EIPS/eip-155)（EIP は Ethereum の仕様の変更提案）で導入され、今のトランザクションは、署名の対象に chain ID を含めます。
@@ -92,8 +90,6 @@ network ID は、ノード同士の通信で使う番号です。[eth プロト�
 | Anvil・Hardhat の既定 | 31337 | ローカル |
 
 chain ID を割り当てる管理者はいません。上記の ethereum-lists/chains は利用者が登録する共有の一覧で、31337 は GoChain Testnet というネットワークの番号として登録されています。Anvil や Hardhat の既定値と重なっており、番号だけではどのネットワークかが決まらない例です。
-
-<br>
 
 #### Bitcoin の magic bytes・アドレス・ポート
 
@@ -203,8 +199,6 @@ height 200: coinbase pays 25.0 BTC
 - 規則の時期: 新しい規則がテストネットだけで有効な期間は、テストネットで通ったコードがメインネットで動かないことがあります。次の小見出しで説明します。
 
 メインネットの状態で試したい場合は、Anvil の `--fork-url` のように、メインネットのある時点の状態を写したローカルのチェーンを使えます。ただし、写した後は、他の参加者が送ったトランザクションが入りません。
-
-<br>
 
 #### ハードフォークはテストネットから
 

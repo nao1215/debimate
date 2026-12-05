@@ -11,7 +11,7 @@ topics: ["Transaction / Concurrency Control"]
 
 MVCC（Multiversion Concurrency Control）は、レコードを更新しても古い内容をすぐには消さず、新しい内容と並べて持つことで、読み手と書き手が互いを待たずに済むようにする仕組みです。[PostgreSQL](https://www.postgresql.org/) では、UPDATE は古い内容の隣に新しい内容を足し、DELETE は消す内容に、消したトランザクションの ID を書き込むだけです。誰からも見えなくなった古い内容を後で回収するのが、VACUUM という処理です。
 
-例えば、件数は 10 万件のまま変わらないのに、表のファイルが毎日大きくなっていく DB（データベース）があるとします。調べると VACUUM は動いているのに古い内容が 1 件も消えておらず、原因は誰かが開いたまま放置したトランザクションだった、という場面です。以下は、手元の PostgreSQL 17 で、この場面を小さく再現した結果です。10 万件の表の全件を 10 回更新し、表の大きさを記録しました（比べるために、表ごとに自動の VACUUM を止めています）。
+例えば、件数は 10 万件のまま変わらないのに、表のファイルが毎日大きくなっていく DB（データベース）があるとします。調べると VACUUM は動いているのに古い内容が 1 件も消えておらず、原因は誰かが開いたまま放置したトランザクションだった、という場面です。以下は、ローカルの PostgreSQL 17 で、この場面を小さく再現した結果です。10 万件の表の全件を 10 回更新し、表の大きさを記録しました（比べるために、表ごとに自動の VACUUM を止めています）。
 
 {{< figure src="images/mvcc-vacuum_size.webp" alt="横軸は全件を更新した回数で 0 から 10。VACUUM しない表は 1 回ごとに約 13.5 MB ずつ増えて 148 MB になる。毎回 VACUUM する表は 1 回目に 27 MB になった後、増えない。毎回 VACUUM しても、古いスナップショットを持つ接続がある表は、VACUUM しない表と同じ線で 148 MB まで増える" caption="10 万件の全件を 10 回更新した時の表の大きさ" align="center" >}}
 
@@ -19,7 +19,7 @@ MVCC（Multiversion Concurrency Control）は、レコードを更新しても�
 
 <br>
 
-本記事では、PostgreSQL 17 で手元に作った表を使って、MVCC が古い内容と新しい内容をどう持ち、VACUUM が古い内容をいつ消せるのかを説明します。扱う疑問は次の通りです。
+本記事では、PostgreSQL 17 でローカルに作った表を使って、MVCC が古い内容と新しい内容をどう持ち、VACUUM が古い内容をいつ消せるのかを説明します。扱う疑問は次の通りです。
 
 - UPDATE と DELETE は、表のブロックの中で何をしているのか。
 - VACUUM は何を消し、なぜ表のファイルは小さくならないのか。
@@ -78,8 +78,6 @@ SELECT lp, lp_flags, t_xmin, t_xmax, t_ctid FROM heap_page_items(get_raw_page('a
 
 1 番は中身が消えて空き（`lp_flags` が 0。1 は使用中）になり、末尾の 3 番は番号ごと無くなりました（末尾に並んだ空きの番号は詰められます）。生きている id 2 のタプルだけが残っています。VACUUM は、dead tuple を消し、そのタプルを指す索引の項目も消して、空いた場所を次の INSERT や UPDATE で使えるようにします。
 
-<br>
-
 #### 空いた場所は使い回すが、ファイルは縮まない
 
 冒頭のグラフで、毎回 VACUUM した表が 1 回目に 13.5 MB から 27 MB に増え、そこで止まったのは、このためです。1 回目の UPDATE で、10 万件の新しいタプルが足されて、表は 2 倍になります。その後の VACUUM で古いタプルの場所が空き、2 回目の UPDATE はその空きに新しいタプルを書きます。表の中に、10 万件の古いタプルと新しいタプルを両方置ける場所があれば、表はそれ以上大きくなりません。
@@ -136,13 +134,9 @@ removable cutoff: 828, which was 0 XIDs old when operation ended
 
 100 万の dead tuple が消え、生きている 10 万件だけが残りました。古いスナップショットは、その表だけでなく、同じ DB の全ての表の VACUUM を止めます。実験でも、待たせるトランザクションを開く前に、毎回 VACUUM する表の計測を済ませる必要がありました。
 
-<br>
-
 #### READ COMMITTED の場合
 
 実験は REPEATABLE READ でしたが、PostgreSQL の既定の分離レベルは READ COMMITTED で、文ごとにスナップショットを取り直し、文が終わると手放します。そのため、読むだけで、カーソルも開いていないトランザクションは、`BEGIN` したまま止まっていても、文を実行していない間は境目を止めません。ただし、1 つの文が何時間も掛かれば、その間は止めます。また、書き込みをしたトランザクションは、自分のトランザクション ID をコミットまで持ち続けるので、止まっている間も境目を止めます。
-
-<br>
 
 #### 古いスナップショットを作るもの
 
@@ -183,15 +177,13 @@ VACUUM には、もう 1 つ大事な仕事があります。トランザクシ�
 ERROR:  database is not accepting commands that assign new transaction IDs to avoid wraparound data loss in database "mydb"
 ```
 
-<br>
-
 #### 実際に止まった例
 
 エラー監視のサービス [Sentry](https://blog.sentry.io/transaction-id-wraparound-in-postgres/) は、2015 年 7 月 20 日、米国の業務時間のほとんどの間止まりました。原因は、この周回を防ぐための VACUUM が追いつかず、書き込みが止まったことでした。
 
 メール配信の Mandrill（Mailchimp のサービス）も、[2019 年 2 月 4 日から 5 日にかけて](https://mailchimp.com/what-we-learned-from-the-recent-mandrill-outage/)、同じ周回の問題で送信が滞りました。Mailchimp の報告によると、ピーク時の負荷でトランザクション ID が上限の半分ほどまで上がることには 2018 年 11 月の時点で気づいていたものの、差し迫った問題ではないと判断していました。
 
-どちらも、普段は見えない VACUUM の遅れが、ある日まとめて書き込みの停止として表に出た例です。手元の DB では、`SELECT datname, age(datfrozenxid) FROM pg_database` で、各 DB の最も古い凍結していない ID がどれだけ古いかを確認できます。
+どちらも、普段は見えない VACUUM の遅れが、ある日まとめて書き込みの停止として表に出た例です。ローカルの DB では、`SELECT datname, age(datfrozenxid) FROM pg_database` で、各 DB の最も古い凍結していない ID がどれだけ古いかを確認できます。
 
 ---
 

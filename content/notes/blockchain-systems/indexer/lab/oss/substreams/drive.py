@@ -1,6 +1,6 @@
 """Substreams（RPC Poller 経由の Firehose + tier1/tier2）と `substreams sink postgres` に reorg を当てる実験。
 
-- 源は手元の Anvil だけ。公開ネットワーク・API トークンは使わない。アカウントは Anvil のテスト用。
+- 源はローカルの Anvil だけ。公開ネットワーク・API トークンは使わない。アカウントは Anvil のテスト用。
 - 確定の境目（LIB）は RPC Poller が「ブロック番号 - 200」で決める（firehose-ethereum v2.25.0 blockfetcher/rpc.go）。
 - 窓の内側: 直近 3 ブロックの置き換え。窓の外側: 直近 215 ブロックの置き換え（共通の祖先が LIB より下）。
 

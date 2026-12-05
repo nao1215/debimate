@@ -420,7 +420,7 @@ def fig_inspection():
     ax.set_yticks([])
     ax.set_xlim(0, ends[-1])
     ax.set_xlabel('時間（分）', color=INK)
-    ax.set_title(f'手元のブロック 40 個（高さ 1,121〜1,160）の間隔（帯）と、ランダムに選んだ送信の時刻 60 回（▼）。'
+    ax.set_title(f'実験のブロック 40 個（高さ 1,121〜1,160）の間隔（帯）と、ランダムに選んだ送信の時刻 60 回（▼）。'
                  f'20 分以上の間隔（茶）は {sum(g >= 20 for g in gaps)} 個で、▼ の {long_hits} 回が落ちた',
                  color=INK, fontsize=10.5, loc='left')
     style(ax)

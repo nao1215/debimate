@@ -21,7 +21,7 @@ topics: ["Transaction / Wallet"]
 
 <br>
 
-本記事では、Bitcoin のマルチシグを中心に、m と n が何に備える数なのか、スクリプトが署名をどう数えるのか、署名を 1 個にまとめる MuSig2 や MPC と何が違うのかを説明します。説明の要所は、手元の検証用チェーンで確認します。Ethereum のコントラクトで署名を数える Safe は、[Safe](../safe-multisig/) のノートで扱います。
+本記事では、Bitcoin のマルチシグを中心に、m と n が何に備える数なのか、スクリプトが署名をどう数えるのか、署名を 1 個にまとめる MuSig2 や MPC と何が違うのかを説明します。説明の要所は、ローカルの検証用チェーンで確認します。Ethereum のコントラクトで署名を数える Safe は、[Safe](../safe-multisig/) のノートで扱います。
 
 ウォレットの全体像と鍵の保管は [Wallet](../wallet/)、スクリプトの実行は [Bitcoin Script](../bitcoin-script/)、署名の基礎は [Digital Signature](../digital-signature/) を前提にします。
 
@@ -58,8 +58,6 @@ Bitcoin の資産は、過去のトランザクションが作った出力（[UT
 
 先頭の 2 が m、末尾の 3 が n です。使う側は m 個の署名を積みます。ただし、署名の前にもう 1 個、中身を使わない値（ダミー）を積む決まりがあります。理由は次の小見出しで説明します。
 
-<br>
-
 #### 余分に取り出される 1 個
 
 OP_CHECKMULTISIG を実行する直前のスタックは、次の図の通りです。使う側が積んだダミーと署名の上に、条件の 1 行が m・公開鍵・n を積みます。
@@ -73,8 +71,6 @@ OP_CHECKMULTISIG は、上から n、公開鍵 n 個、m、署名 m 個を取り
 ダミーの中身は検査に使われず、署名の対象にも、使う側が積む値は含まれません（署名で覆うのはトランザクションの入出力などで、積む値はその外にあります）。そのため、トランザクションを中継するノードがダミーの中身を書き換えても、署名は有効なままでした。
 
 中身が変わればトランザクションのバイト列が変わり、トランザクションを識別するハッシュ値（txid）も変わります。送った本人が知らない txid のトランザクションがブロックに入ると、元の txid を前提に作った後続のトランザクションが使えなくなります。この余地をふさぐため、2017 年に有効になった [BIP-147](https://github.com/bitcoin/bips/blob/master/bip-0147.mediawiki) で、ダミーは空のバイト列でなければならない規則になりました。
-
-<br>
 
 #### 署名の並び
 
@@ -104,7 +100,7 @@ P2WSH を定めた [BIP-141](https://github.com/bitcoin/bips/blob/master/bip-014
 
 ### regtest で 2-of-3 を作る
 
-[Bitcoin Core](https://bitcoincore.org/) 32.1 の regtest（手元だけで動く検証用のチェーン）で、署名が 1 個では本当に通らないのか、並びを逆にすると何で失敗するのかを確認しました。コンテナはネットワークに繋がず、鍵は使い捨てのウォレットで作っています。取得したファイルとバージョンは [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/multisig/lab/README.txt) に記録しました。
+[Bitcoin Core](https://bitcoincore.org/) 32.1 の regtest（ローカルだけで動く検証用のチェーン）で、署名が 1 個では本当に通らないのか、並びを逆にすると何で失敗するのかを確認しました。コンテナはネットワークに繋がず、鍵は使い捨てのウォレットで作っています。取得したファイルとバージョンは [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/multisig/lab/README.txt) に記録しました。
 
 3 個のウォレット a・b・c から公開鍵を 1 個ずつ集め、`wsh(multi(2,a,b,c))` という [descriptor](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki)（出力の条件を表す記法）で 2-of-3 の P2WSH を作ります。`wsh(...)` が P2WSH、`multi(2,...)` が OP_CHECKMULTISIG の条件を表します。
 
@@ -373,8 +369,6 @@ MuSig2 で作れるのは、全員の署名が必要な n-of-n だけです。2-
 <br>
 
 予備の条件は Taproot 用のスクリプト（tapscript）で書き、そこでは OP_CHECKMULTISIG が使えません。代わりに、署名を 1 個ずつ検査して数を足していく OP_CHECKSIGADD が [BIP-342](https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki) で加わりました。
-
-<br>
 
 #### regtest で MuSig2 を試す
 

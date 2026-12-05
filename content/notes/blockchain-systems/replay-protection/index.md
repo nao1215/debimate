@@ -13,7 +13,7 @@ topics: ["Transaction / Wallet"]
 
 [Ethereum](https://ethereum.org/) のトランザクションは、送り主が秘密鍵で署名したバイト列で、[mempool](../mempool/) やブロックを通じて誰でも読めます。読めたバイト列は、誰でも別のノードへそのまま送り直せます。
 
-送り直す先は、同じチェーン、分岐した別のチェーン、[テストネットとメインネット](../mainnet-and-testnet/)、[L2](../rollup/)（Ethereum の上で動く別のチェーン）と複数あります。それぞれの先で同じ署名が通らないように、署名する中身に「どこで」「何回目か」「いつまで」を表す値を入れて防ぎます。チェーンを表す番号（chain ID）を署名に入れる規則は、[EIP-155](https://github.com/ethereum/EIPs/blob/bd93d240b72702450920eeeadc2ce593626bfd8a/EIPS/eip-155.md) という提案で入りました。以下は、手元で分岐させた 2 本のチェーンに、同じトランザクションを流した結果です。
+送り直す先は、同じチェーン、分岐した別のチェーン、[テストネットとメインネット](../mainnet-and-testnet/)、[L2](../rollup/)（Ethereum の上で動く別のチェーン）と複数あります。それぞれの先で同じ署名が通らないように、署名する中身に「どこで」「何回目か」「いつまで」を表す値を入れて防ぎます。チェーンを表す番号（chain ID）を署名に入れる規則は、[EIP-155](https://github.com/ethereum/EIPs/blob/bd93d240b72702450920eeeadc2ce593626bfd8a/EIPS/eip-155.md) という提案で入りました。以下は、ローカルで分岐させた 2 本のチェーンに、同じトランザクションを流した結果です。
 
 {{< figure src="images/replay-protection_fork.webp" alt="左の 3 つの灰色のブロックが共通の列で、分岐の前は残高も nonce も共通。右で chain A（chain ID 31337）と chain B（chain ID 31338）の 2 本に分かれる。chain ID なしの署名（黄土色の古い形式）は A と B の両方のブロックに入り、chain ID 31337 入りの署名（青の EIP-155）は A だけに入って、B では赤い破線の × で外される" caption="分岐した 2 本のチェーンに同じ署名済みのトランザクションを流した結果" align="center" >}}
 
@@ -48,7 +48,7 @@ chain ID を含めない古い形式のトランザクションは、両方の�
 | --- | --- | --- |
 | 同じチェーンでもう一度 | トランザクションの nonce | 送り主の通し番号 |
 | 別のチェーン | EIP-155 と型付きのトランザクション | chain ID |
-| 同じチェーンの別のコントラクト | EIP-712 の domain | 検証するコントラクトのアドレス |
+| 同じチェーンの別のコントラクト | [EIP-712](https://github.com/ethereum/EIPs/blob/bd93d240b72702450920eeeadc2ce593626bfd8a/EIPS/eip-712.md) の domain | 検証するコントラクトのアドレス |
 | 同じコントラクトでもう一度 | [アプリの nonce](/notes/security/nonce/) | 使い終わった番号 |
 | 後の時点 | アプリの期限 | 期限の時刻 |
 
@@ -70,8 +70,6 @@ Ethereum Foundation は分岐の 6 日後の[ブログ](https://blog.ethereum.or
 
 [Etherscan に載っている関数の一覧（ABI）](https://etherscan.io/address/0xaBbb6bEbFA05aA13e908EaA492Bd7a8343760477#code) では、このコントラクトの名前は ReplaySafeSplit、関数は `split(targetFork, targetNoFork)` です。同じトランザクションが両方のチェーンで実行されても、分岐した側と分岐しなかった側で別の宛先に送るので、その後は 2 つのチェーンの資金が別のアカウントに分かれます。片方だけに残高があるアカウントから出したトランザクションは、もう片方では残高が足りず実行されません。同じブログは、ETC 側にもトランザクションの形式を変える分岐を検討するよう求めています。
 
-<br>
-
 #### EIP-155 の導入
 
 プロトコル側の対策が [EIP-155](https://github.com/ethereum/EIPs/blob/bd93d240b72702450920eeeadc2ce593626bfd8a/EIPS/eip-155.md) です。2016 年 10 月 14 日に作られ、ブロック 2,675,000 の [Spurious Dragon](https://eips.ethereum.org/EIPS/eip-607) で有効になりました。[告知](https://blog.ethereum.org/2016/11/18/hard-fork-no-4-spurious-dragon)では、2016 年 11 月 22 日に到達する見込みとされています。
@@ -84,7 +82,7 @@ EIP-155 の Rationale は、目的を「a way to send transactions that work on 
 
 ### 分岐したチェーンでの再送
 
-この状況を手元で再現しました。[Foundry](https://github.com/foundry-rs/foundry) のローカルノード [Anvil](https://getfoundry.sh/anvil/overview) 1.7.1 を 2 つ使います。chain ID 31337 のチェーン A で送り主の Alice に資金を送り、後の節で使う引換券のコントラクトを置いた後、Anvil の `--fork-url` で A のブロック 7 から chain ID 31338 のチェーン B を作りました。B は分岐の時点の A の残高・nonce・コントラクトを引き継ぎます。
+この状況をローカルで再現しました。[Foundry](https://github.com/foundry-rs/foundry) のローカルノード [Anvil](https://getfoundry.sh/anvil/overview) 1.7.1 を 2 つ使います。chain ID 31337 のチェーン A で送り主の Alice に資金を送り、後の節で使う引換券のコントラクトを置いた後、Anvil の `--fork-url` で A のブロック 7 から chain ID 31338 のチェーン B を作りました。B は分岐の時点の A の残高・nonce・コントラクトを引き継ぎます。
 
 実行は 2026 年 11 月 11 日で、Solidity のコンパイラは solc 0.8.28 です（実行環境は [environment.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/replay-protection/lab/output/environment.txt)）。
 
@@ -156,8 +154,6 @@ B はトランザクションを受け取ってハッシュを返しましたが
 
 送り主は署名から復元するので、ハッシュが変われば別のアドレスが出てくるだけで、ノードには署名が壊れたようには見えません。
 
-<br>
-
 #### 型付きのトランザクションと L2
 
 先頭に型を表すバイトを持つトランザクション（[EIP-1559](https://eips.ethereum.org/EIPS/eip-1559) など）は、`chainId` を独立した項目として持ち、署名の対象に含めます。[Mainnet and Testnet](../mainnet-and-testnet/) の実験では、chain ID 1 向けに作った EIP-1559 のトランザクションを chain ID 11155111 のノードに送り、`invalid chain id for signer` で拒否されています。
@@ -165,8 +161,6 @@ B はトランザクションを受け取ってハッシュを返しましたが
 L2 も、それぞれ別の chain ID を持ちます。2026 年 11 月 11 日時点の [chainid.network](https://chainid.network/) の一覧（[ethereum-lists/chains](https://github.com/ethereum-lists/chains/tree/8443a02df0503b02b54eb7b6db47720feb87b148/_data/chains) が元）は 2,858 件で、OP Mainnet は 10、Arbitrum One は 42161、Base は 8453 です。
 
 chain ID を割り当てる管理者はいないので、一覧に登録されていない番号もあります。実験の 31338 は未登録で、31337 は同じ時点の一覧で GoChain Testnet の番号として登録されており、Anvil の既定値と重なっています。
-
-<br>
 
 #### chain ID を含めないトランザクションの受け付け
 
@@ -178,7 +172,7 @@ Ethereum のノードの実装である [Geth](https://geth.ethereum.org/) は [
 
 ### EIP-712 の domain と分岐
 
-トランザクションを送らずにメッセージに署名し、相手がその署名をコントラクトに渡す場面でも、同じ問題が起きます。例えば、トークンの使用許可を署名で渡す ERC-2612 の permit がこの形です。[EIP-712](https://github.com/ethereum/EIPs/blob/bd93d240b72702450920eeeadc2ce593626bfd8a/EIPS/eip-712.md) では、署名するハッシュに domain separator（署名の領域を表すハッシュ）を入れ、`chainId` と `verifyingContract`（検証するコントラクトのアドレス）で、どのチェーンのどのコントラクト向けの署名かを区別します。
+トランザクションを送らずにメッセージに署名し、相手がその署名をコントラクトに渡す場面でも、同じ問題が起きます。例えば、トークンの使用許可を署名で渡す [ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の permit がこの形です。EIP-712 では、署名するハッシュに domain separator（署名の領域を表すハッシュ）を入れ、`chainId` と `verifyingContract`（検証するコントラクトのアドレス）で、どのチェーンのどのコントラクト向けの署名かを区別します。
 
 ハッシュの組み立ては [EIP-712 のノート](../eip-712/)で説明しています。以下のコードの `ecrecover` は、署名とハッシュから署名者のアドレスを復元する EVM の組み込み関数です。
 

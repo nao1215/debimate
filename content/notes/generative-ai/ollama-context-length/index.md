@@ -9,7 +9,7 @@ wrapTables: true
 topics: ["LLM"]
 ---
 
-[Ollama](https://ollama.com/) は、手元の PC で LLM（Large Language Model、大規模言語モデル）を動かすソフトウェアです。Ollama でモデルを読み込む時には、モデルが一度に扱えるトークン数の上限（コンテキスト長）を `num_ctx` というオプションで決めます。トークンは、LLM が文章を読み書きする単位です（[トークナイザーのノート](../tokenizer/)）。
+[Ollama](https://ollama.com/) は、自分の PC で LLM（Large Language Model、大規模言語モデル）を動かすソフトウェアです。Ollama でモデルを読み込む時には、モデルが一度に扱えるトークン数の上限（コンテキスト長）を `num_ctx` というオプションで決めます。トークンは、LLM が文章を読み書きする単位です（[トークナイザーのノート](../tokenizer/)）。
 
 num_ctx は、Ollama が KV キャッシュのために用意する枠の数でもあります。KV キャッシュは、LLM が読んだトークンの計算結果（K と V と呼ばれる 2 種類のベクトル。以下 K・V）を取っておくメモリで、1 トークンにつき決まった大きさを使います（仕組みと大きさの計算は [KV キャッシュのノート](../kv-cache/)）。本記事では、この 1 トークン分の置き場所を枠と呼びます。
 
@@ -55,13 +55,13 @@ num_ctx を指定しない時の既定値は、2026 年 11 月時点の Ollama �
 
 <br>
 
-手元の GPU は CPU とメモリを共有するタイプ（AMD の [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html) に内蔵された Radeon 8060S）で、Ollama は 94.7 GiB を GPU のメモリと見なしていました。そのため既定値は 262,144 になり、上限が 40,960 の Qwen3-1.7B は 40,960 で読み込まれました。冒頭の図の下の棒が、この場合です。以下は、この既定値で手元の 2 つのモデルを読み込んだ結果を描いた図です。
+実験に使った GPU は CPU とメモリを共有するタイプ（AMD の [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html) に内蔵された Radeon 8060S）で、Ollama は 94.7 GiB を GPU のメモリと見なしていました。そのため既定値は 262,144 になり、上限が 40,960 の Qwen3-1.7B は 40,960 で読み込まれました。冒頭の図の下の棒が、この場合です。以下は、この既定値で 2 つのモデルを読み込んだ結果を描いた図です。
 
-{{< figure src="images/ollama-context-length_default.webp" alt="上の枠に、GPU のメモリ 94.7 GiB（48 GiB 以上）なので既定の num_ctx は 262,144 と書かれている。下に 2 本の横棒。点線の枠が既定の 262,144 の長さを表す。Qwen3-1.7B は上限 40,960 で頭打ちになり、棒は点線の約 6 分の 1 で、KV キャッシュ 4.4 GiB。Qwen3-4B は上限 262,144 のままで、棒は点線いっぱいで、KV キャッシュ 36.0 GiB" caption="既定の num_ctx とモデルの上限（手元の 2 つのモデル）" align="center" >}}
+{{< figure src="images/ollama-context-length_default.webp" alt="上の枠に、GPU のメモリ 94.7 GiB（48 GiB 以上）なので既定の num_ctx は 262,144 と書かれている。下に 2 本の横棒。点線の枠が既定の 262,144 の長さを表す。Qwen3-1.7B は上限 40,960 で頭打ちになり、棒は点線の約 6 分の 1 で、KV キャッシュ 4.4 GiB。Qwen3-4B は上限 262,144 のままで、棒は点線いっぱいで、KV キャッシュ 36.0 GiB" caption="既定の num_ctx とモデルの上限（試した 2 つのモデル）" align="center" >}}
 
 図の GiB は 2 の 30 乗バイトで、Qwen3-1.7B の 4.4 GiB は、冒頭の図の 4.70 GB（10 の 9 乗バイト単位）と同じ量です。
 
-上限が 262,144 のモデルでは、頭打ちになりません。手元で他の作業が読み込んでいた qwen3:4b（[Qwen3-4B-Thinking-2507](https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507)）は、262,144 で読み込まれ、`size` は 42.31 GB でした。
+上限が 262,144 のモデルでは、頭打ちになりません。同じ PC で他の作業が読み込んでいた qwen3:4b（[Qwen3-4B-Thinking-2507](https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507)）は、262,144 で読み込まれ、`size` は 42.31 GB でした。
 
 Qwen3-4B は 36 層・KV ヘッド 8・ヘッドの次元 128 なので、[KV キャッシュのノート](../kv-cache/)の式で 1 トークンあたり `2（K と V）× 36 × 8 × 128 × 2 バイト（f16）= 147,456` バイトになり、KV キャッシュだけで `262,144 × 147,456 バイト = 36 GiB`になります。[ファイル](https://ollama.com/library/qwen3)が 2.5 GB のモデルでも、num_ctx を指定しないと 40 GB を超えるメモリを使うことがあります。
 
@@ -221,4 +221,4 @@ num_ctx は、大きくするほど長い入力を扱える代わりに、メモ
 2. 読み込んだ後に `/api/ps` の `size` と `context_length`（読み込んだ num_ctx）を見て、想定した num_ctx で読み込まれたかを確認する。
 3. 応答の `prompt_eval_count` が、読み込まれた num_ctx（`/api/ps` の `context_length`）と同じになっていたら、切り詰めを疑う。確認するには、`"truncate": false` を付けて送り直すか、サーバーのログの `truncating input prompt` を見る。
 
-本記事の数字は 1.7B と 4B のモデルと、1 台の GPU での値です。手元のモデルでは、`/api/ps` の `size` とサーバーのログの `kv cache` の行を見て確認してください。
+本記事の数字は 1.7B と 4B のモデルと、1 台の GPU での値です。自分が使うモデルでは、`/api/ps` の `size` とサーバーのログの `kv cache` の行を見て確認してください。

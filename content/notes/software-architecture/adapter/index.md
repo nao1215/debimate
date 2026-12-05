@@ -11,7 +11,7 @@ topics: ["Container Patterns"]
 
 監視用の補助コンテナを古いバージョンのままにして、PostgreSQL を 16 から 17 に上げると、ダッシュボードで checkpoint 回数のグラフだけが途切れます。DB は動いていて、接続を表す `pg_up` は 1 のままで、DB が止まった時に鳴らすアラートも鳴りません。補助コンテナを新しいバージョンに上げると、エラーは消えますが、グラフは途切れたままです。
 
-以下は、この流れを手元の Docker で 240 秒の間に再現し、[Prometheus](https://prometheus.io/) が 5 秒ごとに集めた値を並べた結果です。
+以下は、この流れをローカルの Docker で 240 秒の間に再現し、[Prometheus](https://prometheus.io/) が 5 秒ごとに集めた値を並べた結果です。
 
 {{< figure src="images/adapter_timeline.webp" alt="5 段の時系列。1 段目の pg_up は 60 秒の DB の入れ替えで 1 回だけ 0 になり、他は 1 のまま。2 段目のダッシュボードが見ている pg_stat_bgwriter_checkpoints_req_total は 60 秒で途切れ、最後まで値が無い。3 段目の pg_stat_checkpointer_num_requested_total は 180 秒に stat_checkpointer を有効にした後だけ値がある。4 段目の stat_bgwriter の collector は 65 秒から 120 秒まで失敗し、exporter を v0.17.1 に上げた後は成功に戻る。5 段目のアラートは、pg_up == 0 が 1 回だけ待機中になって鳴らず、collector の失敗は 80 秒から 120 秒まで鳴り、系列が無いことのアラートは 80 秒から最後まで鳴り続ける" caption="DB を 17 に上げ、exporter を上げ、新しい collector を有効にした 240 秒" align="center" >}}
 
@@ -287,15 +287,13 @@ collector を有効にしても、ダッシュボードとアラートの式を�
 
 この collector が README に載ったのは、2025 年 12 月に取り込まれた [PR #1226](https://github.com/prometheus-community/postgres_exporter/pull/1226) で、2026 年 2 月の v0.19.0 からです。PR の説明には「bgwriter のメトリクスを使う人の時間を大きく省く」とあります。それまでの約 1 年間は、v0.17.0 の変更履歴にある 1 行と、`--help` に並ぶフラグの名前から辿るしかありませんでした。
 
-<br>
-
 #### adapter が形を変える時
 
 形が変わるのは DB だけではありません。adapter 自身が、出す名前を変えることもあります。
 
 2026 年 6 月の v0.20.0 は、変更履歴の BREAKING CHANGES で、collector の `replication_slot` を `replication_slots` に改め、`pg_replication_slot_` で始まるメトリクスを `pg_replication_slots_` に変えたと告知しています。
 
-手元で取ったマス目の出力でも、v0.20.1 では collector の名前が `replication_slots` でした。`collector="replication_slot"` で書いたアラートは、バージョンを上げると気づかないうちに空になります。
+ローカルで取ったマス目の出力でも、v0.20.1 では collector の名前が `replication_slots` でした。`collector="replication_slot"` で書いたアラートは、バージョンを上げると気づかないうちに空になります。
 
 Kubernetes でも同じ形の変更がありました。kubelet に組み込まれた [cAdvisor](https://github.com/google/cadvisor) は、コンテナが使った資源の量を Prometheus の形にして出す部品です。Kubernetes 1.16 は、そのメトリクスのラベル `pod_name` と `container_name` を消し、`pod` と `container` に揃えました。この変更は [PR #80376](https://github.com/kubernetes/kubernetes/pull/80376) で入っています。
 

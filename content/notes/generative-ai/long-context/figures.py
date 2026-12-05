@@ -262,7 +262,7 @@ def vendor_figure():
 
 
 def experiment_figure():
-    """手元の qwen3:8b での正答数。左が 1 文を探す問い、右が 2 文をつなぐ問い。"""
+    """ローカルの qwen3:8b での正答数。左が 1 文を探す問い、右が 2 文をつなぐ問い。"""
     needle = [json.loads(line) for line in (HERE / "lab" / "results_needle.jsonl").open()]
     twohop = [json.loads(line) for line in (HERE / "lab" / "results_twohop.jsonl").open()]
     lengths = sorted({r["length_chars"] for r in needle})

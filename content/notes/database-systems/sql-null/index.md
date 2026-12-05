@@ -24,7 +24,7 @@ WHERE id NOT IN (SELECT referred_by FROM members);
 | 4 | tanaka | NULL | NULL | 90 |
 | 5 | ito | `ito@example.com` | 2 | NULL |
 
-`referred_by` に入っている id は 1 と 2 だけなので、誰も紹介していないのは 3・4・5 の 3 人です。ところが、手元の [PostgreSQL](https://www.postgresql.org/) 18・[MySQL](https://github.com/mysql/mysql-server) 8.4・[SQLite](https://www.sqlite.org/) 3.46・[DuckDB](https://duckdb.org/) 1.5 で実行すると、4 つとも 0 件でした。同じ問いを `NOT EXISTS` で書くと、4 つとも 3 件です。
+`referred_by` に入っている id は 1 と 2 だけなので、誰も紹介していないのは 3・4・5 の 3 人です。ところが、ローカルの [PostgreSQL](https://www.postgresql.org/) 18・[MySQL](https://github.com/mysql/mysql-server) 8.4・[SQLite](https://www.sqlite.org/) 3.46・[DuckDB](https://duckdb.org/) 1.5 で実行すると、4 つとも 0 件でした。同じ問いを `NOT EXISTS` で書くと、4 つとも 3 件です。
 
 {{< figure src="images/sql-null_not_in.webp" alt="副問い合わせが返す referred_by の 5 行は NULL・1・1・NULL・2。会員ごとに評価すると、id NOT IN では id=1 と 2 が FALSE、id=3・4・5 が UNKNOWN になり、WHERE で残る行は 0 件。NOT EXISTS では id=1 と 2 が FALSE、id=3・4・5 が TRUE になり 3 件。PostgreSQL・MySQL・SQLite・DuckDB で同じ件数" caption="誰も紹介していない会員を NOT IN と NOT EXISTS で数えた結果" align="center" >}}
 
@@ -113,8 +113,6 @@ WHERE r.referred_by IS NULL;
 
 `NOT IN` は、PostgreSQL の Wiki の「[Don't Do This](https://wiki.postgresql.org/wiki/Don%27t_Do_This#Don.27t_use_NOT_IN)」で、避けるべき SQL の書き方の最初に挙げられ、`NOT EXISTS` への書き換えが勧められています。理由は 2 つで、1 つは上の 0 件、もう 1 つは後の節で測る実行時間です。`IS NOT NULL` で `NULL` を除いた `NOT IN` は件数こそ正しく返しますが、遅さは残ります。
 
-<br>
-
 #### ORM が組み立てる NOT IN
 
 SQL を手で書かず、ORM（Object-Relational Mapping）を使っていても同じことが起きます。以下は、Python の [SQLAlchemy](https://www.sqlalchemy.org/) 2.1 で、同じ問いを 2 通りに書いたコードの抜粋です。`referred_by` は `Mapped[int | None]` で、`NULL` を許すカラムとして宣言しています。
@@ -139,8 +137,6 @@ WHERE NOT (EXISTS (SELECT * FROM members AS members_1 WHERE members_1.referred_b
 ```
 
 `not_in` は名前の通り `NOT IN` に変換され、空の一覧を返しました。SQLAlchemy はカラムが `NULL` を許すことを知っていますが、`NOT IN` を書き換えたり警告を出したりはしませんでした。`referred_by` は他の会員を指す外部キーにもしています。外部キー制約は `NULL` を拒まないので、[Foreign Key](../foreign-key/) を張っていても、この 0 件は防げません。
-
-<br>
 
 #### OUTER JOIN が作る NULL {#outer-join-が作り出す-null}
 
@@ -175,8 +171,6 @@ LEFT JOIN members r ON r.id = m.referred_by;               -- 5
 
 実験でも、`CHECK (score >= 0)` を付けたカラムに `NULL` は 4 つの DBMS で入り、`-1` は 4 つとも拒否されました。`CHECK (score >= 0)` は「値があれば 0 以上」という意味で、値があることまでは求めません。値を必須にするなら `NOT NULL` を別に付けます。
 
-<br>
-
 #### UNIQUE は NULL を重複と見なさない
 
 PostgreSQL・MySQL・SQLite・DuckDB の一意制約は、既定では `=` と同じく `NULL` どうしを等しいと見なしません。`UNIQUE` を付けたカラムに `NULL` の行を 2 つ入れると、4 つの DBMS で 2 行とも入りました。
@@ -202,8 +196,6 @@ INSERT INTO u2 VALUES (NULL);  -- PostgreSQL 18 は重複のエラー
 反対に、SQL Server は既定で `NULL` を 1 つしか許しません。[Microsoft の文書](https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints)には「only one null value is allowed per column」（1 つのカラムに NULL は 1 つまで）とあります。SQL Server から PostgreSQL へ移すと、`NULL` が 1 つまでという前提が気づかないうちに外れます。
 
 主キーにも差がありました。主キーは SQL 標準では `NOT NULL` を含みますが、SQLite は `INTEGER PRIMARY KEY`・`WITHOUT ROWID` の表・`STRICT` の表などの例外を除いて、主キーのカラムに `NULL` を許します。`code VARCHAR(10) PRIMARY KEY` の表に `NULL` を 2 行入れると、SQLite だけが 2 行とも受け付け、他の 3 つは拒否しました。この動きは、SQLite の[文書](https://www.sqlite.org/lang_createtable.html#the_primary_key)によると、初期のバージョンにあった不具合を互換のために残したものです。
-
-<br>
 
 #### GROUP BY は NULL を 1 つにまとめる
 

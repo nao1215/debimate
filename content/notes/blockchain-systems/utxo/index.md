@@ -15,7 +15,7 @@ topics: ["Transaction / Wallet"]
 
 {{< figure src="images/utxo_fee_same_balance.webp" alt="残高 1 BTC の 2 つのウォレットから 0.9 BTC を手数料率 10 sat/vB で送った時の手数料。UTXO 1 個のウォレットは入力 1 個・見積もり 141 vB で 1,410 sat、UTXO 200 個のウォレットは入力 181 個・見積もり 12,381 vB で 123,810 sat" caption="同じ残高・同じ送金額でも、手数料は 88 倍に開く" align="center" >}}
 
-手元で実際のトランザクションを組み立て、大きさから手数料を見積もって署名すると、Alice の手数料は 1,410 sat、Carol は 123,810 sat で、88 倍の差が出ました。Carol は 0.9 BTC に届くまで UTXO を 181 個並べる必要があり、手数料はその分だけ大きくなります。
+ローカルで実際のトランザクションを組み立て、大きさから手数料を見積もって署名すると、Alice の手数料は 1,410 sat、Carol は 123,810 sat で、88 倍の差が出ました。Carol は 0.9 BTC に届くまで UTXO を 181 個並べる必要があり、手数料はその分だけ大きくなります。
 
 小額の入金を多く受け取るサービス、例えば投げ銭や EC の決済、取引所の入金用アドレスでは、Carol と同じ状態が自然にできます。残高は十分なのに出金の手数料が見積もりより大きい、残高があるのに送金を作れない、といった問題は、残高ではなく UTXO の並びを見ると説明できます。
 
@@ -51,8 +51,6 @@ topics: ["Transaction / Wallet"]
 入力が指す出力をさかのぼると、ブロックの報酬を新しく発行するコインベーストランザクションに行き着きます。コインベースは [Bitcoin Block](../bitcoin-block/) で扱っています。
 
 前の持ち主の署名で次の持ち主宛ての出力を作る連なりなので、[Bitcoin のホワイトペーパー](https://bitcoin.org/bitcoin.pdf)はコインを「a chain of digital signatures」（デジタル署名の連鎖）と定義しています。実際のトランザクションは入力と出力を複数持てるので、連なりは 1 本の鎖ではなく、合流と分岐を持つグラフになります。
-
-<br>
 
 #### 2010 年の桁あふれ
 
@@ -156,8 +154,6 @@ def sweep(coins, key, to_script, rate, send_max):
 
 `sweep` の `send_max` は、Bitcoin Core の [`sendall`](https://github.com/bitcoin/bitcoin/blob/v30.0/src/wallet/rpc/spend.cpp) にある同じ名前のオプションに合わせました。オプションの説明は「自分の手数料を払える UTXO だけを使う」で、残りは使わずに残します。UTXO の額から使う手数料を引いた値を effective value と呼び、Bitcoin Core のコイン選択も、この値が正の UTXO を分けて扱います。
 
-<br>
-
 #### 実際の手数料率と 14.7 sat/vB
 
 14.7 sat/vB が高いか低いかは、時期で大きく変わります。[mempool.space の API](https://mempool.space/docs/api/rest) から、2023 年 11 月から 2026 年 11 月までのブロックの手数料率（ブロックごとの[中央値](/ml/math/median/)を約 12 時間ずつ平均した値）を取得しました。API の値は整数に切り捨てられているので、14.7 sat/vB 以上の判定は、実際には 15 sat/vB 以上の期間を数えています。
@@ -165,8 +161,6 @@ def sweep(coins, key, to_script, rate, send_max):
 {{< figure src="images/utxo_fee_history.webp" alt="2023 年 11 月から 2026 年 11 月までの手数料率の推移。2024 年は 44% の期間で 14.7 sat/vB を上回り、2024 年 4 月 20 日に 1,192 sat/vB に達した。2025 年以降は最大 13 sat/vB で、14.7 sat/vB を一度も超えていない" caption="1,000 sat の UTXO は、2024 年の 44% の期間で赤字、2025 年以降は一度も赤字にならない" align="center" >}}
 
 2024 年は、期間の 44% で中央値が 14.7 sat/vB 以上でした。最も高かったのは 2024 年 4 月 20 日の 1,192 sat/vB で、ブロックの報酬が半分になる半減期（halving）の日です。一方で、2025 年の最大は 13 sat/vB、2026 年は 5 sat/vB で、1,000 sat の UTXO は一度も赤字になっていません。同じ UTXO が、使える時期と使えない時期を行き来します。取得と集計のコードは [fee_history.py](lab/fee_history.py) にあります。
-
-<br>
 
 #### ノードが中継しない小さな出力
 

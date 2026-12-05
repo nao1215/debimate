@@ -162,9 +162,9 @@ def vanity_figure():
 
     fig, ax = plt.subplots(figsize=(10, 5.6), dpi=200)
     ds = list(range(4, 21))
-    ax.plot(ds, [16 ** d / rate for d in ds], color=BLUE, lw=2, label=f"手元の CPU で 1 件を狙う（期待値、毎秒 {rate / 1e4:,.0f} 万個）")
+    ax.plot(ds, [16 ** d / rate for d in ds], color=BLUE, lw=2, label=f"自分の CPU で 1 件を狙う（期待値、毎秒 {rate / 1e4:,.0f} 万個）")
     ax.plot(ds, [16 ** d / gpu for d in ds], color=AMBER, lw=2, ls="--", label="論文の GPU で 1 件を狙う（期待値、毎秒 5.2 億個）")
-    ax.plot(ds, [16 ** d / 1e6 / rate for d in ds], color=GREEN, lw=2, label="手元の CPU で 100 万件のどれかを狙う（期待値）")
+    ax.plot(ds, [16 ** d / 1e6 / rate for d in ds], color=GREEN, lw=2, label="自分の CPU で 100 万件のどれかを狙う（期待値）")
     for d in sorted({r["prefix"] + r["suffix"] for r in runs}):
         xs = [r["seconds"] for r in runs if r["prefix"] + r["suffix"] == d]
         ax.scatter([d] * len(xs), xs, s=14, color=BLUE, alpha=0.35, zorder=3)
@@ -186,7 +186,7 @@ def vanity_figure():
         ax.text(d + (0.12 if ha == "left" else -0.12), y, label, fontsize=9, color=SUB, va="top", ha=ha)
     ax.grid(axis="y", color="#eeeeee")
     ax.legend(loc="lower right", fontsize=9, frameon=False)
-    ax.set_title("偽アドレスが見つかるまでの時間。点は手元の実測、線は期待値", fontsize=12, loc="left")
+    ax.set_title("偽アドレスが見つかるまでの時間。点は自分の PC での実測、線は期待値", fontsize=12, loc="left")
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     fig.tight_layout()

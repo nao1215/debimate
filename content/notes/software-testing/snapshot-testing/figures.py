@@ -9,7 +9,7 @@ images/ には WebP だけを残す。中身は lab/output/ から読むので�
   描いた結果（lab/output/flowchart.txt、deploy-*.png）。
 - mask_figure(): ホームのディレクトリをマスクする処理が、atago v0.4.2 と v0.26.1 で同じ出力を
   どう書き換えるか（lab/output/atago.txt）。
-- order_figure(): atago v0.4.2 の正規化の順番で、秘密とCRが golden まで残る流れ（lab/output/atago.txt）。
+- order_figure(): atago v0.4.2 の正規化の順番で、シークレットとCRが golden まで残る流れ（lab/output/atago.txt）。
 """
 
 import base64
@@ -226,7 +226,7 @@ def order_figure():
     w, h = 860, 380
     s = Svg(w, h)
     xs = [95, 290, 485, 700]
-    heads = ["出力", "1. 秘密をマスクする", "2. CRLF を LF に\n（1 回だけ）", "3. エスケープを消す\n→ golden に書く"]
+    heads = ["出力", "1. シークレットをマスクする", "2. CRLF を LF に\n（1 回だけ）", "3. エスケープを消す\n→ golden に書く"]
     for x, head in zip(xs, heads):
         for i, line in enumerate(head.split("\n")):
             s.text(x, 30 + i * 19, line, size=15, color=INK if i == 0 else SUB)
@@ -236,9 +236,9 @@ def order_figure():
         s.box(x - width / 2, y - 22, width, 36, fill, stroke=stroke)
         s.spans(x, y + 2, parts, size=14, anchor="middle")
 
-    # 秘密の行
+    # シークレットの行
     y = 124
-    s.text(20, 86, "秘密 s3cr3t-token の途中に色を戻すエスケープ \\e[0m がある出力", size=14, anchor="start")
+    s.text(20, 86, "シークレット s3cr3t-token の途中に色を戻すエスケープ \\e[0m がある出力", size=14, anchor="start")
     esc = ("\\e[0m", "#8a5a00", YELLOW_PALE)
     cell(xs[0], y, [("s3cr3t-", INK, None), esc, ("token", INK, None)])
     cell(xs[1], y, [("s3cr3t-", INK, None), esc, ("token", INK, None)])
@@ -247,7 +247,7 @@ def order_figure():
     for a, b in zip(xs, xs[1:]):
         s.line(a + 88, y - 4, b - 88, y - 4)
     s.text(xs[1], y + 34, "s3cr3t-token と一致しない", size=12, color=SUB)
-    s.text(xs[3], y + 34, "秘密がそのまま残る（テストは通る）", size=12, color=RED)
+    s.text(xs[3], y + 34, "シークレットがそのまま残る（テストは通る）", size=12, color=RED)
 
     # CR の行
     y = 254

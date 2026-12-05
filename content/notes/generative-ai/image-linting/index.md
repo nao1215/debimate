@@ -84,7 +84,7 @@ p = 0.05, n = 10 の時: 0.95^10 = 0.599
 
 ### 実験の条件
 
-手元の [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS。v0.35.0、GPU は AMD Radeon 8060S）の [API](https://docs.comfy.org/development/comfyui-server/comms_routes) に、1 枚ずつ依頼を送って立ち絵を生成しました。
+ローカルの [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS。v0.35.0、GPU は AMD Radeon 8060S）の [API](https://docs.comfy.org/development/comfyui-server/comms_routes) に、1 枚ずつ依頼を送って立ち絵を生成しました。
 
 ベースモデルは [WAI-illustrious-SDXL v17.0](https://civitai.com/models/827184?modelVersionId=2883731)（Civitai で配布されている、[SDXL](https://arxiv.org/abs/2307.01952) のアーキテクチャのイラスト向けのモデル。ライセンスは [Fair AI Public License 1.0-SD](https://freedevproject.org/faipl-1.0-sd/)）で、検査の誤りを数えた 72 枚には [LoRA](../lora/) を使っていません。
 
@@ -634,7 +634,7 @@ neon の絵の看板の文字も、この検査は 1 枚も止めていません
 
 CLIP は、別の人物どうしでも 0.94 まで高くなり、同じ人物の範囲と重なりました。CLIP の埋め込みは「白い背景に立つアニメ調の人物の顔」という共通点を強く反映するので、髪の色や髪型の違いが cos に出にくいと考えられます（推測です）。タグの cos は、髪の色・目の色・髪型のタグが人物ごとに入れ替わるので、0.57〜0.59 の狭い範囲を除いて分かれました。
 
-著者が別の画風のキャラクターで測った時も、顔の切り抜きの CLIP の cos は別人どうしで 0.77〜0.92 と高く、タグの cos は同一人物で 0.55〜0.88、別人で 0.11〜0.36 に分かれていました。手元の 4 人でも、同じ傾向が出ています。
+著者が別の画風のキャラクターで測った時も、顔の切り抜きの CLIP の cos は別人どうしで 0.77〜0.92 と高く、タグの cos は同一人物で 0.55〜0.88、別人で 0.11〜0.36 に分かれていました。本記事の 4 人でも、同じ傾向が出ています。
 
 ---
 

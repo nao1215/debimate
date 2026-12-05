@@ -1,7 +1,7 @@
 """Generate the figures of the connection pool note.
 
 python3 figures.py で images/ の WebP を作り直す。
-数値は lab/bench.csv・rate.csv・connect.csv（PostgreSQL 17.11、手元の実行）から取った。
+数値は lab/bench.csv・rate.csv・connect.csv（PostgreSQL 17.11、自分の PC での実行）から取った。
 """
 
 import subprocess

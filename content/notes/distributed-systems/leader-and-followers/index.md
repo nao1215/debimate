@@ -18,7 +18,7 @@ PostgreSQL や MySQL の read replica、マネージドな DB（データベー�
 - コミットが返った行は、Leader が落ちても消えない
 - 落ちた Leader は、戻ってきても書き込みを受け付けない
 
-手元の PostgreSQL 17 で試すと、4 つとも成り立ちませんでした。以下は、3 つ目と 4 つ目を試した時の様子です。
+ローカルの PostgreSQL 17 で試すと、4 つとも成り立ちませんでした。以下は、3 つ目と 4 つ目を試した時の様子です。
 
 {{< figure src="images/leader-and-followers_failover.webp" alt="動く図。PostgreSQL 17 の Leader と Follower がそれぞれ 100 行を持つ。0.3 秒で Follower をネットワークから外し、Leader に id=101〜110 の 10 行を書くと、10 行ともコミットが返り Leader は 110 行になる。0.6 秒で Leader を docker kill で落とし、0.8 秒で Follower を昇格させると、新しい Leader は 100 行で id=101〜110 が無い。2.0 秒で古い Leader を起動し直すと Leader のまま起動し、最後のコマでは 2 台の両方に id=500 を書けて、古い Leader は v=1、新しい Leader は v=2 を持つ" caption="Leader を落として Follower を昇格させた時の行数（実測の時刻を 0.2 倍速で再生）" align="center" >}}
 
@@ -90,8 +90,6 @@ for i in range(1, N + 1):
 
 `remote_apply` にすると 0 回になり、代わりに全ての書き込みのコミットが 0.64 ms から 1.17 ms に延びました。この差は同じマシンの中で測った値で、Follower が別のデータセンターにあれば、往復の時間がそのまま全てのコミットに足されます。
 
-<br>
-
 #### 自分の書き込みだけを待つ
 
 4 つ目の行は、レプリケーションは非同期のまま、読む側で待つやり方です。コミットの後に Leader で [pg_current_wal_lsn()](https://www.postgresql.org/docs/17/functions-admin.html) を呼んで WAL の位置（LSN、Log Sequence Number）を覚え、Follower の `pg_last_wal_replay_lsn()` がその位置を越えるまで待ってから読みます。
@@ -115,8 +113,6 @@ for i in range(1, N + 1):
 コミットは返りませんでした。同期の Follower が落ちると、[コミットが完了しないことがあります](https://www.postgresql.org/docs/17/warm-standby.html#SYNCHRONOUS-REPLICATION)。そのため、書き込みを止めたくなければ、同期の候補になる Follower を複数並べます。`synchronous_standby_names = 'ANY 1 (f1, f2)'` のように Follower の名前 f1・f2 を書くと、2 台のうちどちらか 1 台の返事でコミットを返します。
 
 ただし、どちらが返事をしたかは書き込みごとに違います。返事をしなかった方を昇格させると、コミットが返った行が消えます。昇格させるのは WAL を一番先まで受け取った台で、受け取った位置は各 Follower で [`pg_last_wal_receive_lsn()`](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-RECOVERY-INFO-TABLE) を呼ぶと分かります。
-
-<br>
 
 #### 返らなかったコミットの行方
 
@@ -159,8 +155,6 @@ PostgreSQL では、Follower の `pg_promote()` で昇格させます。昇格�
 
 PostgreSQL では[ログの転送](https://www.postgresql.org/docs/17/warm-standby.html)が既定で非同期なので、Leader が落ちた時には、データを失いうる時間の幅があります。
 
-<br>
-
 #### GitHub の障害
 
 GitHub の障害も、この形でした。GitHub は、MySQL で Leader を切り替える処理を [Orchestrator](https://github.com/openark/orchestrator) に任せていて、Orchestrator 自身は Raft で合意を取ります。
@@ -185,8 +179,6 @@ Leader を誰がどう選ぶかと、データをどう複製するかは別の�
 [フェイルオーバー](https://www.postgresql.org/docs/17/warm-standby-failover.html)の後には、古い Leader にもう Leader ではないと伝える仕組みが必要です。PostgreSQL 自身はこの仕組みを持たず、外の道具に任せています。
 
 古い Leader を戻すには、[pg_rewind](https://www.postgresql.org/docs/17/app-pgrewind.html) で新しい Leader とずれた分を巻き戻し、Follower として繋ぎ直します。この時、古い Leader にだけあった id=101〜110 の行は捨てられます。pg_rewind を使うには、古い Leader で `wal_log_hints` かデータのチェックサムを有効にしておく必要があり、どちらも既定では無効です。
-
-<br>
 
 #### 外の道具が止める仕組み
 
@@ -253,9 +245,9 @@ Leader を選ぶ投票では、各台は 1 つの任期に 1 票しか投じず�
 
 ただし、読み取りは別です。外された e1 から読むと、etcd が既定とする linearizable の読み取りは失敗しましたが、`--consistency=s` を付けた serializable の読み取りは、古い `v1` を返しました。serializable の読み取りは、[速さと引き換えに古いデータを返しうる](https://etcd.io/docs/v3.5/learning/api_guarantees/)読み方です。
 
-linearizable の読み取りでは、Leader が過半数とハートビートをやり取りして自分がまだ Leader であることを確認してから答えます。e1 はこの時すでに Follower に降りていて、Leader とも過半数とも話せないので答えられません。速さのために手元の値で答える読み取りは、PostgreSQL の Follower と同じく古い値を返します。
+linearizable の読み取りでは、Leader が過半数とハートビートをやり取りして自分がまだ Leader であることを確認してから答えます。e1 はこの時すでに Follower に降りていて、Leader とも過半数とも話せないので答えられません。速さのためにローカルの値で答える読み取りは、PostgreSQL の Follower と同じく古い値を返します。
 
-この確認が無かった頃の etcd では、Leader から読んでも古い値が返りました。2014 年、Kyle Kingsbury 氏は故障を注入して DB の正しさを調べる [Jepsen](https://jepsen.io/) で、分断で孤立した古い Leader が、自分をまだ Leader だと思って手元の値を返すことを[示しました](https://aphyr.com/posts/316-call-me-maybe-etcd-and-consul)。報告の [issue #741](https://github.com/etcd-io/etcd/issues/741) を受けて、読み取りもログに通す選択肢が足されました。
+この確認が無かった頃の etcd では、Leader から読んでも古い値が返りました。2014 年、Kyle Kingsbury 氏は故障を注入して DB の正しさを調べる [Jepsen](https://jepsen.io/) で、分断で孤立した古い Leader が、自分をまだ Leader だと思ってローカルの値を返すことを[示しました](https://aphyr.com/posts/316-call-me-maybe-etcd-and-consul)。報告の [issue #741](https://github.com/etcd-io/etcd/issues/741) を受けて、読み取りもログに通す選択肢が足されました。
 
 | 方式 | コミットが返る時点 | Leader が落ちた時 | 戻ってきた古い Leader |
 |---|---|---|---|
@@ -305,6 +297,6 @@ read replica やフェイルオーバーを使う時に決めることは 4 つ�
 
 3 つ目は、エラーで返った書き込みの扱いです。同期でも、エラーで返った行が古い Leader に残っていることがあるので、送り直しても二重にならないようにしておきます。
 
-4 つ目は、古い Leader を誰が止めるかです。冒頭の図で最後のコマが示すように、PostgreSQL だけでは、落とした Leader は起動し直すと Leader に戻ります。フェイルオーバーの道具が、更新の止まった Leader を読み取り専用に切り替えるか、手元で落として起動し直して試しておくと安心です。
+4 つ目は、古い Leader を誰が止めるかです。冒頭の図で最後のコマが示すように、PostgreSQL だけでは、落とした Leader は起動し直すと Leader に戻ります。フェイルオーバーの道具が、更新の止まった Leader を読み取り専用に切り替えるか、ローカルで落として起動し直して試しておくと安心です。
 
 実験のスクリプトと出力の全体は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/distributed-systems/leader-and-followers/lab) にあります。

@@ -21,7 +21,7 @@ Ethereum の通常のアカウントは、1 個の秘密鍵の署名しか受け
 
 <br>
 
-本記事では、図の左から右へ、所有者が何に署名し、Safe がその署名をどう検査するかを説明し、手元の検証用チェーンで実際に送金して確認します。最後に、必要数の署名を集めても防げないことを扱います。m-of-n の考え方と Bitcoin のマルチシグは [Multisig](../multisig/)、EOA とコントラクトのアカウントの違いは [Ethereum Account Model](../ethereum-account-model/) を前提にします。
+本記事では、図の左から右へ、所有者が何に署名し、Safe がその署名をどう検査するかを説明し、ローカルの検証用チェーンで実際に送金して確認します。最後に、必要数の署名を集めても防げないことを扱います。m-of-n の考え方と Bitcoin のマルチシグは [Multisig](../multisig/)、EOA とコントラクトのアカウントの違いは [Ethereum Account Model](../ethereum-account-model/) を前提にします。
 
 ---
 
@@ -30,8 +30,6 @@ Ethereum の通常のアカウントは、1 個の秘密鍵の署名しか受け
 Ethereum のアカウントには、秘密鍵で操作する EOA（Externally Owned Account）と、コードを持つコントラクトのアカウントがあります（[Ethereum Account Model](../ethereum-account-model/)）。EOA が送るトランザクションの検査はプロトコルが固定しており、1 個の秘密鍵による 1 個の署名だけを受け付けます。2-of-3 のような規則を足す場所はありません。
 
 一方、[コントラクト](../smart-contract/)のアカウントは、呼び出された時に自分のコードを実行し、自分の残高から送金できます。そこで、資産を EOA ではなくコントラクトに持たせ、「署名が必要数あり、全て所有者のものなら送金する」というコードを書けば、マルチシグになります。Safe はこの考え方の代表的な実装です。
-
-<br>
 
 #### プロキシと実装
 
@@ -68,8 +66,6 @@ SafeTx(address to,uint256 value,bytes data,uint8 operation,uint256 safeTxGas,
 
 Safe は各署名から署名者のアドレスを復元し、そのアドレスが所有者であることと、前の署名者のアドレスより大きいことを確認します。署名は所有者のアドレスの昇順に並べる決まりで、同じ所有者の署名を 2 回数える不正は、この大小の比較 1 回で防げます。
 
-<br>
-
 #### 署名の種類
 
 通常の ECDSA の署名では、`v` は復元の計算に使う補助の値（27 か 28）です。Safe はこの `v` に別の値も割り当て、`v` の値で検査の方法を変えます（[signatures.md](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/docs/signatures.md)）。
@@ -87,7 +83,7 @@ Safe は各署名から署名者のアドレスを復元し、そのアドレス
 
 ### anvil で Safe を動かす
 
-Ethereum の開発ツール群 [Foundry](https://getfoundry.sh/) の anvil（手元だけで動く Ethereum のノード）に、2-of-3 の Safe を作りました。所有者は EOA 2 個と、ERC-1271 を実装した学習用のコントラクト `StudySigner` 1 個です。
+Ethereum の開発ツール群 [Foundry](https://getfoundry.sh/) の anvil（ローカルだけで動く Ethereum のノード）に、2-of-3 の Safe を作りました。所有者は EOA 2 個と、ERC-1271 を実装した学習用のコントラクト `StudySigner` 1 個です。
 
 Safe は [safe-smart-account v1.5.0](https://github.com/safe-fndn/safe-smart-account/tree/v1.5.0)（LGPL-3.0-only）をそのままコンパイルしています。鍵は anvil が既定で用意するテスト用の鍵だけで、公開ネットワークには繋いでいません。使ったツールのバージョンは [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/safe-multisig/lab/README.txt) に記録しました。`StudySigner` は本記事のために書いたもので、監査を受けていません。
 

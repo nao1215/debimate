@@ -44,7 +44,7 @@ Alice がこのプールに 3,000 USDC を入れても、受け取れるのは 1
 
 ### プールと x × y = k
 
-Uniswap v2 のプールは 2 種類の ERC-20（Ethereum で使うトークンの標準規格）トークンを持つ [`UniswapV2Pair`](https://github.com/Uniswap/v2-core/blob/6a9e7c97860676e0992f22a49665760444c1cdf5/contracts/UniswapV2Pair.sol) というコントラクトです。ETH は ERC-20 ではないため、ERC-20 に包んだ [WETH](https://ethereum.org/en/wrapped-eth/) として扱います。本記事では簡単のため ETH と書きます。
+Uniswap v2 のプールは 2 種類の [ERC-20](https://eips.ethereum.org/EIPS/eip-20)（Ethereum で使うトークンの標準規格）トークンを持つ [`UniswapV2Pair`](https://github.com/Uniswap/v2-core/blob/6a9e7c97860676e0992f22a49665760444c1cdf5/contracts/UniswapV2Pair.sol) というコントラクトです。ETH は ERC-20 ではないため、ERC-20 に包んだ [WETH](https://ethereum.org/en/wrapped-eth/) として扱います。本記事では簡単のため ETH と書きます。
 
 利用者は、普通はプールを直接呼びません。Uniswap v2 のコントラクトは残高を持って交換を検証する core と、利用者の窓口になる periphery（周辺のコントラクト群）に分かれています。利用者は periphery の Router を呼び、Router が受取量を計算します。続けて Router は利用者のトークンをプールへ送り、プールの `swap` を呼びます。
 

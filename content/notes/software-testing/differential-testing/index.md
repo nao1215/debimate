@@ -25,7 +25,7 @@ uutils 0.8.0 の `ls` は、書き込みに失敗しても何も表示せずに 
 
 <br>
 
-本記事では、手元の 3 つの実験で、2 つの実装を比べるテストの考え方を説明します。扱う疑問は以下の通りです。
+本記事では、ローカルの 3 つの実験で、2 つの実装を比べるテストの考え方を説明します。扱う疑問は以下の通りです。
 
 - 正解が分からない処理で、比較の相手はどこにあるのか。
 - 出力の何を比べ、何を比べないのか。
@@ -47,8 +47,6 @@ Differential Testing で確認する関係は常に「一致する」なので�
 この手法で有名な成果に、C コンパイラのテストがあります。[Csmith](https://github.com/csmith-project/csmith) は、ランダムな C のプログラムを生成し、複数のコンパイラでビルドして実行し、出力が一致するかを比べるツールです。[開発者の論文](https://www-old.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf)によると、3 年間で GCC や LLVM などに 325 件を超える未知のバグを報告しました。
 
 Csmith は、C の仕様で動作が未定義になるプログラムを生成しないように作られています。未定義の動作では、コンパイラごとに出力が違っても誤りではないので、差がバグを意味しなくなるためです。
-
-<br>
 
 #### 比較の相手の見つけ方
 
@@ -139,8 +137,6 @@ for name, argv, redirect in CASES:
 
 呼び出し名を揃えるのは、`gnuls` という名前で起動すると、エラーメッセージが `gnuls: ...` で始まり、それだけで差になるからです。ロケールを揃えるのは、日本語のロケールでは日付の表記などが実装ごとに違うからです。
 
-<br>
-
 #### 何を比べるか
 
 全てを比べる `raw` では、32 ケース中 6 ケースに差が出ました。stdout と終了コードを比べ、stderr は「何か表示したか」だけを比べる `normalized` では 5 ケースです。
@@ -180,8 +176,6 @@ uufuzz は、stderr を比べる前に両方の stderr から `sort:` のよう�
 | `/dev/full` への `md5sum` の異常終了 | 書き込みの失敗での異常終了を認める文書は無い | uutils の誤り |
 | エラーの文面 | 文面を定めた文書は無い | ノイズ |
 
-<br>
-
 #### ls -l の +
 
 実験では、ファイルに名前と値のペアを付ける拡張属性（xattr）で、`user.note` という属性を付けました。これはアクセス制御ではないので、GNU の `ls` は `+` を付けません。
@@ -192,8 +186,6 @@ uutils 0.8.0 の [has_acl 関数](https://github.com/uutils/coreutils/blob/0.8.0
 
 `ls -l` の 1 列目を正規表現で読んでいるスクリプトは、末尾の `+` で一致しなくなることがあります。
 
-<br>
-
 #### 終了コードと panic
 
 `/dev/full` へ書いた `ls` と `printf` は、冒頭の `ls` と同じく、失敗しても 0 で終わりました。POSIX はエラーに 0 より大きい値を求めているので、どちらも誤りです。
@@ -203,8 +195,6 @@ uutils 0.8.0 の [has_acl 関数](https://github.com/uutils/coreutils/blob/0.8.0
 `md5sum` の異常終了は、Rust の panic です。panic は、回復できないエラーで処理を止める仕組みです。uutils は panic した時にすぐ止まる設定（`panic = "abort"`）で[ビルドされている](https://github.com/uutils/coreutils/blob/0.8.0/Cargo.toml)ので、プロセスは SIGABRT（シグナル 6）で終わり、シェルからは 128 にシグナル番号の 6 を足した終了コード 134 に見えます。Python の `returncode` では -6 です。
 
 書き込みに失敗した時の扱いは、同じ uutils の中でもコマンドごとに違います。[stdio Buffering のノート](/notes/computer-systems/stdout-buffering/)で試した uutils の `cat` は、`/dev/full` への書き込みでエラーを表示して 1 を返しました。
-
-<br>
 
 #### バージョンを上げた時の比較
 
@@ -289,7 +279,7 @@ def classify(extra, missing):
     return kinds, other
 ```
 
-どちらにも当たらない値を「その他」として表示します。全体は [exp2_native_json.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/differential-testing/lab/exp2_native_json.py) にあります。手元には docker の veth が 3 本あり、修正前の「その他 3」はその 3 本の名前です。以下の出力は抜粋で、修正前の「その他」の行は 1 本分だけを載せています。
+どちらにも当たらない値を「その他」として表示します。全体は [exp2_native_json.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/differential-testing/lab/exp2_native_json.py) にあります。ローカルには docker の veth が 3 本あり、修正前の「その他 3」はその 3 本の名前です。以下の出力は抜粋で、修正前の「その他」の行は 1 本分だけを載せています。
 
 ```text
 == 修正前の jz
@@ -302,8 +292,6 @@ ip -br addr: 11 行、43 値、jz にだけある値 21（アドレスと長さ 
 ```
 
 修正後の jz は、veth の相手を `peer` という値に分けるので、値が 3 個増えて 79 個になりました。jz にだけある値は 0 になりませんが、全て表現の違いに分類され、その他は 0 です。
-
-<br>
 
 #### 表現の違いとバグの区別
 

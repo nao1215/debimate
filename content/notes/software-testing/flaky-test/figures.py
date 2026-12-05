@@ -180,8 +180,8 @@ def select_timeline_figure():
 def retry_figure():
     W, H = 1000, 425
     c = Canvas(W, H)
-    # 左: 1 回で落ちる確率 q と、CI が緑になる確率 1 - q^(r+1)
-    c.text(24, 16, "1 回の実行で落ちる確率と、CI が緑になる確率", size=15)
+    # 左: 1 回で落ちる確率 q と、CI が OK になる確率 1 - q^(r+1)
+    c.text(24, 16, "1 回の実行で落ちる確率と、CI が OK になる確率", size=15)
     L, T, PW, PH = 80, 84, 360, 270
 
     def lx(q):
@@ -206,7 +206,7 @@ def retry_figure():
         c.text(L + 48, T + PH - 86 + k * 22, label, size=12, color=col, anchor="lm")
     q = 0.5
     c.dot(lx(q), ly(1 - q ** 6), 5, RED_PALE, outline=RED)
-    c.text(24, 40, f"赤い点: 再試行 5 回なら、q = 50% でも {(1 - q ** 6) * 100:.1f}% が緑", size=12, color=SUB)
+    c.text(24, 40, f"赤い点: 再試行 5 回なら、q = 50% でも {(1 - q ** 6) * 100:.1f}% が OK", size=12, color=SUB)
 
     # 右: まれな揺れを 1 回でも見るのに要る実行の回数
     X0 = 540

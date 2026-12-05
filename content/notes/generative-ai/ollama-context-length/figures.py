@@ -137,7 +137,7 @@ def truncate_figure():
 
 
 def default_figure():
-    """GPU のメモリから既定の num_ctx が決まり、モデルの上限で頭打ちになる流れ（手元の 2 つのモデル）。"""
+    """GPU のメモリから既定の num_ctx が決まり、モデルの上限で頭打ちになる流れ（試した 2 つのモデル）。"""
     s = Svg(960, 420, "既定の num_ctx は GPU のメモリで決まり、モデルの上限で頭打ちになる")
     s.rect(30, 40, 900, 64, "#ffffff", SUB, 2)
     s.text(480, 82, "GPU のメモリ 94.7 GiB（48 GiB 以上）→ 既定の num_ctx は 262,144", 26)

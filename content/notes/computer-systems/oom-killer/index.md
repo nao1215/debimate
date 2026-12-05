@@ -106,8 +106,6 @@ earlyoom は固まる時間を短くしますが、メモリを使い切る処�
 
 確実に止めるには、Linux カーネルの [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) を使います。cgroup は、プロセスのまとまりごとに CPU やメモリの上限を付ける機能です。cgroup のメモリが上限に達し、回収しても収まらない場合、OOM killer はその cgroup の中だけからプロセスを選びます。コンテナに付けるメモリの上限もこの仕組みで付けられています。そのため、[Sidecar](/notes/software-architecture/sidecar/) のように同じ Pod にログ転送などの補助コンテナを置いても、補助コンテナがメモリを使い切った時に止められるのは補助コンテナだけで、アプリケーションは巻き込まれません。
 
-<br>
-
 #### 実験：cgroup の上限で OOM killer を起こす
 
 cgroup の中だけで OOM killer が動くことを確認します。以下のコードは、100MB ずつメモリを確保し、確保した量を表示し続けます。

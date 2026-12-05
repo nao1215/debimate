@@ -11,7 +11,7 @@ crossTopics:
   generative-ai: ["LLM"]
 ---
 
-セマンティックレイヤー（semantic layer）は、「売上」「販売点数」のような指標の計算式と、テーブル同士のつなぎ方を一箇所に定義しておき、問い合わせのたびにその定義から集計の SQL を組み立てる層です。ダッシュボード、表計算、LLM（Large Language Model、大規模言語モデル）のエージェントは、テーブルに SQL を書く代わりに「どの指標をどの切り口（地域別・月別のような集計の分け方）で」とだけ問い合わせます。実装には、SQL でテーブルの変換を定義・管理するツールの [dbt](https://docs.getdbt.com/docs/introduction) の [Semantic Layer](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl)（エンジンは OSS の [MetricFlow](https://github.com/dbt-labs/metricflow) で、手元の dbt Core と組み合わせても動く）、Looker の [LookML](https://cloud.google.com/looker/docs/what-is-lookml)、[Cube](https://cube.dev/docs/product/data-modeling/overview) などがあります。
+セマンティックレイヤー（semantic layer）は、「売上」「販売点数」のような指標の計算式と、テーブル同士のつなぎ方を一箇所に定義しておき、問い合わせのたびにその定義から集計の SQL を組み立てる層です。ダッシュボード、表計算、LLM（Large Language Model、大規模言語モデル）のエージェントは、テーブルに SQL を書く代わりに「どの指標をどの切り口（地域別・月別のような集計の分け方）で」とだけ問い合わせます。実装には、SQL でテーブルの変換を定義・管理するツールの [dbt](https://docs.getdbt.com/docs/introduction) の [Semantic Layer](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl)（エンジンは OSS の [MetricFlow](https://github.com/dbt-labs/metricflow) で、ローカルの dbt Core と組み合わせても動く）、Looker の [LookML](https://cloud.google.com/looker/docs/what-is-lookml)、[Cube](https://cube.dev/docs/product/data-modeling/overview) などがあります。
 
 この層が必要になるのは、例えば、会議で 2 つのダッシュボードの「10 月の売上」が食い違う時や、LLM のエージェントに地域別の支払い額を聞いたら実際の 2 倍以上の数字が返ってきた時です。セマンティックレイヤーが役立つのは、SQL を書く手間よりも、この 2 つの場面です。1 つは、誰が問い合わせても同じ定義の数字が返ることです。もう 1 つは、定義から正しく数えられない問いに、もっともらしい誤った数字ではなくエラーを返すことです。以下は、後の実験で使う注文 1 件を明細と支払いの 2 つのテーブルにつないだ時の図です。
 
@@ -21,7 +21,7 @@ SQL としては正しく動き、エラーも出ません。それでも合計�
 
 <br>
 
-本記事では、MetricFlow を手元で動かした結果をもとに、セマンティックレイヤーが何に役立ち、何に役立たないのかを説明します。扱う疑問は次の通りです。
+本記事では、MetricFlow をローカルで動かした結果をもとに、セマンティックレイヤーが何に役立ち、何に役立たないのかを説明します。扱う疑問は次の通りです。
 
 - 同じ「売上」なのに、ダッシュボードごとに数字が合わないのはなぜか。
 - JOIN で数字が膨らむのは、どんなテーブルの組み合わせの時か。
@@ -35,7 +35,7 @@ BI ツールごとの製品比較や、問い合わせ結果のキャッシュ�
 
 ### セマンティックレイヤーが必要な理由
 
-指標の定義は、テーブルのどこにも書かれていません。例えば、通販サイトの「10 月の売上」を数えるとします。手元に用意したのは、次の 4 つの CSV です。
+指標の定義は、テーブルのどこにも書かれていません。例えば、通販サイトの「10 月の売上」を数えるとします。ローカルに用意したのは、次の 4 つの CSV です。
 
 | テーブル | 中身 | 件数 |
 |---|---|---|
@@ -261,8 +261,6 @@ dbt Labs は、この組み合わせと、LLM に直接 SQL を書かせる Text
 足す前のセマンティックレイヤーが 72.7% にとどまるのは、範囲外の 3 問が 0% だからです。足したモデルは、いくつかのテーブルをあらかじめ JOIN したもので、たどる段数が減ります。
 
 dbt のモデルを足した後は、Sonnet 4.6 の Text-to-SQL が 90.0%・セマンティックレイヤー経由が 98.2%、GPT-5.3 Codex は 84.1% と 100% でした。記事では、生のテーブルの上に dbt のモデルを整えることが、どちらの方法の正答率も押し上げるとされています（Text-to-SQL には、足したテーブルの DDL も渡しています）。
-
-<br>
 
 #### 数字を読む時の注意
 

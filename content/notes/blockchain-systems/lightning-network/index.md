@@ -20,7 +20,7 @@ topics: ["Scaling"]
 - 相手が応答しなくても、閉じればすぐに資金を使える
 - 自分に有利な古い状態で閉じれば、その額を手にできる
 
-手元の regtest（自分の PC だけで動かす Bitcoin のテスト用チェーン）で、Lightning の実装である [LND](https://github.com/lightningnetwork/lnd) を 3 台動かして試すと、どれも成り立ちませんでした。下の図は、容量 1,000,000 sat のチャネルを開いた直後と、10,000 sat を受け取った直後に測った値です。sat（satoshi）は 1 億分の 1 BTC を表す単位です。
+ローカルの regtest（自分の PC だけで動かす Bitcoin のテスト用チェーン）で、Lightning の実装である [LND](https://github.com/lightningnetwork/lnd) を 3 台動かして試すと、どれも成り立ちませんでした。下の図は、容量 1,000,000 sat のチャネルを開いた直後と、10,000 sat を受け取った直後に測った値です。sat（satoshi）は 1 億分の 1 BTC を表す単位です。
 
 {{< figure src="images/ln_cover.webp" alt="容量 1,000,000 sat のチャネル。開いた直後の alice はチャネルの残高 996,530 sat に対して送れる額は 982,000 sat、受け取れる額は 0 sat。10,000 sat を受け取った bob はチャネルの残高 10,000 sat に対して送れる額は 0 sat" caption="チャネルの残高と、送れる額・受け取れる額（regtest の LND で実測）" align="center" >}}
 
@@ -195,7 +195,7 @@ LND v0.18.4 の既定では、1 回の支払いを最大 16 個に分けて送�
 
 ### 閉じ方で変わる待ち時間
 
-チャネルを閉じる方法は 2 つあります。2 人が合意して最新の残高どおりに分けるトランザクションを作る[協調クローズ（cooperative close）](https://github.com/lightning/bolts/blob/master/02-peer-protocol.md#channel-close)と、片方が手元のコミットメントトランザクションをチェーンに出す強制クローズ（force close）です。協調クローズは 1 つのトランザクションで済むので、手数料も抑えられます。相手が応答しない時は、強制クローズしか方法がありません。
+チャネルを閉じる方法は 2 つあります。2 人が合意して最新の残高どおりに分けるトランザクションを作る[協調クローズ（cooperative close）](https://github.com/lightning/bolts/blob/master/02-peer-protocol.md#channel-close)と、片方が自分の持つコミットメントトランザクションをチェーンに出す強制クローズ（force close）です。協調クローズは 1 つのトランザクションで済むので、手数料も抑えられます。相手が応答しない時は、強制クローズしか方法がありません。
 
 比べるために、carol から alice へ 200,000 sat のチャネルを新たに開きました。そのうえで bob が carol とのチャネルを強制クローズし、同時に carol が alice とのチャネルを協調クローズしました。閉じる指示を出してから、それぞれの資金がオンチェーンの残高に入るまでのブロック数は次の通りです。
 
@@ -273,15 +273,11 @@ bob がチャネルから手にした額は 0 です。最新の状態で閉じ�
 
 ここで、チャネルリザーブが求められる理由が分かります。残高が 0 のノードは、古い状態を出して失敗しても失うものがありません。チャネルリザーブは、古い状態を出そうとした時に必ず失うものがあるようにするための額だと、BOLT #2 に書かれています。
 
-<br>
-
 #### 古いバックアップから戻した時
 
 この実験の bob は、悪意を持った相手とは限りません。LND の[復旧に関する文書](https://github.com/lightningnetwork/lnd/blob/v0.18.4-beta/docs/recovery.md)には、`channel.db` を定期的にコピーする方法は「最新の状態かどうか分からないので危険」と書かれています。古いバックアップから戻したノードが強制クローズすれば、本人に悪意が無くても同じ結果になります。
 
 [Core Lightning の文書](https://docs.corelightning.org/docs/backup)でも、バックアップに DB のスナップショットを使う方法は勧められていません。LND が勧めるのは、チャネルを開いた時の情報だけを持つ Static Channel Backup（`channel.backup`）です。Static Channel Backup から戻したノードは残高の分け方を持っていないので、自分の状態を出しません。代わりに [channel_reestablish](https://github.com/lightning/bolts/blob/master/02-peer-protocol.md#message-retransmission) のやり取りで相手に強制クローズを頼み、相手が出した最新の状態から自分の残高を受け取ります。ただし、相手のノードが動いていて、頼みに応じることが前提です。
-
-<br>
 
 #### 見張る役と watchtower
 

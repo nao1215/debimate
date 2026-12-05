@@ -2,7 +2,7 @@
 
 ## chain: EIP-7708 の前後のログ（ローカルだけ）
 
-Anvil（Foundry 1.10.0）を `--hardfork osaka` と `--hardfork amsterdam` で 1 つずつ起動し、同じ 9 つの場面を送って、
+Anvil（Foundry 1.10.0）を `--hardfork osaka` と `--hardfork amsterdam` で 1 つずつ起動し、同じ 9 つのケースを送って、
 トランザクションレシートのログと trace（`debug_traceTransaction` の callTracer）を output/results_osaka.json・results_amsterdam.json に残します。
 公開のネットワーク・実資産は使いません。アカウントは Anvil の開発用のものです。
 

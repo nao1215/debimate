@@ -23,7 +23,7 @@ topics: ["Smart Contract"]
 
 <br>
 
-本記事では、手元のローカルチェーンでリエントランシー攻撃を再現し、銀行の残高の推移から、対策を入れると何が変わるかを説明します。扱う疑問は次の通りです。
+本記事では、ローカルチェーンでリエントランシー攻撃を再現し、銀行の残高の推移から、対策を入れると何が変わるかを説明します。扱う疑問は次の通りです。
 
 - 送金の途中で、なぜ相手のコードが動くのか。
 - 2016 年の The DAO では、何が起きたのか。
@@ -55,7 +55,7 @@ function withdraw() external {
 
 ---
 
-### 手元で再現した攻撃
+### ローカルで再現した攻撃
 
 実験には、[Foundry](https://github.com/foundry-rs/foundry) のローカルノード [Anvil](https://getfoundry.sh/anvil/overview) 1.7.1 と Solidity コンパイラ 0.8.28 を使いました。実行は 2026 年 11 月 11 日で、EVM の規則は 2024 年 3 月のハードフォーク Cancun のものに固定しています（実行環境は [lab/output/environment.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/output/environment.txt)）。
 
@@ -146,8 +146,6 @@ function withdraw() external {
     reentry #1 rejected: no balance
 ```
 
-<br>
-
 #### pull 型の支払い
 
 CEI をさらに進めて、送金そのものを別の関数に切り出す形もあります。例えば、オークションで高い入札が来た時に前の入札者へすぐ返金する（push 型）代わりに、返金額を帳簿に記録しておき、本人に `withdraw` で引き出してもらいます（pull 型）。この形は、Solidity のドキュメントで [Withdrawal from Contracts](https://docs.soliditylang.org/en/v0.8.28/common-patterns.html#withdrawal-from-contracts) として勧められています。
@@ -174,8 +172,6 @@ function _nonReentrantBefore() private {
 ```
 
 関数の本体を実行する前に旗を `ENTERED`（2）にし、終わったら `NOT_ENTERED`（1）に戻します。実験では、脆弱な銀行の `withdraw` の並び順を変えずに `nonReentrant` を付けただけで、呼び直しが `ReentrancyGuardReentrantCall()` で拒否されました（攻撃を再現した節の図にある青い線）。
-
-<br>
 
 #### transient storage の旗
 
@@ -228,8 +224,6 @@ sequenceDiagram
 The DAO でも、関数の組み合わせが穴になっていました。Daian の分析によると、攻撃者は `splitDAO` の最後で残高が 0 にされる前にトークンを別のアカウントへ移し、後で元のアカウントへ戻して、同じ攻撃を繰り返していました。
 
 分析ではさらに、修正版の DAO 1.1 では `withdrawRewardFor` も `splitDAO` も単独では穴が無いのに、2 つを組み合わせると同じ攻撃が成り立つことが示され、査読が関数を 1 つずつ確かめる形だったことが見落としの理由だろうと書かれています。
-
-<br>
 
 #### 読み取り専用のリエントランシー
 

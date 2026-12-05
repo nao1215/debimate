@@ -1,4 +1,4 @@
-"""手元の ComfyUI の API で、フレームを 1 枚ずつ拡大する。
+"""ローカルの ComfyUI の API で、フレームを 1 枚ずつ拡大する。
 
 python3 comfy_upscale.py diffusion <入力ディレクトリ> <出力ディレクトリ>
     入力（upscale.py で RealESRGAN_x4plus_anime_6B を掛けた 1024x576）を、SDXL 系のモデルで

@@ -76,7 +76,7 @@ def lottery():
             c.rect(x0 + k * cell, y, cell - 1, 58, fill=WIN if v else "#ffffff", outline=None if v else LINE)
         c.text(x0 + 100 * cell + 16, y + 2, f"{wins} 回", 28)
         c.text(x0 + 100 * cell + 16, y + 40, "当たり", 15, SUB)
-    c.text(30, 318, f"外れた {100 - s['guess']['wins']} 回は取り消されたが、手数料は払った（手元の anvil で実行）", 17, SUB)
+    c.text(30, 318, f"外れた {100 - s['guess']['wins']} 回は取り消されたが、手数料は払った（ローカルの anvil で実行）", 17, SUB)
     save_webp(c.final(), "smart-contract_lottery.webp")
 
 
@@ -105,7 +105,7 @@ def replay():
     for k in (0, 49, 99):
         c.text(x0 + k * cell + cell / 2, 386, f"{k + 1}", 15, SUB, anchor="ma")
     c.text(x0 - 12, 386, "回目", 15, SUB, anchor="ra")
-    c.text(30, 420, "手元の anvil で時刻を指定した実験。実際のノードは受け取ったブロックの時刻で実行するので、結果は揃う", 15, SUB)
+    c.text(30, 420, "ローカルの anvil で時刻を指定した実験。実際のノードは受け取ったブロックの時刻で実行するので、結果は揃う", 15, SUB)
     save_webp(c.final(), "smart-contract_replay.webp")
 
 

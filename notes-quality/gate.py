@@ -25,6 +25,7 @@ import csv, difflib, glob, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import no_chain  # noqa: E402  名詞を「の」で 3 つ以上つなぐ表現（2026-11-12 著者）
 import undefined_refs  # noqa: E402  定義せずに使う書き方（2026-11-23 著者）
+import eip_links  # noqa: E402  初出の EIP・ERC のリンク（2026-12-05 著者）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -38,7 +39,7 @@ MAJOR_RATIO = 0.3
 STANDARD = 'gate-v1'
 # 手本の記事（Wallet・Transaction Scope・stdout-buffering・Sidecar）が引っかかる規則は、止めずに注意として出す
 # （2026-11-12 著者の指定）。数で決めた上限と書き方の型の規則が対象。著者が禁止と明示した
-# 「を、」・太字・「確かめ」などの揺れ・表記の旧形・details と #### の前後の <br> は NG のまま
+# 「を、」・太字・「確かめ」などの揺れ・表記の旧形・details の前後の <br>・見出しの直前の <br>（2026-12-05 から置かない側）は NG のまま
 NOTICE_RX = re.compile('|'.join([
     '折り返す箇条書き', '表のマスが長い', '括弧が多い・長い段落', '型の節が残っている', '文末の括弧でリンクを添えている',
     'WebP でない図', '図の生成元に英語だけのラベル',
@@ -588,6 +589,17 @@ def check_small_whole(rel, old_text, new_text):
         why = title_subject_ng(title_of(new_text))
         if why:
             ng.append(why)
+    # 初出の EIP・ERC のリンクと、見出しの直前の <br>（2026-12-05 著者の指定）。今回の修正で増えたものだけを止める
+    def body_of(t):
+        m = re.match(r'^---\n(.*?)\n---\n', t, re.S)
+        return t[m.end():] if m else t
+    old_eip = {name for _, name in eip_links.first_unlinked(body_of(old_text))}
+    for i, name in eip_links.first_unlinked(body_of(new_text)):
+        if name not in old_eip:
+            ng.append(f'初めて出た {name} にリンクが無い（EIP の原文か、その EIP のノートへ）: 本文の {i} 行目')
+    br_head = re.compile(r'^<br>\s*\n(?:\s*\n)*#{2,4} ', re.M)
+    if rel.startswith('content/notes/') and len(br_head.findall(new_text)) > len(br_head.findall(old_text)):
+        ng.append('見出しの前に <br> を足した（今は見出しに余白と下線が付くので置かない）')
     # 定義せずに使う書き方は、足した行に新しく出たものだけを見る（触っていない行の既存の指摘では止めない）
     ng += check_undefined(undefined_refs.findings_in_added(old_text, new_text, added_lines(old_text, new_text)))
     terms = glossary_pairs()

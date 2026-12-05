@@ -142,8 +142,6 @@ Clique は、署名者の一覧をコントラクト（チェーン上のプロ�
 
 署名者は自分が作るブロックごとに 1 票を入れられ、票が SIGNER_LIMIT（過半数）に達した時点で一覧が変わります。一定の間隔（`EPOCH_LENGTH`、推奨値 30000 ブロック）ごとのチェックポイントでは、未決の票を全て捨て、`extraData` に現在の署名者一覧を書きます。新しく参加するノードは、過去の投票を再生せずに一覧を読めます。
 
-<br>
-
 #### QBFT
 
 Besu の QBFT では、JSON-RPC（ノードへの問い合わせ口）の `qbft_proposeValidatorVote` で、検証者の追加・削除に票を入れます。票が既存の検証者の半数を超えると（4 人なら 3 票）一覧が変わります。一覧は Clique と同じくブロックヘッダーの `extraData` に入ります（一覧をコントラクトで管理する方法も選べます）。次の節の環境で試すと、4 人のうち 3 人が投票した後に、検証者が 5 人に増えました（[出力](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/output/qbft_trial1.txt)）。
@@ -170,8 +168,6 @@ Besu の QBFT では、JSON-RPC（ノードへの問い合わせ口）の `qbft_
 ホストの負荷平均が 20〜35 の状態で計測したので、待ち時間の数値はこの環境での値です。再現の手順は [lab/README.md](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/README.md) にあります。
 
 </details>
-
-<br>
 
 #### QBFT
 
@@ -231,8 +227,6 @@ node3 が round 4 に入った時、他の 2 台も round 4 でしたが、round
 実測は計算値の数秒後に並びます。実測には、コンテナが起動してからノードが動き出すまでの時間も入ります。ログで round の推移を追えたのは再実行の 1 回だけで、図の 4 回のログは残していません。
 
 [Besu のドキュメント](https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft)にも、1/3 を超える検証者が止まると回復に時間がかかる場合がある、という注意があります。
-
-<br>
 
 #### Clique
 
@@ -443,8 +437,6 @@ PoA は、署名者を選べる場面で使われてきました。2026 年 11 �
 - テストネット: Ethereum の Rinkeby（[geth v1.10.26 の設定](https://github.com/ethereum/go-ethereum/blob/v1.10.26/params/config.go#L179)）と Görli（[geth v1.13.15 の設定](https://github.com/ethereum/go-ethereum/blob/v1.13.15/params/config.go#L115)。後に PoS へ移行）は Clique で動いていましたが、どちらも非推奨（deprecated）になっています。現在の [Sepolia](https://github.com/eth-clients/sepolia) は PoS ですが、検証者は[クライアントとテストのチームが管理する許可制](https://ethereum.org/developers/docs/networks/)です。入れ替わりの経緯は [Testnet History](../testnet-history/) にあります。
 - サイドチェーン: Gnosis Chain（旧 xDai）は、Clique と同じく 1 人が署名する系統の PoA（[Aura](https://openethereum.github.io/Aura)）で動いていました。その後、Ethereum 本体が PoS に移った [The Merge](https://ethereum.org/roadmap/merge/) と同様の切り替えで、PoS で動く Gnosis Beacon Chain と統合し、PoS に移りました（[Gnosis Chain のドキュメント](https://docs.gnosischain.com/about/specs/consensus/)）。
 - 私設のチェーン: Besu は QBFT を推奨しています。公開されている PoA のチェーンでは、Nethermind が 日本の企業が署名者を務める [JOC Mainnet](https://www.japanopenchain.org/)（Clique）や、エネルギー業界向けの [Energy Web Chain](https://www.energyweb.org/)（Aura）の設定を[同梱しています](https://github.com/NethermindEth/nethermind/tree/17b84a019d75ed4a03dfce53b5599ace81026c7b/src/Nethermind/Chains)。
-
-<br>
 
 #### Clique を動かせるクライアント
 

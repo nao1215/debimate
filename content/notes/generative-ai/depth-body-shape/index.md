@@ -65,8 +65,6 @@ body.location.z -= min(v.z for v in co)
 
 脚を伸ばす target は、足の裏を床より下へ押し出します。持ち上げないと、2 体で足元の高さが揃わず、同じカメラで撮った時に、画面に写る立ち位置がずれます。
 
-<br>
-
 #### 服の厚み
 
 服の厚みは、体の表面を外側へ押し出して付けました。押し出す向きは、表面に垂直な外向き（法線の方向）です。MPFB の人体は、骨ごとに、その骨に付いて動く頂点の集まり（頂点グループ）を持っています。その頂点グループごとに、Blender の [Displace](https://docs.blender.org/manual/en/4.5/modeling/modifiers/deform/displace.html) という変形を掛けます。
@@ -107,8 +105,6 @@ seed（シード値）は、絵の元になる最初のノイズを決める値�
 ステップ数は、ノイズを少しずつ取り除いて絵を作る処理を繰り返す回数です。end_percent は、ControlNet を掛け続ける範囲です。ComfyUI はこの値をノイズの大きさに直して範囲を決めるので、ステップ数の割合とは少し違います。本記事の設定では、0.6 なら 28 ステップのうち前の 17 ステップだけ深度マップを使い、残りはプロンプトだけで細部を描きます。実験 3 では、strength だけを 0.4 と 1.0 に変えました。
 
 プロンプトの全体と、描かせたくないものを並べたネガティブプロンプト（negative prompt）は [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/depth-body-shape/lab/README.txt) にあります。生成は、画像生成の処理をノードでつなぐツール [ComfyUI](https://github.com/Comfy-Org/ComfyUI) に、[lab/run_depth.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/depth-body-shape/lab/run_depth.py) から 1 枚ずつ送り、44 枚を描きました。
-
-<br>
 
 #### 比率の数え方
 
@@ -153,8 +149,6 @@ return {"leg": round((bottom - hip) / H, 3), "above_shoulder": round((sh - top) 
 服の厚みを付けた 3D モデルは、ポーズによって値が変わります。標準体型に厚みを付けた 3D モデルは、脚の比が正面で 0.517、斜めで 0.537 です。厚みなしの 3D モデルは正面 0.513・斜め 0.514 でほとんど変わらないので、膨らませた体の写り方が向きで変わるためと見ています。理由は検証していません。図の横線をポーズごとに分けたのは、このためです。
 
 外れたのは、アニメ体型に服の厚みを付けた 3D モデルの、正面の 2 枚です。3D モデルより頭が大きく描かれ、肩より上の比は 0.213 と 0.201 でした（3D モデルは 0.158）。脚の比も 0.535 と 0.533 で、3D モデルの 0.546 より短くなっています。同じ 3D モデルでも、斜めの 2 枚は 3D モデルに近い値です。正面だけが外れた原因は調べていません。
-
-<br>
 
 #### 短足の原因になる
 

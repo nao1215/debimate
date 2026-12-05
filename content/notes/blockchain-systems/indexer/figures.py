@@ -234,7 +234,7 @@ def reorg_figure():
 
 def depth_figure():
     # Ponder のウィンドウは 180 秒。2023 年当時の Polygon PoS は 2 秒間隔（0xPolygon/bor の genesis-mainnet-v1.json の period）なので 90 ブロック。
-    # 値は 2026-11-21 に手元で確認した既定の値（.note-review/work/indexer/results-all.md）。Rivet だけは報道の値。
+    # 値は 2026-11-21 にローカルで確認した既定の値（.note-review/work/indexer/results-all.md）。Rivet だけは報道の値。
     rows = [("Shovel v1.6", 10), ("Ponder（2 秒間隔）", 90), ("Fulcrum", 100), ("Rivet（報道）", 125),
             ("Envio HyperIndex", 199), ("Substreams（RPC から）", 200), ("Blockbook（Bitcoin）", 300),
             ("rindexer（Polygon）", 400)]

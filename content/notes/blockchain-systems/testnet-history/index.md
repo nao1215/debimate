@@ -79,8 +79,6 @@ validator になる人は、預け入れ（deposit）用のコントラクトに
 
 メインネットには無い、テストネットの設定だけで起きた不具合です。テストネットで先に試したので、メインネットより前に問題が見つかったとも言えます。
 
-<br>
-
 #### Hoodi への移行
 
 validator が参加をやめる（退出する）手続きは、一度に処理できる数に上限があり、待ち行列に並んで順に処理されます。事後報告には、ファイナライズが戻った後に validator に関する処理が進み始め、退出の待ち行列が約 1.5 年分埋まったと書かれています。これほど多くの退出が並んだ理由は、公開された事後報告では説明されていません。
@@ -114,8 +112,6 @@ Bitcoin のノードを動かすソフトウェアである [Bitcoin Core](https
 | signet | [BIP-325](https://github.com/bitcoin/bips/blob/master/bip-0325.mediawiki) | 決められた鍵で署名できる者 | [0.21.0](https://bitcoincore.org/en/releases/0.21.0/) で追加。採掘に加えて署名が必要 |
 | regtest | — | 自分の 1 台 | ローカル用。難易度が最低で、コマンドでブロックを作れる |
 
-<br>
-
 #### testnet3 の block storm
 
 testnet3 の「20 分」の規則は、BIP-94 によると、テストネットを CPU でも採掘できるようにするためのものです。
@@ -127,8 +123,6 @@ testnet3 の「20 分」の規則は、BIP-94 によると、テストネット�
 その結果、testnet3 はメインネットよりずっと長い列になっています。Bitcoin Core 32.1 のソースコードに書かれた 2026 年 9 月頃のブロックの高さ（新しいノードが同期する時の目安として埋め込まれた値）は、2009 年から続くメインネットが 966,143、testnet3 が 5,128,859 です。
 
 Bitcoin の報酬は 210,000 ブロックごとに半分になり、この規則は testnet3 も同じなので、ブロックの多い testnet3 では報酬も小さくなります。Bitcoin Core 32.1 の `-testnet` の説明には、testnet3 のサポートは非推奨で今後のバージョンで削除する、と書かれています。
-
-<br>
 
 #### signet
 
@@ -149,8 +143,6 @@ signet は、別の方法でこの問題に対処しました。signet のブロ
 2023 年 2 月、[LayerZero](https://layerzero.network/) は ETH で Goerli の ETH を買える [bridge](../cross-chain-bridge/)（チェーンの間で資産を移す仕組み）を公開し、[開発者から批判を受けました](https://www.theblock.co/post/213868/layerzero-sparks-controversy-by-making-it-possible-to-buy-testnet-ether)。
 
 コンセンサス・レイヤーのクライアント [Lodestar](https://github.com/ChainSafe/lodestar) を開発する [ChainSafe](https://chainsafe.io/) は、2023 年 4 月に[市場を開いても Goerli の供給の問題は解決せず、終了予定のテストネットを使い続ける動機になる](https://blog.chainsafe.io/ethereum-testnets-goerli-eth-and-a-way-forward/)と反対しました。
-
-<br>
 
 #### Bitcoin の tBTC
 

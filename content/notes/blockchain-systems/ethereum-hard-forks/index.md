@@ -97,8 +97,6 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 バイトコードは、1 バイトの命令番号（オペコード）を並べた列です。命令の追加がデプロイ済みのコードに影響しないのは、新しい命令に割り当てた番号が、それまでは実行すると失敗する無効な命令で、通常はコンパイラの出力に含まれないからです。デプロイ済みのコードに影響するのは、残りの 2 つです。以下では、実際に問題になった例を取り上げます。全ての更新で命令がどう増えたかは [EVM Opcode History](../evm-opcode-history/) で数えています。
 
-<br>
-
 #### warm と cold
 
 2019 年 12 月の Istanbul は、SLOAD を 200 から 800 ガスに値上げしました（[EIP-1884](https://eips.ethereum.org/EIPS/eip-1884)）。EIP（Ethereum Improvement Proposal）は規則の変更を提案する文書で、更新ごとに採用する EIP が決まります。決まり方は後の「更新を決める手順」の節で説明します。
@@ -115,8 +113,6 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 これは、次の `transfer` のように、使えるガスに上限がある呼び出しの中で、読み出しのガスを減らせます。後の実験では、この性質で、Berlin 以降に失敗するようになった送金を再び通します。
 
-<br>
-
 #### 2300 ガスの transfer
 
 ETH をコントラクトに送ると、受け取る側のコントラクトでコードが動きます。呼び出す側は、そのコードが使って良いガスの量に上限を付けて呼び出せます。
@@ -124,8 +120,6 @@ ETH をコントラクトに送ると、受け取る側のコントラクトで�
 Solidity の `transfer` は、ETH を送る時に、受け取る側のコードに 2300 ガスだけを渡します。[Solidity のドキュメント](https://docs.soliditylang.org/en/v0.8.28/contracts.html#receive-ether-function)によると、2300 ガスでは基本的なログを出す程度の処理しかできません。[リエントランシー](../reentrancy/)（reentrancy、呼び出しの途中で同じコントラクトを呼び返すこと）の対策として、受け取る側が何もできないこの少なさを当てにしたコードもありました。
 
 しかし、この前提はガスの値が変わらないことに依存しています。Istanbul で SLOAD が 800 ガスになった時、EIP-1884 は、受け取る時にストレージを読むコントラクトが 2300 ガスを超える場合があると、互換性の節で警告しました。後の実験では、ストレージを 3 か所読むだけの受け取り側への送金が、Istanbul から失敗します。
-
-<br>
 
 #### 延期された Constantinople
 
@@ -135,8 +129,6 @@ Solidity の `transfer` は、ETH を送る時に、受け取る側のコード�
 
 この件の後も、2300 ガスを当てにする書き方は残りました。Solidity 0.8.31 は、`send` と `transfer` に非推奨の警告を出すようになりました。[リリースのお知らせ](https://www.soliditylang.org/blog/2025/12/03/solidity-0.8.31-release-announcement/)は、2300 ガスの設計が「命令の値段が変わらない」という暗黙の前提に立っていたことを理由に挙げ、渡すガスを制限しない低レベルの呼び出し `call` に空のデータを渡して使うよう勧めています。
 
-<br>
-
 #### SELFDESTRUCT の意味
 
 SELFDESTRUCT は、コントラクトのコードとストレージを消し、残高を指定先に送る命令でした。2024 年 3 月に Cancun で入った [EIP-6780](https://eips.ethereum.org/EIPS/eip-6780) から、コードとストレージを消すのは、コントラクトを作成したのと同じトランザクションの中で実行した場合だけになりました。別のトランザクションで実行すると、残高を送って実行を止めるだけで、コードもストレージも残ります。
@@ -144,8 +136,6 @@ SELFDESTRUCT は、コントラクトのコードとストレージを消し、�
 この変更で、作成先のアドレスを事前に決められる [CREATE2](../ethereum-address/) と SELFDESTRUCT を繰り返し、同じアドレスに別のコードを置き直す手法（[metamorphic contract](../metamorphic-contract/)）は使えなくなりました。
 
 コントラクトを「消して止める」設計も、Cancun 以降はコードが残ったまま呼び出せる状態になります。処理を別のコントラクトに転送するプロキシで、転送先のコードを SELFDESTRUCT で消された事故があり、この変更がその種の事故にどう影響するかは [Upgradeable Proxy](../upgradeable-proxy/#初期化関数と初期化を忘れた事故) で扱っています。
-
-<br>
 
 #### EOA の委任
 
@@ -249,8 +239,6 @@ Anvil と solc の設定ではフォーク名を小文字で書くので、以�
 ```bash
 bash content/notes/blockchain-systems/ethereum-hard-forks/lab/run.sh
 ```
-
-<br>
 
 #### 新しい命令
 
@@ -511,8 +499,6 @@ osaka      |      2100 |       100
 
 </details>
 
-<br>
-
 #### 2300 ガスの送金
 
 次に、受け取る側のコードを変えずに、Solidity の `transfer` で 1 wei（ETH の最小単位）を送るトランザクションを各フォークで送りました。受け取る側は、ETH を受け取るとストレージを 3 か所読むだけのコードです。
@@ -545,8 +531,6 @@ osaka      | 0        | 1
 
 </details>
 
-<br>
-
 #### 別のトランザクションで呼ぶ SELFDESTRUCT
 
 デプロイとは別のトランザクションで `CALLER SELFDESTRUCT`（0x33ff、呼び出し元へ残高を送る）を実行しました。残高はどのフォークでも送り出されて 0 になりましたが、コードは shanghai まで消え（出力の `0x` は空のコード）、cancun 以降は残りました。以下は、境目の 2 つのフォークの[出力](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/output/summary.txt)です。
@@ -557,8 +541,6 @@ fork       | code before | code after | balance after
 shanghai   | 0x33ff      | 0x         | 0
 cancun     | 0x33ff      | 0x33ff     | 0
 ```
-
-<br>
 
 #### evmVersion を変えたコンパイル
 
@@ -605,7 +587,7 @@ blob は、L2 がデータを安く載せるためにトランザクションに
 
 Glamsterdam の Meta EIP の [EIP-7773](https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7773.md)（2026-10-22 のコミット）には、テストネットの [Sepolia](https://github.com/eth-clients/sepolia) で 2026-10-06、[Hoodi](https://github.com/eth-clients/hoodi) で 2026-10-26 に有効になる時刻が書かれ、mainnet の時刻は空欄です。
 
-ただし Hoodi の予定は、実行レイヤーを扱う All Core Devs の会議（ACDE、All Core Devs Execution）の[第 248 回](https://github.com/ethereum/pm/issues/2267)で、ガスの値を変える EIP-8037 と EIP-8038 へのセキュリティ上の懸念が議論され、保留になりました。
+ただし Hoodi の予定は、実行レイヤーを扱う All Core Devs の会議（ACDE、All Core Devs Execution）の[第 248 回](https://github.com/ethereum/pm/issues/2267)で、ガスの値を変える [EIP-8037](https://eips.ethereum.org/EIPS/eip-8037) と [EIP-8038](https://eips.ethereum.org/EIPS/eip-8038) へのセキュリティ上の懸念が議論され、保留になりました。
 
 会議の issue には、ChainSecurity の調査として、残りのガス（Solidity の `gasleft()`）が実行の途中で増える場合があるなど、ガスの値を前提にしたコントラクトが正しく動かなくなる例が寄せられています。Constantinople を止めたのと同じ会社が、同じ種類の問題を指摘した形です。クライアントは、予定を取り除いたリリースを出しています（例: 実行レイヤーのクライアントのうち [Nethermind 2.2.1](https://github.com/NethermindEth/nethermind/releases/tag/2.2.1)、2026-10-22）。2026 年 11 月 11 日時点で、新しい日付は決まっていません。
 

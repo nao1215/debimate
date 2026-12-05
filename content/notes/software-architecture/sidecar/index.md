@@ -9,7 +9,7 @@ wrapTables: true
 topics: ["Container Patterns"]
 ---
 
-Kubernetes の Job（完了したら終わるバッチ処理）に、ログを送るコンテナを 1 つ足しただけで、Job が終わらなくなることがあります。処理のコンテナは 5 秒で終わっているのに、`kubectl get jobs` の完了の数は 0 のままです。以下は、手元の Kubernetes v1.34.0 で、同じ処理の Job を 3 通りの置き方で動かした結果です。
+Kubernetes の Job（完了したら終わるバッチ処理）に、ログを送るコンテナを 1 つ足しただけで、Job が終わらなくなることがあります。処理のコンテナは 5 秒で終わっているのに、`kubectl get jobs` の完了の数は 0 のままです。以下は、ローカルの Kubernetes v1.34.0 で、同じ処理の Job を 3 通りの置き方で動かした結果です。
 
 {{< figure src="images/sidecar_jobs.webp" alt="3 つの Job の時間の流れ。普通のコンテナとして同居させると、main は 5 秒で終わるが log-shipper（sidecar）は動き続け、30 秒後も Job は未完了。Sidecar Containers にすると Job は完了するが、sidecar が SIGTERM を無視すると main の終了の約 30 秒後に強制終了され（exit 137）、完了まで 42 秒。SIGTERM で止まる sidecar なら main の 1 秒後に終わり、12 秒で完了する" caption="同じ Job を 3 通りの置き方で動かした時の、main と sidecar の終わり方" align="center" >}}
 
@@ -108,8 +108,6 @@ main: {"terminated":{"exitCode":0,"finishedAt":"2026-11-11T14:11:24Z","reason":"
 
 この問題は、2016 年 5 月に Kubernetes の [Issue](https://github.com/kubernetes/kubernetes/issues/25908) として報告されました。当時の対処は、sidecar に `main` の終了を検知させ、自分で止まるように改造することでした。共有 volume に終了の印のファイルを置く、のような回避策です。
 
-<br>
-
 #### Sidecar Containers で直る所
 
 Kubernetes の [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) は、1.29 以降は既定で使え、1.33 で正式な機能になりました。`initContainers` は本来、`main` より前に順に動いて終わる準備用のコンテナを書く所です。そこに `restartPolicy: Always` を付けて置くと、終わらずに動き続ける sidecar として扱われます。Kubernetes は sidecar を `main` より先に起動し、`main` が終わったら sidecar を止めに行くので、sidecar が Pod の完了を妨げません。冒頭の図で `main` の棒が 7 秒まで伸びているのは、sidecar の起動を待つ分だけ遅れて始まるからです。先ほどのマニフェストとの違いは、`log-shipper` の置き場所だけです。
@@ -137,8 +135,6 @@ log-shipper: finished 2026-11-11T14:12:27Z exit 137
 `log-shipper` が止まったのは `main` の約 30 秒後で、終了コード 137 は、128 にシグナルの番号 9 を足した値で、強制終了の SIGKILL で止められたことを表します。Job の完了が記録されたのは、さらに 4 秒後でした。Kubernetes は、`main` が止まった後に sidecar へ SIGTERM を送り、止まるのを待ちます。待つ長さは Pod の [terminationGracePeriodSeconds](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) で、既定は 30 秒です。`docker stop` が SIGTERM の後に 10 秒待って SIGKILL を送るのと同じ形です。
 
 実験の `log-shipper` は、コンテナの最初のプロセス（PID 1）として動くシェルの無限ループです。PID 1 のプロセスは、自分で受け取る処理を書いていないシグナルを無視するので、SIGTERM を受けても止まらず、30 秒待たされた後に強制終了されました。
-
-<br>
 
 #### 残る所: sidecar が止まり方を知っていること
 

@@ -8,7 +8,7 @@
 - JDK 21 以上（`quint verify` が使う Apalache 0.62.4。JDK 17 では起動しない）
 - Go 1.26.11 以上と、[sqly](https://github.com/nao1215/sqly) の commit 4f67868 の checkout（実験 2）
 
-手元では Linux（amd64）、Node.js 22.22.1、Temurin 21.0.13、Go 1.26.11 で回しました。
+ローカルでは Linux（amd64）、Node.js 22.22.1、Temurin 21.0.13、Go 1.26.11 で回しました。
 
 ## ファイル
 

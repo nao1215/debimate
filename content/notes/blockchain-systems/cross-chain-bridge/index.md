@@ -47,8 +47,6 @@ bridge で「資産を移す」と言っても、同じ[トークン](../erc-20/
 
 このうち atomic swap は、交換相手と直接資産を交換するタイプで、[Lightning Network](../lightning-network/) と同じ仕組みで条件を付けた支払いを両方のチェーンに置きます。間で預け入れを確認する役が無いため、本記事では残りの 2 つを扱います。
 
-<br>
-
 #### lock and mint
 
 lock and mint は、冒頭で挙げた Alice の例と同じタイプです。source chain の金庫にロックした資産を裏付けとして destination chain で wrapped token を発行し、戻す時は wrapped token を焼却（残高から消して二度と使えなくすること）して金庫から払い出します。検証役が見るのは、行きは預け入れ、帰りは焼却です。
@@ -72,8 +70,6 @@ sequenceDiagram
 
 上記の流れでは、wrapped token の価値は金庫の中身に依存します。発行済みの wrapped token の総量が金庫の残高を超えると、最後に払い出しを求めた人から順に受け取れなくなります。bridge で起きた事故の多くは、この 2 つの量の対応が崩れることで起きます。
 
-<br>
-
 #### burn and mint
 
 burn and mint は、同じ発行者が複数のチェーンでトークンを発行している場合に使えます。例えば、[Circle](https://www.circle.com/) は米ドルと 1 対 1 で交換できるトークン [USDC](https://www.circle.com/usdc) を多くのチェーンで発行しており、[CCTP（Cross-Chain Transfer Protocol）](https://developers.circle.com/cctp)で移せます。
@@ -90,15 +86,11 @@ lock and mint と burn and mint のどちらでも、destination chain は「sou
 
 主張を destination chain へトランザクションとして送る役を relayer と呼びます。relayer は誰でもなれる場合が多く、relayer を信頼しなくて済むように、主張には確認できる材料を付けます。その材料と確かめ方によって、利用者が何を信頼するかが変わります。
 
-<br>
-
 #### 外部の署名者
 
 bridge の運営者が選んだ署名者（bridge によって validator や guardian などと呼ばれます）が source chain を監視し、預け入れを見つけたらメッセージに署名します。destination chain のコントラクトは、[Multisig](../multisig/) と同じく、決められた数以上の有効な署名があるかだけを確認します。
 
 この方法は、新しいチェーンに対応する時も署名者が監視するノードを足すだけで済むため、多くのチェーンをつなぐ bridge で使われてきました。しかし、destination chain は署名者が正しい預け入れを見たかを確認できません。署名者のうち過半の鍵を持つ者は、存在しない預け入れや焼却に署名して資産を発行・払い出しできます。利用者が信頼するのは、source chain ではなく署名者の集団です。
-
-<br>
 
 #### ライト・クライアント
 
@@ -118,15 +110,11 @@ bridge では、source chain のライト・クライアントを destination ch
 
 その代わりに、相手のチェーンごとに合意の規則を検証するコードが必要です。Bitcoin のように、後からブロックが差し替わる可能性が残るチェーンでは、何ブロック待つかも決める必要があります。検証コードや証明の形式に欠陥があれば、偽の Merkle proof が通ります。Bitcoin の Merkle Tree には、64 バイトのトランザクションを使って偽の包含証明を通す[弱点](../bitcoin-merkle-tree-attacks/)が知られています。
 
-<br>
-
 #### 異議の受付期間
 
 optimistic な bridge は、relayer が提出したメッセージをすぐには受け入れず、決められた期間に誰も異議を出さなければ受け入れます。不正なメッセージを見つけた監視者（watcher）は、期間内に異議を出してメッセージを止めます。[Rollup](../rollup/) の Optimistic Rollup と同じ考え方です。
 
 安全の条件は、監視者のうち 1 人が正直で、期間内に動けることです。署名者の過半が正直であることを求めるより前提は少なくて済みますが、期間の分だけ資産の到着が遅れます。
-
-<br>
 
 #### 有効性の証明
 

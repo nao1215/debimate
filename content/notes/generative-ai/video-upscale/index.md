@@ -19,7 +19,7 @@ topics: ["Image Generation"]
 
 <br>
 
-本記事では、画像生成を使うエンジニアに向けて、1 枚ずつ拡大した動画がちらつく理由を説明します。手元で拡大した結果を数値と画像で比べます。扱う疑問は次の通りです。
+本記事では、画像生成を使うエンジニアに向けて、1 枚ずつ拡大した動画がちらつく理由を説明します。ローカルで拡大した結果を数値と画像で比べます。扱う疑問は次の通りです。
 
 - 補間と超解像は、何が違うのか。
 - 1 枚ずつ拡大すると、なぜフレームの間で細部がずれるのか。
@@ -90,7 +90,7 @@ topics: ["Image Generation"]
 <details>
 <summary>描き直しの設定</summary>
 
-- モデル: Civitai で配布されている Illustrious Realism by klaabu の V1.0 + VAE のバージョン（手元のファイル名 illustriousRealismBy_v10VAE から判断）
+- モデル: Civitai で配布されている Illustrious Realism by klaabu の V1.0 + VAE のバージョン（ダウンロードしたファイル名 illustriousRealismBy_v10VAE から判断）
 - サンプラー euler、20 ステップ、CFG 5、denoise 0.35
 - プロンプトには場面を説明する語を入れた
 

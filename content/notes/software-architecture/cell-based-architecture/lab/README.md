@@ -9,7 +9,7 @@
 - cells: 2 台ずつ 4 つのセルに分け、顧客 ID からセルを引く表（map）で振り分ける
 - shuffle: 顧客ごとに 8 台から 2 台の組を割り当てる（28 通り）
 
-nginx の upstream と proxy の設定は、どの方式も既定のままです。手元では nginx 1.29.5（nginx:alpine のイメージ）と Python 3.14.4 で動かしました。docker と、ポート 9001〜9008・18080 が空いていることが要ります。
+nginx の upstream と proxy の設定は、どの方式も既定のままです。ローカルでは nginx 1.29.5（nginx:alpine のイメージ）と Python 3.14.4 で動かしました。docker と、ポート 9001〜9008・18080 が空いていることが要ります。
 
 ```sh
 LAB_WORK=<作業用のディレクトリ> python3 run.py

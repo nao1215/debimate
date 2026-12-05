@@ -84,8 +84,6 @@ GROUP BY p.id, p.name;
 
 書き忘れた場合は、取り消した予約が 1 件として数えられます。どの書き方でもエラーは出ないので、正しい数字を知っている人が見るまで気付けません。
 
-<br>
-
 #### 条件をビューに閉じ込める
 
 表の 4 行目は、有効な予約だけを返すビューを作り、結合の相手を表からビューに替えたものです。
@@ -199,7 +197,7 @@ CREATE TABLE orders3 (
 );
 ```
 
-手元の PostgreSQL 17 では、退会した会員に新しい注文を入れても、注文が 1 件でもある会員を退会させても、外部キーの違反で止まりました。
+ローカルの PostgreSQL 17 では、退会した会員に新しい注文を入れても、注文が 1 件でもある会員を退会させても、外部キーの違反で止まりました。
 
 この形では全ての注文が `member_status = '有効'` を持つので、過去の注文を残したまま会員を退会させるには、注文が済んだ時に `member_status` を `NULL` にするような設計が別に必要です。
 
@@ -253,7 +251,7 @@ CREATE TABLE orders3 (
 
 ### 削除したレコードの表
 
-先の Brandur 氏が勧めているのは、`deleted_at` を置かずに物理削除し、消したレコードをトリガーで別の表に JSON として残す方法です。氏は[続きの投稿](https://brandur.org/fragments/deleted-record-insert)で、`AFTER DELETE` のトリガーから全ての表で共通に使える関数を紹介しています。手元では次の形にしました。
+先の Brandur 氏が勧めているのは、`deleted_at` を置かずに物理削除し、消したレコードをトリガーで別の表に JSON として残す方法です。氏は[続きの投稿](https://brandur.org/fragments/deleted-record-insert)で、`AFTER DELETE` のトリガーから全ての表で共通に使える関数を紹介しています。本記事の実験では次の形にしました。
 
 ```sql
 CREATE TABLE deleted_record (
@@ -338,8 +336,6 @@ CREATE TABLE member_status_changes (
 表を追記だけに保つには、アプリケーションが使う DB ユーザーから `UPDATE` と `DELETE` の権限を外すような手当ても必要です。追記する 1 件に業務の出来事として名前を付けて扱う考え方は、[Domain Event](../../software-architecture/domain-event/) のノートで扱っています。
 
 更新前の値を DB が自動で残す仕組みもあります。SQL Server の [temporal table](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal/overview) や MariaDB の[システムバージョニング](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables)です。一方、遷移の記録だけを持ち、現在の状態を毎回そこから組み立てる設計は [Event Sourcing](../../software-architecture/event-sourcing/) です。現在の状態を `members` に置いたまま記録を足す履歴の表とは、別の設計です。
-
-<br>
 
 #### 遷移を同時に走らせた時
 

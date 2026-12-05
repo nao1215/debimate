@@ -177,8 +177,6 @@ decreaseAllowance(50) で 50 を引く
 
 `approve` は「上限を足し引きする」のではなく「上限をこの値にする」関数です。所有者のトランザクションは、spender が 100 を使い切った後に入っても成功し、新しく 50 を許してしまいます。
 
-<br>
-
 #### 0 を挟む方法と、差を指定する方法
 
 この割り込みは、ERC-20 の仕様にも書かれています。`approve` の注記では、同じ spender の上限を変える時は、利用者の画面で先に 0 にしてから新しい値にするよう求めています。[USDT のコントラクト](https://sourcify.dev/#/lookup/0xdAC17F958D2ee523a2206206994597C13D831ec7)は、さらに強く、0 でない上限を 0 以外の値に直接変える `approve` を取り消します。
@@ -194,7 +192,7 @@ require(!((_value != 0) && (allowed[msg.sender][_spender] != 0)));
 
 ただし、この関数は規格にありません。OpenZeppelin Contracts は 4.x まで `decreaseAllowance` を ERC-20 の実装に入れていましたが、[5.0 で外しました](https://github.com/OpenZeppelin/openzeppelin-contracts/pull/4585)。[議論の issue](https://github.com/OpenZeppelin/openzeppelin-contracts/issues/4583) では、この割り込みが本番のチェーンで起きた例を示した人に 1,500 DAI 以上を払う懸賞も紹介されています。DAI は米ドルと同じ値で動くトークンです。
 
-手元では 2 秒のブロックで再現できる一方で、上限を下げる場面を狙った被害の記録は見当たりません。目立つ被害は、次に扱う、残り続ける無制限の許可から出ています。
+ローカルでは 2 秒のブロックで再現できる一方で、上限を下げる場面を狙った被害の記録は見当たりません。目立つ被害は、次に扱う、残り続ける無制限の許可から出ています。
 
 ---
 
@@ -207,8 +205,6 @@ require(!((_value != 0) && (allowed[msg.sender][_spender] != 0)));
 例えば、チェーンをまたいでトークンを交換するサービス [LI.FI の 2024 年 7 月 16 日の事故報告](https://li.fi/knowledge-hub/incident-report-16th-july)では、新しく足したコントラクトの部品に呼び出し先の検証が抜けており、任意のコントラクトを呼べる状態でした。攻撃者はそこから、ユーザーが許可を出したトークンの `transferFrom` を呼び、Ethereum と、Ethereum の上に重ねたチェーン（L2、[Rollup](../rollup/)）の 1 つである Arbitrum で、153 個のウォレットから約 1,160 万ドルを引き出しました。
 
 報告によれば、被害は無制限の許可を出したウォレットに限られ、必要な額だけを許可したウォレットは影響を受けていません。
-
-<br>
 
 #### 0 トークンの transferFrom
 
@@ -275,8 +271,6 @@ credited[token][msg.sender] += IERC20(token).balanceOf(address(this)) - before;
 
 {{< figure src="images/deposit_matrix.webp" alt="4 行 4 列のマス目。行は EIP-20 の書き方どおり、戻り値なし（USDT 型）、失敗で false（ZRX 型）、手数料で減る（STA 型、実験では 2%）。列は 1. 戻り値を require、2. 戻り値を見ない、3. SafeERC20 の判定、4. SafeERC20 + 残高の差。EIP-20 どおりの行は全て記帳 100・届いた 100。USDT 型は左の 2 列が取り消し、右の 2 列が記帳 100・届いた 100。ZRX 型は戻り値を見ない列だけが記帳 100・届いた 0 の赤いマスで、他は取り消し。STA 型は左の 3 列が記帳 100・届いた 98 の赤いマスで、残高の差の列だけ記帳 98・届いた 98" caption="トークン 4 種と預け入れの書き方 4 通りの結果" align="center" >}}
 
-<br>
-
 #### 戻り値の無いトークン
 
 USDT 型の行は、戻り値を見ない書き方でも取り消されました。Solidity は、`returns (bool)` と宣言したインターフェースで呼ぶと、戻り値を使わなくても、返ってきたデータが 32 バイトに足りるかを確認します。何も返さないトークンでは、ここで revert します。[USDT のソース](https://sourcify.dev/#/lookup/0xdAC17F958D2ee523a2206206994597C13D831ec7)を見ると、インターフェースを宣言した段階で戻り値がありません。
@@ -289,8 +283,6 @@ function approve(address spender, uint value) public;
 ```
 
 [OpenZeppelin の SafeERC20](https://docs.openzeppelin.com/contracts/5.x/api/token/erc20#SafeERC20) は、この差を吸収するライブラリです。低水準の `call` で呼び、空の戻り値か true を成功として扱います。空の戻り値の時は、相手のアドレスにコードがあるかも確認します。コードの無いアドレスを呼ぶと、何もせずに成功が返るからです。
-
-<br>
 
 #### false を返すトークンと手数料付きのトークン
 

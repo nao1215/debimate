@@ -1,4 +1,4 @@
-"""Ethereum のトランザクションを手元の Anvil で作り、書き換え・手数料・残高・失敗を記録する。
+"""Ethereum のトランザクションをローカルの Anvil で作り、書き換え・手数料・残高・失敗を記録する。
 
 python3 run.py  -> output/results.json, output/log.txt
 

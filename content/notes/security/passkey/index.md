@@ -89,8 +89,6 @@ UV は、指紋や PIN によるユーザー確認を端末の中で済ませた
 
 UV を求めるかは、RP がログインを求める時に渡す [userVerification](https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialrequestoptions-userverification) で選びます。`required` なら UV の無い応答を拒否し、`preferred` なら PIN を設定していないセキュリティキーの応答も通せます。UP の方は、仕様の手順で常に求めます。
 
-<br>
-
 #### 公開鍵で分かること
 
 サーバーは、登録時に受け取った公開鍵でこの署名を検証します。解説では「サーバーが署名を公開鍵で復号し、challenge と比べる」と書かれることがあります。この説明と教科書の公開鍵暗号が合わないという[質問](https://mond.how/ja/topics/8t9i33a9lt6rh87/t9tua01k8j5m39h)は、2025 年 9 月にはてなブックマークで 1,083 users を集めました。
@@ -98,8 +96,6 @@ UV を求めるかは、RP がログインを求める時に渡す [userVerifica
 Passkey でよく使われる ECDSA（P-256）の署名は、暗号化ではありません。公開鍵で分かるのは、署名がこの 69 byte に対してこの鍵で作られたかどうかだけです。署名と暗号化の違いは[デジタル署名](/notes/blockchain-systems/digital-signature/)のノートで扱っています。
 
 冒頭の図で一番下の行は、登録していない鍵で署名した応答です。サーバーの DB（データベース）から公開鍵が漏れても、秘密鍵が無ければ、この行と同じく署名のチェックで止まります。つまり、2 つ目の前提にあった「サーバーが預かる秘密」は、Passkey では存在しないのです。
-
-<br>
 
 #### 利用者名の要らないログイン
 
@@ -124,8 +120,6 @@ Passkey でよく使われる ECDSA（P-256）の署名は、暗号化ではあ�
 
 パスワードと TOTP は、利用者が自分で読んで入力する値です。利用者が偽サイトに気付かなければ、同じ値が偽サイトにも届きます。Passkey の行の「何も無い」は、次の節で見る通り、偽サイトがブラウザに断られて署名を得られない場合です。
 
-<br>
-
 #### Cloudflare で止まった中継
 
 2022 年 7 月、[Cloudflare](https://blog.cloudflare.com/2022-07-sms-phishing-attacks/)では少なくとも 76 人の社員に、Okta のログイン画面を真似た偽サイト `cloudflare-okta.com` へのリンクが SMS で届きました。偽のページは、入力されたパスワードと TOTP のコードをすぐに攻撃者に送る作りでした。
@@ -148,7 +142,7 @@ Passkey でよく使われる ECDSA（P-256）の署名は、暗号化ではあ�
 
 Chrome の仮想認証器でこれを実際に動かしました。CDP（Chrome DevTools Protocol）の [WebAuthn ドメイン](https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/)は、指紋や PIN を求めずに署名する仮想認証器を Chrome に足せます。`app.localhost` のページで rpId を `app.localhost` として鍵を登録した後、ホスト名だけを変えたページで同じ鍵を使えるかを試しました。
 
-WebAuthn は https のような安全な接続のページでしか動きません。`*.localhost` の名前は全て手元の 127.0.0.1 を指し、Chrome は http でも安全な接続として扱うので、証明書を用意せずに試せます。
+WebAuthn は https のような安全な接続のページでしか動きません。`*.localhost` の名前は全てローカルの 127.0.0.1 を指し、Chrome は http でも安全な接続として扱うので、証明書を用意せずに試せます。
 
 ```javascript
 // 抜粋。全体は lab/browser.mjs、ページは lab/webauthn_page.html.txt
@@ -186,8 +180,6 @@ for (const [host, rpId] of cases) {
 似た名前の `app-localhost.localhost` は、本物の rpId を指定すると SecurityError で止まりました。自分の rpId を指定しても、その rpId の鍵は認証器に無いので NotAllowedError です。偽のドメインで動くサイトは、ブラウザの段で本物の鍵に届きません。なお、WebAuthn Level 3 の [Related Origin Requests](https://www.w3.org/TR/webauthn-3/#sctn-related-origins) では、rpId のドメインが `/.well-known/webauthn` に書いた別のドメインに限り、その rpId を使わせることができます。
 
 一方で、`uploads.app.localhost` は本物の rpId のまま署名を得ました。返った署名は正しく、clientDataJSON の origin にだけ `uploads.app.localhost` が入っています。
-
-<br>
 
 #### サーバーのチェック
 
@@ -292,15 +284,11 @@ BE と BS が表すのは、Passkey Provider が管理するバックアップ�
 
 同期するパスキーの安全性は、Passkey Provider で使うアカウントの保護に左右されます。系列の違う端末やブラウザに移ると、同期が引き継がれないこともあります。
 
-<br>
-
 #### 残したログインの手段
 
 4 つ目の前提が崩れるのはここです。Passkey を足しても、パスワードや SMS のコードでログインできる道を残せば、偽サイトはパスワードとコードを入力させれば済みます。
 
 フィッシングに対するアカウントの強さは、残したログインの手段と復旧の手順のうち、一番弱いものに揃います。例えば、メールの確認コードで復旧できるなら、攻撃者はその手順からアカウントに入れます。復旧の手順がどう突破されるかは、[Authentication](../authentication/) のノートで、Account Recovery を扱う節にあります。
-
-<br>
 
 #### attestation を求めるか
 
@@ -320,4 +308,4 @@ Hacker News では、2026 年 10 月に「[Passkeys are a trap](https://nonfunct
 4. 1 つのアカウントに鍵を 2 つ以上登録でき、BE と BS を保存する
 5. 残すログインの手段と復旧の手順も、Passkey と同じ強さで設計する
 
-1 は、受け付ける origin の一覧に、利用者のページを配る名前が入っていないかを見れば済みます。lab/verify.py の `ORIGIN` をその一覧での判定に置き換え、サブドメインの行と同じ応答を渡せば、冒頭の図で右の列と同じ結果になるかを手元で試せます。実験のコードは [lab/verify.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/verify.py) と [lab/browser.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/browser.mjs)、出力は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/output.txt) にあります。
+1 は、受け付ける origin の一覧に、利用者のページを配る名前が入っていないかを見れば済みます。lab/verify.py の `ORIGIN` をその一覧での判定に置き換え、サブドメインの行と同じ応答を渡せば、冒頭の図で右の列と同じ結果になるかをローカルで試せます。実験のコードは [lab/verify.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/verify.py) と [lab/browser.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/browser.mjs)、出力は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/output.txt) にあります。

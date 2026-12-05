@@ -45,7 +45,7 @@ CA の仕事は、公開鍵をただ登録することではありません。�
 
 公開 Web PKI の CA は、[CA/Browser Forum Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/)（以下、BR）に従い、申請者がその DNS 名を管理していることを必ず検証します。運営する組織の実在まで検証するのは OV や EV の証明書だけで、最も多い DV の証明書はサイトの運営者が誰かを保証しません。どの種類も、通信内容の安全性は保証しません。
 
-trust store に Root CA を入れる行為は、その CA が定めた検証と発行の方針を受け入れることです。CA は [RFC 3647](https://www.rfc-editor.org/rfc/rfc3647) の枠組みに沿って、Certificate Policy と Certification Practice Statement に方針と実務を記述します。したがって、署名の検証に成功しても、利用者が信頼したのは任意の CA ではなく、手元の trust store にある CA です。
+trust store に Root CA を入れる行為は、その CA が定めた検証と発行の方針を受け入れることです。CA は [RFC 3647](https://www.rfc-editor.org/rfc/rfc3647) の枠組みに沿って、Certificate Policy と Certification Practice Statement に方針と実務を記述します。したがって、署名の検証に成功しても、利用者が信頼したのは任意の CA ではなく、ローカルの trust store にある CA です。
 
 Public CA は不特定のインターネット利用者が検証する公開 DNS 名に向きます。一方で、Private CA は社内の端末、[サービスメッシュ](/notes/software-architecture/sidecar/)、閉じた環境のホスト名に使えます。Private CA の Root 証明書は利用する端末すべてに配布し、更新・削除を管理する必要があります。
 

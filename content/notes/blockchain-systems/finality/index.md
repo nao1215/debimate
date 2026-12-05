@@ -217,7 +217,7 @@ Ethereum のノードは、トランザクションを実行して残高など�
 
 同じ時点で、[Lighthouse](https://github.com/sigp/lighthouse) と [Prysm](https://github.com/OffchainLabs/prysm) では、この規則はオプションを指定した時だけ有効になります。既定で `safe` として返すのは、Lighthouse では justified な checkpoint のブロック、Prysm では集計途中の投票で justified の条件を満たした checkpoint（unrealized justified）のブロックです。
 
-`safe` を使う時は、手元で使うクライアントの説明を確認する必要があります。
+`safe` を使う時は、自分が使うクライアントの説明を確認する必要があります。
 
 ここまでの 3 つは、ノードがブロックタグとして返すものです。一方で、Bitcoin と同じく承認数で判断する方法は Ethereum でも使え、その閾値はアプリケーションの運用者が決めます。4 つの判断それぞれについて、誰がどこに線を引いているのかを以下にまとめます。
 

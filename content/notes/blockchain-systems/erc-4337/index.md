@@ -34,7 +34,7 @@ UserOperation は、普通のトランザクションとは別の置き場（Use
 - 検証と実行を分けるのは、なぜか。
 - スマートアカウントの手数料は、誰が払うのか。
 - まだ存在しないアカウントのアドレスに、なぜ送金できるのか。
-- 既存の EOA に機能を足す EIP-7702 とは、どういう関係にあるのか。
+- 既存の EOA に機能を足す [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) とは、どういう関係にあるのか。
 
 アカウントの状態や nonce（トランザクションの通し番号）は [Ethereum Account Model](../ethereum-account-model/)、トランザクションの項目と手数料の計算は [Ethereum Transaction](../ethereum-transaction/) で説明しています。
 
@@ -109,7 +109,7 @@ EntryPoint の `handleOps` は、ループを 2 回回します。1 回目は全
 
 <br>
 
-損を避けるため、Bundler は送る前に検証を手元でシミュレーションし、通ったものだけを載せます。しかし、検証のコードがブロックの時刻（`block.timestamp`）のような値や、多数のアカウントが共通に読む値を使うと、シミュレーションで通った検証がブロックの中では失敗し得ます。これを悪用すれば、Bundler に手数料を損させ続けられます。
+損を避けるため、Bundler は送る前に検証をローカルでシミュレーションし、通ったものだけを載せます。しかし、検証のコードがブロックの時刻（`block.timestamp`）のような値や、多数のアカウントが共通に読む値を使うと、シミュレーションで通った検証がブロックの中では失敗し得ます。これを悪用すれば、Bundler に手数料を損させ続けられます。
 
 そこで [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562) が、検証の段階で使える命令と読める値を制限しています（2026 年 11 月時点で、仕様の状態は意見募集中の Review）。制限が掛かるのは検証だけで、実行の段階では任意のコードが動きます。規則の中身と、それが防ぐ攻撃の流れは [ERC-7562](../erc-7562/) のノートで説明します。
 
@@ -564,7 +564,7 @@ op1 の後、同じアドレスに 141 バイトのコード（OpenZeppelin の 
 
 ### EIP-7702 との関係
 
-[EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) は、EOA にコントラクトのコードを委任する仕組みです。2025 年 5 月 7 日に、Ethereum が Pectra という名前で[プロトコルを更新](../ethereum-hard-forks/)した時（[Ethereum Foundation の告知](https://blog.ethereum.org/2025/04/23/pectra-mainnet)）に有効になりました。委任の書き方と nonce の扱いは [Ethereum Account Model](../ethereum-account-model/) で説明しています。ERC-4337 とは競合せず、次のように組み合わせて使います。
+EIP-7702 は、EOA にコントラクトのコードを委任する仕組みです。2025 年 5 月 7 日に、Ethereum が Pectra という名前で[プロトコルを更新](../ethereum-hard-forks/)した時（[Ethereum Foundation の告知](https://blog.ethereum.org/2025/04/23/pectra-mainnet)）に有効になりました。委任の書き方と nonce の扱いは [Ethereum Account Model](../ethereum-account-model/) で説明しています。ERC-4337 とは競合せず、次のように組み合わせて使います。
 
 | | ERC-4337 だけ | EIP-7702 で委任した EOA |
 | --- | --- | --- |

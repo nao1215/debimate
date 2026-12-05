@@ -1,4 +1,4 @@
-"""ct_fetch.py が保存した応答だけを使い、手元で包含証明と一貫性証明を検証する（通信しない）。"""
+"""ct_fetch.py が保存した応答だけを使い、ローカルで包含証明と一貫性証明を検証する（通信しない）。"""
 import base64, json, os
 from merkle import leaf_hash, verify_inclusion, verify_consistency
 

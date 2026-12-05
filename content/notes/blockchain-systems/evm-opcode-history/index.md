@@ -39,7 +39,7 @@ Ethereum の更新には名前が付いていて、1 回の更新で何が変わ
 | The Merge | 2022-09 | ブロックを作る権利の決め方が、計算の競争（PoW）から ETH の預け入れ（PoS）に移行 |
 | Shanghai | 2023-04 | 0 を積む PUSH0 の追加 |
 | Cancun | 2024-03 | トランザクションの間だけ残るストレージ transient storage（TSTORE・TLOAD）と、memory をコピーする MCOPY などの追加 |
-| Prague | 2025-05 | EOA がコントラクトのコードに実行を委任できる EIP-7702 |
+| Prague | 2025-05 | EOA がコントラクトのコードに実行を委任できる [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) |
 | Osaka | 2025-12 | 先頭に並ぶ 0 のビットを数える CLZ の追加、スマートフォンの鍵などで使う曲線 P-256 で作った署名の検証 |
 
 2022 年の The Merge 以降、更新には実行レイヤー（execution layer、トランザクションを実行する側）とコンセンサス・レイヤー（consensus layer、ブロックの合意を担う側）の 2 つの名前があり、本記事では EVM に関わる実行レイヤーの名前（Shanghai、Cancun など）を使います。
@@ -68,7 +68,7 @@ func newOsakaInstructionSet() JumpTable {
 
 下段の大きい棒は 4 つです。Tangerine Whistle の 7 個はディスクを読む命令の値上げ（[EIP-150](https://eips.ethereum.org/EIPS/eip-150)）、Istanbul の 4 個は状態を読む命令の値上げと SSTORE に掛かる料金の見直しです。
 
-Berlin の 11 個は cold と warm の導入（[EIP-2929](https://eips.ethereum.org/EIPS/eip-2929)）です。Prague の 4 個は、EOA（Externally Owned Account、秘密鍵で操作するアカウント）に、別のコントラクトが持つコードを自分のコードとして動かさせる設定（委任、[EIP-7702](https://eips.ethereum.org/EIPS/eip-7702)）が入ったため、CALL 系の命令が委任した EOA を呼ぶ時の扱いを変えたものです。
+Berlin の 11 個は cold と warm の導入（[EIP-2929](https://eips.ethereum.org/EIPS/eip-2929)）です。Prague の 4 個は、EOA（Externally Owned Account、秘密鍵で操作するアカウント）に、別のコントラクトが持つコードを自分のコードとして動かさせる設定（委任、EIP-7702）が入ったため、CALL 系の命令が委任した EOA を呼ぶ時の扱いを変えたものです。
 
 ラベルの無い小さい棒は 1〜2 個の変更で、払い戻しの縮小や、コントラクトを消す命令 SELFDESTRUCT の意味を変えたことなどです（一覧は [geth_tables.json](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/evm-opcode-history/lab/output/geth_tables.json) の `changed`）。The Merge の 1 個は次の段落で説明します。値上げで既存のコントラクトが動かなくなった例は [Ethereum Hard Forks](../ethereum-hard-forks/) で実験しています。
 
@@ -111,8 +111,6 @@ blob を運ぶトランザクションには、blob の本体と、blob を要�
 Prague の 7 個は、PoS の投票に付ける署名で使われる BLS12-381 という曲線の演算で、その署名をコントラクトの中でも検証できるようにするためのものです（[EIP-2537](https://eips.ethereum.org/EIPS/eip-2537)）。
 
 Osaka の 0x100 は P-256（secp256r1）の署名を検証します。[EIP-7951](https://eips.ethereum.org/EIPS/eip-7951) は、Apple の [Secure Enclave](https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web) や [FIDO2](/notes/security/passkey/) / [WebAuthn](https://www.w3.org/TR/webauthn-3/) の鍵がこの曲線を使うことを理由に挙げています。
-
-<br>
 
 #### 3 つのプリコンパイルを呼ぶ
 
@@ -178,8 +176,6 @@ ERC（Ethereum Request for Comments）は、Standards Track にある分類の 1
 Core の EIP はクライアントのコードを変え、全ノードが同時に切り替える必要があります。ERC は、コントラクトとウォレットが従う約束で、ノードの規則は変えません。例えば ERC-20 に従うトークンは、規格の関数とイベントを持つ普通のコントラクトで、EVM にトークン専用の命令はありません。
 
 なお、図の「Core なら原則ハードフォーク」には例外があります。EIP-1 は合意に必ずしも関わらない変更も Core に含めていて、コードを持つアドレスからのトランザクションを拒む [EIP-3607](https://eips.ethereum.org/EIPS/eip-3607) は、ソフトフォーク（更新前のノードとも互換を保つ更新）として実装できると書かれています。分類だけで、ハードフォークの有無を機械的には判定できません。
-
-<br>
 
 #### 規格の依存関係
 

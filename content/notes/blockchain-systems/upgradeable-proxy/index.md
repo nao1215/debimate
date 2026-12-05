@@ -48,7 +48,7 @@ Ethereum には、コントラクトのアドレスに置いたコードを後�
 
 ### DELEGATECALL でコードを借りる
 
-コントラクトが別のコントラクトを呼ぶ命令は、Ethereum のトランザクションを実行する仮想マシン [EVM](../evm/#呼び出しの文脈) に複数あります。普通の呼び出しである `CALL` では、呼び先のコードが呼び先の storage を読み書きします。一方で、`DELEGATECALL` では、呼び先のコードが呼び出し元の storage を読み書きします。
+コントラクトが別のコントラクトを呼ぶ命令は、Ethereum のトランザクションを実行する仮想マシン [EVM](../evm/#呼び出しのコンテキスト) に複数あります。普通の呼び出しである `CALL` では、呼び先のコードが呼び先の storage を読み書きします。一方で、`DELEGATECALL` では、呼び先のコードが呼び出し元の storage を読み書きします。
 
 {{< figure src="images/upgradeable-proxy_call_vs_delegate.webp" alt="左右 2 つの枠。左の CALL では、A（呼び出し元）が B（呼び先）を呼び、B のコード increment() が B 自身の storage を count += 1 にする。A の storage は変わらない。右の DELEGATECALL では、同じく A が B を呼ぶが、B のコードからの矢印は A の storage に向かい、A の storage が count += 1 になり、B の storage は変わらない" caption="CALL と DELEGATECALL で、書き換わる storage が変わる" align="center" >}}
 
@@ -83,8 +83,6 @@ storage は、2 の 256 乗個の番号付きの場所に 32 バイトずつ値�
 
 `DELEGATECALL` では、プロキシの変数と実装の変数が、同じ storage の同じ番号を指します。どちらも自分の宣言の順で番号を決めるので、両者の宣言が食い違うと、同じ slot を別の変数として読み書きします。この衝突には 2 種類あります。
 
-<br>
-
 #### プロキシと実装の衝突
 
 前の節の NaiveProxy は、唯一の変数 `implementation`（実装のアドレス）を slot 0 に置きます。実装がカウンター（`uint256 public count;` だけを持つ CounterV1）なら、`count` も slot 0 です。利用者が `increment()` を呼ぶと、`count += 1` はプロキシの slot 0、つまり実装のアドレスに 1 を足します。後述の実験では、slot 0 の値が次のように変わりました。
@@ -97,8 +95,6 @@ slot 0 after  increment(): 0x0000000000000000000000005fbdb2315678afecb367f032d93
 末尾が `aa3` から `aa4` に増えたアドレスには、コードがありません。コードの無いアドレスへの `DELEGATECALL` は失敗せず、何も返さずに成功します。以後、プロキシ経由の `count()` は空の返り値（`0x`）で成功し、プロキシ自身はエラーを出さないまま使えなくなります（呼び出し側が数値として読もうとして、初めて失敗します）。
 
 ちなみに、Safe は現在の [v1.5.0](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/common/Singleton.sol) でも実装のアドレスを slot 0 に置いています。実装側の先頭に同じ変数を宣言させ、両者の意味を揃えることで衝突を避けています（[Safe Multisig](../safe-multisig/)）。
-
-<br>
 
 #### 更新で並びがずれる衝突
 
@@ -124,9 +120,7 @@ Ethereum には、こうした置き場所を決めた規格があります。Et
 
 {{< figure src="images/upgradeable-proxy_slot_map.webp" alt="横長の帯が 0 から 2^256 − 1 までの slot の空間。左端の 0 のすぐ近くに「宣言の順に並ぶ変数 slot 0, 1, 2 …」。帯の 2 割ほどの位置に「ERC-1967：実装のアドレス 0x3608…2bbc」、7 割ほどの位置に「ERC-7201：名前空間の起点 0xae0e…0700」。その下に「中のメンバーは起点から宣言の順に並ぶ（起点に owner、次の slot に balance）」。最下部に「ハッシュから決めた番号は、0 の近くの変数と重ならない」" caption="Solidity の変数と、2 つの規格が使う slot の位置" align="center" >}}
 
-上記の図の帯は、slot の番号の全体です。Solidity が宣言の順に並べる変数は、左端の 0 の近くに集まります。2 つの規格は、文字列のハッシュから番号を決めるので、その範囲から遠く離れます。ERC-7201 の名前空間の中では、構造体のメンバーが起点から宣言の順に並びます。図の起点の値と owner・balance は、後述の実験で使う名前空間 `debimate.vault` のものです。
-
-<br>
+上記の図の帯は、slot の番号の全体です。Solidity が宣言の順に並べる変数は、左端の 0 の近くに集まります。2 つの規格は、文字列のハッシュから番号を決めるので、その範囲から遠く離れます。[ERC-7201](https://eips.ethereum.org/EIPS/eip-7201) の名前空間の中では、構造体のメンバーが起点から宣言の順に並びます。図の起点の値と owner・balance は、後述の実験で使う名前空間 `debimate.vault` のものです。
 
 #### ERC-1967：プロキシの値の置き場所
 
@@ -153,15 +147,13 @@ Solidity は、mapping（キーと値の表）の値を `keccak256(キーと slo
 
 また、仕様は実装を差し替えた時に `Upgraded(address)` というイベント（トランザクションの記録に残るログ）を出すよう求めている（SHOULD）ので、多くの実装では差し替えの履歴も追えます。
 
-<br>
-
 #### ERC-7201：実装の変数の置き場所
 
 2 つ目の衝突は、継承を使うとさらに起きやすくなります。親コントラクトの変数は子より前に並ぶので、ライブラリの親が新しいバージョンで変数を 1 つ足すと、子の変数が全部ずれます。
 
 以前の [OpenZeppelin Contracts Upgradeable](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/tree/v4.9.6)（プロキシ向けのライブラリ）4.x は、親ごとに [`uint256[49] private __gap;`](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/blob/v4.9.6/contracts/access/OwnableUpgradeable.sol) という未使用の配列を置いて、場所を予約していました。親に変数を 1 つ足す時は、配列を 49 個から 48 個に縮め、子の変数の位置を保ちます。配列の長さは人が手で合わせるので、間違えると子の変数がずれます。
 
-[ERC-7201](https://eips.ethereum.org/EIPS/eip-7201) は、変数を構造体にまとめ、名前から計算した slot を起点に置く規格です。この名前ごとの置き場所を名前空間（namespace）と呼びます。構造体のメンバーは、起点から通常の変数と同じ規則（宣言の順に並べ、32 バイトに満たない型は詰める）で並びます。名前は、次のように構造体の注記で示します。
+ERC-7201 は、変数を構造体にまとめ、名前から計算した slot を起点に置く規格です。この名前ごとの置き場所を名前空間（namespace）と呼びます。構造体のメンバーは、起点から通常の変数と同じ規則（宣言の順に並べ、32 バイトに満たない型は詰める）で並びます。名前は、次のように構造体の注記で示します。
 
 ```solidity
 /// @custom:storage-location erc7201:openzeppelin.storage.Ownable
@@ -223,8 +215,6 @@ OpenZeppelin Contracts 5.x の[文書](https://docs.openzeppelin.com/contracts/5
 
 以下の 2 件は、`SELFDESTRUCT`（コントラクトのコードを消す命令）がまだコードを消せた、2024 年 3 月より前の規則の下で起きた事故です。現在の規則では、`SELFDESTRUCT` は作成と同じトランザクションの中でなければコードを消しません。
 
-<br>
-
 #### Parity のライブラリ（2017 年）
 
 2017 年 11 月 6 日、Ethereum のクライアント（ノードのソフトウェア）を開発していた [Parity](https://www.parity.io/) の [multisig](../multisig/) ウォレット（複数の鍵の承認で送金するウォレット）が共有していたライブラリが消され、それに頼るウォレットの資金が動かせなくなりました。ウォレットは処理をライブラリに `DELEGATECALL` で任せており、プロキシと実装と同じ関係でした。
@@ -235,15 +225,13 @@ OpenZeppelin Contracts 5.x の[文書](https://docs.openzeppelin.com/contracts/5
 
 当事者は [GitHub の Issue](https://github.com/openethereum/parity-ethereum/issues/6995) に「I accidentally killed it.（うっかり消してしまった）」と書いています。
 
-<br>
-
 #### OpenZeppelin の UUPS（2021 年）
 
 2021 年 9 月には、OpenZeppelin Contracts 4.1.0〜4.3.1 の `UUPSUpgradeable` に同じ種類の脆弱性が報告されました（[GHSA-5vp3-v4hc-gx76](https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-5vp3-v4hc-gx76)）。
 
 [事後報告](https://forum.openzeppelin.com/t/uupsupgradeable-vulnerability-post-mortem/15680)によると、攻撃の手順は次の通りです。攻撃者は、初期化されていない実装を初期化して、差し替えの権限を持つ管理者（図の ③ と同じく、多くの実装では所有者）になります。
 
-次に、`SELFDESTRUCT` を実行するだけのコントラクトを新しい実装に指定して、実装の `upgradeToAndCall`（差し替えと同時に新しい実装の関数を呼ぶ関数）を直接呼びます。新しい実装は `DELEGATECALL` で呼ばれるので、`SELFDESTRUCT` は呼び出し元である実装自身の文脈で動き、実装のコードが消えます。以下は、この手順を時間の順に並べた図です。
+次に、`SELFDESTRUCT` を実行するだけのコントラクトを新しい実装に指定して、実装の `upgradeToAndCall`（差し替えと同時に新しい実装の関数を呼ぶ関数）を直接呼びます。新しい実装は `DELEGATECALL` で呼ばれるので、`SELFDESTRUCT` は呼び出し元である実装自身のコンテキストで動き、実装のコードが消えます。以下は、この手順を時間の順に並べた図です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -255,11 +243,11 @@ sequenceDiagram
     A->>I: initialize を直接呼び、差し替えの権限を得る
     A->>I: upgradeToAndCall(D, 呼び出し) を直接呼ぶ
     I->>D: DELEGATECALL
-    D-->>I: SELFDESTRUCT が実装の文脈で動き、実装のコードが消える
+    D-->>I: SELFDESTRUCT が実装のコンテキストで動き、実装のコードが消える
     P->>I: 以後の DELEGATECALL は空のコードに届く
 ```
 
-上記の図の 3 本目の矢印が、[DELEGATECALL の節](#delegatecall-でコードを借りる)の図の右側（借りたコードは呼び出し元のデータと文脈で動く）と同じ形です。UUPS では差し替えの関数も実装にあるので、プロキシは直せなくなります。OpenZeppelin は、資金を失ったプロジェクトは把握していないとしています。
+上記の図の 3 本目の矢印が、[DELEGATECALL の節](#delegatecall-でコードを借りる)の図の右側（借りたコードは呼び出し元のデータとコンテキストで動く）と同じ形です。UUPS では差し替えの関数も実装にあるので、プロキシは直せなくなります。OpenZeppelin は、資金を失ったプロジェクトは把握していないとしています。
 
 対策は 2 つあります。4.3.2 から、差し替えの関数はプロキシ経由の呼び出しだけを受け付けます（`onlyProxy`）。また、[OpenZeppelin のガイド](https://docs.openzeppelin.com/upgrades-plugins/writing-upgradeable)では、実装の constructor で `_disableInitializers()` を呼び、実装の初期化を塞ぐよう勧められています。
 

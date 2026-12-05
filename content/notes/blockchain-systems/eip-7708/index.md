@@ -21,13 +21,13 @@ Ethereum の改善提案（EIP）の 1 つ [EIP-7708](https://eips.ethereum.org/
 
 > All ETH transfers emit a log.
 
-ETH の送金は全てログを出す、という意味です。EIP-7708 は、全てのノードが同時に規則を切り替える次の更新（[ハードフォーク](../ethereum-hard-forks/)）の Glamsterdam に含まれ、テストネットの Sepolia では 2026 年 10 月 6 日に有効になりました。手元のチェーンでコントラクトを経由して ETH を送ると、実行結果をまとめたトランザクションレシート（以下、レシート）に、前は無かった 2 件のログが出ます。
+ETH の送金は全てログを出す、という意味です。EIP-7708 は、全てのノードが同時に規則を切り替える次の更新（[ハードフォーク](../ethereum-hard-forks/)）の Glamsterdam に含まれ、テストネットの Sepolia では 2026 年 10 月 6 日に有効になりました。ローカルのチェーンでコントラクトを経由して ETH を送ると、実行結果をまとめたトランザクションレシート（以下、レシート）に、前は無かった 2 件のログが出ます。
 
 {{< figure src="images/calls.webp" alt="左右に EIP-7708 の前（osaka）と後（amsterdam）。どちらも alice から Wallet へ 1 ETH（トランザクションの value）、Wallet から bob へ 1 ETH（Wallet の中の CALL）が動く。前のトランザクションレシートのログは Executed（Wallet が出したイベント）の 1 件だけで、ETH の 2 回の動きはどのログにも無く trace でだけ見える。後のログは 0 番 Transfer alice → Wallet 1 ETH、1 番 Transfer Wallet → bob 1 ETH、2 番 Executed の 3 件で、Transfer の 2 件は SYSTEM_ADDRESS（0xff…fe）が出したもの" caption="同じ送金で、EIP-7708 の前後に出るログ" align="center" >}}
 
-図の osaka と amsterdam は、EIP-7708 が入る前と後の規則を指す名前です。増えた 2 件は、alice から Wallet へ、Wallet から bob へという ETH の 2 回の動きに 1 件ずつ付いています。
+図の osaka と amsterdam は、EIP-7708 が入る前後のバージョン名です。増えた 2 件は、alice から Wallet へ、Wallet から bob へという ETH の 2 回の動きに 1 件ずつ付いています。
 
-ただし、残高を動かす ETH の全てがログに載るわけではありません。手数料、失敗した呼び出し、自分宛ての送金にはログが出ません。Sepolia の 200 ブロックを数えると、送る ETH の額（value）が 0 でないトランザクション 2,263 件のうち 61 件にログがありませんでした。
+ただし、残高を動かす ETH の全てがログに載るわけではありません。手数料、失敗した呼び出し、自分宛ての送金にはログが出ません。例えば、Sepolia の 200 ブロックを数えると、送る ETH の額（value）が 0 でないトランザクション 2,263 件のうち 61 件にログがありませんでした。
 
 <br>
 
@@ -54,9 +54,7 @@ ETH がアカウントの間で動くのは、次の 4 つの場面です。EIP-
 | CREATE・CREATE2 | 作るコントラクトに ETH を持たせる | ETH が動いた時 |
 | SELFDESTRUCT | 残高を指定した受取人に移す | ETH が動いた時 |
 
-CALL はコントラクトが別のアカウントを呼ぶ命令で、呼ぶ時に ETH を付けられます。CREATE と CREATE2 はコントラクトを作る命令、SELFDESTRUCT は自分の残高を受取人に移す命令です。命令ごとの違いは [EVM のノート](../evm/#呼び出しの文脈)で扱いました。
-
-<br>
+CALL はコントラクトが別のアカウントを呼ぶ命令で、呼ぶ時に ETH を付けられます。CREATE と CREATE2 はコントラクトを作る命令、SELFDESTRUCT は自分の残高を受取人に移す命令です。命令ごとの違いは [EVM のノート](../evm/#呼び出しのコンテキスト)で扱いました。
 
 #### ログが付かない動き
 
@@ -91,9 +89,9 @@ ETH のログは [ERC-20](../erc-20/) のトークンが出す `Transfer` と同
 
 ---
 
-### 手元のチェーンで比べる
+### ローカルのチェーンで比べる
 
-EIP-7708 の前後で何が変わるか、手元のチェーンで比べました。使ったのは、手元で動かす Ethereum のノード [Anvil](https://www.getfoundry.sh/anvil/overview)（[Foundry](https://www.getfoundry.sh/) 1.10.0）です。`--hardfork` では、EIP-7708 が入る前で、実行の規則が 2026 年 11 月時点のメインネットと同じ osaka と、入った後の amsterdam を選べます。amsterdam は Glamsterdam のうちトランザクションを実行する規則を変える側の名前です。外部のネットワークにはつながず、アカウントは Anvil が作るテスト用のものです。
+EIP-7708 の前後で何が変わるか、ローカルのチェーンで比べました。使ったのは、ローカルで動かす Ethereum のノード [Anvil](https://www.getfoundry.sh/anvil/overview)（[Foundry](https://www.getfoundry.sh/) 1.10.0）です。`--hardfork` では、EIP-7708 が入る前で、実行の規則が 2026 年 11 月時点のメインネットと同じ osaka と、入った後の amsterdam を選べます。amsterdam は Glamsterdam のうちトランザクションを実行する規則を変える側の名前です。外部のネットワークにはつながず、アカウントは Anvil が作るテスト用のものです。
 
 コントラクトで作るウォレットの代わりに、受け取った ETH を別のアドレスに送るだけの Wallet を置きました。
 
@@ -116,15 +114,13 @@ logs = decode_logs(r)                              # レシートのログ。SYS
 calls = value_calls(r["transactionHash"])          # trace のうち ETH を付けた呼び出し
 ```
 
-`send` は Anvil にトランザクションを送ってレシートを待つ補助の関数、`decode_logs` と `value_calls` は上の注釈のとおりログと trace を読みやすい形にする関数です。全体は [lab/chain/experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-7708/lab/chain/experiment.py) にあります。冒頭の図がこの場面の結果です。osaka では Wallet のイベントだけで、amsterdam では ETH の 2 件のログが先に並びました。
+`send` は Anvil にトランザクションを送ってレシートを待つ補助の関数、`decode_logs` と `value_calls` は上の注釈のとおりログと trace を読みやすい形にする関数です。全体は [lab/chain/experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-7708/lab/chain/experiment.py) にあります。冒頭の図がこのケースの結果です。osaka では Wallet のイベントだけで、amsterdam では ETH の 2 件のログが先に並びました。
 
-<br>
+#### 9 つのケースにおける結果
 
-#### 9 つの場面の結果
+Wallet のほかに、受け取ると必ず失敗する宛先、DELEGATECALL を使うプロキシ、ETH を付けてコントラクトを作るコントラクト（Factory）、SELFDESTRUCT で残高を送るコントラクト（Bomb）を置きました。トランザクションごと失敗するケースでは、宛先への送金が失敗したら処理全体を止める別の関数 `executeOrRevert` を呼びました。表の 2 列目は amsterdam で出た ETH のログで、osaka ではどのケースでも ETH のログは 0 件でした。trace は 2 つのフォークで同じです。
 
-Wallet のほかに、受け取ると必ず失敗する宛先、DELEGATECALL を使うプロキシ、ETH を付けてコントラクトを作るコントラクト（Factory）、SELFDESTRUCT で残高を送るコントラクト（Bomb）を置きました。トランザクションごと失敗する場面では、宛先への送金が失敗したら処理全体を止める別の関数 `executeOrRevert` を呼びました。表の 2 列目は amsterdam で出た ETH のログで、osaka ではどの場面も ETH のログは 0 件でした。trace は 2 つのフォークで同じです。
-
-| 場面 | amsterdam で出た ETH のログ | trace にある ETH の動き |
+| ケース | amsterdam で出た ETH のログ | trace にある ETH の動き |
 |---|---|---|
 | alice → bob に 1 ETH | alice → bob | alice → bob |
 | alice → bob に 0 ETH | なし | なし |
@@ -136,15 +132,13 @@ Wallet のほかに、受け取ると必ず失敗する宛先、DELEGATECALL を
 | Factory が ETH 付きで作る | alice → Factory、Factory → Child | 同じ 2 件 |
 | SELFDESTRUCT で bob へ | Bomb → bob | Bomb → bob |
 
-ログが出たのは、trace のうち成功して残高が動いた所と同じでした。失敗する宛先に送った場面では、Wallet は失敗を記録して処理を続け、トランザクション全体は成功しています。それでも、失敗した Wallet → 宛先の ETH にはログが出ません。
+ログが出たのは、trace のうち成功して残高が動いた所と同じでした。失敗する宛先に送ったケースでは、Wallet は失敗を記録して処理を続け、トランザクション全体は成功しています。それでも、失敗した Wallet → 宛先の ETH にはログが出ません。
 
-プロキシは受け取った呼び出しを DELEGATECALL で Wallet のコードに渡します。DELEGATECALL は、呼ばれた側のコードを呼んだ側の文脈で実行する命令です。実行したのは Wallet のコードでも、ETH を払ったのはプロキシの残高なので、ログの送り主は Proxy でした。[Safe](../safe-multisig/) などのウォレットも、利用者ごとのプロキシが共通のコードに DELEGATECALL する形なので、ログの送り主は利用者ごとに置いたプロキシのアドレスになります。
-
-<br>
+プロキシは受け取った呼び出しを DELEGATECALL で Wallet のコードに渡します。DELEGATECALL は、呼ばれた側のコードを呼んだ側のコンテキストで実行する命令です。実行したのは Wallet のコードでも、ETH を払ったのはプロキシの残高なので、ログの送り主は Proxy でした。[Safe](../safe-multisig/) などのウォレットも、利用者ごとのプロキシが共通のコードに DELEGATECALL する形なので、ログの送り主は利用者ごとに置いたプロキシのアドレスになります。
 
 #### ログの番号がずれる
 
-レシートに入るログには、ブロックの中で数えた通し番号（`logIndex`）が付きます。value に当たる ETH のログは実行で出る他のログより前に入ります。Wallet の場面では、Wallet が出した `Executed` が osaka では 0 番、amsterdam では 2 番でした。Wallet のコードは bob に送った後に `Executed` を出すので、その送金のログも先に並びます。
+レシートに入るログには、ブロックの中で数えた通し番号（`logIndex`）が付きます。value に当たる ETH のログは実行で出る他のログより前に入ります。Wallet のケースでは、Wallet が出した `Executed` が osaka では 0 番、amsterdam では 2 番でした。Wallet のコードは bob に送った後に `Executed` を出すので、その送金のログも先に並びます。
 
 トランザクションで最初に出るログをコントラクトのイベントと決め打ちしたコードは、ETH を付けたトランザクションでは別のログを読みます。
 
@@ -188,7 +182,7 @@ ETH のログで入金と送金を合計しても、アカウントの残高と�
 
 手数料は、トランザクションが使った gas（計算量の単位）に単価を掛けた額です。単価のうち基本料金（base fee）の分は焼却されて誰の残高にもならず、上乗せの priority fee の分はブロックに書かれた手数料の受取人（fee recipient）に入ります。仕組みは [EIP-1559 のノート](../gas-eip-1559/#base-fee-の焼却と-priority-fee)で扱いました。
 
-手元で試した Wallet の場面では、alice の残高は 1.00004958 ETH 減りましたが、ETH のログにある alice の送金は 1 ETH だけでした。差の 0.00004958 ETH が手数料で、基本料金の 0.00001313 ETH と priority fee の 0.00003645 ETH に分かれます。
+ローカルで試した Wallet のケースでは、alice の残高は 1.00004958 ETH 減りましたが、ETH のログにある alice の送金は 1 ETH だけでした。差の 0.00004958 ETH が手数料で、基本料金の 0.00001313 ETH と priority fee の 0.00003645 ETH に分かれます。
 
 ステーキングの引き出しはバリデータ（ブロックの提案や投票をする参加者）の報酬や預けた ETH を指定したアドレスに戻す仕組みです。トランザクションではなく、ブロックにある `withdrawals` の欄から残高に足されます。
 
@@ -210,21 +204,15 @@ EIP-7708 が有効になる前のブロックにも、ETH のログはありま�
 
 ETH のログはトークンの Transfer と topic が同じです。topic だけで Transfer を集めているコードには、EIP-7708 が有効になったブロックから、ETH のログが混ざります。Sepolia の 200 ブロックでは、topic が Transfer であるログの約 26% がこれでした。
 
-<br>
-
 #### トークンとして扱う
 
 Transfer を出したアドレスをトークンとみなし、名前を `symbol()` で、表示の時に小数点を何桁ずらすかを `decimals()` で取得するコードがあります。SYSTEM_ADDRESS はコードを持たないので、Sepolia で `decimals()` を呼ぶと、エラーではなく空の値（`0x`）が返りました。空の値を 0 として読めば、小数点をずらさないので、1 ETH を wei のまま 10<sup>18</sup> と表示します。
-
-<br>
 
 #### topic の数で種類を分ける
 
 1 つずつ番号で区別するトークン（NFT）の規格 [ERC-721](../erc-721/) も、同じ topic の Transfer を出します。ERC-721 は NFT の番号を `indexed` の引数にするので topic が 4 つになり、ERC-20 は 3 つです。
 
 この数で ERC-20 と NFT を分けるコードは、topic が 3 つの ETH のログを ERC-20 に分けます。「ログの形」の節で引いたログを含む Sepolia のトランザクションには、NFT の Transfer（topic が 4 つ）と ETH のログ（3 つ）が 1 件ずつ入っていました。
-
-<br>
 
 #### ETH を 2 回数える
 

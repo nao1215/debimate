@@ -40,3 +40,13 @@ generative-ai/	人形	3D モデル（Blender などで作った人体の 3D モ�
 generative-ai/	検出枠	バウンディングボックス（bounding box）	https://docs.ultralytics.com/ja/tasks/detect 物体検出の日本語資料ではバウンディングボックスが多数派（2026-11-13 face-redraw の事実確認）
 security/(log-leak|oauth-openid-connect)|Secrets in Logs|OAuth	秘密(?!鍵)	シークレット（secret）	Kubernetes・GitHub Docs・AWS Secrets Manager・Google Cloud Secret Manager の日本語文書はシークレット（glossary.tsv の secret (credential) の行）。秘密鍵は対象外。秘密分散の secret・秘密の質問は意味が違うので、対象を認証情報の意味で使うノートに絞る
 	インデクサ(?!ー)	インデクサー（indexer）	2026-11-21 著者の指定。Alchemy の日本語の解説 https://www.alchemy.com/ja/overviews/blockchain-indexer
+# 2026-12-05 著者が flaky-test・snapshot-testing・eip-7708 を読んで直した LLM の言い回し。全ノートに当てたので、技術ノート（content/notes）で止める。
+content/notes/	CI ?[がは] ?[緑赤]|再(?:実行|試行)で緑	CI の結果は OK・NG（図の色の話なら緑・赤のまま）	2026-12-05 著者の指定（「赤=NG」）
+content/notes/	見覚えの[無な]い	FAIL する原因に心当たりがない	2026-12-05 著者の指定
+content/notes/	方向に効	同じ効果がある	2026-12-05 著者の指定
+blockchain-systems/	の文脈で(?:実行|動)|呼び出しの文脈	コンテキスト（EVM の execution context）	2026-12-05 著者の指定。Solidity の日本語の文書も「コンテキスト」 https://solidity-ja.readthedocs.io/ja/latest/introduction-to-smart-contracts.html
+content/notes/	読む側の道具	読み込む側のシステム	2026-12-05 著者の指定
+content/notes/	今していること	現在の挙動	2026-12-05 著者の指定
+content/notes/	本体の外部	テストや CI 環境など	2026-12-05 著者の指定
+content/notes/	揺れの原因	結果が不安定になる原因	2026-12-05 著者の指定
+software-testing/	(?<![ァ-ヴー一-龥々])秘密(?![鍵分情])	シークレット（secret）	2026-12-05 著者の指定。security/log-leak も「シークレット（secret）」

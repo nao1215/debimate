@@ -8,7 +8,7 @@ Docker と `postgres:18` イメージが使える環境で実行できます。
 
 `run.sh` は `note-uuidv7-primary-key` という名前の PostgreSQL 18 コンテナを起動し、`experiment.sql` を psql で流してから、コンテナを削除します。ホストのポートは公開せず、永続ボリュームも作りません。設定は全て既定のままです（shared_buffers 128MB、full_page_writes on）。
 
-`output.txt` は `experiment.sql` の結果、`dirty_blocks.csv` は 4 節で書き換わった索引のブロックの番号で、どちらも PostgreSQL 18.6 で実行したものです。時間は手元の環境の負荷で変わります。
+`output.txt` は `experiment.sql` の結果、`dirty_blocks.csv` は 4 節で書き換わった索引のブロックの番号で、どちらも PostgreSQL 18.6 で実行したものです。時間は実行する環境の負荷で変わります。
 
 `experiment.sql` の節は次の通りです。
 

@@ -22,7 +22,7 @@ def build(blocks):
 
 
 def broken_links(chain):
-    """各ブロックが持つ prev と、手元で計算し直した前のブロックのハッシュ値を比べる。"""
+    """各ブロックが持つ prev と、自分で計算し直した前のブロックのハッシュ値を比べる。"""
     out = []
     for i in range(1, len(chain)):
         actual = block_hash(chain[i - 1]["prev"], chain[i - 1]["txs"])

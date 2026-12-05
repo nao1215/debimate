@@ -11,7 +11,7 @@ topics: ["Input Generation"]
 
 Fuzzing（ファジング）は、テスト対象に渡す入力を機械に大量に作らせ、プログラムが落ちる入力や止まらない入力を探すテスト手法です。人が思い付く入力ではなく、壊れたファイルや意味の無いバイト列を 1 秒に数万回の速さで渡し続けます。
 
-著者のデスクトップは、2026 年の 9 月ごろ、月に 1 回ほど GUI が固まっていました。Ubuntu 26.04 が不安定なのだろうと思っていましたが、調べると原因はメモリ不足で、メモリを使っていたのは著者が書いた fuzz のテストでした。fuzz のテストは、止めるか異常が見つかるまで入力を作り続けるので、手元で何時間も回すことがあります。
+著者のデスクトップは、2026 年の 9 月ごろ、月に 1 回ほど GUI が固まっていました。Ubuntu 26.04 が不安定なのだろうと思っていましたが、調べると原因はメモリ不足で、メモリを使っていたのは著者が書いた fuzz のテストでした。fuzz のテストは、止めるか異常が見つかるまで入力を作り続けるので、ローカルで何時間も回すことがあります。
 
 例えば 2026-09-10 には、[jsonize](https://github.com/nao1215/jsonize) で fuzz のテストを動かすプロセスが、システムに割り当てた 64 GB のほぼ全てに当たる 58 GB までメモリを使い、[OOM Killer](/notes/computer-systems/oom-killer/) に止められています。OOM Killer は、メモリが尽きた時に Linux がプロセスを選んで止める仕組みです。jsonize は、コマンドの出力を JSON に変換する著者の CLI です。
 
@@ -43,8 +43,6 @@ Fuzzing の始まりは、1988 年の雷雨の夜です。[Barton Miller 氏の�
 同氏らは [2020 年に同じ方法で調べ直し](https://arxiv.org/abs/2008.06537)、Rust で書き直した coreutils である [uutils](https://github.com/uutils/coreutils) の 14 個のコマンドも試しました。そのうち `comm`、`fold`、`ptx` の 3 つが止まらなくなりました。
 
 例えば `ptx` は、行の長さの 2 乗に比例する処理を持っていて、9300 万バイトの 1 行を 34 時間掛けても 22% しか処理できませんでした。Rust はメモリの誤った操作を防ぎますが、遅すぎる処理は防ぎません。uutils と GNU coreutils の違いは、[Differential Testing のノート](/notes/software-testing/differential-testing/)でも扱っています。
-
-<br>
 
 #### カバレッジを手掛かりにする
 
@@ -194,15 +192,11 @@ func FuzzCount(f *testing.F) {
 
 `AtOnce` は fuzz でも見つかりませんでした。4 バイトを 1 回で比べるので、途中まで一致しても通る分岐が変わらず、手掛かりが残りません。
 
-<br>
-
 #### 比べる値を手掛かりにする道具もある
 
-libFuzzer には、比較の命令に渡された値を記録し、その値を入力に入れてみる [Tracing CMP instructions](https://llvm.org/docs/LibFuzzer.html#tracing-cmp-instructions) という機能があります。この機能があれば、`AtOnce` の `0x5a5a5546` のような定数も入力に入ります。手元の Go 1.26 の `go test -fuzz` では、`AtOnce` は見つかりませんでした。
+libFuzzer には、比較の命令に渡された値を記録し、その値を入力に入れてみる [Tracing CMP instructions](https://llvm.org/docs/LibFuzzer.html#tracing-cmp-instructions) という機能があります。この機能があれば、`AtOnce` の `0x5a5a5546` のような定数も入力に入ります。ローカルの Go 1.26 の `go test -fuzz` では、`AtOnce` は見つかりませんでした。
 
 Go で、ファイル形式の先頭の識別子やチェックサムを確認する処理を fuzz する時は、正しいファイルを `f.Add` で seed に渡します。正しいファイルから始めれば、確認の処理を通った後の分岐から変異が始まります。後の実験 2 の filesql も、本物の Parquet ファイルを seed に渡しています。
-
-<br>
 
 #### 見つかった入力はテストとして残る
 
@@ -221,7 +215,7 @@ go test fuzz v1
 
 前の loop の図の通り、Go の fuzz が失敗とみなすのは、panic した時、`t.Fatal` などでテストが失敗した時、1 つの入力の実行が長すぎる時です。
 
-[公式の文書](https://go.dev/doc/security/fuzz/)には、長すぎる時間が 1 秒と書かれていますが、手元の Go 1.26.9 で試すと、8 秒眠る入力は通り、12 秒眠る入力は 10 秒で失敗になりました。試したのは以下の fuzz のテストで、環境変数 `SLEEP` を 3・8・12 と変えて [exp3_hang.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/fuzzing/lab/exp3_hang.sh) で 40 秒ずつ走らせました。
+[公式の文書](https://go.dev/doc/security/fuzz/)には、長すぎる時間が 1 秒と書かれていますが、ローカルの Go 1.26.9 で試すと、8 秒眠る入力は通り、12 秒眠る入力は 10 秒で失敗になりました。試したのは以下の fuzz のテストで、環境変数 `SLEEP` を 3・8・12 と変えて [exp3_hang.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/fuzzing/lab/exp3_hang.sh) で 40 秒ずつ走らせました。
 
 ```go
 package hang
@@ -358,8 +352,6 @@ func FuzzParquetCeiling(f *testing.F) {
 `runtime.MemStats` の `TotalAlloc` は、プロセスがそれまでにヒープに確保したメモリの累計で、解放しても減りません。`Parse` の前後の差が、1 回の読み取りで確保した量になります。64 KiB を超える入力は飛ばすので、16 MiB は入力の 256 倍以上です。
 
 5 分ずつ 3 回走らせると、2 回で見つかりました。57 秒で見つけた 472 バイトのファイルは、16 MiB 余りを確保しました。1 分 48 秒で見つけた 471 バイトのファイルは、44 MiB を確保しました。3 回目は 5 分で見つかりませんでした。修正後のコードには 5 分で約 1,370 万回の入力を渡し、上限を超える入力は見つかりませんでした。
-
-<br>
 
 #### 473 バイトのファイルが確保した 98 MiB
 

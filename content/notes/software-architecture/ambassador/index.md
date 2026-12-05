@@ -13,7 +13,7 @@ topics: ["Container Patterns"]
 
 Redis は、書き込みを受け付ける 1 台の master と、その複製を持ち読み取りだけを受ける replica に分けて組めます。この localhost のプロキシは、master が落ちて別のサーバーに切り替わった時、アプリの書き込みをどこまで守ってくれるのでしょうか。
 
-手元で Redis 3 台と、master の死活を見て replica の 1 台を master に切り替える [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) 3 台を動かし、100ms ごとに 1 回書くアプリを 4 通りの繋ぎ方で並べました。master のコンテナを止め、20 秒後に戻した結果が次の図です。
+ローカルで Redis 3 台と、master の死活を見て replica の 1 台を master に切り替える [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) 3 台を動かし、100ms ごとに 1 回書くアプリを 4 通りの繋ぎ方で並べました。master のコンテナを止め、20 秒後に戻した結果が次の図です。
 
 {{< figure src="images/ambassador_stop.webp" alt="横軸は master の redis-a を止めてからの秒で、4 つのアプリの結果を 100ms ごとのマスで並べた図。直接 IP に繋ぐアプリは 0.2 秒から 20.8 秒まで失敗し続け、a が戻った後の約 10 秒は成功と返るが 99 件すべてが消え、その後は READONLY で拒否される。ライブラリ（Sentinel）は 2.4 秒、ambassador（接続を保つ）は 1.7 秒、ambassador（毎回繋ぐ）は 2.2 秒で書けるようになる。ただし毎回繋ぐアプリは、a が戻ってから replica にされるまでの間、成功と消えたが交互に並び、48 件が消える" caption="master の redis-a を止めて 20 秒後に戻した時の、繋ぎ方ごとの書き込みの結果" align="center" >}}
 
@@ -45,7 +45,7 @@ Redis は、書き込みを受け付ける 1 台の master と、その複製を
 
 どの実行基盤でもそうなるわけではありません。Amazon ECS で EC2 に置く Linux コンテナは、既定が [bridge モード](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html)で、同じ Task のコンテナもそれぞれ別のアドレスを持ちます。その場合、アプリは ambassador のアドレスを探して設定に持つ必要があります。Kubernetes が 2015 年に公開したブログ「[The Distributed System ToolKit](https://kubernetes.io/blog/2015/06/the-distributed-system-toolkit-patterns/)」が ambassador の例に挙げたのも、この Redis の構成でした。
 
-ブログの説明では、master と読み取り用の replica からなる Redis の前に ambassador を置けば、アプリは「localhost の Redis」に繋ぐだけで済みます。開発環境では ambassador を外し、同じ localhost のポートで手元の Redis に直接繋げます。宛先が変わらないので、コードも設定も変えずに相手だけを差し替えられ、アプリを単体でテストできます。
+ブログの説明では、master と読み取り用の replica からなる Redis の前に ambassador を置けば、アプリは「localhost の Redis」に繋ぐだけで済みます。開発環境では ambassador を外し、同じ localhost のポートでローカルの Redis に直接繋げます。宛先が変わらないので、コードも設定も変えずに相手だけを差し替えられ、アプリを単体でテストできます。
 
 ambassador がアプリから隠すのは、相手の台数と、どれが master かという判断です。同じ判断は、アプリに入れるライブラリにも任せられます。Redis では Sentinel に master の場所を聞くクライアントライブラリが各言語にあり、実験では Python 向けの [redis-py](https://github.com/redis/redis-py) が持つ `Sentinel` を使いました。3 つの繋ぎ方の違いは次の通りです。
 
@@ -182,8 +182,6 @@ HAProxy は 1.6 秒の確認で、redis-c が `role:master` を返したこと�
 
 この区間では、ambassador はライブラリと同じ働きをしています。master の場所をアプリの外で決め、アプリは localhost に繋ぎ直すだけで済みました。
 
-<br>
-
 #### 戻ってきた古い master
 
 20.3 秒に redis-a を戻すと、話が変わります。redis-a は止められる前の設定のまま、master として起動しました。Sentinel はすぐには replica に戻さず、redis-a が replica にされたのは戻ってから約 10 秒後でした。
@@ -214,8 +212,6 @@ HAProxy は、送り先が 2 台あれば新しい接続を順に振り分けま
 今度はライブラリも含めて、redis-a に繋がっていた 3 つのアプリが、11.3 秒までに約 110 件を失いました。redis-b は 0.3 秒で master になりましたが、redis-a は自分がもう master ではないことを知らされず、書き込みを受け付け続けます。Sentinel が redis-a を replica にして、つないでいたクライアントを切ったのは 11.3 秒です。
 
 ライブラリが助けにならなかったのは、redis-py が Sentinel に master を聞き直すのが、接続が切れた時と `READONLY` を受けた時だけだからです。Redis が示す[クライアントの指針](https://redis.io/docs/latest/develop/reference/sentinel-clients/)も、master を Sentinel に聞くのは繋ぎ直す時としていて、構成が変わった時は Sentinel がクライアントの接続を切って聞き直させます。この実験では、その切断が 11.3 秒まで来ませんでした。redis-a がエラーを返さずに受け付ける限り、どの繋ぎ方でも書き込みは redis-a に届きます。
-
-<br>
 
 #### READONLY のまま戻らない ambassador
 
@@ -295,8 +291,6 @@ min-replicas-max-lag 10
 
 ambassador は届いた要求が送り直して良い操作かを知らないので、送り直す条件はアプリが伝えます。例えば Envoy は、要求の [x-envoy-retry-on](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/router_filter#x-envoy-retry-on) ヘッダーで、その要求を送り直す条件を指定できます。
 
-<br>
-
 #### ambassador を置く前に
 
 これから置くなら、まず ambassador が必要かを考えます。言語が 1 つで、そのクライアントが Sentinel に対応しているなら、ライブラリでも冒頭の図と同じく約 2 秒で書けるようになりました。ambassador が役に立つのは、言語が多い時や、TLS や[接続の束ね方](/notes/database-systems/connection-pool/)を 1 か所に寄せたい時です。
@@ -304,8 +298,6 @@ ambassador は届いた要求が送り直して良い操作かを知らないの
 相手のプロトコルを扱える ambassador があるかも見ます。実験の HAProxy が master を選べたのは、Redis に `INFO replication` を送って応答を読めたからです。中身を見て選ぶ処理や読み書きの振り分けは、ambassador が対応するプロトコルに限られ、独自のプロトコルで話す相手には使えません。
 
 ambassador を置くと、経路が 1 段増える分の遅延と、Pod ごとに動く分のメモリと CPU が掛かります。その分を嫌ってマシンごとに 1 つだけ置く構成も採れますが、localhost で届く前提が外れ、その ambassador が止まると同じマシンで動く全てのアプリが外と通信できなくなります。障害を調べる時、アプリのログに残る宛先は `127.0.0.1:6380` だけで、実際にどのサーバーに書いたかは ambassador のログを見ます。
-
-<br>
 
 #### ambassador が止まった時と起動の前
 

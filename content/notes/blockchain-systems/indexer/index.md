@@ -21,13 +21,13 @@ OSS には、EVM と呼ぶ Ethereum の仕組みを使うチェーン向けに�
 
 {{< figure src="images/depth.webp" alt="横棒グラフ。Shovel v1.6 は 10 ブロック、Ponder 90 ブロック（180 秒を 2 秒間隔で換算）、Fulcrum 100 ブロック、Rivet 約 125 ブロック（報道）、Envio HyperIndex 199 ブロック、Substreams 200 ブロック（RPC から取得する時）、Blockbook 300 ブロック（Bitcoin）、rindexer 400 ブロック（Polygon）。最下段は上限なしの緑の矢印で、electrs、Blockstream electrs、Blockscout、Graph Node（全履歴）。157 の位置に Polygon の reorg を示す赤い縦線があり、線に届かない 4 本が赤く表示" caption="reorg で戻せる深さ（OSS は既定の値、Rivet は報道の値）と、Polygon で起きた 157 ブロックの reorg" align="center" >}}
 
-では、上限を超えた時に何が起きるのか。図の 11 個に SQD を加えた 12 個の OSS に、手元のチェーンで上限を超える reorg を当てました。reorg の検出は有効にし、戻せる深さは既定のままです。既定値の無い SQD だけは 10 にし、Graph Node は刈り込みを設定せず、履歴を全部残す形にしました。プロセスが終了して止まったのは 2 個だけで、4 個は上限が無く、正しく戻しました。
+では、上限を超えた時に何が起きるのか。図の 11 個に SQD を加えた 12 個の OSS に、ローカルのチェーンで上限を超える reorg を当てました。reorg の検出は有効にし、戻せる深さは既定のままです。既定値の無い SQD だけは 10 にし、Graph Node は刈り込みを設定せず、履歴を全部残す形にしました。プロセスが終了して止まったのは 2 個だけで、4 個は上限が無く、正しく戻しました。
 
 残る 6 個は、表がノードと食い違ったまま、ヘルスチェックや同期の指標に正常と答え続けました。ヘルスチェックは、動いているかを外から確認するための HTTP の応答です。6 個のうち 2 個は、食い違いを残したまま新しいブロックを取り込み続けたので、取り込みの遅れを見る監視でも気付けません。
 
 <br>
 
-本記事では、手元で動かしたチェーンでの実験を使い、インデクサーを使う人・作る人が最初にぶつかる問いに、次の順で答えます。
+本記事では、ローカルで動かしたチェーンでの実験を使い、インデクサーを使う人・作る人が最初にぶつかる問いに、次の順で答えます。
 
 - ノードの API だけで、どこまで調べられるか
 - インデクサーは、どう表を作るのか
@@ -65,7 +65,7 @@ Ethereum のノードは、[JSON-RPC](https://ethereum.org/developers/docs/apis/
 
 ### ログに残らない送金
 
-実験には、[Foundry](https://www.getfoundry.sh/) に含まれる手元用のノード [Anvil](https://www.getfoundry.sh/anvil/overview) を使いました。外部のネットワークにはつながず、アカウントは Anvil が作るテスト用のものです。
+実験には、[Foundry](https://www.getfoundry.sh/) に含まれるローカル用のノード [Anvil](https://www.getfoundry.sh/anvil/overview) を使いました。外部のネットワークにはつながず、アカウントは Anvil が作るテスト用のものです。
 
 最小限の ERC-20 もどき（[Token.sol](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/indexer/lab/Token.sol)）を置き、block 1 でトークンを作って alice に 1,000 を渡しました。続けて block 2〜4 で、alice→bob に 100、alice→carol に 50、bob→carol に 30 のトークンを送り、block 3 には alice→carol に 1 ETH を送る送金も一緒に入れています。
 
@@ -155,8 +155,6 @@ block 5 まで進んだ時点の、残高の比較です。truth はノードが
 
 素朴なインデクサーは、捨てられた block 3 と 4 の送金を持ち続けました。置き換わった block 3 の alice→dave 100 は、番号 3 を取り込み済みとして扱うので取得しません。その結果、dave は 100 を受け取らないまま 10 を送ったことになり、残高が -10 になりました。ERC-20 では起こり得ない値で、表を見た人が初めて異常に気付く形です。どこまで取り込んだかを番号 1 つで記録し、その手前は変わらないとみなす作りは、[Transactional Outbox の relay](../../distributed-systems/transactional-outbox/#id-の順に読む-relay-が飛ばす行) が行を飛ばす原因とも同じです。
 
-<br>
-
 #### parentHash による照合
 
 ブロックの番号は列での位置を表すだけで、中身を指す名前ではありません。中身を指すのは[ハッシュ](../hash-function/)です。そこで、もう一方のインデクサーは、取り込んだブロックごとにハッシュと、そのブロックで足した増減を記録します。次のブロックを取り込む前に、そのブロックが持つ `parentHash` と記録したハッシュを比べます。`parentHash` は、1 つ前に当たるブロックのハッシュです。違えば一致する所まで巻き戻し、増減を取り消します。
@@ -204,8 +202,6 @@ sequenceDiagram
 
 ログもハッシュで取れば、返るログは必ずそのハッシュを持つブロックから来るので、取り違えません。`eth_getLogs` にハッシュを渡す形は [EIP-234](https://eips.ethereum.org/EIPS/eip-234) で入りました。本線から外れたブロックでも、ノードが持っていればログが返ります。外れたかどうかは、次に取り込むブロックが持つ `parentHash` と比べた時に分かります。
 
-<br>
-
 #### 番号が変わらない置き換え
 
 動く図の 2 コマ目では、ハッシュを記録した方も古い値のままでした。置き換えの後も最新の番号は 4 のままで、新しい番号が来ていないからです。この方式が気付くのは、次の block 5 が来て、その親が記録した block 4 と違うと分かった時です。
@@ -246,7 +242,7 @@ rindexer は戻せる深さをチェーンごとに変え、Polygon には 400 �
 
 Ponder は、直近 180 秒より前のブロックを覆らないものとして扱います。この 180 秒を reorg のウィンドウと呼び、設定の reorgWindow で 0〜600 秒の間に変えられます。[Ponder が設定について書いた説明](https://github.com/ponder-sh/ponder/blob/main/docs/pages/docs/config/chains.mdx)には、ウィンドウを越える reorg が来ると、食い違ったデータのまま進まずに致命的なエラーで落ちる（crashes with a fatal error）とあります。
 
-この「落ちる」がどう見えるのか、手元で検証しました。Anvil に Ponder 0.18.9 をつなぎ、Transfer のログから残高の表を作らせています。ブロックの時刻は 1 個ごとに 12 秒ずつ進めました。Ponder のウィンドウはブロックの時刻で数えるので、180 秒は 15 ブロック分です。直近 3 ブロック（36 秒分）と 30 ブロック（360 秒分）の置き換えを順に当て、表をノードの `balanceOf` と比べました。
+この「落ちる」がどう見えるのか、ローカルで検証しました。Anvil に Ponder 0.18.9 をつなぎ、Transfer のログから残高の表を作らせています。ブロックの時刻は 1 個ごとに 12 秒ずつ進めました。Ponder のウィンドウはブロックの時刻で数えるので、180 秒は 15 ブロック分です。直近 3 ブロック（36 秒分）と 30 ブロック（360 秒分）の置き換えを順に当て、表をノードの `balanceOf` と比べました。
 
 Ponder に渡したのは、Transfer のログを受けて残高を足し引きする、次のハンドラーです。
 
@@ -299,8 +295,6 @@ after outside {'t': 60.2, 'alive': True, 'ready': 200, 'status_block': 51, 'node
 
 バージョンは 2026 年 11 月 21 日時点で取得できた最新のもので、一覧は lab に置きました。浅い reorg は、後の節で見る reorg の検出が動く設定なら、12 個すべてが 0.1〜5 秒で表をノードの値に戻しました。数え始めは、reorg の時点か、その次に届いたブロックの時点です。違いが出たのは上限を超えた時で、下の 2 つの表では最後の列に示しました。
 
-<br>
-
 #### 利用者が変換を書くもの
 
 いずれも、EVM チェーンを主に扱います。保存先は PostgreSQL が中心で、問い合わせは GraphQL か SQL です。
@@ -318,8 +312,6 @@ after outside {'t': 60.2, 'alive': True, 'ready': 200, 'status_block': 51, 'node
 表を作らず、ブロックやログをファイルに書き出すだけの道具もあります。[cryo](https://github.com/paradigmxyz/cryo) と [Ethereum ETL](https://github.com/blockchain-etl/ethereum-etl) で、どちらも reorg への備えは、最新のブロックから決めた数だけ離れて書き出すことです。この数は既定で 0 です。
 
 この表のうち Envio HyperIndex は、OSS として紹介されることが多いものの、2026 年 11 月時点で OSI（Open Source Initiative）が認めたライセンスではなく、独自のライセンスです。
-
-<br>
 
 #### 用途が決まったもの
 
@@ -347,15 +339,13 @@ Blockscout も、2026 年 4 月 22 日に GPL-3.0 から独自のライセンス
 
 下の 2 つは、どちらもヘルスチェックが正常のままです。違うのは取り込んだ番号で、止まる型ではノードの最新から離れていき、ずれたまま進む型では追いつき続けます。右下の型は、左上の型と番号の動きが同じで、表の値をノードと比べない限り区別できません。
 
-<br>
-
 #### 上限が無く正しく戻す
 
 electrs、Blockstream electrs、Blockscout は、Ponder と同じく親のハッシュを辿って共通の祖先まで戻し、戻す深さに上限を置きません。Bitcoin の 2 つには 120 ブロック、Blockscout には 300 ブロックの reorg を当て、どれも 5 秒以内に正しい値に戻りました。
 
 Blockscout は、外れたブロックを消さず、consensus という列を false にして残します。
 
-ただし、Blockstream electrs で、アドレスを前方一致で探す索引（`--address-search`）は、[README](https://github.com/Blockstream/electrs) に書かれたとおり reorg で消えません。手元でも、外れたブロックにだけ出たアドレスが検索に残りました。
+ただし、Blockstream electrs で、アドレスを前方一致で探す索引（`--address-search`）は、[README](https://github.com/Blockstream/electrs) に書かれたとおり reorg で消えません。ローカルでも、外れたブロックにだけ出たアドレスが検索に残りました。
 
 Graph Node の 250 は、[環境変数の説明](https://github.com/graphprotocol/graph-node/blob/master/docs/environment-variables.md)で `ETHEREUM_REORG_THRESHOLD` として、想定する最大の深さとされる値です。既定ではブロックごとの変更を全部残すので、250 を越える 300 ブロックの reorg も約 4.6 秒で戻しました。
 
@@ -369,8 +359,6 @@ ERRO Could not revert block. Retrying, error: store error: No rows affected. Thi
 
 雛形を作る `graph init` は、[刈り込みを有効にする `prune: auto`](https://thegraph.com/docs/en/subgraphs/best-practices/pruning/) を書き込みます。この設定では残す履歴が 500 ブロックなので、上限は約 250 ブロックです。
 
-<br>
-
 #### 落ちる
 
 Fulcrum は、既定の 100 を越える 120 ブロックの reorg で、FATAL のログを出して終了しました。同じデータで起動し直しても、同じ所で落ちました。落ちるまでに誤った値を返すことはありませんでした。
@@ -382,8 +370,6 @@ Substreams は、[Firehose](https://github.com/streamingfast/firehose-ethereum) 
 この部品は 200 ブロックより前を確定とみなし、215 ブロックの reorg で異常終了しました。約 75 秒後には全体が止まりました。表は PostgreSQL に reorg 前の値のまま残り、その間もずれていました。
 
 `/healthz` は部品が落ちるまで 200 を返し、その後は応答しなくなりました。全体を動かすプロセスは約 75 秒後に終わり、終了コードは 0 でした。終了コードの 0 は正常な終了を表すので、systemd の `Restart=on-failure` のように異常な終了だけを再起動する設定では、そのまま止まります。落ちる型でも、気付けるかは監視の作り方次第です。
-
-<br>
 
 #### 止まるが、正常と答える
 
@@ -404,8 +390,6 @@ Blockbook は、既定の 300 ブロックの reorg は戻し、301 ブロック
 同期できているかを示す `inSync` は、新しいブロックが届いている間 true のままでした。Blockbook は同期を始めてから 5 秒は true を返し、ブロックが届くたびに同期を始め直すからです。
 
 この型は、取り込んだ番号が、ノードが返す最新の番号からどれだけ遅れたかで気付けます。ただし、比べる相手はノードに直接聞いた番号にします。SQD の指標のように、チェーンの高さまで止まった値を出す実装があるからです。また、SQD と Blockbook は、起動し直すと落ちました。自動の再起動に任せても、止まった状態が落ち続ける状態に変わるだけで、直りません。
-
-<br>
 
 #### ずれたまま進み、正常と答える
 
@@ -454,7 +438,7 @@ Shovel は、Transfer のログだけを表に入れる設定だと、ブロッ�
 
 次に、表がどこまで遅れて良いかを決めます。決め方は、[Materialized View の古い結果の許容範囲](../../database-systems/materialized-view/#古い結果の許容範囲)と同じく、その値を見て何を決めるかで変わります。`finalized` まで待てるなら、reorg の巻き戻しは不要です。最新に近い値を見せたいなら、ハッシュでの確認と増減の記録が必要です。
 
-OSS を選ぶなら、文書に書かれた深さを信じる前に、手元で上限を超える reorg を 1 回当てます。Anvil なら、本記事の実験と同じく、次の 1 行で直近のブロックを置き換えられます。
+OSS を選ぶなら、文書に書かれた深さを信じる前に、ローカルで上限を超える reorg を 1 回当てます。Anvil なら、本記事の実験と同じく、次の 1 行で直近のブロックを置き換えられます。
 
 ```python
 # 直近 30 ブロックを、alice→dave 50 を含むブロックと空のブロックに置き換える

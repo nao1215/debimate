@@ -15,7 +15,7 @@ topics: ["Smart Contract"]
 
 EOA の利用者がサイトにログインする時、サイトは利用者に署名させ、サーバーやコントラクトで、署名から復元したアドレスが利用者のアドレスと一致するかを比べます。ところが、マルチシグの利用者は同じ方法では本人だと示せません。どんな署名からも、マルチシグのアドレスは復元されないからです。
 
-ERC-1271 は、このようなアカウントに「この署名は自分のものとして有効か」を問い合わせるための関数 `isValidSignature` を定めた規格です。ERC（Ethereum Request for Comments）は、Ethereum のアプリが共通で使う規格の提案です。以下は、署名を検証する側が判定する流れです。
+[ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) は、このようなアカウントに「この署名は自分のものとして有効か」を問い合わせるための関数 `isValidSignature` を定めた規格です。ERC（Ethereum Request for Comments）は、Ethereum のアプリが共通で使う規格の提案です。以下は、署名を検証する側が判定する流れです。
 
 {{< figure src="images/erc-1271_branch.webp" alt="左の枠で、署名者のアドレスにコードがあるかを問う。無いなら上の EOA の枠で、ecrecover(digest, sig) が署名者のアドレスと等しいかを比べる。あるなら下のコントラクト・委任した EOA（ERC-1271）の枠で、署名者の isValidSignature(digest, sig) が 0x1626ba7e を返すかを比べる" caption="署名を検証する側の、コードの有無による分岐" align="center" >}}
 
@@ -50,7 +50,7 @@ EOA の署名は、ecrecover という組み込みの関数で検証します。
 
 ### isValidSignature の約束
 
-[ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) は、検証する側がアカウントに問い合わせる形でこれを解きます。アカウントは次の関数を実装し、署名が有効なら `0x1626ba7e` を返します。
+ERC-1271 は、検証する側がアカウントに問い合わせる形でこれを解きます。アカウントは次の関数を実装し、署名が有効なら `0x1626ba7e` を返します。
 
 この値は、関数自身の識別子（`isValidSignature(bytes32,bytes)` を keccak256 でハッシュした値の先頭 4 バイト。コントラクトはこの 4 バイトで呼ばれた関数を見分ける）です。bool ではなく決まった値を返すのは、検証をより厳しく単純にするためだと、仕様の Rationale は説明しています。
 
@@ -91,7 +91,7 @@ function isValidSignatureNow(address signer, bytes32 hash, bytes memory signatur
 
 EIP-712 のノートと同じ実験（[lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/run.py) の 5）で、所有者の EOA が署名したなら有効とする学習用のアカウント `StudyAccount` を作りました。
 
-本記事では、アカウントの `owner`（所有者の EOA）と、Permit のメッセージにある `owner` 欄（承認する側のアドレス）を「所有者の EOA」と「Permit の owner 欄」と呼び分けます。手元だけで動くノード [Anvil](https://getfoundry.sh/anvil/overview) と、Anvil が既定で作るテスト用のアカウントだけを使います。自作のコントラクトは学習用で、監査していません。
+本記事では、アカウントの `owner`（所有者の EOA）と、Permit のメッセージにある `owner` 欄（承認する側のアドレス）を「所有者の EOA」と「Permit の owner 欄」と呼び分けます。ローカルだけで動くノード [Anvil](https://getfoundry.sh/anvil/overview) と、Anvil が既定で作るテスト用のアカウントだけを使います。自作のコントラクトは学習用で、監査していません。
 
 ```solidity
 contract StudyAccount is IERC1271 {
@@ -113,7 +113,7 @@ contract StudyAccount is IERC1271 {
 
 <br>
 
-署名の対象は、Permit の owner 欄をこのアカウントにした ERC-2612 の Permit（トークンの利用を署名で承認するメッセージ）で、署名するのは所有者の EOA です。検証には、ecrecover だけで比べる `checkEcrecover` と、上記の SignatureChecker を呼ぶ `checkWith1271` を持つ学習用のコントラクト [SigCheck](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/SigCheck.sol) を用います。
+署名の対象は、Permit の owner 欄をこのアカウントにした [ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の Permit（トークンの利用を署名で承認するメッセージ）で、署名するのは所有者の EOA です。検証には、ecrecover だけで比べる `checkEcrecover` と、上記の SignatureChecker を呼ぶ `checkWith1271` を持つ学習用のコントラクト [SigCheck](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/SigCheck.sol) を用います。
 
 以下は run.py の該当部分です。`a.deploy` はコントラクトのデプロイ、`a.call` は [`eth_call`](https://ethereum.org/developers/docs/apis/json-rpc/)（トランザクションを送らずに関数を呼ぶ）で結果か失敗の理由を返す関数、`permit_typed` は Permit の型とドメインを組み立てる関数、`digest` は EIP-712 のハッシュを Python で計算する関数です。
 
@@ -162,7 +162,7 @@ another account of the same owner .isValidSignature | 0x1626ba7e
 
 <br>
 
-OpenZeppelin v5.1.0 の `ERC20Permit` も ecrecover だけで比べるので、Permit の owner 欄をアカウントにした permit は失敗（revert）しました。[ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の仕様が、permit の署名を owner の [secp256k1](https://www.secg.org/sec2-v2.pdf)（EOA の鍵が使う曲線）の署名と定めているからです。コントラクトのアカウントで署名による承認を使うなら、Permit2 のように ERC-1271 を扱う仕組みが必要です。
+OpenZeppelin v5.1.0 の `ERC20Permit` も ecrecover だけで比べるので、Permit の owner 欄をアカウントにした permit は失敗（revert）しました。ERC-2612 の仕様が、permit の署名を owner の [secp256k1](https://www.secg.org/sec2-v2.pdf)（EOA の鍵が使う曲線）の署名と定めているからです。コントラクトのアカウントで署名による承認を使うなら、Permit2 のように ERC-1271 を扱う仕組みが必要です。
 
 同じことは、署名を受け取る他のサービスにも言えます。「署名の検証は ecrecover で済む」と書いたアプリは EOA の署名だけを受け付け、ログインや注文の署名でスマートアカウントの利用者を締め出すことになります。
 
@@ -188,11 +188,11 @@ permit では、Permit の owner 欄に A のアドレスが入るので、B の
 
 ただし、Permit2 は nonce を owner・token・spender の組み合わせごとに記録しているので、通るのは B について記録された nonce が署名の nonce と一致する間（例えば B がまだ Permit2 を使っていない時）に限られます。
 
-これを防ぐには、アカウントが判定の前に、自分のアドレスなどを混ぜてハッシュを計算し直します。例えば `keccak256(アカウントのアドレス ‖ hash)` のような形にすれば、次の図のように、A 向けの署名は B では通りません（式は考え方の例で、ERC-7739 の正確な形ではありません）。
+これを防ぐには、アカウントが判定の前に、自分のアドレスなどを混ぜてハッシュを計算し直します。例えば `keccak256(アカウントのアドレス ‖ hash)` のような形にすれば、次の図のように、A 向けの署名は B では通りません（式は考え方の例で、[ERC-7739](https://eips.ethereum.org/EIPS/eip-7739) の正確な形ではありません）。
 
 {{< figure src="images/erc-1271_rehash.webp" alt="左の所有者の EOA が A 向けに署名する。右の上のアカウント A（アドレスを混ぜて計算し直す）は keccak256(A のアドレス ‖ hash) を計算し、署名したハッシュと一致する。下の灰色のアカウント B（アドレスを混ぜて計算し直す）は keccak256(B のアドレス ‖ hash) を計算し、別のハッシュになって無効。下に、式は考え方の例で ERC-7739 の正確な形ではないと書かれている" caption="アカウントのアドレスを混ぜたハッシュの計算し直し（考え方の例）" align="center" >}}
 
-上記の図が示す通り、ハッシュがアカウントごとに変わるので、使い回しは通らなくなります。ただし、計算し直したハッシュは、ウォレットが画面に表示した型付きのデータとずれてしまいます。ウォレットの画面で読める形を保ったまま、その方法を定めようとしているのが [ERC-7739](https://eips.ethereum.org/EIPS/eip-7739) です（2026 年 11 月時点で Draft）。
+上記の図が示す通り、ハッシュがアカウントごとに変わるので、使い回しは通らなくなります。ただし、計算し直したハッシュは、ウォレットが画面に表示した型付きのデータとずれてしまいます。ウォレットの画面で読める形を保ったまま、その方法を定めようとしているのが ERC-7739 です（2026 年 11 月時点で Draft）。
 
 ---
 

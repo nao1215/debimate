@@ -1,6 +1,6 @@
 # Secrets in Logs の実験
 
-ノート「Secrets in Logs」で使った Go の実験です。シークレットの値は全て `CANARY-` で始まる説明用の偽物です。外部のサービスには何も送りません（OTel は手元の `SpanRecorder` だけを使います）。
+ノート「Secrets in Logs」で使った Go の実験です。シークレットの値は全て `CANARY-` で始まる説明用の偽物です。外部のサービスには何も送りません（OTel はローカルの `SpanRecorder` だけを使います）。
 
 | コマンド | 確かめること |
 |---|---|

@@ -11,7 +11,7 @@ topics: ["LLM"]
 
 サンプリング（sampling）は、LLM（Large Language Model、大規模言語モデル）が次のトークンの候補ごとに出した確率から、実際に出力するトークンを 1 つ選ぶ処理です。トークンは LLM が文章を扱う単位で、日本語では 1〜数文字ほどの断片です。LLM はトークンを 1 つずつ選んで文章を作ります。temperature・top-p・top-k は、その選び方を調整するパラメータです。
 
-以下は、手元の PC で LLM を動かす [Ollama](https://ollama.com/) 0.22.1 で、Qwen3 の 8B のモデル（`qwen3:8b`）に「日本の首都について 3 文で説明してください。」を 30 回ずつ送り、返ってきた文が何種類あったかを数えた結果です。同じ文は同じ色の点にしています。
+以下は、自分の PC で LLM を動かす [Ollama](https://ollama.com/) 0.22.1 で、Qwen3 の 8B のモデル（`qwen3:8b`）に「日本の首都について 3 文で説明してください。」を 30 回ずつ送り、返ってきた文が何種類あったかを数えた結果です。同じ文は同じ色の点にしています。
 
 {{< figure src="images/sampling_repeat.webp" alt="4 行の点の並び。1 行目の指定なしは 30 個の点が全て違う色で 30 種類。2 行目の temperature 0 と 3 行目の temperature 0 を 8 並列で送った場合は、30 個とも同じ色で 1 種類、2 行と 3 行も同じ色。4 行目の temperature 0.6 と seed 42 は 30 個とも同じ色で 1 種類だが、2・3 行目とは別の色" caption="同じ問いを 30 回送った時の出力の種類（qwen3:8b、Ollama 0.22.1、上の行から順に実行）" align="center" >}}
 
@@ -23,7 +23,7 @@ topics: ["LLM"]
 
 <br>
 
-本記事では、手元の Ollama で既定の値・実際の確率・繰り返しの結果を確認しながら、次の疑問に答えます。
+本記事では、ローカルの Ollama で既定の値・実際の確率・繰り返しの結果を確認しながら、次の疑問に答えます。
 
 - 指定しない時、実際にはどの値が使われるのか。
 - temperature は確率の何を変えるのか。
@@ -37,7 +37,7 @@ topics: ["LLM"]
 
 ### 指定しない時に使われる値
 
-Ollama の値は 3 段で決まります。Ollama 本体の既定の値があり、モデルに付いてくる設定（Modelfile の `PARAMETER`）がそれを上書きし、API のリクエストの `options` がさらに上書きします。モデルに付いてくる値は `ollama show --parameters` で見られます。以下は、手元の 3 つのモデルで確認した値です。
+Ollama の値は 3 段で決まります。Ollama 本体の既定の値があり、モデルに付いてくる設定（Modelfile の `PARAMETER`）がそれを上書きし、API のリクエストの `options` がさらに上書きします。モデルに付いてくる値は `ollama show --parameters` で見られます。以下は、自分の PC で動かした 3 つのモデルで確認した値です。
 
 | | temperature | top_p | top_k |
 |---|---|---|---|
@@ -186,9 +186,7 @@ if __name__ == "__main__":
    30 回 [bbdc1719] 日本の首都は東京都です。東京都は日本の政治、経済、文化の
 ```
 
-8 並列で送っても同じ文になったのは、手元の Ollama がモデルを並列数 1 で読み込んでいて、リクエストを 1 つずつ順に処理したからです。並列数は、Ollama の起動のログの `Parallel:1` で確認しました。
-
-<br>
+8 並列で送っても同じ文になったのは、ローカルの Ollama がモデルを並列数 1 で読み込んでいて、リクエストを 1 つずつ順に処理したからです。並列数は、Ollama の起動のログの `Parallel:1` で確認しました。
 
 #### 1 回目だけ違う文になる
 
@@ -202,23 +200,19 @@ Ollama は直前に処理した問いの計算結果をプロンプトのキャ�
 
 同じ設定で回し直しても結果が一致しなかったことは、[Tool Calling](/notes/generative-ai/tool-calling/) と[構造化出力](/notes/generative-ai/structured-output/)のノートの実験でも起きています。Tool Calling は temperature 0.6 と seed を使い、他の実験と同時に流していたので条件は本記事と違いますが、この使い回しも原因の候補の 1 つです。temperature 0 で揃えたい時は、1 回目の結果を捨てるか、比べる全ての回で条件をそろえます。毎回モデルを読み込み直せば、全ての回が問いを最初から計算します。別の問いを挟む方法では、2 つの問いに共通する先頭の部分は使い回されるので、問いの大部分を計算し直す形になります。
 
-<br>
-
 #### 0 でも揃わない場合
 
 API の LLM のように、サーバー側で他の人のリクエストとまとめて計算する環境では、temperature 0 でも揃わないことがあります。まとめる数が変わると浮動小数点の足し算の順序が変わり、ロジットがわずかに変わるからです。上位 2 個のロジットが僅差なら、その差で選ばれるトークンが入れ替わり、以降の文も変わります。
 
-AI の研究企業の Thinking Machines Lab は「[Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)」で、temperature 0 で同じ問いを 1,000 回送ると 80 種類の答えが返ったと報告し、まとめる数に左右されない計算の方法を示しています。手元の 1 回目だけ違う現象も、計算の形が変わると答えが変わるという点で同じ種類の問題です。
+AI の研究企業の Thinking Machines Lab は「[Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)」で、temperature 0 で同じ問いを 1,000 回送ると 80 種類の答えが返ったと報告し、まとめる数に左右されない計算の方法を示しています。本記事の実験で 1 回目だけ違った現象も、計算の形が変わると答えが変わるという点で同じ種類の問題です。
 
 [シード（seed）](/notes/security/random-number/)の固定も同じで、同じ乱数の列は再現できますが、計算の順序によるロジットの差は防げません。
-
-<br>
 
 #### greedy decoding を避けるモデル
 
 毎回同じになるからといって、temperature 0 が良い答えになるとは限りません。[Qwen3-8B の説明](https://huggingface.co/Qwen/Qwen3-8B)には、思考モードについて "DO NOT use greedy decoding, as it can lead to performance degradation and endless repetitions." と書かれています。greedy decoding を使うと性能が落ちたり、同じ言い回しを延々と繰り返したりすることがある、という警告です。
 
-思考モードで再現性が欲しい時は、勧められた temperature のまま seed を固定する方法があり、手元では冒頭の 4 行目のように揃いました。seed を固定した時に、使い回しの有無で 1 回目が変わるかは確認していません。
+思考モードで再現性が欲しい時は、勧められた temperature のまま seed を固定する方法があり、本記事の実験では冒頭の 4 行目のように揃いました。seed を固定した時に、使い回しの有無で 1 回目が変わるかは確認していません。
 
 ---
 
@@ -232,11 +226,9 @@ top-p は、確率の大きい順に並べて、累積が p に届くまでの�
 
 {{< figure src="images/sampling_order.webp" alt="左から右へ 7 つの箱が矢印でつながる。全語彙のロジット、top-k で上位 k 個を残す、temperature でロジットを T で割る、softmax で残った k 個を合計 1 にする、top-p で累積 p まで残す、min-p で 1 位の割合で切る、乱数で 1 つ選ぶ。上に赤い破線の矢印があり、temperature が 0 なら途中を飛ばして最大の 1 つを選ぶ" caption="Ollama v0.22.1 が次のトークンを選ぶ順（sample/samplers.go）" align="center" >}}
 
-Ollama には、モデルを llama.cpp を通して動かす経路と、Ollama 自身のエンジンで動かす経路があり、上のソースは後者のものです。手元の `qwen3:8b` は、起動のログに `--ollama-engine` とあったので後者で動き、この順で選ばれています。
+Ollama には、モデルを llama.cpp を通して動かす経路と、Ollama 自身のエンジンで動かす経路があり、上のソースは後者のものです。ローカルの `qwen3:8b` は、起動のログに `--ollama-engine` とあったので後者で動き、この順で選ばれています。
 
 `qwen3:8b` の既定の top_k 20・top_p 0.95 に当てはめると、まず 20 個に絞り、その 20 個の中で計算し直した確率の累積で top-p が切ります。先ほどの右の図は、これを 10 個で試したものです。temperature が低いほど上位に確率が集まるので、top-p で残る数は減ります。
-
-<br>
 
 #### 1 万回選んで数える
 
@@ -295,7 +287,7 @@ temperature 1.5 では、文脈に合わない「カレー」も 126 回選ば�
 
 まず、今どの値で動いているかを確認します。Ollama なら `ollama show --parameters`、Transformers ならモデルの `generation_config.json` です。冒頭の実験の `qwen3:8b` のように、文書の既定の値とは別の値で動いていることがあります。
 
-毎回同じ答えが欲しいなら、実際に使う環境で数十回送り、temperature 0 か seed の固定で揃うかを確認します。手元の並列数 1 の Ollama でも、問いの計算を使い回すかどうかで 1 回目だけ違う文になりました。比べる時は、1 回目を捨てるか、全ての回を同じ条件にそろえます。決まった形式の出力が欲しいだけなら、[構造化出力](/notes/generative-ai/structured-output/)で形式を守らせる方が確実です。
+毎回同じ答えが欲しいなら、実際に使う環境で数十回送り、temperature 0 か seed の固定で揃うかを確認します。ローカルの並列数 1 の Ollama でも、問いの計算を使い回すかどうかで 1 回目だけ違う文になりました。比べる時は、1 回目を捨てるか、全ての回を同じ条件にそろえます。決まった形式の出力が欲しいだけなら、[構造化出力](/notes/generative-ai/structured-output/)で形式を守らせる方が確実です。
 
 <br>
 

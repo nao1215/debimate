@@ -321,7 +321,7 @@ A を混ぜ直す entry 400 までの計算では足りません。entry 100 で
 
 [4] は先回りの見積もりです。400ms の時期の 1 スロット分（400 万回）は、このマシンでは約 381ms でした。k 倍速い計算機なら同じ回数を約 1/k の時間で計算できるので、10 倍速ければ 1 スロット分を約 40ms で積める計算になります。
 
-これは計測値からの推測で、実際の Solana のリーダーは前述の通り手元の時計で歩調を合わせます。手元の時計で待たない速い計算機が得をし得る場面は、次の節のリーダーの交代と、その次の節の投票の差し替えです。
+これは計測値からの推測で、実際の Solana のリーダーは前述の通りローカルの時計で歩調を合わせます。ローカルの時計で待たない速い計算機が得をし得る場面は、次の節のリーダーの交代と、その次の節の投票の差し替えです。
 
 ---
 
@@ -382,7 +382,7 @@ lockout が倍々に伸びることは、速い計算機への対策にもなっ
 
 切り替えの手順を定めた Solana の改善提案（SIMD、Solana Improvement Document）の [SIMD-0384](https://github.com/solana-foundation/solana-improvement-documents/blob/ae7b00f3287a614c5aa5d0a7ceb7bad0cdc4e022/proposals/0384-alpenglow-migration.md) は、PoH を廃止する手順として、tick の検証を止め、tick をブロックの終わりの 1 つだけにすることを挙げています。
 
-代わりに歩調を取るのは、各ノードが手元で測る [timeout](/notes/distributed-systems/flp-impossibility/) です。Alpenglow の提案（[SIMD-0326](https://github.com/solana-foundation/solana-improvement-documents/blob/ae7b00f3287a614c5aa5d0a7ceb7bad0cdc4e022/proposals/0326-alpenglow.md)）は、timeout の目的は PoH に近いものの、時計を揃える考え方は持たないとしています。本記事で説明した連鎖の役目は、切り替え前の Solana のものです。
+代わりに歩調を取るのは、各ノードがローカルで測る [timeout](/notes/distributed-systems/flp-impossibility/) です。Alpenglow の提案（[SIMD-0326](https://github.com/solana-foundation/solana-improvement-documents/blob/ae7b00f3287a614c5aa5d0a7ceb7bad0cdc4e022/proposals/0326-alpenglow.md)）は、timeout の目的は PoH に近いものの、時計を揃える考え方は持たないとしています。本記事で説明した連鎖の役目は、切り替え前の Solana のものです。
 
 ---
 

@@ -282,7 +282,7 @@ def setup_figure():
     c = Canvas(W, H)
     c.text(20, 14, "実験の作り: 監視ツールと Anvil の間に、失敗を混ぜる中継を置く", size=17)
     boxes = [
-        (20, "Anvil", ["手元のノード", "1 秒に 1 ブロック"]),
+        (20, "Anvil", ["ローカルのノード", "1 秒に 1 ブロック"]),
         (270, "faultproxy.py", ["JSON-RPC の中継", "指定したブロックや全部を", "エラーにする"]),
         (520, "監視ツール", ["OZ Monitor・rindexer・", "Silverback を 1 つずつ"]),
         (770, "sink.py", ["webhook の受け口", "受けた時刻と本文を記録", "500 を返すこともできる"]),

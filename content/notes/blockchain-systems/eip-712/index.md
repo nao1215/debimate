@@ -13,7 +13,7 @@ topics: ["Smart Contract"]
 
 署名を受け取ったサービスは、自分のサーバーで検証するか、後でその署名を[コントラクト](../smart-contract/)に渡して検証させます。
 
-EIP-712 は、このメッセージが構造を持つデータ（型と項目名の付いたデータ）の時に、それを[ハッシュ](../hash-function/)して署名する手順を定めた規格です。EIP（Ethereum Improvement Proposal）は Ethereum の仕様に対する提案で、その中でアプリが共通で使う規格を ERC（Ethereum Request for Comments）と呼びます。
+[EIP-712](https://eips.ethereum.org/EIPS/eip-712) は、このメッセージが構造を持つデータ（型と項目名の付いたデータ）の時に、それを[ハッシュ](../hash-function/)して署名する手順を定めた規格です。EIP（Ethereum Improvement Proposal）は Ethereum の仕様に対する提案で、その中でアプリが共通で使う規格を ERC（Ethereum Request for Comments）と呼びます。
 
 [ウォレット](../wallet/)は署名を求める画面で、例えばトークンの利用承認なら `spender`（使う相手）・`value`（量）・`deadline`（期限）のような項目を並べて表示でき、コントラクトは同じ手順でハッシュを計算して署名を検証します。
 
@@ -91,7 +91,7 @@ MetaMask は 2024 年 5 月作成の [MIP-3](https://github.com/MetaMask/metamas
 
 ### EIP-712 のハッシュの組み立て
 
-[EIP-712](https://eips.ethereum.org/EIPS/eip-712) は、コントラクトを書く言語 [Solidity](https://www.soliditylang.org/) の構造体（struct）に近い形でデータの型を宣言し、型と値の両方からハッシュを作ります。例として、本記事の後半で扱う [ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の permit（署名でトークンの利用を承認する関数）では、次の型に署名します。
+EIP-712 は、コントラクトを書く言語 [Solidity](https://www.soliditylang.org/) の構造体（struct）に近い形でデータの型を宣言し、型と値の両方からハッシュを作ります。例として、本記事の後半で扱う [ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の permit（署名でトークンの利用を承認する関数）では、次の型に署名します。
 
 ```text
 Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)
@@ -132,7 +132,7 @@ domain separator は、`EIP712Domain` という型の hashStruct です。項目
 
 EIP-712 の手順を Python で書き、仕様のテストベクタ（仕様に載っている入力と期待値。送り主・宛先・本文を持つ `Mail` という型の例）、ウォレットの署名、コントラクトによる検証の 3 つと突き合わせます。
 
-環境は、開発ツール [Foundry](https://github.com/foundry-rs/foundry) の Anvil（手元だけで動くローカルのノード）を `127.0.0.1` だけで 2 つ起動し、chain ID を 31337 と 31338 にしたものです。秘密鍵は Anvil が既定で作るテスト用のアカウントだけを使います。広く公開されている鍵なので、公開のネットワークでは使えません。ツールのバージョンは [lab/output/versions.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/output/versions.txt) に残しています。
+環境は、開発ツール [Foundry](https://github.com/foundry-rs/foundry) の Anvil（ローカルだけで動くノード）を `127.0.0.1` だけで 2 つ起動し、chain ID を 31337 と 31338 にしたものです。秘密鍵は Anvil が既定で作るテスト用のアカウントだけを使います。広く公開されている鍵なので、公開のネットワークでは使えません。ツールのバージョンは [lab/output/versions.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/output/versions.txt) に残しています。
 
 トークンは、[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [ERC20Permit](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/token/ERC20/extensions/ERC20Permit.sol) を継承した学習用の `StudyPermitToken` です（監査していません）。
 
