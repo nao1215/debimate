@@ -1,0 +1,130 @@
+[gt gt]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to: 42 Maple Street'
+  'Deliver by 2026-12-18'          'Deliver by 2026-12-18'
+  'Call 090-4417-8352 if late'     'Call 090-4417-8352 if late'
+  'Thank you for your order!'      'Thank you for your order!'
+  'Ref: QX7-B8R-Z25-H0O'           'Ref: QX7-B8R-Z25-HOO'  <- 1 文字違う
+  'Items: lamp, cable, 3 bolts'    'Items: lamp, cable, 3 bolts'
+  文字の誤り率 0.6%（1 / 180 文字）
+[clean bicubic]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to: 42 Magle Street'  <- 1 文字違う
+  'Deliver by 2026-12-18'          'Oetiver by 2026-12-18'  <- 2 文字違う
+  'Call 090-4417-8352 if late'     'Cat OPS-44) 7-OF52 if late'  <- 9 文字違う
+  'Thank you for your order!'      'Thavtk you for your order!'  <- 2 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'er Cn) eee TO'  <- 17 文字違う
+  'Items: lamp, cable, 3 bolts'    'ro ere. Cote. 1 Gots'  <- 19 文字違う
+  文字の誤り率 27.8%（50 / 180 文字）
+[clean lanczos]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to: 42 Mactle Street'  <- 2 文字違う
+  'Deliver by 2026-12-18'          'Oetiver by 2026-12-18'  <- 2 文字違う
+  'Call 090-4417-8352 if late'     'Cat OPD-441 7-035) if late'  <- 8 文字違う
+  'Thank you for your order!'      'Thatk you for your order!'  <- 1 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'her CF) GR TT O'  <- 16 文字違う
+  'Items: lamp, cable, 3 bolts'    'tome ere, Cotes, ) Gots'  <- 16 文字違う
+  文字の誤り率 25.0%（45 / 180 文字）
+[clean swinir]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to: 42 Maple Street'
+  'Deliver by 2026-12-18'          'Deliver by 2026-12-18'
+  'Call 090-4417-8352 if late'     'Call 090-4417-8352 If lan'  <- 3 文字違う
+  'Thank you for your order!'      'Thank you for your ocdar!'  <- 2 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'Ref, COC -DMRI2Z3~1 000'  <- 15 文字違う
+  'Items: lamp, cable, 3 bolts'    'lorem: Lamon, cublo_ 2 Dots'  <- 13 文字違う
+  文字の誤り率 18.3%（33 / 180 文字）
+[clean realesrnet]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to: 42 Maple Street'
+  'Deliver by 2026-12-18'          'Deliver by 2026-12-18'
+  'Call 090-4417-8352 if late'     'Cal OP2~£4)7-8352 if lane'  <- 8 文字違う
+  'Thank you for your order!'      'Theat you fee pour order!'  <- 6 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'fet CO SAT IKO'  <- 17 文字違う
+  'Items: lamp, cable, 3 bolts'    'Sees tee. Cates ) Ooms'  <- 17 文字違う
+  文字の誤り率 26.7%（48 / 180 文字）
+[clean realesrgan]
+  'Invoice No. 3815-6027'          'Invoice No, 3815-6027'  <- 1 文字違う
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Shiv to: 42 Mapto Streol'  <- 5 文字違う
+  'Deliver by 2026-12-18'          'Oefivor by 2026-12-10'  <- 4 文字違う
+  'Call 090-4417-8352 if late'     'CW 01045 ND)59 Wye'  <- 18 文字違う
+  'Thank you for your order!'      'Nw yoo $3¢ yon) awarl'  <- 16 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'no OVO) lMNNO'  <- 18 文字違う
+  'Items: lamp, cable, 3 bolts'    'tv WMIluL 1d, Two.'  <- 21 文字違う
+  文字の誤り率 46.1%（83 / 180 文字）
+[clean swinir_gan]
+  'Invoice No. 3815-6027'          'Invoice Mo. 1215-6027'  <- 3 文字違う
+  'Total: $1,284.90'               'Total: §1.284.90'  <- 2 文字違う
+  'Ship to: 42 Maple Street'       'Siig We 82 Manda Qtrone'  <- 13 文字違う
+  'Deliver by 2026-12-18'          'Dallvur by 2020-12-18'  <- 4 文字違う
+  'Call 090-4417-8352 if late'     'Cab OW. S17-RB07 I inva'  <- 18 文字違う
+  'Thank you for your order!'      'Thine ywoa fae ysvar cedar'  <- 13 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'TaN U0) GaN IL om'  <- 19 文字違う
+  'Items: lamp, cable, 3 bolts'    'Tigao WBUWL OLIN. Paeke'  <- 24 文字違う
+  文字の誤り率 53.3%（96 / 180 文字）
+[jpeg bicubic]
+  'Invoice No. 3815-6027'          'invoice No. 3815-6027'  <- 1 文字違う
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to 42 Maple Street'  <- 1 文字違う
+  'Deliver by 2026-12-18'          'Oetiver by 2026-12-15'  <- 3 文字違う
+  'Call 090-4417-8352 if late'     'Cot OFD-441 7-435) if tone'  <- 12 文字違う
+  'Thank you for your order!'      'Thess you fer your order?'  <- 5 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'or Ce! ee Sheet'  <- 19 文字違う
+  'Items: lamp, cable, 3 bolts'    '—— ere, coer | mete'  <- 19 文字違う
+  文字の誤り率 33.3%（60 / 180 文字）
+[jpeg lanczos]
+  'Invoice No. 3815-6027'          'invoice No. 3815-6027'  <- 1 文字違う
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to 42 Mente Street'  <- 4 文字違う
+  'Deliver by 2026-12-18'          'Oetiver by 2026-12-18'  <- 2 文字違う
+  'Call 090-4417-8352 if late'     'Cot OF>-441 7-035) if tate'  <- 10 文字違う
+  'Thank you for your order!'      'Theta yoo far your order?'  <- 6 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'bot Ce) Ge sehen'  <- 19 文字違う
+  'Items: lamp, cable, 3 bolts'    'fom tore, Conte | mete'  <- 19 文字違う
+  文字の誤り率 33.9%（61 / 180 文字）
+[jpeg swinir]
+  'Invoice No. 3815-6027'          '{nvoice No. 3815-6027'  <- 1 文字違う
+  'Total: $1,284.90'               ''  <- 16 文字違う
+  'Ship to: 42 Maple Street'       '“Ship tae 42 Misgitiy’ Sty veut'  <- 15 文字違う
+  'Deliver by 2026-12-18'          'Retlver by ZO2 44-14'  <- 10 文字違う
+  'Call 090-4417-8352 if late'     'Cot ORE SIV INO'  <- 23 文字違う
+  'Thank you for your order!'      'Trak 5X42 Ihe your cedet'  <- 13 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'hast: gale cme C4 dans'  <- 20 文字違う
+  'Items: lamp, cable, 3 bolts'    'fesse | Vig | (Aibutas,  fiesst-y'  <- 26 文字違う
+  文字の誤り率 68.9%（124 / 180 文字）
+[jpeg realesrnet]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship to: 42 Megle Street'  <- 2 文字違う
+  'Deliver by 2026-12-18'          'Detiver by 2026-12-18'  <- 1 文字違う
+  'Call 090-4417-8352 if late'     'Cat O2~241 T-352 I lame'  <- 13 文字違う
+  'Thank you for your order!'      'Theta yoo fay your ceder!'  <- 8 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'bet OA) Ems i88)'  <- 18 文字違う
+  'Items: lamp, cable, 3 bolts'    ''  <- 27 文字違う
+  文字の誤り率 38.3%（69 / 180 文字）
+[jpeg realesrgan]
+  'Invoice No. 3815-6027'          'Invoice No. 3815-6027'
+  'Total: $1,284.90'               'Total: $1,284.90'
+  'Ship to: 42 Maple Street'       'Ship (01 42 Mopla Sunol'  <- 10 文字違う
+  'Deliver by 2026-12-18'          'Deafivar by 2020-12-18'  <- 4 文字違う
+  'Call 090-4417-8352 if late'     'Ci 0)0v211N O42 vty'  <- 18 文字違う
+  'Thank you for your order!'      "TDL yoo 4 'ycos Uist"  <- 18 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'MOOV DU/N+w)'  <- 19 文字違う
+  'Items: lamp, cable, 3 bolts'    '157)) 01 11008. YOO'  <- 24 文字違う
+  文字の誤り率 51.7%（93 / 180 文字）
+[jpeg swinir_gan]
+  'Invoice No. 3815-6027'          'Invoice No. 3B15-6027'  <- 1 文字違う
+  'Total: $1,284.90'               'Total: $1.2684.9D'  <- 3 文字違う
+  'Ship to: 42 Maple Street'       'Shay toe 4 Mopdsy Shri'  <- 12 文字違う
+  'Deliver by 2026-12-18'          'Dadiver by 2020-10-10'  <- 5 文字違う
+  'Call 090-4417-8352 if late'     'od C-8h1T AGG i toes'  <- 20 文字違う
+  'Thank you for your order!'      'Tone yoo Thr yuasr codart'  <- 13 文字違う
+  'Ref: QX7-B8R-Z25-H0O'           'BaD Yaa CRT aes'  <- 18 文字違う
+  'Items: lamp, cable, 3 bolts'    'Guin Woe cigs 1 eke'  <- 22 文字違う
+  文字の誤り率 52.2%（94 / 180 文字）

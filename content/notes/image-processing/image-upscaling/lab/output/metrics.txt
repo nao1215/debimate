@@ -1,0 +1,218 @@
+画像ごと
+条件     方法          画像           PSNR   SSIM  LPIPS    鮮明さ
+clean  bicubic     fox         27.76  0.699  0.480   0.44
+clean  bicubic     lynx        27.76  0.765  0.459   0.58
+clean  bicubic     salt        22.14  0.604  0.593   0.42
+clean  bicubic     face1       27.32  0.828  0.328   0.63
+clean  bicubic     face2       33.29  0.902  0.193   0.69
+clean  bicubic     face3       31.42  0.858  0.289   0.56
+clean  bicubic     text_en     18.02  0.856  0.251   0.44
+clean  bicubic     text_ja     16.45  0.811  0.340   0.36
+clean  bicubic     text_code   19.15  0.825  0.352   0.43
+clean  bicubic     ui_form     22.39  0.833  0.366   0.49
+clean  bicubic     ui_table    22.27  0.819  0.428   0.46
+clean  bicubic     ui_icons    19.23  0.795  0.413   0.31
+clean  lanczos     fox         27.87  0.706  0.475   0.46
+clean  lanczos     lynx        28.06  0.779  0.467   0.61
+clean  lanczos     salt        22.28  0.616  0.607   0.45
+clean  lanczos     face1       27.49  0.834  0.325   0.65
+clean  lanczos     face2       33.57  0.905  0.187   0.72
+clean  lanczos     face3       31.60  0.862  0.286   0.59
+clean  lanczos     text_en     18.16  0.861  0.239   0.47
+clean  lanczos     text_ja     16.53  0.816  0.324   0.38
+clean  lanczos     text_code   19.23  0.825  0.350   0.46
+clean  lanczos     ui_form     22.45  0.829  0.365   0.52
+clean  lanczos     ui_table    22.32  0.818  0.431   0.49
+clean  lanczos     ui_icons    19.26  0.795  0.413   0.33
+clean  swinir      fox         28.56  0.753  0.320   0.60
+clean  swinir      lynx        29.52  0.829  0.352   0.75
+clean  swinir      salt        23.46  0.709  0.394   0.65
+clean  swinir      face1       29.25  0.881  0.189   0.76
+clean  swinir      face2       35.93  0.939  0.095   0.83
+clean  swinir      face3       33.45  0.898  0.174   0.71
+clean  swinir      text_en     23.34  0.969  0.039   0.89
+clean  swinir      text_ja     19.35  0.936  0.075   0.81
+clean  swinir      text_code   24.51  0.968  0.052   0.88
+clean  swinir      ui_form     24.70  0.941  0.093   0.80
+clean  swinir      ui_table    24.02  0.929  0.127   0.76
+clean  swinir      ui_icons    21.45  0.904  0.118   0.73
+clean  realesrnet  fox         27.40  0.730  0.416   0.63
+clean  realesrnet  lynx        27.45  0.795  0.410   0.80
+clean  realesrnet  salt        22.19  0.672  0.485   0.69
+clean  realesrnet  face1       28.02  0.854  0.251   0.75
+clean  realesrnet  face2       32.79  0.918  0.147   0.88
+clean  realesrnet  face3       31.73  0.876  0.240   0.68
+clean  realesrnet  text_en     19.96  0.929  0.125   0.60
+clean  realesrnet  text_ja     17.54  0.884  0.170   0.50
+clean  realesrnet  text_code   19.73  0.894  0.222   0.46
+clean  realesrnet  ui_form     22.51  0.869  0.288   0.50
+clean  realesrnet  ui_table    22.28  0.850  0.343   0.43
+clean  realesrnet  ui_icons    19.58  0.844  0.279   0.48
+clean  realesrgan  fox         26.09  0.675  0.287   0.73
+clean  realesrgan  lynx        24.16  0.677  0.237   1.07
+clean  realesrgan  salt        19.73  0.561  0.229   0.88
+clean  realesrgan  face1       26.35  0.821  0.178   0.85
+clean  realesrgan  face2       30.41  0.885  0.123   0.98
+clean  realesrgan  face3       29.68  0.848  0.164   0.82
+clean  realesrgan  text_en     18.19  0.919  0.067   0.92
+clean  realesrgan  text_ja     16.14  0.881  0.091   0.85
+clean  realesrgan  text_code   19.48  0.904  0.139   0.77
+clean  realesrgan  ui_form     20.61  0.861  0.197   0.86
+clean  realesrgan  ui_table    20.97  0.853  0.171   0.83
+clean  realesrgan  ui_icons    18.29  0.833  0.206   0.76
+clean  swinir_gan  fox         25.99  0.665  0.223   0.82
+clean  swinir_gan  lynx        24.01  0.689  0.196   1.13
+clean  swinir_gan  salt        20.56  0.590  0.232   0.83
+clean  swinir_gan  face1       26.36  0.818  0.168   0.86
+clean  swinir_gan  face2       30.64  0.890  0.102   1.00
+clean  swinir_gan  face3       30.12  0.853  0.150   0.83
+clean  swinir_gan  text_en     18.16  0.912  0.106   0.76
+clean  swinir_gan  text_ja     16.67  0.874  0.112   0.66
+clean  swinir_gan  text_code   19.87  0.912  0.142   0.69
+clean  swinir_gan  ui_form     21.44  0.863  0.179   0.68
+clean  swinir_gan  ui_table    21.80  0.851  0.212   0.61
+clean  swinir_gan  ui_icons    19.14  0.843  0.195   0.56
+jpeg   bicubic     fox         25.89  0.621  0.742   0.40
+jpeg   bicubic     lynx        25.48  0.663  0.624   0.57
+jpeg   bicubic     salt        21.36  0.514  0.794   0.41
+jpeg   bicubic     face1       26.02  0.764  0.463   0.65
+jpeg   bicubic     face2       30.41  0.850  0.344   0.73
+jpeg   bicubic     face3       29.35  0.805  0.448   0.57
+jpeg   bicubic     text_en     17.78  0.816  0.280   0.48
+jpeg   bicubic     text_ja     16.27  0.782  0.353   0.38
+jpeg   bicubic     text_code   18.68  0.762  0.496   0.48
+jpeg   bicubic     ui_form     21.99  0.801  0.454   0.52
+jpeg   bicubic     ui_table    21.72  0.788  0.540   0.49
+jpeg   bicubic     ui_icons    19.07  0.763  0.486   0.33
+jpeg   lanczos     fox         25.88  0.622  0.744   0.42
+jpeg   lanczos     lynx        25.49  0.666  0.627   0.60
+jpeg   lanczos     salt        21.40  0.517  0.796   0.44
+jpeg   lanczos     face1       26.05  0.762  0.468   0.67
+jpeg   lanczos     face2       30.41  0.848  0.349   0.76
+jpeg   lanczos     face3       29.34  0.803  0.454   0.59
+jpeg   lanczos     text_en     17.89  0.816  0.273   0.51
+jpeg   lanczos     text_ja     16.33  0.783  0.341   0.40
+jpeg   lanczos     text_code   18.71  0.757  0.495   0.51
+jpeg   lanczos     ui_form     22.01  0.796  0.453   0.55
+jpeg   lanczos     ui_table    21.74  0.786  0.544   0.52
+jpeg   lanczos     ui_icons    19.09  0.760  0.486   0.35
+jpeg   swinir      fox         25.77  0.615  0.685   0.45
+jpeg   swinir      lynx        25.10  0.652  0.576   0.68
+jpeg   swinir      salt        21.44  0.524  0.707   0.53
+jpeg   swinir      face1       25.91  0.750  0.421   0.74
+jpeg   swinir      face2       29.80  0.832  0.338   0.86
+jpeg   swinir      face3       29.00  0.793  0.409   0.66
+jpeg   swinir      text_en     18.31  0.813  0.148   0.96
+jpeg   swinir      text_ja     16.51  0.804  0.146   0.80
+jpeg   swinir      text_code   18.72  0.731  0.340   0.90
+jpeg   swinir      ui_form     22.21  0.797  0.344   0.70
+jpeg   swinir      ui_table    21.29  0.774  0.359   0.78
+jpeg   swinir      ui_icons    19.06  0.747  0.345   0.63
+jpeg   realesrnet  fox         26.02  0.630  0.610   0.43
+jpeg   realesrnet  lynx        25.55  0.680  0.555   0.65
+jpeg   realesrnet  salt        21.31  0.559  0.634   0.54
+jpeg   realesrnet  face1       26.84  0.800  0.339   0.66
+jpeg   realesrnet  face2       31.36  0.877  0.221   0.73
+jpeg   realesrnet  face3       30.06  0.830  0.322   0.56
+jpeg   realesrnet  text_en     19.32  0.916  0.143   0.58
+jpeg   realesrnet  text_ja     17.12  0.871  0.184   0.50
+jpeg   realesrnet  text_code   19.47  0.882  0.235   0.48
+jpeg   realesrnet  ui_form     22.42  0.866  0.293   0.53
+jpeg   realesrnet  ui_table    22.46  0.850  0.347   0.46
+jpeg   realesrnet  ui_icons    19.41  0.836  0.293   0.46
+jpeg   realesrgan  fox         24.78  0.580  0.339   0.64
+jpeg   realesrgan  lynx        22.76  0.565  0.302   0.98
+jpeg   realesrgan  salt        18.59  0.456  0.308   0.90
+jpeg   realesrgan  face1       25.48  0.770  0.226   0.75
+jpeg   realesrgan  face2       29.55  0.850  0.146   0.87
+jpeg   realesrgan  face3       28.94  0.807  0.213   0.68
+jpeg   realesrgan  text_en     17.73  0.909  0.073   0.91
+jpeg   realesrgan  text_ja     15.70  0.868  0.097   0.84
+jpeg   realesrgan  text_code   18.46  0.884  0.150   0.86
+jpeg   realesrgan  ui_form     20.30  0.852  0.213   0.89
+jpeg   realesrgan  ui_table    20.57  0.842  0.177   0.83
+jpeg   realesrgan  ui_icons    18.12  0.826  0.215   0.78
+jpeg   swinir_gan  fox         25.16  0.581  0.292   0.60
+jpeg   swinir_gan  lynx        23.18  0.575  0.245   0.92
+jpeg   swinir_gan  salt        19.68  0.485  0.306   0.73
+jpeg   swinir_gan  face1       24.92  0.751  0.220   0.81
+jpeg   swinir_gan  face2       29.77  0.851  0.144   0.87
+jpeg   swinir_gan  face3       28.61  0.806  0.210   0.70
+jpeg   swinir_gan  text_en     18.25  0.912  0.098   0.76
+jpeg   swinir_gan  text_ja     16.36  0.864  0.120   0.67
+jpeg   swinir_gan  text_code   18.85  0.890  0.171   0.73
+jpeg   swinir_gan  ui_form     21.09  0.849  0.193   0.76
+jpeg   swinir_gan  ui_table    21.67  0.845  0.213   0.63
+jpeg   swinir_gan  ui_icons    18.66  0.829  0.216   0.61
+
+種類ごとの平均（各 3 枚）
+[clean photo]
+  bicubic     PSNR  25.89  SSIM 0.689  LPIPS 0.511  鮮明さ 0.48
+  lanczos     PSNR  26.07  SSIM 0.700  LPIPS 0.516  鮮明さ 0.51
+  swinir      PSNR  27.18  SSIM 0.764  LPIPS 0.355  鮮明さ 0.66
+  realesrnet  PSNR  25.68  SSIM 0.732  LPIPS 0.437  鮮明さ 0.71
+  realesrgan  PSNR  23.33  SSIM 0.638  LPIPS 0.251  鮮明さ 0.89
+  swinir_gan  PSNR  23.52  SSIM 0.648  LPIPS 0.217  鮮明さ 0.93
+[clean face]
+  bicubic     PSNR  30.68  SSIM 0.863  LPIPS 0.270  鮮明さ 0.63
+  lanczos     PSNR  30.89  SSIM 0.867  LPIPS 0.266  鮮明さ 0.65
+  swinir      PSNR  32.88  SSIM 0.906  LPIPS 0.153  鮮明さ 0.77
+  realesrnet  PSNR  30.85  SSIM 0.883  LPIPS 0.213  鮮明さ 0.77
+  realesrgan  PSNR  28.81  SSIM 0.851  LPIPS 0.155  鮮明さ 0.88
+  swinir_gan  PSNR  29.04  SSIM 0.854  LPIPS 0.140  鮮明さ 0.90
+[clean text]
+  bicubic     PSNR  17.87  SSIM 0.831  LPIPS 0.314  鮮明さ 0.41
+  lanczos     PSNR  17.98  SSIM 0.834  LPIPS 0.304  鮮明さ 0.44
+  swinir      PSNR  22.40  SSIM 0.958  LPIPS 0.055  鮮明さ 0.86
+  realesrnet  PSNR  19.08  SSIM 0.902  LPIPS 0.172  鮮明さ 0.52
+  realesrgan  PSNR  17.94  SSIM 0.902  LPIPS 0.099  鮮明さ 0.85
+  swinir_gan  PSNR  18.23  SSIM 0.899  LPIPS 0.120  鮮明さ 0.71
+[clean ui]
+  bicubic     PSNR  21.30  SSIM 0.816  LPIPS 0.402  鮮明さ 0.42
+  lanczos     PSNR  21.34  SSIM 0.814  LPIPS 0.403  鮮明さ 0.45
+  swinir      PSNR  23.39  SSIM 0.925  LPIPS 0.113  鮮明さ 0.76
+  realesrnet  PSNR  21.46  SSIM 0.854  LPIPS 0.303  鮮明さ 0.47
+  realesrgan  PSNR  19.96  SSIM 0.849  LPIPS 0.191  鮮明さ 0.82
+  swinir_gan  PSNR  20.79  SSIM 0.852  LPIPS 0.195  鮮明さ 0.62
+[clean all]
+  bicubic     PSNR  23.93  SSIM 0.800  LPIPS 0.374  鮮明さ 0.48
+  lanczos     PSNR  24.07  SSIM 0.804  LPIPS 0.372  鮮明さ 0.51
+  swinir      PSNR  26.46  SSIM 0.888  LPIPS 0.169  鮮明さ 0.76
+  realesrnet  PSNR  24.26  SSIM 0.843  LPIPS 0.281  鮮明さ 0.62
+  realesrgan  PSNR  22.51  SSIM 0.810  LPIPS 0.174  鮮明さ 0.86
+  swinir_gan  PSNR  22.90  SSIM 0.813  LPIPS 0.168  鮮明さ 0.79
+[jpeg photo]
+  bicubic     PSNR  24.24  SSIM 0.600  LPIPS 0.720  鮮明さ 0.46
+  lanczos     PSNR  24.26  SSIM 0.602  LPIPS 0.723  鮮明さ 0.48
+  swinir      PSNR  24.10  SSIM 0.597  LPIPS 0.656  鮮明さ 0.55
+  realesrnet  PSNR  24.29  SSIM 0.623  LPIPS 0.600  鮮明さ 0.54
+  realesrgan  PSNR  22.04  SSIM 0.534  LPIPS 0.316  鮮明さ 0.84
+  swinir_gan  PSNR  22.67  SSIM 0.547  LPIPS 0.281  鮮明さ 0.75
+[jpeg face]
+  bicubic     PSNR  28.59  SSIM 0.806  LPIPS 0.418  鮮明さ 0.65
+  lanczos     PSNR  28.60  SSIM 0.805  LPIPS 0.424  鮮明さ 0.68
+  swinir      PSNR  28.24  SSIM 0.792  LPIPS 0.390  鮮明さ 0.76
+  realesrnet  PSNR  29.42  SSIM 0.836  LPIPS 0.294  鮮明さ 0.65
+  realesrgan  PSNR  27.99  SSIM 0.809  LPIPS 0.195  鮮明さ 0.77
+  swinir_gan  PSNR  27.77  SSIM 0.803  LPIPS 0.192  鮮明さ 0.79
+[jpeg text]
+  bicubic     PSNR  17.58  SSIM 0.787  LPIPS 0.377  鮮明さ 0.45
+  lanczos     PSNR  17.64  SSIM 0.785  LPIPS 0.369  鮮明さ 0.47
+  swinir      PSNR  17.85  SSIM 0.783  LPIPS 0.212  鮮明さ 0.89
+  realesrnet  PSNR  18.64  SSIM 0.890  LPIPS 0.188  鮮明さ 0.52
+  realesrgan  PSNR  17.30  SSIM 0.887  LPIPS 0.107  鮮明さ 0.87
+  swinir_gan  PSNR  17.82  SSIM 0.889  LPIPS 0.130  鮮明さ 0.72
+[jpeg ui]
+  bicubic     PSNR  20.92  SSIM 0.784  LPIPS 0.493  鮮明さ 0.45
+  lanczos     PSNR  20.95  SSIM 0.781  LPIPS 0.494  鮮明さ 0.47
+  swinir      PSNR  20.85  SSIM 0.773  LPIPS 0.350  鮮明さ 0.71
+  realesrnet  PSNR  21.43  SSIM 0.850  LPIPS 0.311  鮮明さ 0.48
+  realesrgan  PSNR  19.66  SSIM 0.840  LPIPS 0.202  鮮明さ 0.83
+  swinir_gan  PSNR  20.47  SSIM 0.841  LPIPS 0.207  鮮明さ 0.67
+[jpeg all]
+  bicubic     PSNR  22.83  SSIM 0.744  LPIPS 0.502  鮮明さ 0.50
+  lanczos     PSNR  22.86  SSIM 0.743  LPIPS 0.503  鮮明さ 0.53
+  swinir      PSNR  22.76  SSIM 0.736  LPIPS 0.402  鮮明さ 0.73
+  realesrnet  PSNR  23.45  SSIM 0.800  LPIPS 0.348  鮮明さ 0.55
+  realesrgan  PSNR  21.75  SSIM 0.767  LPIPS 0.205  鮮明さ 0.83
+  swinir_gan  PSNR  22.18  SSIM 0.770  LPIPS 0.202  鮮明さ 0.73

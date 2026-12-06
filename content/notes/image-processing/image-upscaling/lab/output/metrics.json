@@ -1,0 +1,1442 @@
+[
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 27.75657585621299,
+  "ssim": 0.6988273960150082,
+  "lpips": 0.4803662896156311,
+  "sharpness": 0.4352620461948929
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 27.76362581044883,
+  "ssim": 0.7650168677295563,
+  "lpips": 0.4590887725353241,
+  "sharpness": 0.5789719145313116
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 22.14415582869579,
+  "ssim": 0.6039665286141995,
+  "lpips": 0.592656135559082,
+  "sharpness": 0.4201856173884314
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 27.31999845511411,
+  "ssim": 0.828382644291915,
+  "lpips": 0.32817643880844116,
+  "sharpness": 0.6303467859767504
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 33.28507987225225,
+  "ssim": 0.901806739731436,
+  "lpips": 0.19288407266139984,
+  "sharpness": 0.6926495591820411
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 31.42260810526253,
+  "ssim": 0.8577972536564498,
+  "lpips": 0.28862088918685913,
+  "sharpness": 0.5600105629508799
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 18.016764872517,
+  "ssim": 0.8564793723409763,
+  "lpips": 0.25129300355911255,
+  "sharpness": 0.4391375314576724
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.449802298258483,
+  "ssim": 0.8114854416113964,
+  "lpips": 0.33982378244400024,
+  "sharpness": 0.35565888192172296
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 19.148874261062513,
+  "ssim": 0.8254349641270214,
+  "lpips": 0.3517051637172699,
+  "sharpness": 0.42865188436050783
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 22.392530254396515,
+  "ssim": 0.8327342395034782,
+  "lpips": 0.3658747673034668,
+  "sharpness": 0.48930679090515433
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 22.270265322028138,
+  "ssim": 0.8187410487040083,
+  "lpips": 0.42807459831237793,
+  "sharpness": 0.4622141730284111
+ },
+ {
+  "cond": "clean",
+  "method": "bicubic",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.231950861597582,
+  "ssim": 0.7952195647060986,
+  "lpips": 0.4125784933567047,
+  "sharpness": 0.3092265136201317
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 27.86785397820408,
+  "ssim": 0.7064369375036509,
+  "lpips": 0.47502195835113525,
+  "sharpness": 0.4592634315909747
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 28.056155749030562,
+  "ssim": 0.7786533301945899,
+  "lpips": 0.46739503741264343,
+  "sharpness": 0.6143128123061219
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 22.27617553063787,
+  "ssim": 0.615809670841135,
+  "lpips": 0.6066881418228149,
+  "sharpness": 0.4524327047347927
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 27.489089806996073,
+  "ssim": 0.8335587705600115,
+  "lpips": 0.32512912154197693,
+  "sharpness": 0.6538197135568263
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 33.5671996305356,
+  "ssim": 0.9052291429088251,
+  "lpips": 0.18733680248260498,
+  "sharpness": 0.7167533309394852
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 31.60226135411763,
+  "ssim": 0.8616521343238154,
+  "lpips": 0.28640514612197876,
+  "sharpness": 0.5857888859949177
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 18.16498708142855,
+  "ssim": 0.8608102659536203,
+  "lpips": 0.239313542842865,
+  "sharpness": 0.4683961160003012
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.53286848286563,
+  "ssim": 0.816043138649354,
+  "lpips": 0.32416146993637085,
+  "sharpness": 0.3789575728250286
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 19.23132011770291,
+  "ssim": 0.8250775454373201,
+  "lpips": 0.3498285412788391,
+  "sharpness": 0.4629070776611785
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 22.44604602356044,
+  "ssim": 0.8288884059890995,
+  "lpips": 0.3649769425392151,
+  "sharpness": 0.5219089252730064
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 22.318478728752794,
+  "ssim": 0.8178384018062794,
+  "lpips": 0.4312109351158142,
+  "sharpness": 0.4899021623488952
+ },
+ {
+  "cond": "clean",
+  "method": "lanczos",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.260066249793418,
+  "ssim": 0.7947659246752997,
+  "lpips": 0.4125197231769562,
+  "sharpness": 0.3333679089880524
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 28.558958167660883,
+  "ssim": 0.7534712786702339,
+  "lpips": 0.3204990029335022,
+  "sharpness": 0.5988203057156035
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 29.521458266822,
+  "ssim": 0.828897635276496,
+  "lpips": 0.3515681326389313,
+  "sharpness": 0.7461974007908085
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 23.457469952952607,
+  "ssim": 0.7087690596851821,
+  "lpips": 0.3937419652938843,
+  "sharpness": 0.6452845860855234
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 29.24640649766519,
+  "ssim": 0.8810065484913123,
+  "lpips": 0.1886274516582489,
+  "sharpness": 0.7568849581494957
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 35.93435886776941,
+  "ssim": 0.9394028197259631,
+  "lpips": 0.09518802165985107,
+  "sharpness": 0.8272309313377416
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 33.44784328755071,
+  "ssim": 0.8983749811519566,
+  "lpips": 0.174499049782753,
+  "sharpness": 0.712732252599237
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 23.339845820503477,
+  "ssim": 0.9693497592221187,
+  "lpips": 0.0388326458632946,
+  "sharpness": 0.8903210059559719
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 19.345275571931847,
+  "ssim": 0.9364560177169722,
+  "lpips": 0.074838787317276,
+  "sharpness": 0.8133449011326604
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 24.511754966049132,
+  "ssim": 0.9679540800491271,
+  "lpips": 0.0519389808177948,
+  "sharpness": 0.8765419667053899
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 24.701642885318122,
+  "ssim": 0.9413348851813282,
+  "lpips": 0.0934138149023056,
+  "sharpness": 0.8036326263396673
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 24.01899776086801,
+  "ssim": 0.9289328547208248,
+  "lpips": 0.1271398663520813,
+  "sharpness": 0.7560606715749035
+ },
+ {
+  "cond": "clean",
+  "method": "swinir",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 21.450987421972073,
+  "ssim": 0.9039945373165645,
+  "lpips": 0.11805231869220734,
+  "sharpness": 0.7337355623321081
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 27.395735181785923,
+  "ssim": 0.7299322934793507,
+  "lpips": 0.4155772030353546,
+  "sharpness": 0.6309141128674964
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 27.45159439318973,
+  "ssim": 0.7950977639029077,
+  "lpips": 0.41042450070381165,
+  "sharpness": 0.8004670125372431
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 22.189586560596638,
+  "ssim": 0.6717387800483978,
+  "lpips": 0.48531174659729004,
+  "sharpness": 0.6909765634495165
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 28.01999670688975,
+  "ssim": 0.8535072707354914,
+  "lpips": 0.2509804964065552,
+  "sharpness": 0.7457822363632671
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 32.78979550440949,
+  "ssim": 0.9181178195217933,
+  "lpips": 0.14658579230308533,
+  "sharpness": 0.8757999193729331
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 31.732822849264288,
+  "ssim": 0.8761965042328788,
+  "lpips": 0.24006442725658417,
+  "sharpness": 0.6788578610608577
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 19.964309731799254,
+  "ssim": 0.9285511631110799,
+  "lpips": 0.1246165931224823,
+  "sharpness": 0.6038561317648216
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 17.538317933368663,
+  "ssim": 0.8837832056353155,
+  "lpips": 0.17024220526218414,
+  "sharpness": 0.503124778714229
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 19.727651289304504,
+  "ssim": 0.893706614447289,
+  "lpips": 0.22209513187408447,
+  "sharpness": 0.4579140581860118
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 22.50554046708128,
+  "ssim": 0.8692724926300199,
+  "lpips": 0.28762805461883545,
+  "sharpness": 0.5027385465894555
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 22.27914093429012,
+  "ssim": 0.8500345946316136,
+  "lpips": 0.3429519534111023,
+  "sharpness": 0.43025730856976796
+ },
+ {
+  "cond": "clean",
+  "method": "realesrnet",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.583820242844077,
+  "ssim": 0.8436660984467754,
+  "lpips": 0.2792637050151825,
+  "sharpness": 0.48025600450493844
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 26.092682392231342,
+  "ssim": 0.6748000270704789,
+  "lpips": 0.28744879364967346,
+  "sharpness": 0.7331239713391472
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 24.159857019962175,
+  "ssim": 0.6765292110050328,
+  "lpips": 0.23663178086280823,
+  "sharpness": 1.0741644498323917
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 19.72508699113018,
+  "ssim": 0.5612165213158663,
+  "lpips": 0.2293342798948288,
+  "sharpness": 0.8776213582140419
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 26.354087899961627,
+  "ssim": 0.8207879462816353,
+  "lpips": 0.17840524017810822,
+  "sharpness": 0.8488553265804879
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 30.411287740898224,
+  "ssim": 0.8853008606043716,
+  "lpips": 0.12319625914096832,
+  "sharpness": 0.9770912105259216
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 29.678498627148173,
+  "ssim": 0.8480361671990597,
+  "lpips": 0.164429172873497,
+  "sharpness": 0.8189084541718473
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 18.188660895647498,
+  "ssim": 0.9190670341185713,
+  "lpips": 0.06657648086547852,
+  "sharpness": 0.9232207270594348
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.144853885528896,
+  "ssim": 0.8814953469704137,
+  "lpips": 0.09110727906227112,
+  "sharpness": 0.8540410156683008
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 19.476828105679495,
+  "ssim": 0.9040096866812477,
+  "lpips": 0.13890624046325684,
+  "sharpness": 0.7692156485727132
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 20.61419006190398,
+  "ssim": 0.8612068504353072,
+  "lpips": 0.19681590795516968,
+  "sharpness": 0.8598748925939812
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 20.970159705186838,
+  "ssim": 0.8527354803771641,
+  "lpips": 0.17068646848201752,
+  "sharpness": 0.8338809912248933
+ },
+ {
+  "cond": "clean",
+  "method": "realesrgan",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 18.294548791852872,
+  "ssim": 0.8325040087973994,
+  "lpips": 0.2064037024974823,
+  "sharpness": 0.7618380229133075
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 25.990424446701983,
+  "ssim": 0.6645725797591494,
+  "lpips": 0.22346854209899902,
+  "sharpness": 0.819098148491847
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 24.007173496876597,
+  "ssim": 0.6889568963815094,
+  "lpips": 0.19647708535194397,
+  "sharpness": 1.1305427378660713
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 20.564081864593263,
+  "ssim": 0.5904627057192253,
+  "lpips": 0.23167677223682404,
+  "sharpness": 0.8330404535226464
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 26.355601707333495,
+  "ssim": 0.8175832251859873,
+  "lpips": 0.16816875338554382,
+  "sharpness": 0.8645979620946149
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 30.636101524877635,
+  "ssim": 0.8898158139168832,
+  "lpips": 0.10153946280479431,
+  "sharpness": 1.0026815948929693
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 30.115547948443478,
+  "ssim": 0.8532420482095487,
+  "lpips": 0.1499679833650589,
+  "sharpness": 0.8347529250334317
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 18.164113282539102,
+  "ssim": 0.9122757516124669,
+  "lpips": 0.10585502535104752,
+  "sharpness": 0.7618151307948551
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.673872985595775,
+  "ssim": 0.873669452740596,
+  "lpips": 0.11212310940027237,
+  "sharpness": 0.6626792459002103
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 19.86588883279985,
+  "ssim": 0.9118747725227868,
+  "lpips": 0.1421041488647461,
+  "sharpness": 0.6943203550282488
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 21.43623443087069,
+  "ssim": 0.8626454694026632,
+  "lpips": 0.17930670082569122,
+  "sharpness": 0.6831594293877186
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 21.796967776423635,
+  "ssim": 0.8511985697252334,
+  "lpips": 0.21178719401359558,
+  "sharpness": 0.6083313968129087
+ },
+ {
+  "cond": "clean",
+  "method": "swinir_gan",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.13811338256023,
+  "ssim": 0.8431054922624497,
+  "lpips": 0.1947982758283615,
+  "sharpness": 0.5608229697273875
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 25.886108542154634,
+  "ssim": 0.621431438063649,
+  "lpips": 0.7420060634613037,
+  "sharpness": 0.39875019013993346
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 25.477365652937934,
+  "ssim": 0.6627536023937722,
+  "lpips": 0.6241631507873535,
+  "sharpness": 0.56596426493042
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 21.363574795417225,
+  "ssim": 0.51441626461119,
+  "lpips": 0.7940223217010498,
+  "sharpness": 0.4081710959490669
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 26.02260615951233,
+  "ssim": 0.7639539625365779,
+  "lpips": 0.46284300088882446,
+  "sharpness": 0.6466067708748452
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 30.41272098655756,
+  "ssim": 0.8504825998906526,
+  "lpips": 0.3437681198120117,
+  "sharpness": 0.7346357363804107
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 29.3470323510775,
+  "ssim": 0.8047436965675165,
+  "lpips": 0.44848549365997314,
+  "sharpness": 0.5677673576073516
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 17.783468824622453,
+  "ssim": 0.816486550865316,
+  "lpips": 0.28023457527160645,
+  "sharpness": 0.48114940707418447
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.271424667827926,
+  "ssim": 0.7820641910961189,
+  "lpips": 0.35320666432380676,
+  "sharpness": 0.37590402324195615
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 18.676402466877235,
+  "ssim": 0.7620726611973839,
+  "lpips": 0.4964334964752197,
+  "sharpness": 0.48104463823619265
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 21.985775316831074,
+  "ssim": 0.8014851421671256,
+  "lpips": 0.4537811279296875,
+  "sharpness": 0.5213826125331089
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 21.715626275465954,
+  "ssim": 0.7884718496127903,
+  "lpips": 0.5397510528564453,
+  "sharpness": 0.49149791790935066
+ },
+ {
+  "cond": "jpeg",
+  "method": "bicubic",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.071754513051683,
+  "ssim": 0.7628501833113792,
+  "lpips": 0.4855390191078186,
+  "sharpness": 0.3300471612723546
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 25.88049729628655,
+  "ssim": 0.6217419544200905,
+  "lpips": 0.7442783713340759,
+  "sharpness": 0.4153682140165671
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 25.491111425046945,
+  "ssim": 0.6656050159851011,
+  "lpips": 0.6270028948783875,
+  "sharpness": 0.5972722132101467
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 21.40317578531343,
+  "ssim": 0.5173229202578109,
+  "lpips": 0.7963201403617859,
+  "sharpness": 0.4356242298273362
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 26.045607159366426,
+  "ssim": 0.7622509521680243,
+  "lpips": 0.46847641468048096,
+  "sharpness": 0.6707037967126103
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 30.40843229641306,
+  "ssim": 0.8480839217441841,
+  "lpips": 0.3491034209728241,
+  "sharpness": 0.7623664999780264
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 29.341764513183723,
+  "ssim": 0.8032350164522916,
+  "lpips": 0.4535714387893677,
+  "sharpness": 0.5928461457488758
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 17.893127858754475,
+  "ssim": 0.8161514521182766,
+  "lpips": 0.27259668707847595,
+  "sharpness": 0.5089390654465674
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.329553721808384,
+  "ssim": 0.7830170150235288,
+  "lpips": 0.3408263325691223,
+  "sharpness": 0.39788906343297353
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 18.71040673117971,
+  "ssim": 0.756527207924998,
+  "lpips": 0.49475109577178955,
+  "sharpness": 0.5114307240357673
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 22.014883792376388,
+  "ssim": 0.7962154654088,
+  "lpips": 0.4526885151863098,
+  "sharpness": 0.5500619765989445
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 21.73777962270924,
+  "ssim": 0.786158971287645,
+  "lpips": 0.544241726398468,
+  "sharpness": 0.5173607584945041
+ },
+ {
+  "cond": "jpeg",
+  "method": "lanczos",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.091808075279182,
+  "ssim": 0.7602703359773069,
+  "lpips": 0.4862634539604187,
+  "sharpness": 0.35080371123088033
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 25.76996582585315,
+  "ssim": 0.6149846570064295,
+  "lpips": 0.6850879788398743,
+  "sharpness": 0.4501098809678659
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 25.10289124161906,
+  "ssim": 0.652192501488019,
+  "lpips": 0.5762385129928589,
+  "sharpness": 0.6811573201432227
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 21.436932876687145,
+  "ssim": 0.52377167665753,
+  "lpips": 0.7067562341690063,
+  "sharpness": 0.5287147682132781
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 25.912405428846125,
+  "ssim": 0.749586035340726,
+  "lpips": 0.42094409465789795,
+  "sharpness": 0.7415132494602056
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 29.79776547670297,
+  "ssim": 0.8315594409940174,
+  "lpips": 0.33842232823371887,
+  "sharpness": 0.8627391873365974
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 28.996157430878053,
+  "ssim": 0.7934456970331062,
+  "lpips": 0.40947088599205017,
+  "sharpness": 0.6648480958402482
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 18.311604075266168,
+  "ssim": 0.8133519161027352,
+  "lpips": 0.1482807993888855,
+  "sharpness": 0.9606815581229696
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.507307128295135,
+  "ssim": 0.8040697677167283,
+  "lpips": 0.14578211307525635,
+  "sharpness": 0.7991716240420752
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 18.723596139167583,
+  "ssim": 0.7305682906088503,
+  "lpips": 0.3404630422592163,
+  "sharpness": 0.900822694582171
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 22.21122538362327,
+  "ssim": 0.7970690506758067,
+  "lpips": 0.34429192543029785,
+  "sharpness": 0.7008860071769434
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 21.292262725452442,
+  "ssim": 0.7743781233555307,
+  "lpips": 0.3590628206729889,
+  "sharpness": 0.7845700450819055
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.058012239257394,
+  "ssim": 0.747108665065889,
+  "lpips": 0.34548473358154297,
+  "sharpness": 0.6319996608692372
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 26.01926439077495,
+  "ssim": 0.6296609343624664,
+  "lpips": 0.6102315187454224,
+  "sharpness": 0.43240346381294775
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 25.549541192018296,
+  "ssim": 0.6795565942073771,
+  "lpips": 0.555493175983429,
+  "sharpness": 0.6532051690033993
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 21.308751181353358,
+  "ssim": 0.5593683992742794,
+  "lpips": 0.6342433094978333,
+  "sharpness": 0.5412493105319757
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 26.837379762118747,
+  "ssim": 0.8001293335841,
+  "lpips": 0.3386458158493042,
+  "sharpness": 0.6586676015713414
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 31.36029622074369,
+  "ssim": 0.8770961789984855,
+  "lpips": 0.22065730392932892,
+  "sharpness": 0.7326755795695042
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 30.062690624648155,
+  "ssim": 0.8296822884550985,
+  "lpips": 0.32208243012428284,
+  "sharpness": 0.5621006606604201
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 19.318455631245733,
+  "ssim": 0.9158159727576475,
+  "lpips": 0.14313997328281403,
+  "sharpness": 0.5824340802762147
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 17.123127450341357,
+  "ssim": 0.871490190177887,
+  "lpips": 0.18390294909477234,
+  "sharpness": 0.5000681927507191
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 19.473621761819004,
+  "ssim": 0.8815292230832354,
+  "lpips": 0.23549030721187592,
+  "sharpness": 0.4780892625275272
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 22.4168330835017,
+  "ssim": 0.8656522250406741,
+  "lpips": 0.2928776741027832,
+  "sharpness": 0.5283833829251094
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 22.463736155071857,
+  "ssim": 0.8502283699757458,
+  "lpips": 0.3473067283630371,
+  "sharpness": 0.46200526076954185
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrnet",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 19.409739648827845,
+  "ssim": 0.8355318611644298,
+  "lpips": 0.2933758497238159,
+  "sharpness": 0.4634221761463076
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 24.784801056858115,
+  "ssim": 0.5802822330390652,
+  "lpips": 0.33855777978897095,
+  "sharpness": 0.6405475344706635
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 22.75986985083236,
+  "ssim": 0.5647605977703788,
+  "lpips": 0.3016611933708191,
+  "sharpness": 0.9800394283188362
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 18.588555213562824,
+  "ssim": 0.4560696074035392,
+  "lpips": 0.3082546591758728,
+  "sharpness": 0.9022691027712724
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 25.478856446638524,
+  "ssim": 0.7702949944197482,
+  "lpips": 0.225764662027359,
+  "sharpness": 0.7474962428032377
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 29.54516678550341,
+  "ssim": 0.8495205088236013,
+  "lpips": 0.145656019449234,
+  "sharpness": 0.8723154316162673
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 28.937400337453543,
+  "ssim": 0.8067048463862834,
+  "lpips": 0.21327975392341614,
+  "sharpness": 0.6828506756500249
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 17.73119621291558,
+  "ssim": 0.9094304406172684,
+  "lpips": 0.07297717034816742,
+  "sharpness": 0.9062863838811299
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 15.704956239534212,
+  "ssim": 0.8681341068114526,
+  "lpips": 0.09687241911888123,
+  "sharpness": 0.8426983438431711
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 18.458941654074856,
+  "ssim": 0.8840025751233642,
+  "lpips": 0.1496792733669281,
+  "sharpness": 0.856130995319042
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 20.29755968318093,
+  "ssim": 0.8516529749650845,
+  "lpips": 0.21324191987514496,
+  "sharpness": 0.8906118089501026
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 20.56931930302482,
+  "ssim": 0.8420797745169821,
+  "lpips": 0.17743562161922455,
+  "sharpness": 0.8261354590963764
+ },
+ {
+  "cond": "jpeg",
+  "method": "realesrgan",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 18.121325313669164,
+  "ssim": 0.826305423622782,
+  "lpips": 0.21475234627723694,
+  "sharpness": 0.7756713934828952
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "fox",
+  "kind": "photo",
+  "psnr": 25.15611537762284,
+  "ssim": 0.5810661102348333,
+  "lpips": 0.2922096848487854,
+  "sharpness": 0.603203837045371
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "lynx",
+  "kind": "photo",
+  "psnr": 23.17899575966027,
+  "ssim": 0.5748388063594732,
+  "lpips": 0.2454434186220169,
+  "sharpness": 0.9235590304423642
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "salt",
+  "kind": "photo",
+  "psnr": 19.68013225424511,
+  "ssim": 0.48464501518301834,
+  "lpips": 0.30633193254470825,
+  "sharpness": 0.7305173438041656
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "face1",
+  "kind": "face",
+  "psnr": 24.922729220272018,
+  "ssim": 0.7511726408626632,
+  "lpips": 0.22035953402519226,
+  "sharpness": 0.812198960706403
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "face2",
+  "kind": "face",
+  "psnr": 29.772137121454616,
+  "ssim": 0.8512531252212009,
+  "lpips": 0.14422474801540375,
+  "sharpness": 0.8741386692625853
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "face3",
+  "kind": "face",
+  "psnr": 28.61080531997175,
+  "ssim": 0.8057279193205317,
+  "lpips": 0.2100825309753418,
+  "sharpness": 0.6976695814250418
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "text_en",
+  "kind": "text",
+  "psnr": 18.249973429090346,
+  "ssim": 0.9122454430994686,
+  "lpips": 0.0983380526304245,
+  "sharpness": 0.7648082557792604
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "text_ja",
+  "kind": "text",
+  "psnr": 16.359361121575013,
+  "ssim": 0.863797972131084,
+  "lpips": 0.1196858137845993,
+  "sharpness": 0.6686516957986428
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "text_code",
+  "kind": "text",
+  "psnr": 18.847721281484514,
+  "ssim": 0.8901358726278243,
+  "lpips": 0.17128029465675354,
+  "sharpness": 0.7346627326207458
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "ui_form",
+  "kind": "ui",
+  "psnr": 21.08582880493385,
+  "ssim": 0.8491778089747446,
+  "lpips": 0.1933787316083908,
+  "sharpness": 0.7575132063659002
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "ui_table",
+  "kind": "ui",
+  "psnr": 21.67304188469497,
+  "ssim": 0.8453630538733272,
+  "lpips": 0.21315106749534607,
+  "sharpness": 0.630523146375364
+ },
+ {
+  "cond": "jpeg",
+  "method": "swinir_gan",
+  "name": "ui_icons",
+  "kind": "ui",
+  "psnr": 18.66022409644382,
+  "ssim": 0.8294690320350487,
+  "lpips": 0.21550126373767853,
+  "sharpness": 0.6131853420186043
+ }
+]

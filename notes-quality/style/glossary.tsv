@@ -988,3 +988,9 @@ image-processing	decompression bomb	Decompression Bomb（英語のまま）	Deco
 image-processing	pixel cache	ピクセルキャッシュ	ピクセルキャッシュ	一致	弱	content/notes/image-processing/decompression-bomb/index.md	事実確認の担当の確認（ImageMagick の用語。日本語の強い一次資料は未確認）	2026-12-06
 image-processing	progressive JPEG	プログレッシブの JPEG	プログレッシブ JPEG	一致	中	content/notes/image-processing/decompression-bomb/index.md	事実確認の担当の確認（日本語の解説で一般的）	2026-12-06
 image-processing	scan (JPEG)	スキャン（scan）	スキャン	未確定	弱	content/notes/image-processing/decompression-bomb/index.md	日本語の資料で多数派を示せなかった。初稿の「走査」から、解説で多いスキャンに直した。訳書か JIS X 4301 で要確認	2026-12-06
+image-processing	super-resolution	超解像（super-resolution）	超解像	一致	中	content/notes/image-processing/image-upscaling/index.md	generative-ai の行（video-upscale）と同じ判定。事実確認の担当が分野の言い方と合うと確認	2026-12-06
+image-processing	edit distance (Levenshtein)	編集距離	編集距離	一致	弱	content/notes/image-processing/image-upscaling/index.md	事実確認の担当の確認（日本語の強い一次資料は未確認）	2026-12-06
+ml-ml-mlops	perceptual loss	知覚損失（perceptual loss）	知覚損失	一致	中	projects/ml/notes/ml/super-resolution/index.md	情報処理学会 CVIM の研究報告 https://ipsj.ixsq.nii.ac.jp/record/195868/files/IPSJ-CVIM19217029.pdf と宮崎大の論文で知覚損失。Qiita は英語のまま	2026-12-07
+ml-ml-mlops	generator (GAN)	生成器（generator）	生成器	一致	中	projects/ml/notes/ml/super-resolution/index.md	Qiita の GAN の解説（https://qiita.com/tatsuya11bbs/items/e74eb2de6b1cd1474076 など）で多数派	2026-12-07
+ml-ml-mlops	discriminator (GAN)	識別器（discriminator）	識別器	一致	中	projects/ml/notes/ml/super-resolution/index.md	Qiita の GAN の解説と IPSJ の研究報告で多数派。判別器も少数ある	2026-12-07
+ml-ml-mlops	checkerboard artifact	チェッカーボードアーティファクト（checkerboard artifact）	チェッカーボードアーティファクト／格子状のアーティファクト	どちらも通用	弱	projects/ml/notes/ml/super-resolution/index.md	Qiita の超解像の解説 https://qiita.com/jiny2001/items/e2175b52013bf655d617 は「Checkerboard Artifact とよばれる格子状の模様」。カタカナの用例は検索の抜粋だけで本文は未確認	2026-12-07

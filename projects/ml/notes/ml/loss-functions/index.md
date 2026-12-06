@@ -199,6 +199,7 @@ plt.savefig("loss_cross_entropy.svg", bbox_inches="tight")
 - 多クラス分類（softmax 回帰、ニューラルネット）: 多クラス交差エントロピー
 - [サポートベクターマシン](../svm/): ヒンジ損失 `max(0, 1 - y · ŷ)`（`y ∈ {-1, +1}`）
 - そのほか: 順位学習の ranking loss、メトリック学習の triplet loss、画像のセグメンテーションの Dice loss のように、タスク専用の損失関数がある
+- 超解像（画像の拡大）: 画素の差（L1）に、学習済みのネットワークで測った特徴の差（知覚損失）や GAN の損失を足す。足すと出力がどう変わるかは[超解像の学習](../super-resolution/)で扱う
 
 実装上、scikit-learn では `LinearRegression`（MSE）、`HuberRegressor`、`QuantileRegressor`、`LogisticRegression`（交差エントロピー）のように、損失関数がモデル名に組み込まれているのが普通です。[PyTorch](https://pytorch.org/) では `nn.MSELoss`、`nn.L1Loss`、`nn.HuberLoss`、`nn.CrossEntropyLoss` を選んで `loss.backward()` で勾配を計算する形になります。この勾配の計算方法は[誤差逆伝播法](../backpropagation/)で扱います。
 

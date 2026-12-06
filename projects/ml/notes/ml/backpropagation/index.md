@@ -343,7 +343,7 @@ print(f"パラメータ {n_params} 個: forward と backward {t_backprop * 1e3:.
 
 パラメータが 8970 個しかない小さなネットワークでも、数値微分には forward と backward の約 1 万倍の時間が掛かりました。並行して他の処理が動く PC で測ったので倍率は回ごとに動き、上の出力を含めて 8 回測ると 6100〜11000 倍でした。パラメータが増えるほど、この差は比例して開きます。
 
-backward は、forward で残した途中の値を使い、各段で行列の掛け算を 1〜2 回するだけなので、forward の数倍の時間で全ての勾配が揃います。勾配全体を元の関数の計算量の定数倍で求められることは、[Baur と Strassen（1983）](https://doi.org/10.1016/0304-3975(83)90110-X)が示しています。PyTorch の [autograd](https://docs.pytorch.org/docs/stable/autograd.html) は、forward の計算を記録しておき、`loss.backward()` の 1 行でこの backward を自動で行います。
+backward は、forward で残した途中の値を使い、各段で行列の掛け算を 1〜2 回するだけなので、forward の数倍の時間で全ての勾配が揃います。勾配全体を元の関数の計算量の定数倍で求められることは、[Baur と Strassen（1983）](https://doi.org/10.1016/0304-3975(83)90110-X)が示しています。PyTorch の [autograd](https://docs.pytorch.org/docs/stable/autograd.html) は、forward の計算を記録しておき、`loss.backward()` の 1 行でこの backward を自動で行います。例えば、[超解像の学習](../super-resolution/)では、損失の計算に重みを固定した別のネットワーク（VGG）を挟んでいますが、同じ 1 行で、その手前にある拡大するモデルの重みまで勾配が届きます。
 
 ---
 

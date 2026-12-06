@@ -1,0 +1,14 @@
+条件     方法          平均の RGB                L      a      b   ΔE00
+-      gt          (88, 72, 69)        32.2    6.0    4.7    0.0
+clean  bicubic     (86, 71, 68)        31.6    5.8    4.2    0.7
+clean  lanczos     (87, 72, 69)        32.0    5.8    4.4    0.3
+clean  swinir      (88, 73, 69)        32.3    6.0    4.6    0.2
+clean  realesrnet  (89, 72, 66)        32.2    6.3    6.4    1.3
+clean  realesrgan  (64, 66, 65)        27.7   -0.9    0.4   10.3
+clean  swinir_gan  (91, 69, 51)        31.2    6.4   14.4    7.3
+jpeg   bicubic     (88, 73, 69)        32.5    5.4    4.5    0.7
+jpeg   lanczos     (89, 74, 71)        32.9    5.4    4.5    0.9
+jpeg   swinir      (90, 75, 72)        33.3    5.3    4.5    1.2
+jpeg   realesrnet  (87, 72, 70)        32.1    5.5    3.9    0.8
+jpeg   realesrgan  (64, 72, 71)        30.0   -3.3   -0.6   13.5
+jpeg   swinir_gan  (83, 69, 59)        30.4    4.2    8.1    4.1

@@ -1,0 +1,10 @@
+{
+ "path": "projects/ml/notes/ml/super-resolution/index.md",
+ "overall": 4,
+ "product": 36,
+ "blob": "da6ecee6d6a061f88d58b6c5a796db73f5b83a92",
+ "by": "別担当の採点（全文・図確認）: 損失だけ変えた3モデルで知覚損失が4画素周期の格子を描きLPIPSが見逃す実測、JPEG入力での学習劣化の不一致、公開モデル4つとの比較。結びは判断の流れ図。弱点は定義から入る冒頭と独自性2",
+ "baseline": [],
+ "scored_at": "",
+ "standard": "gate-v1"
+}

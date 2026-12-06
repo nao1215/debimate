@@ -100,3 +100,5 @@ image-processing__color-profile	結果	その他	Color Profile - プロファイ
 image-processing__premultiplied-alpha	症状	その他	Premultiplied Alpha - α を掛けずに平均すると透明な画素の色が縁に混ざる
 image-processing__chroma-subsampling	誤解	その他	Chroma Subsampling - JPEG は明るさより色を粗く持つ
 image-processing__decompression-bomb	主張	その他	Decompression Bomb - デコードした画像のメモリはファイルの大きさでなく画素数で決まる
+image-processing__image-upscaling	問い	その他	Image Upscaling - 細部を描き足す拡大は鮮明になるほど元画像から離れる
+ml__super-resolution	結果	その他	超解像の学習 - 損失と学習データの劣化がモデルの描く細部を決める
