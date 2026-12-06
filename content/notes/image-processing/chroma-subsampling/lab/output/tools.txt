@@ -1,0 +1,47 @@
+tool	setting	sampling	bytes	ge5
+Pillow JPEG	既定	4:2:0	22023	14.71
+Pillow JPEG	quality=75	4:2:0	22023	14.71
+Pillow JPEG	quality=90	4:2:0	32689	13.12
+Pillow JPEG	quality=95	4:2:0	41411	12.99
+Pillow JPEG	quality=100	4:2:0	64578	12.91
+Pillow WebP（lossy）	既定	4:2:0（VP8）	10242	13.13
+Pillow WebP（lossy）	quality=90	4:2:0（VP8）	13686	12.94
+Pillow WebP（lossy）	quality=100	4:2:0（VP8）	20640	12.83
+Pillow WebP	lossless=True	なし（RGB）	9900	0.00
+Pillow AVIF	既定	4:2:0	9381	12.95
+Pillow AVIF	quality=90	4:2:0	12172	12.94
+Pillow AVIF	quality=100	4:2:0	21014	12.93
+Pillow AVIF	quality=90, subsampling=4:4:4	4:4:4	16124	0.14
+libvips jpegsave	既定	4:2:0	22195	14.71
+libvips jpegsave	Q=75	4:2:0	22195	14.71
+libvips jpegsave	Q=89	4:2:0	31499	12.78
+libvips jpegsave	Q=90	4:4:4	58424	0.58
+libvips jpegsave	Q=100	4:4:4	120130	0.00
+ImageMagick	既定	4:4:4	53438	0.29
+ImageMagick	-quality 75	4:2:0	18271	14.29
+ImageMagick	-quality 89	4:2:0	26332	12.81
+ImageMagick	-quality 90	4:4:4	49347	0.59
+ImageMagick	-quality 100	4:4:4	97753	0.00
+cjpeg（IJG 9f）	既定	4:2:0	22482	13.77
+cjpeg（IJG 9f）	-quality 75	4:2:0	22482	13.77
+cjpeg（IJG 9f）	-quality 90	4:2:0	33446	12.99
+cjpeg（IJG 9f）	-quality 100	4:2:0	64281	12.85
+ffmpeg（mjpeg）	既定	4:4:4	45761	0.73
+ffmpeg libx264	既定（PNG を入力）	yuv444p	18923	0.67
+ffmpeg libx265	既定（PNG を入力）	gbrp	20477	0.54
+ffmpeg libvpx-vp9	既定（PNG を入力）	gbrp	33045	0.00
+ffmpeg libsvtav1	既定（PNG を入力）	yuv420p	12841	11.01
+Chrome toDataURL JPEG	既定	4:2:0	29953	13.03
+Chrome toDataURL JPEG	0.75	4:2:0	18677	14.71
+Chrome toDataURL JPEG	0.9	4:2:0	27814	13.12
+Chrome toDataURL JPEG	0.92	4:2:0	29953	13.03
+Chrome toDataURL JPEG	1	4:4:4	98227	0.00
+Chrome toDataURL WebP	既定	4:2:0（VP8）	10718	13.12
+Chrome toDataURL WebP	1.0	なし（VP8L、lossless）	39776	0.00
+
+JPEG を入力にして半分に縮小（quality を指定しない）
+入力	ImageMagick	Pillow	libvips
+quality 95、4:2:0	4:2:0（quality 95）	4:2:0	4:2:0
+quality 95、4:4:4	4:4:4（quality 95）	4:2:0	4:2:0
+quality 85、4:4:4	4:4:4（quality 85）	4:2:0	4:2:0
+quality 70、4:4:4	4:4:4（quality 70）	4:2:0	4:2:0
