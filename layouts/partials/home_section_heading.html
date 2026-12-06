@@ -1,11 +1,17 @@
 {{- /*
   トップの区分の見出し。横の「?」に区分の説明（各一覧ページの front matter の help）を出す。
+  「?」の隣に、その区分の RSS（アイコン）を置く（2026-12-06）。
   引数: id（見出しの id）、page（区分の一覧ページ）、href、label（一覧へのリンクの文字）。
 */ -}}
 <div class="home-section-heading">
   <div class="section-help-wrap">
     <h2 id="{{ .id }}">{{ .page.Title }}</h2>
     {{- partial "section_help.html" (dict "id" (printf "%s-help" .id) "title" .page.Title "help" (partial "section_help_text.html" .page)) }}
+    {{- with .page.OutputFormats.Get "rss" }}
+    {{- $label := printf "%sの RSS" $.page.Title }}
+    {{- if findRE `[A-Za-z0-9]$` $.page.Title }}{{ $label = printf "%s の RSS" $.page.Title }}{{ end }}
+    <a class="home-section-rss" href="{{ .RelPermalink }}" title="{{ $label }}" aria-label="{{ $label }}">{{ partial "svg.html" (dict "name" "rss") }}</a>
+    {{- end }}
   </div>
   <a href="{{ .href }}">{{ .label }}</a>
 </div>

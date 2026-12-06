@@ -1521,7 +1521,9 @@ html[data-theme="dark"] .home-notes .post-entry { background: #292f32; }
 html[data-theme="dark"] .section-help-tip { background: #f0f0f0; color: #1d1e20; }
 /* 右端の区分は画面の外へはみ出さないよう、説明を左へ伸ばす */
 .home-columns section:last-child .section-help-tip { left: auto; right: 0; }
-.section-help-wrap:hover .section-help-tip,
+/* 出すのはタイトルか「?」に載せた時だけ。まとまり全体や h1 の中の RSS リンクでは出さない */
+.section-help-wrap > :is(h1, h2):hover:not(:has(a:hover)) ~ .section-help-tip,
+.section-help:hover + .section-help-tip,
 .section-help:focus-visible + .section-help-tip,
 .section-help[aria-expanded="true"] + .section-help-tip { visibility: visible; opacity: 1; }
 /* 一覧ページの見出しの上の余白を揃える。テーマは記事用の post-single.css でだけ
@@ -1533,6 +1535,10 @@ html[data-theme="dark"] .section-help-tip { background: #f0f0f0; color: #1d1e20;
 /* 一覧ページの h1 の横 */
 .page-header .section-help-wrap h1 { margin-bottom: 0; }
 .home-section-heading a { font-size: 13px; color: var(--secondary); }
+/* 見出しの「?」の隣の RSS アイコン（layouts/partials/home_section_heading.html） */
+.home-section-heading a.home-section-rss { flex: none; display: inline-flex; width: 18px; height: 18px; color: var(--secondary); }
+.home-section-heading a.home-section-rss:hover { color: var(--primary); }
+.home-section-rss svg { width: 100%; height: 100%; }
 .home-columns .post-entry {
   min-width: 0;
   margin: 0;
