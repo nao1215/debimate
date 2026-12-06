@@ -1,6 +1,6 @@
 # EXIF Orientation のノートの実験
 
-Python 3.14 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブラリは pyproject.toml と uv.lock の通り（Pillow 12.1.1、OpenCV 4.12.0、libvips 8.18.8（pyvips の同梱バイナリ）、numpy 2.2.6）。
+Python 3.14 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブラリは pyproject.toml と uv.lock の通り（Pillow 13.0.0、OpenCV 4.12.0、libvips 8.18.8（pyvips の同梱バイナリ）、numpy 2.2.6）。
 tools.py と placement.py は ImageMagick 7.1.2-18（Q16）、ExifTool 13.50、Google Chrome 158（headless、GPU なし）も使う。
 2026-12-06 に Ubuntu 26.04.1（カーネル 7.0.0-44）で取った。
 

@@ -1,6 +1,6 @@
 # Image Resampling のノートの実験
 
-Python 3.13 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブラリは pyproject.toml と uv.lock の通り（Pillow 12.1.1、OpenCV 4.12.0、numpy 2.2.6）。
+Python 3.13 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブラリは pyproject.toml と uv.lock の通り（Pillow 13.0.0、OpenCV 4.12.0、numpy 2.2.6）。2026-12-06 に脆弱性の修正のため Pillow を 12.1.1 から上げ、出力のテキストと CSV が変わらないことを確かめた。速さ（output/speed.txt）と本文の Pillow 12.1.1 は上げる前の実測のまま。
 2026-12-05 に Ubuntu 26.04.1（カーネル 7.0.0-44）、AMD Ryzen AI Max+ 395 で取った。時間は 1 スレッドで、21 回の中央値。
 
 | ファイル | 内容 |

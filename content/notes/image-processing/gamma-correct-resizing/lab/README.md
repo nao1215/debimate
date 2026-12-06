@@ -1,6 +1,6 @@
 # Gamma-Correct Resizing のノートの実験
 
-Python 3.13 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブラリは pyproject.toml と uv.lock の通り（Pillow 12.1.1、OpenCV 4.12.0、numpy 2.2.6）。
+Python 3.13 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブラリは pyproject.toml と uv.lock の通り（Pillow 13.0.0、OpenCV 4.12.0、numpy 2.2.6）。2026-12-06 に脆弱性の修正のため Pillow を 12.1.1 から上げ、出力のテキストと CSV が変わらないことを確かめた。
 tools.sh は ImageMagick 7.1.2-18（Q16）と Google Chrome 158（headless、GPU なし）を使う。
 2026-12-05 に Ubuntu 26.04.1（カーネル 7.0.0-44）で取った。
 
