@@ -1,0 +1,4 @@
+owl_o6.png                 IHDR → iCCP → eXIf → IDAT → IEND   タグ 6  Chrome: 正しい向き
+owl_o6_exif_after.png      IHDR → iCCP → IDAT → eXIf → IEND   タグ 6  Chrome: 反時計回りに 90° 回転
+owl_o6.webp                VP8X → VP8 → EXIF                  タグ 6  Chrome: 反時計回りに 90° 回転
+owl_o6_exif_before.webp    VP8X → EXIF → VP8                  タグ 6  Chrome: 反時計回りに 90° 回転

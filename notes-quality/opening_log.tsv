@@ -95,3 +95,4 @@ software-testing__flaky-test	予想	その他	Flaky Test - 再実行で通るテ
 distributed-systems__graceful-shutdown	結果	その他	Graceful Shutdown - 新しいリクエストが来なくなってから待ち受けを閉じる
 image-processing__image-resampling	予想	その他	Image Resampling - 縮小では補間のカーネルを縮小率の分だけ広げる
 image-processing__gamma-correct-resizing	誤解	その他	Gamma-Correct Resizing - sRGB 値のまま平均すると細かい模様が暗くなる
+image-processing__exif-orientation	場面	その他	EXIF Orientation - 写真の向きは画素ではなくタグで伝わる
