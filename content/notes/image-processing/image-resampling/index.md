@@ -39,7 +39,7 @@ OpenCV で縮めると亀が消えてフクロウが現れ、Pillow では亀の
 - 拡大で輪郭がぼやけたり、輪郭の両側に明暗の縁が出たりするのはなぜか。
 - 速さと画質は、どう引き換えになるのか。
 
-実験は全て自分の PC で動かし、[Pillow](https://python-pillow.github.io/) 12.1.1 と [OpenCV](https://opencv.org/) 4.12.0 を使いました。写真は [Wikimedia Commons](https://commons.wikimedia.org/) から選び、自作の画像ビューアー [rosier](https://github.com/nao1215/rosier) でも README の素材に使ったものです。
+実験は全て自分の PC で動かし、[Pillow](https://python-pillow.github.io/) 12.1.1 と [OpenCV](https://opencv.org/) 4.12.0 を使いました。写真は [Wikimedia Commons](https://commons.wikimedia.org/) に CC BY-SA 4.0 で公開されているものです。
 
 ---
 

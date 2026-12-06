@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+photos/
+output/*.png
+output/*.jpg
+output/*.webp
+output/*.tiff
+output/*.avif
+output/*.html

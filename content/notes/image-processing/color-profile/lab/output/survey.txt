@@ -1,0 +1,14 @@
+JPEG 132 枚
+c2  56
+sRGB IEC61966-2.1  25
+なし  21
+Adobe RGB (1998)  12
+GIMP built-in sRGB  5
+sRGB  5
+Nikon sRGB 4.0.0.3002  3
+sRGB IEC61966-2.1 (Equivalent to www.srgb.com 1998 HP profile)  1
+Display P3  1
+ProPhoto RGB  1
+Lstar-RGB.icc  1
+sRGB IEC61966-2-1 black scaled  1
+プロファイルの大きさ  最小 456 バイト  最大 9044 バイト

@@ -972,3 +972,7 @@ image-processing	linear light	線形光	線形光（リニアとも）	一致	�
 image-processing	gamma	ガンマ	ガンマ	一致	強	content/notes/image-processing/gamma-correct-resizing/index.md	https://ja.wikipedia.org/wiki/ガンマ値	2026-12-05
 image-processing	color space	色空間	色空間	一致	強	content/notes/image-processing/gamma-correct-resizing/index.md	https://ja.wikipedia.org/wiki/色空間	2026-12-05
 image-processing	gamma-correct resizing	ガンマを考慮したリサイズ	リニア（線形）色空間でのリサイズとも	どちらも通用	中	content/notes/image-processing/gamma-correct-resizing/index.md	事実確認の担当の確認（訳として通じる、リニア色空間でのリサイズという言い方も多い）	2026-12-05
+image-processing	gamut	色域	色域	一致	強	content/notes/image-processing/color-profile/index.md	https://ja.wikipedia.org/wiki/色域	2026-12-06
+image-processing	chromaticity diagram	色度図	色度図	一致	強	content/notes/image-processing/color-profile/index.md	https://ja.wikipedia.org/wiki/色度図	2026-12-06
+image-processing	color profile	カラープロファイル	カラープロファイル／ICC プロファイル	どちらも通用	中	content/notes/image-processing/color-profile/index.md	https://ja.wikipedia.org/wiki/ICCプロファイル （事実確認の担当が分野の言い方と合うと確認）	2026-12-06
+image-processing	box (ISOBMFF)	ボックス	ボックス	一致	弱	content/notes/image-processing/color-profile/index.md	事実確認の担当の確認（日本語の資料はボックスが多い。強い一次資料は未確認）。初稿の「箱」から直した	2026-12-06

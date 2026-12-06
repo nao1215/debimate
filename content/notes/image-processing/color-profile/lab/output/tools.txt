@@ -1,0 +1,19 @@
+入力: bali.jpg（Adobe RGB (1998)、3840×1999）
+処理  残ったプロファイル  表示した時の ΔE00（平均）  ファイルのバイト数
+Pillow  thumbnail → save（JPEG）  なし  3.29  29944
+Pillow  thumbnail → save（PNG）  Adobe RGB (1998)  0.38  175823
+Pillow  thumbnail → save（WebP）  なし  3.33  25582
+Pillow  thumbnail → save（AVIF）  Adobe RGB (1998)  0.93  30068
+Pillow  thumbnail → save（JPEG、icc_profile を渡す）  Adobe RGB (1998)  0.52  30522
+Pillow  resize → save（PNG）  Adobe RGB (1998)  0.31  175927
+Pillow  thumbnail → ImageCms で sRGB に変換 → save（JPEG）  なし  0.53  32407
+OpenCV  imread → resize → imwrite（JPEG）  なし  3.29  30895
+libvips  thumbnail → 保存（JPEG）  Adobe RGB (1998)  0.44  40672
+libvips  thumbnail（export_profile=srgb）→ 保存（JPEG）  sRGB  0.51  45374
+libvips  thumbnail → 保存（JPEG、keep=none）  なし  3.27  39894
+ImageMagick  -resize  Adobe RGB (1998)  0.49  31680
+ImageMagick  -thumbnail  Adobe RGB (1998)  0.49  31684
+ImageMagick  -strip -resize  なし  3.29  30992
+ImageMagick  -resize -profile sRGB -strip  なし  0.49  33288
+ExifTool  -all=（縮めない）  なし  3.28  1794697
+ExifTool  -all= --icc_profile:all（縮めない）  Adobe RGB (1998)  0.00  1795275

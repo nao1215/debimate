@@ -96,3 +96,4 @@ distributed-systems__graceful-shutdown	結果	その他	Graceful Shutdown - 新�
 image-processing__image-resampling	予想	その他	Image Resampling - 縮小では補間のカーネルを縮小率の分だけ広げる
 image-processing__gamma-correct-resizing	誤解	その他	Gamma-Correct Resizing - sRGB 値のまま平均すると細かい模様が暗くなる
 image-processing__exif-orientation	場面	その他	EXIF Orientation - 写真の向きは画素ではなくタグで伝わる
+image-processing__color-profile	結果	その他	Color Profile - プロファイルの無い画像は sRGB として解釈される

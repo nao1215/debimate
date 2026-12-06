@@ -31,7 +31,7 @@ topics: ["Metadata"]
 - 縮めて保存すると、なぜ横を向いたり、2 回回ったりするのか。
 - ブラウザと、JPEG 以外の形式では、どう扱われるのか。
 
-実験は全て自分の PC で動かしました。写真は自作の画像ビューアー [rosier](https://github.com/nao1215/rosier) が README で使っている [Wikimedia Commons の写真](https://commons.wikimedia.org/wiki/File:Southern_burrowing_owl_(Athene_cunicularia_cunicularia)_Colonia.jpg)です。使った道具は [Pillow](https://pillow.readthedocs.io/) 13.0.0、[OpenCV](https://opencv.org/) 4.12.0、[libvips](https://www.libvips.org/) 8.18.8、[ImageMagick](https://imagemagick.org/) 7.1.2、[ExifTool](https://exiftool.org/) 13.50、Google Chrome 158 です。
+実験は全て自分の PC で動かしました。写真は Charles J. Sharp が CC BY-SA 4.0 で公開している [Wikimedia Commons の写真](https://commons.wikimedia.org/wiki/File:Southern_burrowing_owl_(Athene_cunicularia_cunicularia)_Colonia.jpg)です。使った道具は [Pillow](https://pillow.readthedocs.io/) 13.0.0、[OpenCV](https://opencv.org/) 4.12.0、[libvips](https://www.libvips.org/) 8.18.8、[ImageMagick](https://imagemagick.org/) 7.1.2、[ExifTool](https://exiftool.org/) 13.50、Google Chrome 158 です。
 
 ---
 
@@ -108,7 +108,7 @@ flowchart LR
   E --> F["ビューアー<br>回さずに表示<br>（横を向く）"]
 ```
 
-Pillow の `save` は `exif` 引数を渡さない限り Exif を書きません。タグが消えたので、どのビューアーも回さずに表示します。メタデータを全て消す処理も同じで、ImageMagick の `-strip` や、ExifTool の `-all=` で消したファイルは、横を向きました。写真の位置情報を消すつもりでメタデータを丸ごと消すと、向きも一緒に消えます。
+Pillow の `save` は `exif` 引数を渡さない限り Exif を書きません。タグが消えたので、どのビューアーも回さずに表示します。メタデータを全て消す処理も同じで、ImageMagick の `-strip` や、ExifTool の `-all=` で消したファイルは、横を向きました。写真の位置情報を消すつもりでメタデータを丸ごと消すと、向きも一緒に消えます。この 2 つは、写真の色を決める[カラープロファイル](/notes/image-processing/color-profile/)も消します。
 
 <br>
 

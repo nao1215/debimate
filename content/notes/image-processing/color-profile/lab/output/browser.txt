@@ -1,0 +1,5 @@
+Google Chrome 158.0.8127.88（headless、GPU なし、--force-color-profile=srgb）
+ファイル  プロファイル  画素の差の平均（プロファイルに従う / 数値をそのまま出す）
+vips.jpg  Adobe RGB (1998)  0.04 / 8.01
+vips_keep_none.jpg  なし  0.00 / 0.00
+vips_srgb.jpg  sRGB  0.00 / 0.00
