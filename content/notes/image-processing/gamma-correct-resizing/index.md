@@ -68,6 +68,8 @@ flowchart LR
   body: 逆の式で、縮めた光量を 0〜255 の値にする。
 {{< /note-steps >}}
 
+透過 PNG を縮める時は、光量に直した後で R・G・B に α を掛け、縮めた後で α で割ります。α を掛けずに平均すると透明な画素の色が縁に混ざることは、[Premultiplied Alpha](/notes/image-processing/premultiplied-alpha/) のノートで扱いました。
+
 縞の白と黒を例に、2 通りの計算を並べました。上の道は値をそのまま平均し、下の道は光量に直してから平均します。
 
 ```mermaid

@@ -1,0 +1,17 @@
+[project]
+name = "premultiplied-alpha-lab"
+version = "0.1.0"
+description = "Premultiplied Alpha のノートの実験"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.2.6",
+    "pillow==13.0.0",
+    "pyvips[binary]==3.1.1",
+    "matplotlib==3.10.7",
+    "opencv-python-headless==4.12.0.88",
+    "colour-science==0.4.6",
+    "scipy==1.16.3",
+]
+
+[tool.uv]
+package = false
