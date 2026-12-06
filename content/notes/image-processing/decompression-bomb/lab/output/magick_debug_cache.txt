@@ -1,0 +1,23 @@
+# magick -debug cache webp_16383.webp -resize 256x256 out.png
+2026-12-06T14:08:08+00:00 0:00.000 0.000u 7.1.2 Cache magick[3345385]: cache.c/OpenPixelCache/3893/Cache
+  open [0] (Heap Memory, 1x1x3 6B)
+2026-12-06T14:08:08+00:00 0:00.283 0.270u 7.1.2 Cache magick[3345385]: cache.c/SetPixelCacheExtent/3683/Cache
+  extend webp_16383.webp[0] (magick-sBBQhY-jYldGgcMrkkstNP6PDrpq4DS8[4], disk, 1.61042GB)
+2026-12-06T14:08:08+00:00 0:00.283 0.270u 7.1.2 Cache magick[3345385]: cache.c/OpenPixelCache/4073/Cache
+  open webp_16383.webp[0] (magick-sBBQhY-jYldGgcMrkkstNP6PDrpq4DS8[-1], Map, 16383x16383x3 1.49982GiB)
+2026-12-06T14:08:09+00:00 0:00.864 0.860u 7.1.2 Cache magick[3345385]: cache.c/OpenPixelCache/3893/Cache
+  open webp_16383.webp[0] (Heap Memory, 256x256x3 393216B)
+2026-12-06T14:08:09+00:00 0:00.864 0.860u 7.1.2 Cache magick[3345385]: cache.c/OpenPixelCache/3893/Cache
+  open webp_16383.webp[0] (Heap Memory, 16383x256x3 23.9985MiB)
+2026-12-06T14:08:13+00:00 0:04.487 4.480u 7.1.2 Cache magick[3345385]: cache.c/OpenPixelCache/3893/Cache
+  open out.png[0] (Heap Memory, 256x256x3 393216B)
+2026-12-06T14:08:13+00:00 0:04.487 4.480u 7.1.2 Cache magick[3345385]: cache.c/OpenPixelCache/3893/Cache
+  open out.png[0] (Heap Memory, 256x256x4 524288B)
+# magick -debug cache png_gray8_20000.png -resize 256x256 out.png
+2026-12-06T14:08:13+00:00 0:00.000 0.000u 7.1.2 Cache magick[3345572]: cache.c/OpenPixelCache/3893/Cache
+  open [0] (Heap Memory, 1x1x3 6B)
+2026-12-06T14:08:13+00:00 0:00.001 0.000u 7.1.2 Cache magick[3345572]: cache.c/SetPixelCacheExtent/3683/Cache
+  extend png_gray8_20000.png[0] (magick-d8iwqkEPOM-ukJx2zlFOqZFRp0QUE1ex[4], disk, 800MB)
+2026-12-06T14:08:13+00:00 0:00.001 0.000u 7.1.2 Cache magick[3345572]: cache.c/OpenPixelCache/4073/Cache
+  open png_gray8_20000.png[0] (magick-d8iwqkEPOM-ukJx2zlFOqZFRp0QUE1ex[-1], Map, 20000x20000x1 762.939MiB)
+magick: cache resources exhausted `png_gray8_20000.png' @ error/cache.c/OpenPixelCache/3996.

@@ -1,0 +1,71 @@
+vips_import	gif_screen_65535.gif	35	26	0.04	OK	import only
+vips_header	gif_screen_65535.gif	35	25	0.03	OK	1 1 3 uchar
+vips_header	jpeg_20000_baseline.jpg	4688002	26	0.03	OK	20000 20000 1 uchar
+vips_header	jpeg_20000_progressive.jpg	1565046	26	0.03	OK	20000 20000 1 uchar
+vips_header	png_1bit_20000.png	48829	25	0.03	OK	20000 20000 1 uchar
+vips_header	png_gray8_20000.png	389807	25	0.03	OK	20000 20000 1 uchar
+vips_header	png_gray8_20000_interlace.png	389664	26	0.04	OK	20000 20000 1 uchar
+vips_header	png_header_100000.png	74	25	0.03	OK	100000 100000 4 uchar
+vips_header	png_rgb8_20000.png	1167364	25	0.03	OK	20000 20000 3 uchar
+vips_header	png_rgba8_10000.png	389330	26	0.03	OK	10000 10000 4 uchar
+vips_header	png_rgba8_13000.png	657731	25	0.03	OK	13000 13000 4 uchar
+vips_header	png_rgba8_13400.png	698809	26	0.03	OK	13400 13400 4 uchar
+vips_header	png_rgba8_13500.png	709274	25	0.03	OK	13500 13500 4 uchar
+vips_header	png_rgba8_20000.png	1556159	26	0.03	OK	20000 20000 4 uchar
+vips_header	png_rgba8_9000.png	315412	26	0.03	OK	9000 9000 4 uchar
+vips_header	png_ztxt_1g.png	1043734	27	0.04	OK	1 1 1 uchar
+vips_header	svg_100000.svg	140	28	0.03	OK	100000 100000 4 uchar
+vips_header	webp_16383.webp	10516	26	0.03	OK	16383 16383 3 uchar
+vips_thumbnail	gif_screen_65535.gif	35	26	0.03	OK	256 256
+vips_thumbnail	jpeg_20000_baseline.jpg	4688002	41	0.18	OK	256 256
+vips_thumbnail	jpeg_20000_progressive.jpg	1565046	801	0.97	OK	256 256
+vips_thumbnail	png_1bit_20000.png	48829	104	0.29	OK	256 256
+vips_thumbnail	png_gray8_20000.png	389807	111	0.12	OK	256 256
+vips_thumbnail	png_gray8_20000_interlace.png	389664	437	2.87	OK	256 256
+vips_thumbnail	png_header_100000.png	74	1717	30.02	OK	256 256
+vips_thumbnail	png_rgb8_20000.png	1167364	283	0.28	OK	256 256
+vips_thumbnail	png_rgba8_10000.png	389330	200	0.39	OK	256 256
+vips_thumbnail	png_rgba8_13000.png	657731	224	0.62	OK	256 256
+vips_thumbnail	png_rgba8_13400.png	698809	255	0.63	OK	256 256
+vips_thumbnail	png_rgba8_13500.png	709274	260	0.64	OK	256 256
+vips_thumbnail	png_rgba8_20000.png	1556159	370	1.30	OK	256 256
+vips_thumbnail	png_rgba8_9000.png	315412	182	0.33	OK	256 256
+vips_thumbnail	png_ztxt_1g.png	1043734	28	0.05	OK	256 256
+vips_thumbnail	svg_100000.svg	140	30	0.03	OK	256 256
+vips_thumbnail	webp_16383.webp	10516	153	0.48	OK	256 256
+vips_full_sequential	gif_screen_65535.gif	35	25	0.04	OK	1 1 0.0
+vips_full_sequential	jpeg_20000_baseline.jpg	4688002	146	0.32	OK	20000 20000 128.0
+vips_full_sequential	jpeg_20000_progressive.jpg	1565046	913	1.09	OK	20000 20000 128.0
+vips_full_sequential	png_1bit_20000.png	48829	81	0.44	OK	20000 20000 0.0
+vips_full_sequential	png_gray8_20000.png	389807	86	0.24	OK	20000 20000 0.0
+vips_full_sequential	png_gray8_20000_interlace.png	389664	411	2.17	OK	20000 20000 0.0
+vips_full_sequential	png_header_100000.png	74	1109	4.29	OK	100000 100000 0.0
+vips_full_sequential	png_rgb8_20000.png	1167364	196	0.38	OK	20000 20000 0.0
+vips_full_sequential	png_rgba8_10000.png	389330	299	0.13	OK	10000 10000 0.0
+vips_full_sequential	png_rgba8_13000.png	657731	185	0.27	OK	13000 13000 0.0
+vips_full_sequential	png_rgba8_13400.png	698809	177	0.23	OK	13400 13400 0.0
+vips_full_sequential	png_rgba8_13500.png	709274	168	0.27	OK	13500 13500 0.0
+vips_full_sequential	png_rgba8_20000.png	1556159	246	0.43	OK	20000 20000 0.0
+vips_full_sequential	png_rgba8_9000.png	315412	233	0.12	OK	9000 9000 0.0
+vips_full_sequential	png_ztxt_1g.png	1043734	28	0.04	OK	1 1 0.0
+vips_full_sequential	svg_100000.svg	140	1608	7.68	EXIT 1	  glib: Error creating thread: Resource temporarily unavailable
+vips_full_sequential	webp_16383.webp	10516	55	0.04	EXIT 1	webpload: load error
+vips_full_random	gif_screen_65535.gif	35	26	0.03	OK	1 1 0.0
+vips_full_random	jpeg_20000_baseline.jpg	4688002	519	0.29	OK	20000 20000 128.0
+vips_full_random	jpeg_20000_progressive.jpg	1565046	825	0.94	EXIT 1	jpegload: load error
+vips_full_random	png_1bit_20000.png	48829	101	0.38	EXIT 1	system error: Cannot allocate memory
+vips_full_random	png_gray8_20000.png	389807	101	0.33	OK	20000 20000 0.0
+vips_full_random	png_gray8_20000_interlace.png	389664	410	2.16	OK	20000 20000 0.0
+vips_full_random	png_header_100000.png	74	532	0.21	EXIT 1	pngload: load error
+vips_full_random	png_rgb8_20000.png	1167364	253	0.36	EXIT 1	system error: Cannot allocate memory
+vips_full_random	png_rgba8_10000.png	389330	199	0.17	EXIT 1	system error: Cannot allocate memory
+vips_full_random	png_rgba8_13000.png	657731	221	0.26	EXIT 1	system error: Cannot allocate memory
+vips_full_random	png_rgba8_13400.png	698809	226	0.25	EXIT 1	system error: Cannot allocate memory
+vips_full_random	png_rgba8_13500.png	709274	225	0.27	EXIT 1	system error: Cannot allocate memory
+vips_full_random	png_rgba8_20000.png	1556159	327	0.26	EXIT -6	../glib/gprintf.c:380: failed to allocate memory
+vips_full_random	png_rgba8_9000.png	315412	458	0.16	OK	9000 9000 0.0
+vips_full_random	png_ztxt_1g.png	1043734	28	0.05	OK	1 1 0.0
+vips_full_random	svg_100000.svg	140	1607	14.01	OK	100000 100000 140.25
+vips_full_random	webp_16383.webp	10516	56	0.04	EXIT 1	webpload: load error
+vips_thumbnail_block_untrusted	svg_100000.svg	140	27	0.03	EXIT 1	  VipsForeignLoad: "svg_100000.svg" is not a known file format
+vips_thumbnail_block_untrusted	png_rgba8_20000.png	1556159	409	1.18	OK	256 256

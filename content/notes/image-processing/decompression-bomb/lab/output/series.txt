@@ -1,0 +1,3 @@
+series_pillow_load	png_rgba8_20000.png	1556159	1543	3.18	OK	PNG RGBA (20000, 20000) []
+series_vips_thumbnail	png_rgba8_20000.png	1556159	371	1.22	OK	256 256
+series_pillow_load_as1g	png_rgba8_20000.png	1556159	867	0.27	EXIT 1	MemoryError

@@ -1,0 +1,17 @@
+gif_screen_65535.gif	35
+jpeg_20000_baseline.jpg	4688002
+jpeg_20000_progressive.jpg	1565046
+png_1bit_20000.png	48829
+png_gray8_20000.png	389807
+png_gray8_20000_interlace.png	389664
+png_header_100000.png	74
+png_rgb8_20000.png	1167364
+png_rgba8_10000.png	389330
+png_rgba8_13000.png	657731
+png_rgba8_13400.png	698809
+png_rgba8_13500.png	709274
+png_rgba8_20000.png	1556159
+png_rgba8_9000.png	315412
+png_ztxt_1g.png	1043734
+svg_100000.svg	140
+webp_16383.webp	10516

@@ -1,0 +1,24 @@
+magick_identify	gif_screen_65535.gif	35	15	0.01	OK	gif_screen_65535.gif GIF 1x1 65535x65535+0+0 8-bit sRGB 2c 35B 0.000u 0:00.
+magick_identify	jpeg_20000_baseline.jpg	4688002	15	0.01	OK	jpeg_20000_baseline.jpg JPEG 20000x20000 20000x20000+0+0 8-bit Grayscale Gr
+magick_identify	jpeg_20000_progressive.jpg	1565046	15	0.01	OK	jpeg_20000_progressive.jpg JPEG 20000x20000 20000x20000+0+0 8-bit Grayscale
+magick_identify	png_1bit_20000.png	48829	15	0.01	OK	png_1bit_20000.png PNG 20000x20000 20000x20000+0+0 8-bit Grayscale Gray 2c 
+magick_identify	png_gray8_20000.png	389807	15	0.01	OK	png_gray8_20000.png PNG 20000x20000 20000x20000+0+0 8-bit Grayscale Gray 25
+magick_identify	png_gray8_20000_interlace.png	389664	15	0.01	OK	png_gray8_20000_interlace.png PNG 20000x20000 20000x20000+0+0 8-bit Graysca
+magick_identify	png_header_100000.png	74	15	0.01	EXIT 1	identify: Invalid IHDR data `png_header_100000.png' @ error/png.c/MagickPNG
+magick_identify	png_rgb8_20000.png	1167364	15	0.01	OK	png_rgb8_20000.png PNG 20000x20000 20000x20000+0+0 8-bit sRGB 1.11329MiB 0.
+magick_identify	png_rgba8_20000.png	1556159	15	0.01	OK	png_rgba8_20000.png PNG 20000x20000 20000x20000+0+0 8-bit sRGB 1.48407MiB 0
+magick_identify	png_ztxt_1g.png	1043734	15	0.02	OK	identify: zTXt: truncated `png_ztxt_1g.png' @ warning/png.c/MagickPNGWarnin
+magick_identify	svg_100000.svg	140	15	0.01	OK	svg_100000.svg SVG 100000x100000 100000x100000+0+0 16-bit sRGB 140B 0.000u 
+magick_identify	webp_16383.webp	10516	15	0.01	OK	webp_16383.webp WEBP 16383x16383 16383x16383+0+0 8-bit sRGB 10516B 0.000u 0
+magick_resize	gif_screen_65535.gif	35	15	0.01	OK	
+magick_resize	jpeg_20000_baseline.jpg	4688002	15	0.01	EXIT 1	magick: cache resources exhausted `jpeg_20000_baseline.jpg' @ error/cache.c
+magick_resize	jpeg_20000_progressive.jpg	1565046	15	0.01	EXIT 1	magick: cache resources exhausted `jpeg_20000_progressive.jpg' @ error/cach
+magick_resize	png_1bit_20000.png	48829	15	0.01	EXIT 1	magick: cache resources exhausted `png_1bit_20000.png' @ error/cache.c/Open
+magick_resize	png_gray8_20000.png	389807	15	0.01	EXIT 1	magick: cache resources exhausted `png_gray8_20000.png' @ error/cache.c/Ope
+magick_resize	png_gray8_20000_interlace.png	389664	15	0.01	EXIT 1	magick: cache resources exhausted `png_gray8_20000_interlace.png' @ error/c
+magick_resize	png_header_100000.png	74	15	0.01	EXIT 1	magick: Invalid IHDR data `png_header_100000.png' @ error/png.c/MagickPNGEr
+magick_resize	png_rgb8_20000.png	1167364	15	0.01	EXIT 1	magick: cache resources exhausted `png_rgb8_20000.png' @ error/cache.c/Open
+magick_resize	png_rgba8_20000.png	1556159	15	0.01	EXIT 1	magick: cache resources exhausted `png_rgba8_20000.png' @ error/cache.c/Ope
+magick_resize	png_ztxt_1g.png	1043734	15	0.03	OK	magick: zTXt: truncated `png_ztxt_1g.png' @ warning/png.c/MagickPNGWarningH
+magick_resize	svg_100000.svg	140	15	0.01	EXIT 1	magick: width or height exceeds limit `tmp/magick--LI1eNmHtNFFcWDCpHmygI7VSlICKke
+magick_resize	webp_16383.webp	10516	2568	4.82	OK	

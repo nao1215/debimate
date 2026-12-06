@@ -1,0 +1,33 @@
+pillow	gif_screen_65535.gif	DecompressionBombError: Image size (4294836225 pixels) exceeds limit of 100000000 pixels, could be decompression b	peak so far 32 MB
+vips	gif_screen_65535.gif	OK (256, 256)	peak so far 32 MB
+pillow	jpeg_20000_baseline.jpg	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	jpeg_20000_baseline.jpg	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	jpeg_20000_progressive.jpg	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	jpeg_20000_progressive.jpg	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_1bit_20000.png	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_1bit_20000.png	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_gray8_20000.png	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_gray8_20000.png	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_gray8_20000_interlace.png	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_gray8_20000_interlace.png	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_header_100000.png	DecompressionBombError: Image size (10000000000 pixels) exceeds limit of 100000000 pixels, could be decompression 	peak so far 32 MB
+vips	png_header_100000.png	ValueError: 100000x100000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgb8_20000.png	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_rgb8_20000.png	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgba8_10000.png	DecompressionBombWarning: Image size (100000000 pixels) exceeds limit of 50000000 pixels, could be decompression bom	peak so far 32 MB
+vips	png_rgba8_10000.png	ValueError: 10000x10000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgba8_13000.png	DecompressionBombError: Image size (169000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_rgba8_13000.png	ValueError: 13000x13000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgba8_13400.png	DecompressionBombError: Image size (179560000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_rgba8_13400.png	ValueError: 13400x13400 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgba8_13500.png	DecompressionBombError: Image size (182250000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_rgba8_13500.png	ValueError: 13500x13500 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgba8_20000.png	DecompressionBombError: Image size (400000000 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 32 MB
+vips	png_rgba8_20000.png	ValueError: 20000x20000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_rgba8_9000.png	DecompressionBombWarning: Image size (81000000 pixels) exceeds limit of 50000000 pixels, could be decompression bomb	peak so far 32 MB
+vips	png_rgba8_9000.png	ValueError: 9000x9000 exceeds 50000000 pixels	peak so far 32 MB
+pillow	png_ztxt_1g.png	ValueError: Decompressed data too large for PngImagePlugin.MAX_TEXT_CHUNK	peak so far 37 MB
+vips	png_ztxt_1g.png	OK (256, 256)	peak so far 37 MB
+vips	svg_100000.svg	ValueError: 100000x100000 exceeds 50000000 pixels	peak so far 37 MB
+pillow	webp_16383.webp	DecompressionBombError: Image size (268402689 pixels) exceeds limit of 100000000 pixels, could be decompression bo	peak so far 37 MB
+vips	webp_16383.webp	ValueError: 16383x16383 exceeds 50000000 pixels	peak so far 37 MB

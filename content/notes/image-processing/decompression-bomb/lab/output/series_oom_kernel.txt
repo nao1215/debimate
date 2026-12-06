@@ -1,0 +1,3 @@
+python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=200
+oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=user.slice,mems_allowed=0,oom_memcg=/user.slice/user-1000.slice/user@1000.service/app.slice/run-p2997903-i15582777.scope,task_memcg=/user.slice/user-1000.slice/user@1000.service/app.slice/run-p2997903-i15582777.scope,task=python3,pid=2997903,uid=1000
+Memory cgroup out of memory: Killed process 2997903 (python3) total-vm:1612728kB, anon-rss:1046248kB, file-rss:12056kB, shmem-rss:0kB, UID:1000 pgtables:2284kB oom_score_adj:200

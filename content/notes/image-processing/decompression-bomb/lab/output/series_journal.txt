@@ -1,0 +1,3 @@
+12月 06 22:46:40 EVO-X2 systemd[4722]: run-p2997903-i15582777.scope: The kernel OOM killer killed some processes in this unit.
+12月 06 22:46:40 EVO-X2 systemd[4722]: run-p2997903-i15582777.scope: Failed with result 'oom-kill'.
+12月 06 22:46:40 EVO-X2 systemd[4722]: run-p2997903-i15582777.scope: Consumed 1.966s CPU time over 1.969s wall clock time, 1G memory peak.

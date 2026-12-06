@@ -1,0 +1,10 @@
+{
+ "path": "content/notes/image-processing/decompression-bomb/index.md",
+ "overall": 5,
+ "product": 54,
+ "blob": "9a98efb5dcc7487e987ad6b92dc67d19c1d7cdde",
+ "by": "別担当の採点（意外性3・具体性3・独自性2・関連性3。冒頭で MAX_IMAGE_PIXELS=None の 10.3 KB の WebP が 4 GB、既定でも 13000×13000 の PNG は警告だけで 661 MB という実測、Pillow・libvips・ImageMagick の止め方の比較と RSS の時系列、cgroup の SIGKILL と RLIMIT_AS の MemoryError の実測。独自性は著者の経験が無く実験と比較の組み合わせで 2。持ち帰り5・比較5・テンプレ感5・結び3、冒頭が定義の1文から入るので読者の場面2）",
+ "baseline": [],
+ "scored_at": "",
+ "standard": "gate-v1"
+}

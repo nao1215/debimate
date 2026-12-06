@@ -1,0 +1,55 @@
+pillow_import	gif_screen_65535.gif	35	16	0.02	OK	import only
+pillow_open	gif_screen_65535.gif	35	18	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (4294836225 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	jpeg_20000_baseline.jpg	4688002	21	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	jpeg_20000_progressive.jpg	1565046	20	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_1bit_20000.png	48829	19	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_gray8_20000.png	389807	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_gray8_20000_interlace.png	389664	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_header_100000.png	74	19	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (10000000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_rgb8_20000.png	1167364	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_rgba8_10000.png	389330	19	0.03	OK	PNG RGBA (10000, 10000)
+pillow_open	png_rgba8_13000.png	657731	19	0.03	OK	PNG RGBA (13000, 13000)
+pillow_open	png_rgba8_13400.png	698809	19	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (179560000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_rgba8_13500.png	709274	19	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (182250000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_rgba8_20000.png	1556159	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_open	png_rgba8_9000.png	315412	19	0.03	OK	PNG RGBA (9000, 9000)
+pillow_open	png_ztxt_1g.png	1043734	25	0.04	EXIT 1	ValueError: Decompressed data too large for PngImagePlugin.MAX_TEXT_CHUNK
+pillow_open	webp_16383.webp	10516	19	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (268402689 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	gif_screen_65535.gif	35	18	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (4294836225 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	jpeg_20000_baseline.jpg	4688002	20	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	jpeg_20000_progressive.jpg	1565046	20	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_1bit_20000.png	48829	19	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_gray8_20000.png	389807	19	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_gray8_20000_interlace.png	389664	18	0.05	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_header_100000.png	74	19	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (10000000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_rgb8_20000.png	1167364	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_rgba8_10000.png	389330	400	0.78	OK	PNG RGBA (10000, 10000) ['DecompressionBombWarning']
+pillow_load_default	png_rgba8_13000.png	657731	661	1.31	OK	PNG RGBA (13000, 13000) ['DecompressionBombWarning']
+pillow_load_default	png_rgba8_13400.png	698809	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (179560000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_rgba8_13500.png	709274	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (182250000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_rgba8_20000.png	1556159	20	0.03	EXIT 1	PIL.Image.DecompressionBombError: Image size (400000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_default	png_rgba8_9000.png	315412	326	0.65	OK	PNG RGBA (9000, 9000) []
+pillow_load_default	png_ztxt_1g.png	1043734	25	0.04	EXIT 1	ValueError: Decompressed data too large for PngImagePlugin.MAX_TEXT_CHUNK
+pillow_load_default	webp_16383.webp	10516	19	0.04	EXIT 1	PIL.Image.DecompressionBombError: Image size (268402689 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.
+pillow_load_unlimited	gif_screen_65535.gif	35	2163	0.60	EXIT 1	MemoryError
+pillow_load_unlimited	jpeg_20000_baseline.jpg	4688002	401	0.27	OK	JPEG L (20000, 20000) []
+pillow_load_unlimited	jpeg_20000_progressive.jpg	1565046	1163	0.79	OK	JPEG L (20000, 20000) []
+pillow_load_unlimited	png_1bit_20000.png	48829	400	0.27	OK	PNG 1 (20000, 20000) []
+pillow_load_unlimited	png_gray8_20000.png	389807	398	0.81	OK	PNG L (20000, 20000) []
+pillow_load_unlimited	png_gray8_20000_interlace.png	389664	399	2.35	OK	PNG L (20000, 20000) []
+pillow_load_unlimited	png_header_100000.png	74	1071	0.43	EXIT 1	MemoryError
+pillow_load_unlimited	png_rgb8_20000.png	1167364	1544	2.53	OK	PNG RGB (20000, 20000) []
+pillow_load_unlimited	png_rgba8_10000.png	389330	400	0.78	OK	PNG RGBA (10000, 10000) []
+pillow_load_unlimited	png_rgba8_13000.png	657731	662	1.30	OK	PNG RGBA (13000, 13000) []
+pillow_load_unlimited	png_rgba8_13400.png	698809	702	1.39	OK	PNG RGBA (13400, 13400) []
+pillow_load_unlimited	png_rgba8_13500.png	709274	712	1.41	OK	PNG RGBA (13500, 13500) []
+pillow_load_unlimited	png_rgba8_20000.png	1556159	1543	3.42	OK	PNG RGBA (20000, 20000) []
+pillow_load_unlimited	png_rgba8_9000.png	315412	327	0.84	OK	PNG RGBA (9000, 9000) []
+pillow_load_unlimited	png_ztxt_1g.png	1043734	25	0.06	EXIT 1	ValueError: Decompressed data too large for PngImagePlugin.MAX_TEXT_CHUNK
+pillow_load_unlimited	webp_16383.webp	10516	2066	1.21	EXIT 1	MemoryError
+pillow_load_draft	jpeg_20000_baseline.jpg	4688002	25	0.24	OK	JPEG L (2500, 2500) []
+pillow_load_draft	jpeg_20000_progressive.jpg	1565046	788	1.09	OK	JPEG L (2500, 2500) []
+pillow_thumbnail_unlimited	jpeg_20000_baseline.jpg	4688002	25	0.12	OK	(256, 256)
+pillow_thumbnail_unlimited	jpeg_20000_progressive.jpg	1565046	787	0.69	OK	(256, 256)
+pillow_thumbnail_unlimited	png_rgba8_20000.png	1556159	1620	3.47	EXIT 1	MemoryError
+pillow_thumbnail_unlimited	webp_16383.webp	10516	2065	0.80	EXIT 1	MemoryError

@@ -984,3 +984,7 @@ image-processing	chroma (Cb, Cr)	色差	色差／色差成分	一致	中	content
 image-processing	discrete cosine transform	離散コサイン変換	離散コサイン変換（DCT）	一致	強	content/notes/image-processing/chroma-subsampling/index.md	https://ja.wikipedia.org/wiki/離散コサイン変換	2026-12-06
 image-processing	Huffman coding	ハフマン符号化	ハフマン符号化	一致	中	content/notes/image-processing/chroma-subsampling/index.md	https://ja.wikipedia.org/wiki/ハフマン符号 （事実確認の担当が一般的な言い方と確認）	2026-12-06
 image-processing	pixel format (FFmpeg pix_fmt)	ピクセルフォーマット	ピクセルフォーマット	一致	弱	content/notes/image-processing/chroma-subsampling/index.md	事実確認の担当の指摘で初稿の「画素の形」から直した	2026-12-06
+image-processing	decompression bomb	Decompression Bomb（英語のまま）	Decompression Bomb／ZIP 爆弾・データ展開爆弾	どちらも通用	中	content/notes/image-processing/decompression-bomb/index.md	https://ja.wikipedia.org/wiki/ZIP爆弾 （別名として Decompression bomb・データ展開爆弾）; Pillow の API 名 DecompressionBombWarning	2026-12-06
+image-processing	pixel cache	ピクセルキャッシュ	ピクセルキャッシュ	一致	弱	content/notes/image-processing/decompression-bomb/index.md	事実確認の担当の確認（ImageMagick の用語。日本語の強い一次資料は未確認）	2026-12-06
+image-processing	progressive JPEG	プログレッシブの JPEG	プログレッシブ JPEG	一致	中	content/notes/image-processing/decompression-bomb/index.md	事実確認の担当の確認（日本語の解説で一般的）	2026-12-06
+image-processing	scan (JPEG)	スキャン（scan）	スキャン	未確定	弱	content/notes/image-processing/decompression-bomb/index.md	日本語の資料で多数派を示せなかった。初稿の「走査」から、解説で多いスキャンに直した。訳書か JIS X 4301 で要確認	2026-12-06

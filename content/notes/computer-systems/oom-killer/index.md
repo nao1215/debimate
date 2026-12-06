@@ -147,4 +147,4 @@ Memory cgroup out of memory: Killed process 818544 (python3) total-vm:221812kB, 
 
 `constraint=CONSTRAINT_MEMCG` は、システム全体ではなく cgroup（memcg）の上限で OOM killer が動いたことを示します。終了させる候補も、その cgroup に入っている python3 だけです。この間、PC で動く他のプロセスと GUI は普段通りに動いていました。ログの全体は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/computer-systems/oom-killer/lab/output.txt) にあります。
 
-Fuzzing のようにメモリの使い方を見積もれない処理も、同じように `systemd-run` で上限を付けて動かせば、PC 全体を巻き込まずに済みます。
+Fuzzing のようにメモリの使い方を見積もれない処理も、同じように `systemd-run` で上限を付けて動かせば、PC 全体を巻き込まずに済みます。受け取った画像のデコードも、小さなファイルが巨大な画素配列になることがあり、[Decompression Bomb](/notes/image-processing/decompression-bomb/) のノートで、cgroup の上限とアドレス空間の上限で止まり方を比べています。

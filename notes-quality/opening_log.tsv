@@ -99,3 +99,4 @@ image-processing__exif-orientation	場面	その他	EXIF Orientation - 写真の
 image-processing__color-profile	結果	その他	Color Profile - プロファイルの無い画像は sRGB として解釈される
 image-processing__premultiplied-alpha	症状	その他	Premultiplied Alpha - α を掛けずに平均すると透明な画素の色が縁に混ざる
 image-processing__chroma-subsampling	誤解	その他	Chroma Subsampling - JPEG は明るさより色を粗く持つ
+image-processing__decompression-bomb	主張	その他	Decompression Bomb - デコードした画像のメモリはファイルの大きさでなく画素数で決まる

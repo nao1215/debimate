@@ -1,0 +1,4 @@
+pillow_load_unlimited_8g	webp_16383.webp	10516	4114	1.47	OK	WEBP RGB (16383, 16383) []
+pillow_load_unlimited_8g	gif_screen_65535.gif	35	19	0.03	OK	GIF P (65535, 65535) []
+vips_thumbnail_fail_on_none	png_header_100000.png	74	1721	26.97	OK	256 256
+vips_thumbnail_fail_on_truncated	png_header_100000.png	74	260	0.09	EXIT 1	  vipspng: libpng read error
