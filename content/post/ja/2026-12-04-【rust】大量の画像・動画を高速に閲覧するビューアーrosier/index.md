@@ -109,6 +109,10 @@ rosier の主な工夫を下表に示します。基本的には、キャッシ�
 
 {{< figure src="images/owls.webp" link="https://github.com/nao1215/rosier#features" alt="フクロウの写真のフォルダーを開いた画面" caption="フォルダー単位の表示" width="700" align="center" >}}
 
+写真の上でポインターを動かすと、下に出る操作バーのすぐ上に、前後の写真がフィルムストリップとして写真に重なって並びます。macOS の Dock のように、ポインターの下のサムネイルほど大きく表示されます。クリックするとその写真に移り、端で止めると帯が流れて次のフォルダーの写真まで進みます。
+
+{{< figure src="images/filmstrip.webp" link="https://github.com/nao1215/rosier#features" alt="写真の上で、ポインターの下のサムネイルほど大きく並び、右端で止めると次のフォルダーまで帯が流れ、クリックでその写真に移る様子" caption="フィルムストリップ" width="700" align="center" >}}
+
 ---
 
 ### 比較とズーム
