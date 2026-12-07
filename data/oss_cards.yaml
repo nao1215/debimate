@@ -29,4 +29,16 @@
   langColor: "#00ADD8"
   awesome: true
   desc: Go アプリがログ・エラー報告・トレースへ書き出す前に、シークレットと個人情報を隠すライブラリ。漏洩を見つけるテスト用パッケージ付き
+
+- name: rosier
+  repo: https://github.com/nao1215/rosier
+  lang: Rust
+  langColor: "#dea584"
+  desc: 数万件の写真・動画でも素早く開いて最大 4 画面で同時に再生できる、Linux・Windows・macOS 向けのビューアー
+
+- name: kago
+  repo: https://github.com/nao1215/kago
+  lang: Go
+  langColor: "#00ADD8"
+  desc: YAML で書いた入力を実際のデスクトップアプリへ送り、画面の比較と応答時間の計測で GUI の回帰を見つけるテストツール
 # gozen は右の帯で固定表示するので、左のランダムの候補から外した（2026-11-10）。

@@ -154,6 +154,16 @@
       "website": "https://nao1215.github.io/gomagi/"
     },
     {
+      "name": "kago",
+      "category": "dev",
+      "language": "Go",
+      "kind": "CLI",
+      "tagline": "GUI アプリの回帰テストを YAML で",
+      "description": "実際のデスクトップアプリへキー入力・クリック・ドラッグを送り、画面を承認済みのスクリーンショットと比較。入力から描画が落ち着くまでの時間とメモリも測れます。Linux 専用。",
+      "stars": 1,
+      "website": "https://nao1215.github.io/kago/"
+    },
+    {
       "name": "prompt",
       "category": "web",
       "language": "Go",
