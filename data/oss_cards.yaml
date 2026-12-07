@@ -40,7 +40,7 @@
   repo: https://github.com/nao1215/kago
   lang: Go
   langColor: "#00ADD8"
-  desc: YAML で書いた入力を実際のデスクトップアプリへ送り、画面の比較と応答時間の計測で GUI の回帰を見つけるテストツール
+  desc: YAML で定義したテスト条件に基づいて GUI アプリの画面・応答時間・メモリを検証する E2E テストツール
 
 - name: gomagi
   repo: https://github.com/nao1215/gomagi
