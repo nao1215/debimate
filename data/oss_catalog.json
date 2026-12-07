@@ -551,6 +551,16 @@
       "stars": 1
     },
     {
+      "name": "setup-kago",
+      "category": "dev",
+      "language": "Shell",
+      "kind": "GitHub Action",
+      "tagline": "GitHub Actions に kago を導入",
+      "description": "ビルド済みの kago と、アプリを画面なしで動かすコンポジタを導入する GitHub Action。CI で GUI の回帰テストを回す準備をします。Linux 専用です。",
+      "stars": 0,
+      "website": "https://nao1215.github.io/kago/ci/"
+    },
+    {
       "name": "rosier",
       "category": "desktop",
       "language": "Rust",
