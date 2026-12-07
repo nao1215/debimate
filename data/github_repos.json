@@ -276,7 +276,7 @@
   "name": "gomagi",
   "description": "Fast mutation testing for Go, built to run on every pull request",
   "language": "Go",
-  "stars": 3,
+  "stars": 5,
   "archived": false
  },
  "gorky": {
@@ -290,14 +290,14 @@
   "name": "gozen",
   "description": "Create 2D RPGs, visual novels and strategy games with YAML and a CLI. No coding required. Powered by Ebitengine.",
   "language": "Go",
-  "stars": 7,
+  "stars": 8,
   "archived": false
  },
  "gup": {
   "name": "gup",
   "description": "Fast manager for Go-installed binaries in $GOBIN: update, export/import, and migrate toolsets across machines",
   "language": "Go",
-  "stars": 633,
+  "stars": 634,
   "archived": false
  },
  "hasher": {
@@ -389,6 +389,13 @@
   "description": "jsonize(jz) - Make JSON from command output, files and arguments, for the next command in a pipeline.",
   "language": "Go",
   "stars": 21,
+  "archived": false
+ },
+ "kago": {
+  "name": "kago",
+  "description": "GUI regression tests from plain YAML: replay input, compare screens, measure latency",
+  "language": "Go",
+  "stars": 1,
   "archived": false
  },
  "klipy": {
@@ -675,7 +682,7 @@
   "name": "rosier",
   "description": "Fast viewer for huge folders of pictures and videos. Watch up to four at once. Linux, Windows and macOS.",
   "language": "Rust",
-  "stars": 1,
+  "stars": 4,
   "archived": false
  },
  "scoop-bucket": {
@@ -748,6 +755,13 @@
   "stars": 1,
   "archived": false
  },
+ "setup-kago": {
+  "name": "setup-kago",
+  "description": "GitHub Action to install kago, the GUI regression testing tool, with its headless compositor dependencies (Linux, amd64/arm64).",
+  "language": "Shell",
+  "stars": 1,
+  "archived": false
+ },
  "setupdevelopmentenvironmentfordebian": {
   "name": "SetupDevelopmentEnvironmentForDebian",
   "description": "Debianの開発環境を構築するためのスクリプト群。",
@@ -773,7 +787,7 @@
   "name": "social-terminal-clients",
   "description": "Bluesky, Misskey, Mastodon and Nostr clients for the terminal, with pictures and videos inline",
   "language": "Rust",
-  "stars": 8,
+  "stars": 9,
   "archived": false
  },
  "spare": {
