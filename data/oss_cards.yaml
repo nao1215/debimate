@@ -41,4 +41,10 @@
   lang: Go
   langColor: "#00ADD8"
   desc: YAML で書いた入力を実際のデスクトップアプリへ送り、画面の比較と応答時間の計測で GUI の回帰を見つけるテストツール
+
+- name: gomagi
+  repo: https://github.com/nao1215/gomagi
+  lang: Go
+  langColor: "#00ADD8"
+  desc: テストが変更を検知できるかをコードの書き換えで確かめる、PR ごとに回せる速さの Go 向け Mutation Testing ツール
 # gozen は右の帯で固定表示するので、左のランダムの候補から外した（2026-11-10）。
