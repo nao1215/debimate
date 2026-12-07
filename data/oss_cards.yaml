@@ -34,7 +34,7 @@
   repo: https://github.com/nao1215/rosier
   lang: Rust
   langColor: "#dea584"
-  desc: 数万件の写真・動画でも素早く開いて最大 4 画面で同時に再生できる、Linux・Windows・macOS 向けのビューアー
+  desc: 数万件の写真・動画を最大 4 画面で同時に再生できる Linux・Windows・macOS 向けビューアー
 
 - name: kago
   repo: https://github.com/nao1215/kago
@@ -46,5 +46,5 @@
   repo: https://github.com/nao1215/gomagi
   lang: Go
   langColor: "#00ADD8"
-  desc: テストが変更を検知できるかをコードの書き換えで確かめる、PR ごとに回せる速さの Go 向け Mutation Testing ツール
+  desc: PR ごとに回せる速さの Go 向け Mutation Testing ツール
 # gozen は右の帯で固定表示するので、左のランダムの候補から外した（2026-11-10）。
