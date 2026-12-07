@@ -136,7 +136,7 @@ def curve_figure():
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
     ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("ファイルに入っている sRGB 値")
-    ax.set_ylabel("ディスプレイが出す光量")
+    ax.set_ylabel("光量（白を 100% とした線形値）")
     ax.grid(color=GRID, lw=0.6)
     ax.legend(loc="upper left", frameon=False)
     _save(fig, "curve.webp")
@@ -158,6 +158,25 @@ def ojo_figure():
         ax.set_yticks([])
     fig.colorbar(im, ax=axes[1], fraction=0.035, pad=0.02)
     _save(fig, "ojo_diff.webp")
+
+
+def ojo_crop_figure():
+    """2 通りで縮めた写真の、差が多い 120×80 画素を並べて 3 倍に拡大する。"""
+    a = np.asarray(Image.open(OUT / "ojo_srgb.png"))
+    b = np.asarray(Image.open(OUT / "ojo_linear.png"))
+    d = np.abs(b.astype(np.int16) - a.astype(np.int16)).max(axis=2) >= 10
+    win_h, win_w = 80, 120
+    best, pos = -1, (0, 0)
+    for y in range(0, d.shape[0] - win_h, 10):
+        for x in range(0, d.shape[1] - win_w, 10):
+            n = d[y:y + win_h, x:x + win_w].sum()
+            if n > best:
+                best, pos = n, (y, x)
+    y, x = pos
+    crops = [Image.fromarray(v[y:y + win_h, x:x + win_w]).resize((win_w * 3, win_h * 3), Image.Resampling.NEAREST)
+             for v in (a, b)]
+    _row([(crops[0], "sRGB 値のまま縮めた", ""), (crops[1], "光量に直して縮めた", "")],
+         "ojo_crop.webp", label_h=44, fs=22)
 
 
 def survey_figure():
@@ -255,6 +274,7 @@ if __name__ == "__main__":
     checker_figure()
     curve_figure()
     ojo_figure()
+    ojo_crop_figure()
     survey_figure()
     precision_figure()
     text_figure()

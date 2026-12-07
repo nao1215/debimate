@@ -114,7 +114,7 @@ def stored():
     ctext(d, (mx0 + mx1) / 2, cy + 26 * S, "時計回りに 90° 回して", font(19))
     ctext(d, (mx0 + mx1) / 2, cy + 54 * S, "表示する", font(19))
     ctext(d, pad + a.width / 2, top + b.height - (b.height - a.height) // 2 + 12 * S,
-          "カメラの撮像素子の向きのまま", font(18), SUB)
+          "ファイルに保存した画素", font(18), SUB)
     save(c, "stored.webp")
 
 
@@ -193,10 +193,9 @@ def browser():
         ("image-orientation: none", "同じオリジン", chrome(OUT / "owl_o6.jpg", "image-orientation:none"), False),
         ("image-orientation: none", "file:// で開く（別オリジン）",
          chrome(OUT / "owl_o6.jpg", "image-orientation:none", origin="file"), True),
-        ("PNG の eXIf を IDAT の後ろへ", "既定（from-image）", chrome(OUT / "owl_o6_exif_after.png"), False),
     ]
     box, gap, pad = 240 * S, 26 * S, 24 * S
-    W = pad * 2 + box * 4 + gap * 3
+    W = pad * 2 + box * len(items) + gap * (len(items) - 1)
     H = pad + 74 * S + box + 12 * S + 40 * S + pad
     c = Image.new("RGB", (W, H), "#ffffff")
     d = ImageDraw.Draw(c)
@@ -239,8 +238,9 @@ def chunks():
         # 表示を始める時点（IDAT を受け取り始めた所）
         xs = pad + left + start * (bw + gap) - gap / 2
         d.line((xs, y - 10 * S, xs, y + bh + 10 * S), fill=RED, width=3 * S)
-        msg = "ここで描き始める。向きは分かっている → 回す" if ok else "ここで描き始める。向きはまだ分からない → 回さない"
-        d.text((xs - 10 * S, y + bh + 16 * S), msg, font=font(16), fill=BLUE if ok else RED)
+        msg = ("赤い線（画像データの開始位置）より前に eXIf → Chrome は回して表示" if ok
+               else "赤い線（画像データの開始位置）より後ろに eXIf → Chrome は回さずに表示")
+        d.text((pad + left, y + bh + 16 * S), msg, font=font(16), fill=BLUE if ok else RED)
     save(c, "chunks.webp")
 
 
@@ -249,16 +249,16 @@ def double():
     up = ImageOps.exif_transpose(Image.open(src))
     steps = [
         ("① ファイル", "画素は横、タグ 6", Image.open(src)),
-        ("② exif_transpose", "画素を回してタグを外す", up),
+        ("② exif_transpose", "画素を回して Orientation を外す", up),
         ("③ save(exif=元の info[\"exif\"])", "回す前のタグ 6 が戻る", up),
-        ("④ ビューアーで表示", "タグに従ってもう 90° 回す", shown(OUT / "pillow_transpose_old_exif.jpg")),
+        ("④ タグに従って直す", "Orientation 6 でもう 90° 回る", shown(OUT / "pillow_transpose_old_exif.jpg")),
     ]
     box, gap, pad = 240 * S, 56 * S, 24 * S
     W = pad * 2 + box * 4 + gap * 3
     H = pad + 72 * S + box + 50 * S + pad
     c = Image.new("RGB", (W, H), "#ffffff")
     d = ImageDraw.Draw(c)
-    tags = ["タグ 6", "タグなし", "タグ 6", ""]
+    tags = ["Orientation 6", "Orientation なし", "Orientation 6", ""]
     for i, (title, note, img) in enumerate(steps):
         x = pad + i * (box + gap)
         cx = x + box / 2

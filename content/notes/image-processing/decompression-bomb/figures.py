@@ -131,19 +131,19 @@ def stages():
     pixels = 20000 * 20000  # Pillow のモード "1" は 1 画素を 1 バイトで持つ
     peak = rows("pillow.txt")["pillow_load_unlimited"]["png_1bit_20000.png"][1]
     fig, ax = plt.subplots(figsize=(7.6, 2.6))
-    labels = ["PNG ファイル", "zlib で展開した行\n（1 画素 1 ビット）", "Pillow の画素配列\n（1 画素 1 バイト）"]
+    labels = ["PNG ファイル（実測）", "zlib で展開した行\n（1 画素 1 ビット、計算値）", "Pillow の画素配列\n（1 画素 1 バイト、計算値）"]
     vals = [size, raw, pixels]
     colors = [GRAYC, OCHRE, RED]
     y = [2, 1, 0]
     ax.barh(y, vals, color=colors, height=0.55)
     for yy, v in zip(y, vals):
         ax.text(v * 1.15, yy, human(v), va="center", fontsize=9, color=INK)
-    ax.text(raw * 1.15, 1.42, f"× {raw / size:,.0f}", fontsize=8.5, color=SUB, va="center")
+    ax.text(raw * 1.15, 1.42, f"× 約 {raw / size:,.0f}", fontsize=8.5, color=SUB, va="center")
     ax.text(pixels * 1.15, 0.42, "× 8", fontsize=8.5, color=SUB, va="center")
     ax.set_yticks(y, labels)
     ax.set_xscale("log")
     ax.set_xlim(1e4, 4e9)
-    ax.set_xlabel(f"大きさ（バイト、対数）。RSS のピークは {peak:.0f} MB")
+    ax.set_xlabel(f"大きさ（バイト、対数）。デコードした時の RSS のピーク（実測）は {peak:.0f} MB")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.set_title("全ての画素が 0 の 20000×20000、1 ビットのグレーの PNG", fontsize=10, color=INK, loc="left")
@@ -170,7 +170,7 @@ def progressive():
         ax0.text(x0 + n * cell / 2, y0 + n * cell + 0.35, label, ha="center", fontsize=9, color=INK)
         ax0.text(x0 + n * cell / 2, y0 - 0.55, note, ha="center", fontsize=8, color=SUB, va="top")
 
-    grid(0.6, 3.4, 2, "ベースライン", "上の行から順に完成する。draft や\nthumbnail では縮小した行から捨てられる", PALE_BLUE)
+    grid(0.6, 3.4, 2, "ベースライン", "上の行から順に\nブロックが完成する", PALE_BLUE)
     # プログレッシブは全てのブロックが少しずつ埋まる
     n, cell, x0, y0 = 6, 0.55, 5.6, 3.4
     for r in range(n):
@@ -186,9 +186,9 @@ def progressive():
 
     ax = fig.add_axes([0.56, 0.16, 0.42, 0.72])
     cases = [
-        ("Pillow の load", pil["pillow_load_unlimited"]),
-        ("Pillow の draft\n（1/8 でデコード）", pil["pillow_load_draft"]),
-        ("libvips の\nthumbnail", vips["vips_thumbnail"]),
+        ("Pillow の load\n（20000×20000）", pil["pillow_load_unlimited"]),
+        ("Pillow の draft＋load\n（2500×2500）", pil["pillow_load_draft"]),
+        ("libvips の thumbnail\n（256×256）", vips["vips_thumbnail"]),
     ]
     xs = range(len(cases))
     w = 0.36
@@ -297,8 +297,8 @@ def formats():
     fig, axes = plt.subplots(1, 4, figsize=(9.2, 3.3))
     items = [
         ("GIF（35 バイト）", "論理画面 65535×65535", "フレームは 1×1 だけ"),
-        ("SVG（140 バイト）", "width・height 100000", "10×10 の四角を 1 つ描く命令だけ"),
-        ("PNG（74 バイト）", "ヘッダの幅と高さ 100000", "画素のデータはほぼ無い"),
+        ("SVG（140 バイト）", "width・height 100000", "全体を塗る四角を 1 つ描く命令だけ"),
+        ("PNG（74 バイト）", "ヘッダの幅と高さ 100000", "画素のデータは 1 行分にも足りない"),
         ("PNG（1.0 MB）", "画像は 1×1", "展開すると 1 GB になる zTXt"),
     ]
     for ax, (title, declared, actual) in zip(axes, items):
@@ -318,9 +318,9 @@ def formats():
         if title.startswith("GIF"):
             _panel_box(ax, 1.2, 6.6, 0.5, 0.5, "", BLUE)
         elif title.startswith("SVG"):
-            _panel_box(ax, 3.6, 3.6, 2.8, 2.6, "四角", PALE_BLUE, fs=8)
+            _panel_box(ax, 1.3, 1.9, 7.4, 5.4, "四角（viewBox 全体）", PALE_BLUE, fs=8)
         else:
-            ax.plot([1.0, 9.0], [7.2, 7.2], color=BLUE, lw=3)
+            ax.plot([1.0, 2.2], [7.2, 7.2], color=BLUE, lw=3)
         ax.text(5, 0.7, actual, ha="center", fontsize=7.8, color=INK)
     fig.text(0.5, 0.0, "破線の枠はファイルに書かれた大きさ。色の付いた部分がファイルに実際に入っているデータ（大きさは縮尺どおりではない）",
              ha="center", fontsize=7.8, color=SUB)
@@ -332,8 +332,8 @@ def stream():
     fig, axes = plt.subplots(1, 3, figsize=(9.2, 3.6))
     titles = [
         ("Pillow の load", "デコードした行を全て持ち続ける。\nメモリは画素数に比例する"),
-        ("libvips の thumbnail", "数行ずつデコードして縮小し、\n縮小した行から捨てる"),
-        ("インターレースの PNG・\nプログレッシブの JPEG", "最後の回・スキャンまで揃わない行が\nあるので、thumbnail でも全体を持つ"),
+        ("libvips の thumbnail", "数行ずつデコードして縮小し、\n縮小に使った入力の行を手放す"),
+        ("インターレースの PNG", "最後の回まで揃わない行が\nあるので、thumbnail でも全体を持つ"),
     ]
     rows_n = 12
     for i, (ax, (title, note)) in enumerate(zip(axes, titles)):
@@ -356,37 +356,10 @@ def stream():
         ax.text(5, -0.9, note, ha="center", va="top", fontsize=8, color=SUB)
     h = [plt.Rectangle((0, 0), 1, 1, fc=PALE_RED, ec=LINE, label="メモリに置いている行"),
          plt.Rectangle((0, 0), 1, 1, fc=PALE_GREEN, ec=LINE, label="デコード中の数行"),
-         plt.Rectangle((0, 0), 1, 1, fc="#eeeeee", ec=LINE, label="縮小して捨てた行"),
+         plt.Rectangle((0, 0), 1, 1, fc="#eeeeee", ec=LINE, label="縮小に使って手放した行"),
          plt.Rectangle((0, 0), 1, 1, fc="#ffffff", ec=LINE, label="まだデコードしていない行")]
     fig.legend(handles=h, loc="lower center", ncol=4, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.04))
     save_plot(fig, "stream.webp")
-
-
-def magick_flow():
-    """Ubuntu の policy.xml の上限で、作ったファイルがどの段階で止まったか。"""
-    mg = rows("magick.txt")["magick_resize"]
-    fig, ax = plt.subplots(figsize=(9.2, 3.4))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 5)
-    ax.axis("off")
-    stages_ = [
-        (0.2, "ヘッダの検査", "width・height の上限 32KP\nと PNG のヘッダの値", PALE_BLUE),
-        (4.2, "ピクセルキャッシュの確保", "memory・map・area・disk\nの上限で置き場所を決める", PALE_BLUE),
-        (8.2, "デコードと縮小", "", PALE_GREEN),
-    ]
-    for x, title, sub, fc in stages_:
-        _panel_box(ax, x, 3.0, 3.6, 1.5, f"{title}\n{sub}" if sub else title, fc, fs=8.6)
-    ax.annotate("", (4.2, 3.75), (3.8, 3.75), arrowprops={"arrowstyle": "-|>", "color": SUB})
-    ax.annotate("", (8.2, 3.75), (7.8, 3.75), arrowprops={"arrowstyle": "-|>", "color": SUB})
-    ax.text(2.0, 2.5, "SVG 100000×100000\n→ width or height exceeds limit\n\nPNG ヘッダだけ 100000×100000\n→ Invalid IHDR data",
-            ha="center", va="top", fontsize=8, color=RED)
-    ax.text(6.0, 2.5, "PNG・JPEG 20000×20000\n→ cache resources exhausted\n（グレーの PNG は 800 MB を\nディスクに置こうとして止まった。\n理由は確かめていない）",
-            ha="center", va="top", fontsize=8, color=RED)
-    w = mg["webp_16383.webp"]
-    ax.text(10.0, 2.5, f"WebP 16383×16383 は通った\nピクセルキャッシュは 1.5 GB を\nディスクのファイルに割り当てた\nメモリマップに置き、\nコマンド全体で {w[2]:.1f} 秒、RSS {w[1] / 1024:.1f} GB",
-            ha="center", va="top", fontsize=8, color=BLUE)
-    ax.set_title("Ubuntu 26.04 の ImageMagick 7.1.2 で -resize 256x256 を実行した結果", fontsize=10, color=INK, loc="left")
-    save_plot(fig, "magick_flow.webp")
 
 
 def rss_animation():
@@ -434,7 +407,7 @@ def rss_animation():
         def T(xy, s, font, fill=ink, anchor="la"):
             d.text((xy[0] * S, xy[1] * S), s, font=font, fill=fill, anchor=anchor)
 
-        T((20, 14), f"経過 {t:.2f} 秒", f_big)
+        T((20, 14), f"起動から {t:.2f} 秒", f_big)
         T((160, 18), "（10 ms ごとに測った RSS を 0.25 倍速で再生）", f_small, sub)
         T((20, 46), "20000×20000、RGBA の PNG（1.5 MB）を処理する", f_mid)
         # 時間の帯
@@ -479,6 +452,5 @@ if __name__ == "__main__":
     thresholds()
     formats()
     stream()
-    magick_flow()
     stop()
     rss_animation()

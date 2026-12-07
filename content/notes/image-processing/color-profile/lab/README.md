@@ -14,7 +14,8 @@ tools.py と browser.py は ImageMagick 7.1.2-18（Q16）、ExifTool 13.50、Goo
 
 色は全て CIE Lab に直して比べる。写真の本来の色は、埋め込まれたプロファイルで Lab に直した色。
 プロファイルが無い画像は sRGB の数値とみなして Lab に直す（ブラウザと同じ解釈）。
-sRGB への変換は相対的な測色（relative colorimetric）で、sRGB の外の色は sRGB の端に寄る。
+libvips での sRGB への変換は相対的な測色（relative colorimetric）で、sRGB の外の色は sRGB の色域の中に写される（ΔE00 で最も近い色になるとは限らない）。
+tools.py の「Pillow の ImageCms で sRGB に変換」の行は、`profileToProfile` の `renderingIntent` を省いた既定（知覚的、perceptual）で変換した。
 
 写真は Wikimedia Commons と Unsplash から photos/ に置く（リポジトリには入れていない）。
 

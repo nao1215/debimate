@@ -82,7 +82,7 @@ def attack_figure():
     full = Image.open(OUT / "attack_full.png")
     size = (500, 333)
     items = [
-        (full.resize(size, Image.Resampling.LANCZOS), "縮める前（6000×4000）"),
+        (full.resize(size, Image.Resampling.LANCZOS), "入力の 6000×4000（表示用に縮小）"),
         (Image.open(OUT / "attack_opencv_linear.png").resize(size, Image.Resampling.LANCZOS), "OpenCV INTER_LINEAR で 1/8"),
         (Image.open(OUT / "attack_pillow_bilinear.png").resize(size, Image.Resampling.LANCZOS), "Pillow BILINEAR で 1/8"),
     ]
@@ -136,7 +136,7 @@ def mapping_figure():
             ax.text(c + 0.4, 1.6, "中心は入力の座標で (3 + 0.5) × 8 − 0.5 = 27.5", fontsize=8.5, color=INK, va="center")
     ax.text(15.3, 0.5, "入力画素", ha="right", va="center", fontsize=9)
     ax.text(15.3, 2.7, "出力画素", ha="right", va="center", fontsize=9)
-    ax.text(27.5, -0.85, "出力画素 3 が受け持つ 24〜31 の 8 画素（薄い青）。広げないバイリニアは赤枠の 27 と 28 だけを 0.5 ずつ混ぜる",
+    ax.text(27.5, -0.85, "出力画素 3 が受け持つ 24〜31 の 8 画素（薄い青）。中心 27.5 に最も近い入力画素は、赤枠の 27 と 28",
             ha="center", va="center", fontsize=8.2, color=BLUE)
     ax.set_xlim(11.5, 40)
     ax.set_ylim(-1.1, 3.4)
@@ -174,8 +174,8 @@ def measure_region_figure():
     dd.text((556, 330), "（出力でも表せる細かさ）", font=font(12), fill=SUB, anchor="lm")
     dd.rectangle([530, 362, 546, 378], fill=RED)
     dd.text((556, 370), "偽の模様を測る赤い輪", font=font(14), fill=INK, anchor="lm")
-    dd.text((556, 392), "（出力では表せない細かさ。", font=font(12), fill=SUB, anchor="lm")
-    dd.text((556, 410), "灰色一色が正しい）", font=font(12), fill=SUB, anchor="lm")
+    dd.text((556, 392), "（出力では表せない細かさの縞。", font=font(12), fill=SUB, anchor="lm")
+    dd.text((556, 410), "残った濃淡の標準偏差を測る）", font=font(12), fill=SUB, anchor="lm")
     dd.text((530, 450), "境目の付近と四隅は測らない", font=font(13), fill=SUB, anchor="lm")
     canvas.save(IMG / "measure_region.webp", "WEBP", lossless=True, method=6)
     print("measure_region.webp", canvas.size)
@@ -234,7 +234,7 @@ def mipmap_figure():
     for (xx, ww, hh) in ((x4, w4, h4), (x8, w8, h8)):
         d.line([(xx + ww * k / 2, bottom - hh * k - 6 * k), (xx + ww * k / 2, 40 * k), (tx + tw * k / 2, 40 * k), (tx + tw * k / 2, bottom - th * k - 6 * k)], fill=RED, width=2 * k)
     d.polygon([(tx + tw * k / 2 - 6 * k, bottom - th * k - 14 * k), (tx + tw * k / 2 + 6 * k, bottom - th * k - 14 * k), (tx + tw * k / 2, bottom - th * k - 4 * k)], fill=RED)
-    d.text((tx + tw * k / 2 + 10 * k, 24 * k), "近い 2 つの段から読み、バイリニアで混ぜる", font=font(13 * k), fill=RED, anchor="rm")
+    d.text((tx + tw * k / 2 + 10 * k, 24 * k), "各段をバイリニアで補間し、2 段の結果を混ぜる", font=font(13 * k), fill=RED, anchor="rm")
     d.text((20 * k, 24 * k), "前もって平均して縮めておく", font=font(13 * k), fill=SUB, anchor="lm")
     canvas = canvas.resize((W // k, H // k), Image.Resampling.LANCZOS)
     canvas.save(IMG / "mipmap.webp", "WEBP", quality=90, method=6)
@@ -243,7 +243,7 @@ def mipmap_figure():
 
 def weights_figure():
     """1/8 に縮める時、出力の 1 画素がどの入力の画素をどの重みで混ぜるか。"""
-    cases = [("nearest", False, "ニアレストネイバー"),
+    cases = [("nearest", False, "ニアレストネイバー（本記事の numpy の実装）"),
              ("bilinear", False, "バイリニア（カーネルを広げない）"),
              ("bilinear", True, "バイリニア（縮小率に合わせて 8 倍に広げる）"),
              ("lanczos3", True, "Lanczos3（縮小率に合わせて 8 倍に広げる）")]
@@ -370,13 +370,13 @@ def church_figure():
     box = (255, 205, 375, 295)
     items = [(Image.open(OUT / f"church8_{n}.png").crop(box), label) for n, label in
              (("opencv_linear", "OpenCV INTER_LINEAR"), ("pillow_lanczos", "Pillow LANCZOS"))]
-    _panels(items, 2, "church.webp", scale=3, gap=16, fs=14)
+    _panels(items, 2, "church.webp", scale=3, gap=16, fs=14, lossless=True)
 
 
 def upscale_figure():
     names = ["NEAREST", "BILINEAR", "BICUBIC", "LANCZOS"]
     items = [(Image.open(OUT / f"up8_{n}.png").crop((49, 141, 241, 285)), f"Pillow {n}") for n in names]
-    _panels(items, 2, "upscale.webp", gap=12, fs=14, scale=2)
+    _panels(items, 2, "upscale.webp", gap=12, fs=14, scale=2, lossless=True)
 
 
 def step_figure():

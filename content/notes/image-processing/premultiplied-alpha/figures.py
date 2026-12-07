@@ -110,7 +110,7 @@ def cover():
     crop = lambda c: to8(c[y0 : y0 + win[0], x0 : x0 + win[1]])  # noqa: E731
     zoom_row(
         [crop(cs), crop(cp)],
-        ["OpenCV の resize で縮小", "RGB に α を掛けてから縮小"],
+        ["RGB をそのまま平均して縮小", "RGB に α を掛けてから縮小"],
         ["縁に明るい灰色の線が出る", "縁に線が出ない"],
         "cover.webp",
         zoom=8,
@@ -151,11 +151,11 @@ def hidden():
     d.text((pad, head + rowh + gap + rowh / 2 + 6 * S), "R・G・B", font=font(26), fill=INK)
     # 下の注記: 透明な画素の RGB
     desc = {
-        "dahlia": "全て黒 (0,0,0)",
+        "dahlia": "透明部分は黒 (0,0,0)",
         "bouquet": "元の背景の白",
         "cactus": "元の背景が残る",
         "cake": "元の背景が残る",
-        "raspberry": "全て白 (255,255,255)",
+        "raspberry": "透明部分は白 (255,255,255)",
         "sunflower": "元の背景が残る",
     }
     for i, n in enumerate(names):
@@ -231,7 +231,7 @@ def fringe_plot():
         ax.bar(x + (i - 1.5) * bw, vals[:, i], bw, color=c, label=f"透明な画素の RGB: {v}")
     ax.text(len(names) - 0.5, 5.4, "RGB に α を掛けてから縮小すると\nどの RGB でも 0", color=BLUE, ha="right", fontsize=8.5)
     ax.set_xticks(x, [LABEL[n] for n in names])
-    ax.set_ylabel("縁の色のずれ（ΔE00 の平均）")
+    ax.set_ylabel("乗算済みで縮小した結果との ΔE00（平均）")
     ax.set_ylim(0, max(10, vals.max() * 1.15))
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
@@ -279,8 +279,8 @@ def precision_plot():
     ticks = [1, 2, 4, 8, 16, 32, 64, 128, 255]
     ax.set_xticks(ticks, [str(t) for t in ticks])
     ax.set_yticks([2, 4, 8, 16, 32, 64, 128, 256], ["2", "4", "8", "16", "32", "64", "128", "256"])
-    ax.set_xlabel("α（255 段階）")
-    ax.set_ylabel("残る色の値の種類（元は 256）")
+    ax.set_xlabel("α（8 ビットの値、0〜255）")
+    ax.set_ylabel("R で残る値の種類（元は 256）")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
@@ -302,7 +302,7 @@ def profile():
     ax.text(-4.5, 236, "α が 0", color=SUB, fontsize=9)
     ax.axhline(128, color=LINE, lw=1, ls="--")
     ax.set_xlabel("最初に α > 0 になる画素からの距離（縮小する前の画素）")
-    ax.set_ylabel("α（255 段階）")
+    ax.set_ylabel("α（8 ビットの値、0〜255）")
     ax.set_ylim(0, 262)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)

@@ -994,3 +994,5 @@ ml-ml-mlops	perceptual loss	知覚損失（perceptual loss）	知覚損失	一�
 ml-ml-mlops	generator (GAN)	生成器（generator）	生成器	一致	中	projects/ml/notes/ml/super-resolution/index.md	Qiita の GAN の解説（https://qiita.com/tatsuya11bbs/items/e74eb2de6b1cd1474076 など）で多数派	2026-12-07
 ml-ml-mlops	discriminator (GAN)	識別器（discriminator）	識別器	一致	中	projects/ml/notes/ml/super-resolution/index.md	Qiita の GAN の解説と IPSJ の研究報告で多数派。判別器も少数ある	2026-12-07
 ml-ml-mlops	checkerboard artifact	チェッカーボードアーティファクト（checkerboard artifact）	チェッカーボードアーティファクト／格子状のアーティファクト	どちらも通用	弱	projects/ml/notes/ml/super-resolution/index.md	Qiita の超解像の解説 https://qiita.com/jiny2001/items/e2175b52013bf655d617 は「Checkerboard Artifact とよばれる格子状の模様」。カタカナの用例は検索の抜粋だけで本文は未確認	2026-12-07
+image-processing	keyframe	キーフレーム（keyframe）	キーフレーム	一致	中	content/notes/image-processing/keyframe/index.md	ソニーのプロ向け FAQ https://www.sony.jp/products/Professional/ProMedia/faq/glo010401.html ほか、動画圧縮の日本語の解説で多数派	2026-12-07
+image-processing	I frame / P frame / B frame	I フレーム・P フレーム・B フレーム	I フレーム・P フレーム・B フレーム（中黒なしの Iフレーム も多い）	一致	中	content/notes/image-processing/keyframe/index.md	同上。ピクチャと呼ぶ規格文書もあるが解説ではフレームが多数派	2026-12-07

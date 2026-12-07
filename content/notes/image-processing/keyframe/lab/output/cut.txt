@@ -1,0 +1,12 @@
+# copy ignore_editlist=0 bytes=993013 frames=98
+  first 5 (time_s, frame): [(0.0, 288), (0.042, 289), (0.083, 290), (0.125, 291), (0.167, 292)]
+  last: (4.042, 385) start target frame: 288
+# copy ignore_editlist=1 bytes=993013 frames=115
+  first 5 (time_s, frame): [(0.083, 271), (0.125, 272), (0.167, 273), (0.208, 274), (0.25, 275)]
+  last: (4.833, 385) start target frame: 288
+# reencode ignore_editlist=0 bytes=825696 frames=96
+  first 5 (time_s, frame): [(0.0, 288), (0.042, 289), (0.083, 290), (0.125, 291), (0.167, 292)]
+  last: (3.958, 383) start target frame: 288
+# reencode ignore_editlist=1 bytes=825696 frames=96
+  first 5 (time_s, frame): [(0.083, 288), (0.125, 289), (0.167, 290), (0.208, 291), (0.25, 292)]
+  last: (4.042, 383) start target frame: 288

@@ -11,6 +11,7 @@ Python 3.13 と [uv](https://docs.astral.sh/uv/) で動かす。使うライブ�
 | attack.py | 亀の写真の 8×8 画素ごとに真ん中の 2×2 画素をフクロウの色にし、OpenCV の INTER_LINEAR と Pillow の BILINEAR で 1/8 に縮める。出力は output/attack.txt |
 | upscale.py | 亀の頭を 64×48 にして 4 つの方式で 8 倍に拡大し、明るさ 64 と 192 の段差の行き過ぎを測る。出力は output/upscale.txt |
 | speed.py | 5017×3345 の写真を 1/8 に縮める時間。出力は output/speed.txt |
+| area_integer.py | OpenCV の INTER_AREA で、縮小率がちょうど 8 の時とそうでない時の時間を比べる。出力は output/area_integer.txt |
 
 写真は Wikimedia Commons から photos/ に置く（どれも CC BY-SA 4.0。リポジトリには入れていない）。
 

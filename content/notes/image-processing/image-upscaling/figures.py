@@ -28,10 +28,10 @@ plt.rcParams["font.size"] = 11
 
 LABEL = {
     "gt": "元画像",
-    "lr": "入力（1/4）",
+    "lr": "JPEG にした入力（1/4）",
     "bicubic": "バイキュービック",
     "lanczos": "Lanczos",
-    "swinir": "SwinIR",
+    "swinir": "SwinIR（classical）",
     "realesrnet": "Real-ESRNet",
     "realesrgan": "Real-ESRGAN",
     "swinir_gan": "SwinIR（GAN）",
@@ -214,7 +214,7 @@ def ui():
 
 def jpeg():
     methods = ["gt", "lr", "lanczos", "swinir", "realesrnet", "realesrgan"]
-    a = grid([("text_en", (12, 128, 158, 168), "jpeg")], methods, 2)
+    a = grid([("text_en", (12, 128, 172, 168), "jpeg")], methods, 2)
     b = grid([("fox", (160, 205, 240, 265), "jpeg")], methods, 4, top_labels=False)
     img = Image.new("RGB", (max(a.width, b.width), a.height + b.height - 12), "white")
     img.paste(a, (0, 0))

@@ -1,5 +1,5 @@
 画像ごと
-条件     方法          画像           PSNR   SSIM  LPIPS    鮮明さ
+条件     方法          画像           PSNR   SSIM  LPIPS  平均勾配比
 clean  bicubic     fox         27.76  0.699  0.480   0.44
 clean  bicubic     lynx        27.76  0.765  0.459   0.58
 clean  bicubic     salt        22.14  0.604  0.593   0.42
@@ -147,72 +147,72 @@ jpeg   swinir_gan  ui_icons    18.66  0.829  0.216   0.61
 
 種類ごとの平均（各 3 枚）
 [clean photo]
-  bicubic     PSNR  25.89  SSIM 0.689  LPIPS 0.511  鮮明さ 0.48
-  lanczos     PSNR  26.07  SSIM 0.700  LPIPS 0.516  鮮明さ 0.51
-  swinir      PSNR  27.18  SSIM 0.764  LPIPS 0.355  鮮明さ 0.66
-  realesrnet  PSNR  25.68  SSIM 0.732  LPIPS 0.437  鮮明さ 0.71
-  realesrgan  PSNR  23.33  SSIM 0.638  LPIPS 0.251  鮮明さ 0.89
-  swinir_gan  PSNR  23.52  SSIM 0.648  LPIPS 0.217  鮮明さ 0.93
+  bicubic     PSNR  25.89  SSIM 0.689  LPIPS 0.511  平均勾配比 0.48
+  lanczos     PSNR  26.07  SSIM 0.700  LPIPS 0.516  平均勾配比 0.51
+  swinir      PSNR  27.18  SSIM 0.764  LPIPS 0.355  平均勾配比 0.66
+  realesrnet  PSNR  25.68  SSIM 0.732  LPIPS 0.437  平均勾配比 0.71
+  realesrgan  PSNR  23.33  SSIM 0.638  LPIPS 0.251  平均勾配比 0.89
+  swinir_gan  PSNR  23.52  SSIM 0.648  LPIPS 0.217  平均勾配比 0.93
 [clean face]
-  bicubic     PSNR  30.68  SSIM 0.863  LPIPS 0.270  鮮明さ 0.63
-  lanczos     PSNR  30.89  SSIM 0.867  LPIPS 0.266  鮮明さ 0.65
-  swinir      PSNR  32.88  SSIM 0.906  LPIPS 0.153  鮮明さ 0.77
-  realesrnet  PSNR  30.85  SSIM 0.883  LPIPS 0.213  鮮明さ 0.77
-  realesrgan  PSNR  28.81  SSIM 0.851  LPIPS 0.155  鮮明さ 0.88
-  swinir_gan  PSNR  29.04  SSIM 0.854  LPIPS 0.140  鮮明さ 0.90
+  bicubic     PSNR  30.68  SSIM 0.863  LPIPS 0.270  平均勾配比 0.63
+  lanczos     PSNR  30.89  SSIM 0.867  LPIPS 0.266  平均勾配比 0.65
+  swinir      PSNR  32.88  SSIM 0.906  LPIPS 0.153  平均勾配比 0.77
+  realesrnet  PSNR  30.85  SSIM 0.883  LPIPS 0.213  平均勾配比 0.77
+  realesrgan  PSNR  28.81  SSIM 0.851  LPIPS 0.155  平均勾配比 0.88
+  swinir_gan  PSNR  29.04  SSIM 0.854  LPIPS 0.140  平均勾配比 0.90
 [clean text]
-  bicubic     PSNR  17.87  SSIM 0.831  LPIPS 0.314  鮮明さ 0.41
-  lanczos     PSNR  17.98  SSIM 0.834  LPIPS 0.304  鮮明さ 0.44
-  swinir      PSNR  22.40  SSIM 0.958  LPIPS 0.055  鮮明さ 0.86
-  realesrnet  PSNR  19.08  SSIM 0.902  LPIPS 0.172  鮮明さ 0.52
-  realesrgan  PSNR  17.94  SSIM 0.902  LPIPS 0.099  鮮明さ 0.85
-  swinir_gan  PSNR  18.23  SSIM 0.899  LPIPS 0.120  鮮明さ 0.71
+  bicubic     PSNR  17.87  SSIM 0.831  LPIPS 0.314  平均勾配比 0.41
+  lanczos     PSNR  17.98  SSIM 0.834  LPIPS 0.304  平均勾配比 0.44
+  swinir      PSNR  22.40  SSIM 0.958  LPIPS 0.055  平均勾配比 0.86
+  realesrnet  PSNR  19.08  SSIM 0.902  LPIPS 0.172  平均勾配比 0.52
+  realesrgan  PSNR  17.94  SSIM 0.902  LPIPS 0.099  平均勾配比 0.85
+  swinir_gan  PSNR  18.23  SSIM 0.899  LPIPS 0.120  平均勾配比 0.71
 [clean ui]
-  bicubic     PSNR  21.30  SSIM 0.816  LPIPS 0.402  鮮明さ 0.42
-  lanczos     PSNR  21.34  SSIM 0.814  LPIPS 0.403  鮮明さ 0.45
-  swinir      PSNR  23.39  SSIM 0.925  LPIPS 0.113  鮮明さ 0.76
-  realesrnet  PSNR  21.46  SSIM 0.854  LPIPS 0.303  鮮明さ 0.47
-  realesrgan  PSNR  19.96  SSIM 0.849  LPIPS 0.191  鮮明さ 0.82
-  swinir_gan  PSNR  20.79  SSIM 0.852  LPIPS 0.195  鮮明さ 0.62
+  bicubic     PSNR  21.30  SSIM 0.816  LPIPS 0.402  平均勾配比 0.42
+  lanczos     PSNR  21.34  SSIM 0.814  LPIPS 0.403  平均勾配比 0.45
+  swinir      PSNR  23.39  SSIM 0.925  LPIPS 0.113  平均勾配比 0.76
+  realesrnet  PSNR  21.46  SSIM 0.854  LPIPS 0.303  平均勾配比 0.47
+  realesrgan  PSNR  19.96  SSIM 0.849  LPIPS 0.191  平均勾配比 0.82
+  swinir_gan  PSNR  20.79  SSIM 0.852  LPIPS 0.195  平均勾配比 0.62
 [clean all]
-  bicubic     PSNR  23.93  SSIM 0.800  LPIPS 0.374  鮮明さ 0.48
-  lanczos     PSNR  24.07  SSIM 0.804  LPIPS 0.372  鮮明さ 0.51
-  swinir      PSNR  26.46  SSIM 0.888  LPIPS 0.169  鮮明さ 0.76
-  realesrnet  PSNR  24.26  SSIM 0.843  LPIPS 0.281  鮮明さ 0.62
-  realesrgan  PSNR  22.51  SSIM 0.810  LPIPS 0.174  鮮明さ 0.86
-  swinir_gan  PSNR  22.90  SSIM 0.813  LPIPS 0.168  鮮明さ 0.79
+  bicubic     PSNR  23.93  SSIM 0.800  LPIPS 0.374  平均勾配比 0.48
+  lanczos     PSNR  24.07  SSIM 0.804  LPIPS 0.372  平均勾配比 0.51
+  swinir      PSNR  26.46  SSIM 0.888  LPIPS 0.169  平均勾配比 0.76
+  realesrnet  PSNR  24.26  SSIM 0.843  LPIPS 0.281  平均勾配比 0.62
+  realesrgan  PSNR  22.51  SSIM 0.810  LPIPS 0.174  平均勾配比 0.86
+  swinir_gan  PSNR  22.90  SSIM 0.813  LPIPS 0.168  平均勾配比 0.79
 [jpeg photo]
-  bicubic     PSNR  24.24  SSIM 0.600  LPIPS 0.720  鮮明さ 0.46
-  lanczos     PSNR  24.26  SSIM 0.602  LPIPS 0.723  鮮明さ 0.48
-  swinir      PSNR  24.10  SSIM 0.597  LPIPS 0.656  鮮明さ 0.55
-  realesrnet  PSNR  24.29  SSIM 0.623  LPIPS 0.600  鮮明さ 0.54
-  realesrgan  PSNR  22.04  SSIM 0.534  LPIPS 0.316  鮮明さ 0.84
-  swinir_gan  PSNR  22.67  SSIM 0.547  LPIPS 0.281  鮮明さ 0.75
+  bicubic     PSNR  24.24  SSIM 0.600  LPIPS 0.720  平均勾配比 0.46
+  lanczos     PSNR  24.26  SSIM 0.602  LPIPS 0.723  平均勾配比 0.48
+  swinir      PSNR  24.10  SSIM 0.597  LPIPS 0.656  平均勾配比 0.55
+  realesrnet  PSNR  24.29  SSIM 0.623  LPIPS 0.600  平均勾配比 0.54
+  realesrgan  PSNR  22.04  SSIM 0.534  LPIPS 0.316  平均勾配比 0.84
+  swinir_gan  PSNR  22.67  SSIM 0.547  LPIPS 0.281  平均勾配比 0.75
 [jpeg face]
-  bicubic     PSNR  28.59  SSIM 0.806  LPIPS 0.418  鮮明さ 0.65
-  lanczos     PSNR  28.60  SSIM 0.805  LPIPS 0.424  鮮明さ 0.68
-  swinir      PSNR  28.24  SSIM 0.792  LPIPS 0.390  鮮明さ 0.76
-  realesrnet  PSNR  29.42  SSIM 0.836  LPIPS 0.294  鮮明さ 0.65
-  realesrgan  PSNR  27.99  SSIM 0.809  LPIPS 0.195  鮮明さ 0.77
-  swinir_gan  PSNR  27.77  SSIM 0.803  LPIPS 0.192  鮮明さ 0.79
+  bicubic     PSNR  28.59  SSIM 0.806  LPIPS 0.418  平均勾配比 0.65
+  lanczos     PSNR  28.60  SSIM 0.805  LPIPS 0.424  平均勾配比 0.68
+  swinir      PSNR  28.24  SSIM 0.792  LPIPS 0.390  平均勾配比 0.76
+  realesrnet  PSNR  29.42  SSIM 0.836  LPIPS 0.294  平均勾配比 0.65
+  realesrgan  PSNR  27.99  SSIM 0.809  LPIPS 0.195  平均勾配比 0.77
+  swinir_gan  PSNR  27.77  SSIM 0.803  LPIPS 0.192  平均勾配比 0.79
 [jpeg text]
-  bicubic     PSNR  17.58  SSIM 0.787  LPIPS 0.377  鮮明さ 0.45
-  lanczos     PSNR  17.64  SSIM 0.785  LPIPS 0.369  鮮明さ 0.47
-  swinir      PSNR  17.85  SSIM 0.783  LPIPS 0.212  鮮明さ 0.89
-  realesrnet  PSNR  18.64  SSIM 0.890  LPIPS 0.188  鮮明さ 0.52
-  realesrgan  PSNR  17.30  SSIM 0.887  LPIPS 0.107  鮮明さ 0.87
-  swinir_gan  PSNR  17.82  SSIM 0.889  LPIPS 0.130  鮮明さ 0.72
+  bicubic     PSNR  17.58  SSIM 0.787  LPIPS 0.377  平均勾配比 0.45
+  lanczos     PSNR  17.64  SSIM 0.785  LPIPS 0.369  平均勾配比 0.47
+  swinir      PSNR  17.85  SSIM 0.783  LPIPS 0.212  平均勾配比 0.89
+  realesrnet  PSNR  18.64  SSIM 0.890  LPIPS 0.188  平均勾配比 0.52
+  realesrgan  PSNR  17.30  SSIM 0.887  LPIPS 0.107  平均勾配比 0.87
+  swinir_gan  PSNR  17.82  SSIM 0.889  LPIPS 0.130  平均勾配比 0.72
 [jpeg ui]
-  bicubic     PSNR  20.92  SSIM 0.784  LPIPS 0.493  鮮明さ 0.45
-  lanczos     PSNR  20.95  SSIM 0.781  LPIPS 0.494  鮮明さ 0.47
-  swinir      PSNR  20.85  SSIM 0.773  LPIPS 0.350  鮮明さ 0.71
-  realesrnet  PSNR  21.43  SSIM 0.850  LPIPS 0.311  鮮明さ 0.48
-  realesrgan  PSNR  19.66  SSIM 0.840  LPIPS 0.202  鮮明さ 0.83
-  swinir_gan  PSNR  20.47  SSIM 0.841  LPIPS 0.207  鮮明さ 0.67
+  bicubic     PSNR  20.92  SSIM 0.784  LPIPS 0.493  平均勾配比 0.45
+  lanczos     PSNR  20.95  SSIM 0.781  LPIPS 0.494  平均勾配比 0.47
+  swinir      PSNR  20.85  SSIM 0.773  LPIPS 0.350  平均勾配比 0.71
+  realesrnet  PSNR  21.43  SSIM 0.850  LPIPS 0.311  平均勾配比 0.48
+  realesrgan  PSNR  19.66  SSIM 0.840  LPIPS 0.202  平均勾配比 0.83
+  swinir_gan  PSNR  20.47  SSIM 0.841  LPIPS 0.207  平均勾配比 0.67
 [jpeg all]
-  bicubic     PSNR  22.83  SSIM 0.744  LPIPS 0.502  鮮明さ 0.50
-  lanczos     PSNR  22.86  SSIM 0.743  LPIPS 0.503  鮮明さ 0.53
-  swinir      PSNR  22.76  SSIM 0.736  LPIPS 0.402  鮮明さ 0.73
-  realesrnet  PSNR  23.45  SSIM 0.800  LPIPS 0.348  鮮明さ 0.55
-  realesrgan  PSNR  21.75  SSIM 0.767  LPIPS 0.205  鮮明さ 0.83
-  swinir_gan  PSNR  22.18  SSIM 0.770  LPIPS 0.202  鮮明さ 0.73
+  bicubic     PSNR  22.83  SSIM 0.744  LPIPS 0.502  平均勾配比 0.50
+  lanczos     PSNR  22.86  SSIM 0.743  LPIPS 0.503  平均勾配比 0.53
+  swinir      PSNR  22.76  SSIM 0.736  LPIPS 0.402  平均勾配比 0.73
+  realesrnet  PSNR  23.45  SSIM 0.800  LPIPS 0.348  平均勾配比 0.55
+  realesrgan  PSNR  21.75  SSIM 0.767  LPIPS 0.205  平均勾配比 0.83
+  swinir_gan  PSNR  22.18  SSIM 0.770  LPIPS 0.202  平均勾配比 0.73

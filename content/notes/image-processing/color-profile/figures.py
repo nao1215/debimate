@@ -135,15 +135,12 @@ def numbers():
             x = left + j * (sw + gap)
             d.rectangle((x, y, x + sw, y + sw), fill=tuple(int(v) for v in array(shown)[0, 0, :3]), outline=LINE, width=S)
             diff = de00(true, as_srgb).mean()
-            clipped = de00(true, shown_lab(shown)).mean() > 1
             ctext(d, x + sw / 2, y + sw + 8 * S, "基準" if not src else f"sRGB との差 {diff:.1f}", font(17), SUB)
-            if clipped:
-                ctext(d, x + sw / 2, y + sw + 36 * S, "変換で 1 を超えて動く", font(15), RED)
     save(canvas, "numbers.webp")
 
 
-def gamut():
-    """Adobe RGB の写真（teal）の画素の色度を、4 つの色空間の範囲と重ねる。"""
+def gamut(with_photo=False):
+    """4 つの色空間の範囲。with_photo なら Adobe RGB の写真（teal）の画素の色度も重ねる。"""
     img = load(PHOTOS / "teal.jpg")
     img = img.resize(400 / img.width)
     ref = true_lab(img)
@@ -168,8 +165,11 @@ def gamut():
     for key, label, color, ls in styles:
         p = colour.RGB_COLOURSPACES[key].primaries
         ax.plot(np.r_[p[:, 0], p[0, 0]], np.r_[p[:, 1], p[0, 1]], color=color, ls=ls, lw=1.6, label=label)
-    ax.scatter(xy[~out, 0], xy[~out, 1], s=2, color="#b0b0b0", alpha=0.6, linewidths=0, label="写真の画素（sRGB で表せる）")
-    ax.scatter(xy[out, 0], xy[out, 1], s=2, color=RED, alpha=0.6, linewidths=0, label="写真の画素（sRGB に変換すると ΔE00 が 1 を超えて動く）")
+    if with_photo:
+        ax.scatter(xy[~out, 0], xy[~out, 1], s=2, color="#b0b0b0", alpha=0.6, linewidths=0,
+                   label="写真の画素（sRGB への変換で ΔE00 が 1 以下）")
+        ax.scatter(xy[out, 0], xy[out, 1], s=2, color=RED, alpha=0.6, linewidths=0,
+                   label="写真の画素（sRGB への変換で ΔE00 が 1 を超える）")
     ax.set_xlim(0, 0.8)
     ax.set_ylim(0, 0.9)
     ax.set_xlabel("x（色度）")
@@ -177,7 +177,7 @@ def gamut():
     ax.set_aspect("equal")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=8, markerscale=4, frameon=False)
     ax.grid(color="#eeeeee", lw=0.6)
-    save_plot(fig, "gamut.webp")
+    save_plot(fig, "gamut_photo.webp" if with_photo else "gamut.webp")
 
 
 def strip_chart():
@@ -206,40 +206,6 @@ def strip_chart():
     save_plot(fig, "strip.webp")
 
 
-def app2():
-    """bali.jpg の APP2 セグメントの先頭。"""
-    data = (PHOTOS / "bali.jpg").read_bytes()
-    i = data.find(b"ICC_PROFILE") - 4
-    seg = data[i:i + 4 + 14 + 40]
-    length = struct.unpack(">H", seg[2:4])[0]
-    rows = [
-        (0, seg[0:2], "APP2 のマーカー", OCHRE),
-        (2, seg[2:4], f"長さ {length} バイト（この 2 バイトから）", INK),
-        (4, seg[4:16], "ICC_PROFILE と 0", OCHRE),
-        (16, seg[16:18], "何番目のセグメントか / 全部で何個か（1 / 1）", INK),
-        (18, seg[18:22], f"プロファイルの大きさ {struct.unpack('>I', seg[18:22])[0]} バイト", INK),
-        (22, seg[22:26], "優先する変換モジュール（ADBE）", SUB),
-        (30, seg[30:34], "種類（mntr: ディスプレイ用）", SUB),
-        (34, seg[34:38], "画素の色空間（RGB）", SUB),
-        (38, seg[38:42], "変換の中継に使う色空間（XYZ）", SUB),
-        (54, data[i + 54:i + 58], "ICC プロファイルの目印（acsp）", OCHRE),
-    ]
-    pad, lh = 28 * S, 40 * S
-    hexw = 440 * S
-    canvas = Image.new("RGB", (pad * 2 + 110 * S + hexw + 560 * S, pad * 2 + 40 * S + lh * len(rows)), "white")
-    d = ImageDraw.Draw(canvas)
-    fh, fm, fj = font(16), font(19, mono=True), font(19)
-    d.text((pad, pad), "何バイト目", font=fh, fill=SUB)
-    d.text((pad + 110 * S, pad), "バイト列（16 進数）", font=fh, fill=SUB)
-    d.text((pad + 110 * S + hexw, pad), "意味", font=fh, fill=SUB)
-    for k, (off, b, label, color) in enumerate(rows):
-        y = pad + 40 * S + k * lh
-        d.text((pad, y), f"{off:>4}", font=fm, fill=SUB)
-        d.text((pad + 110 * S, y), b.hex(" "), font=fm, fill=color if color != SUB else INK)
-        d.text((pad + 110 * S + hexw, y + 1 * S), label, font=fj, fill=INK if color != SUB else SUB)
-    save(canvas, "app2.webp")
-
-
 def convert_map():
     """青緑の空の写真を sRGB に変換した時に、色が動いた画素の位置と大きさ。"""
     img = load(PHOTOS / "teal.jpg")
@@ -261,5 +227,5 @@ def convert_map():
 
 if __name__ == "__main__":
     IMG.mkdir(exist_ok=True)
-    for f in (cover, pairs, numbers, gamut, strip_chart, app2, convert_map):
+    for f in (cover, pairs, numbers, gamut, lambda: gamut(True), strip_chart, convert_map):
         f()

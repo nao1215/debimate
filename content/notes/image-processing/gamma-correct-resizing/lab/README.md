@@ -9,7 +9,7 @@ tools.sh は ImageMagick 7.1.2-18（Q16）と Google Chrome 158（headless、GPU
 | srgb.py | sRGB 値と光量（線形光）の変換、sRGB 値のままの縮小と光量に直してからの縮小 |
 | stripes.py | 白黒 1 画素の縞と赤緑の市松模様を 1/2 に縮め、真ん中の画素の値を出す。出力は output/stripes.txt |
 | tools.sh | stripes.py の縞を ImageMagick と Chrome で 1/2 に縮める。出力は output/tools.txt |
-| photo.py | 写真を 2 通りで縮め、光量の平均と 2 枚の差を出す。出力は output/photo_ojo.txt と output/photo_church.txt |
+| photo.py | 写真を 2 通りで縮め、線形 RGB の平均と、2 枚の差と、相対輝度の高い方を出す。出力は output/photo_ojo.txt と output/photo_church.txt |
 | survey.py | たくさんの写真を 2 通りで 1/8 に縮め、写真ごとの差を数える。出力は output/survey.txt と output/survey.csv |
 | text.py | 白地に黒・黒地に白の文字を 2 通りで 1/4 に縮め、光量の平均を比べる。出力は output/text.txt |
 | precision.py | 光量を 8 ビットと 16 ビットで持って sRGB 値に戻し、残る階調を数える。出力は output/precision.txt と output/precision.csv |

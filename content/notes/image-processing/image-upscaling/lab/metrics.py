@@ -6,7 +6,7 @@ uv run python metrics.py > output/metrics.txt
   PSNR   RGB の 3 チャンネルで求めた平均二乗誤差から。大きいほど元の画像に近い（dB）
   SSIM   輝度（ITU-R BT.601 の Y）で求めた構造の類似度。1 に近いほど元の画像に近い
   LPIPS  学習したネットワーク（AlexNet）の特徴で比べた距離。小さいほど見た目が元の画像に近い
-  鮮明さ 輝度の勾配の大きさの平均を、元の画像の値で割ったもの。1 なら元の画像と同じ量の輪郭と細部
+  平均勾配比 輝度の勾配（Sobel フィルター）の大きさの平均を、元の画像の値で割ったもの。1 なら平均が元の画像と等しい（輪郭の位置や形が同じとは限らない）
 画像の端の 4 画素は比べない（超解像の論文でよく使う扱い）。
 """
 import json
@@ -80,7 +80,7 @@ def main():
     (HERE / "output" / "metrics.json").write_text(json.dumps(rows, indent=1))
 
     print("画像ごと")
-    print(f"{'条件':6} {'方法':11} {'画像':10} {'PSNR':>6} {'SSIM':>6} {'LPIPS':>6} {'鮮明さ':>6}")
+    print(f"{'条件':6} {'方法':11} {'画像':10} {'PSNR':>6} {'SSIM':>6} {'LPIPS':>6} {'平均勾配比':>6}")
     for r in rows:
         print(f"{r['cond']:6} {r['method']:11} {r['name']:10} {r['psnr']:6.2f} {r['ssim']:6.3f} {r['lpips']:6.3f} {r['sharpness']:6.2f}")
 
@@ -92,7 +92,7 @@ def main():
             for method in METHODS:
                 rs = [r for r in rows if r["cond"] == cond and r["method"] == method and (kind == "all" or r["kind"] == kind)]
                 m = {k: np.mean([r[k] for r in rs]) for k in ("psnr", "ssim", "lpips", "sharpness")}
-                print(f"  {method:11} PSNR {m['psnr']:6.2f}  SSIM {m['ssim']:.3f}  LPIPS {m['lpips']:.3f}  鮮明さ {m['sharpness']:.2f}")
+                print(f"  {method:11} PSNR {m['psnr']:6.2f}  SSIM {m['ssim']:.3f}  LPIPS {m['lpips']:.3f}  平均勾配比 {m['sharpness']:.2f}")
 
 
 if __name__ == "__main__":

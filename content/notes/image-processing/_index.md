@@ -14,6 +14,7 @@ ShowBreadCrumbs: true
 description: ""
 topics:
   - name: "Resampling"
+  - name: "Video"
 ---
 
 画像の縮小・拡大・変換など、画像処理に関する技術ノートです。

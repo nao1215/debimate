@@ -43,9 +43,22 @@ def font(size, mono=False):
     return ImageFont.truetype(MONO if mono else CJK, size * S)
 
 
-def save(canvas, name):
+def save(canvas, name, exact=(), lossless=True):
+    """2 倍で描いた図を縮めて保存する。
+
+    exact の (画素の配列, x, y, 拡大率) は、縮めた後に最近傍で拡大し直して貼る。
+    比べる画素を LANCZOS で縮めてぼかさないためである。比べる画像に非可逆の WebP
+    （色差を 4:2:0 で持つ VP8）を重ねないよう、既定では可逆の WebP で保存する。
+    """
     w, h = canvas.size
-    canvas.resize((w // S, h // S), Image.Resampling.LANCZOS).save(IMG / name, "WEBP", quality=90, method=6)
+    out = canvas.resize((w // S, h // S), Image.Resampling.LANCZOS)
+    for arr, x, y, zoom in exact:
+        ph, pw = arr.shape[:2]
+        out.paste(Image.fromarray(arr).resize((pw * zoom, ph * zoom), Image.Resampling.NEAREST), (x // S, y // S))
+    if lossless:
+        out.save(IMG / name, "WEBP", lossless=True, quality=100, method=6)
+    else:
+        out.save(IMG / name, "WEBP", quality=90, method=6)
     print(name, (w // S, h // S))
 
 
@@ -70,12 +83,14 @@ def zoom_row(panels, titles, notes, name, zoom=4, gap=16):
     cw = pad * 2 + pw * len(panels) + gap * S * (len(panels) - 1)
     canvas = Image.new("RGB", (cw, head + ph + pad), "white")
     d = ImageDraw.Draw(canvas)
+    exact = []
     for i, (p, t, n) in enumerate(zip(panels, titles, notes)):
         x = pad + i * (pw + gap * S)
         canvas.paste(Image.fromarray(p).resize((pw, ph), Image.Resampling.NEAREST), (x, head))
+        exact.append((p, x, head, zoom))
         ctext(d, x + pw / 2, 6 * S, t, font(19))
         ctext(d, x + pw / 2, 34 * S, n, font(15), SUB)
-    save(canvas, name)
+    save(canvas, name, exact)
 
 
 def kb(n):
@@ -91,7 +106,7 @@ def cover():
     crop = lambda v: np.ascontiguousarray(v[y0:y1, x0:x1])  # noqa: E731
     zoom_row(
         [crop(rgb), crop(decode(a)), crop(decode(b))],
-        ["元の PNG", "quality 100・4:2:0", "quality 90・4:4:4"],
+        ["元の PNG", "quality 100・色を間引く", "quality 90・色を間引かない"],
         ["", f"{kb(len(a))}、文字の縁がにじむ", f"{kb(len(b))}"],
         "cover.webp",
         zoom=3,
@@ -120,7 +135,7 @@ def planes():
     cr_half = np.repeat(np.repeat(half, 2, axis=0), 2, axis=1)
     panels = [rgb, gray(y), gray(cb), gray(cr), gray(cr_half)]
     titles = ["元の画像", "Y（明るさ）", "Cb（青みの差）", "Cr（赤みの差）", "Cr を縦横 1/2 に"]
-    notes = ["", "赤い文字が背景に溶ける", "", "赤い文字は Cr で見える", "4:2:0 で残る Cr"]
+    notes = ["", "赤い文字のコントラストが弱い", "", "", "縦横 2 画素ずつ平均した Cr"]
     zoom = 2
     pw, ph = w * zoom * S, h * zoom * S
     pad, head, gap = 16 * S, 64 * S, 14 * S
@@ -128,19 +143,22 @@ def planes():
     rows = 2
     canvas = Image.new("RGB", (pad * 2 + cols * pw + (cols - 1) * gap, head * rows + rows * ph + pad + gap), "white")
     d = ImageDraw.Draw(canvas)
+    exact = []
     for i, (p, t, n) in enumerate(zip(panels, titles, notes)):
         r, c = divmod(i, cols)
         x = pad + c * (pw + gap)
         yy = r * (head + ph + gap)
-        canvas.paste(Image.fromarray(p[: h // 2 * 2, : w // 2 * 2]).resize((pw, ph), Image.Resampling.NEAREST), (x, yy + head))
+        pp = np.ascontiguousarray(p[: h // 2 * 2, : w // 2 * 2])
+        canvas.paste(Image.fromarray(pp).resize((pw, ph), Image.Resampling.NEAREST), (x, yy + head))
+        exact.append((pp, x, yy + head, zoom))
         ctext(d, x + pw / 2, yy + 6 * S, t, font(19))
         ctext(d, x + pw / 2, yy + 34 * S, n, font(15), SUB)
     # 空いた 6 つ目の枠に読み方を書く
     x = pad + 2 * (pw + gap) + 10 * S
     yy = head + ph + gap + head
-    for k, line in enumerate(["白いほど値が大きい", "Cb・Cr は 128 が無彩色", "赤 (230, 30, 30): Y 90, Cr 228", "青 (20, 60, 200): Y 64, Cr 97"]):
+    for k, line in enumerate(["白いほど値が大きい", "Cb・Cr は 128 が無彩色", "赤: Y 90, Cb 94, Cr 228", "青: Y 64, Cb 205, Cr 97"]):
         d.text((x, yy + k * 30 * S), line, font=font(16), fill=SUB if k < 2 else INK)
-    save(canvas, "planes.webp")
+    save(canvas, "planes.webp", exact)
 
 
 def grid():
@@ -193,7 +211,7 @@ def grid():
                 )
         n_c = (4 // sx) * (2 // sy)
         total = 8 + 2 * n_c
-        ctext(d, x0 + gw / 2, top2 + gh + 18 * S, f"Cb・Cr を {n_c} 組", font(17))
+        ctext(d, x0 + gw / 2, top2 + gh + 18 * S, f"Cb・Cr を {n_c} 個ずつ", font(17))
         ctext(d, x0 + gw / 2, top2 + gh + 50 * S, f"値の数 8 + {n_c} × 2 = {total}", font(17))
         ctext(d, x0 + gw / 2, top2 + gh + 82 * S, f"4:4:4 の {round(total * 100 / 24)}%", font(17), SUB)
     d.text((pad, H - 40 * S), "4×2 画素のブロック。色差の行は Y を一定にして Cb・Cr だけを色で見せている", font=font(14), fill=SUB)
@@ -248,7 +266,7 @@ def boundary():
             for k in range(4):
                 x = labw + pad + k * 2 * cell
                 d.line([x + 6 * S, yy + 52 * S, x + 2 * cell - 10 * S, yy + 52 * S], fill=LINE, width=2 * S)
-    d.text((pad, H - 50 * S), "Cb も同じく 2 画素ずつ平均している（図では省略）。戻す時は 2 画素に同じ値を使った", font=font(14), fill=SUB)
+    d.text((pad, H - 50 * S), "Cb も同じく 2 画素ずつ平均した（図では省略）。計算を簡単にするため、戻す時は 2 画素に同じ値を使った", font=font(14), fill=SUB)
     d.text((pad, H - 26 * S), "境目をまたぐ 3・4 画素目は、色差が青と赤の中間になり、戻した色はくすんで暗くなる", font=font(14), fill=SUB)
     save(canvas, "boundary.webp")
 
@@ -266,7 +284,7 @@ def mask():
         out = np.repeat(g[..., None], 3, axis=2).astype(np.uint8)
         out[m] = (200, 30, 30)
         panels.append(out)
-        notes.append(f"はっきり変わった画素 {m.mean() * 100:.2f}%")
+        notes.append(f"ΔE00 が 5 以上の画素 {m.mean() * 100:.2f}%")
     zoom_row(panels, ["quality 100・4:2:0", "quality 90・4:4:4"], notes, "mask.webp", zoom=1)
 
 
@@ -298,7 +316,7 @@ def inputs():
             d.rectangle([x, y + head, x + t.width - 1, y + head + th - 1], outline=LINE, width=S)
             x += t.width + gap
             k += 1
-    save(canvas, "inputs.webp")
+    save(canvas, "inputs.webp", lossless=False)
 
 
 def read_measure():
@@ -377,13 +395,15 @@ def screen():
     pad, head, gap = 16 * S, 64 * S, 12 * S
     canvas = Image.new("RGB", (pad * 2 + pw * 2 + gap * 2, head + ph * 2 + gap + pad), "white")
     d = ImageDraw.Draw(canvas)
+    exact = []
     for c, (title, note, ps) in enumerate(zip(["quality 90・4:4:4", "quality 90・4:2:0"], [kb(len(a)), kb(len(b))], pieces)):
         x = pad + c * (pw + gap * 2)
         ctext(d, x + pw / 2, 6 * S, title, font(19))
         ctext(d, x + pw / 2, 34 * S, note, font(15), SUB)
         for r, p in enumerate(ps):
             canvas.paste(Image.fromarray(p).resize((pw, ph), Image.Resampling.NEAREST), (x, head + r * (ph + gap)))
-    save(canvas, "screen.webp")
+            exact.append((p, x, head + r * (ph + gap), zoom))
+    save(canvas, "screen.webp", exact)
 
 
 def sweep():
