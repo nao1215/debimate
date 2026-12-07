@@ -1,10 +1,10 @@
 {
  "path": "content/notes/image-processing/exif-orientation/index.md",
- "overall": 5,
+ "overall": 4,
  "product": 54,
- "blob": "873940ce5da1d7b06c291510d87959326aedbed3",
- "by": "別担当の採点（抜き出しと図7枚を基準5本の抜き出しと比較）。表紙の5通りの表示実験・2回回る実験・形式×道具の比較表・Chromeのfile://とeXIf位置の実測で意外性/具体性/関連性3、独自性はHN記事と同じ主題でtrussの経験が1文のため2。",
+ "blob": "2092b364fff57457d84c416f750f48b7e77cd538",
+ "by": "別担当の採点（抜き出しだけで rubric.md に従って採点、2026-12-07。意外性3・具体性と関連性は本文の実験と場面で判定、独自性2）",
  "baseline": [],
- "scored_at": "",
+ "scored_at": "2026-12-07",
  "standard": "gate-v1"
 }

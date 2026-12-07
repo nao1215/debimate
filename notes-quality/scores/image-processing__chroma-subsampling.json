@@ -1,10 +1,10 @@
 {
  "path": "content/notes/image-processing/chroma-subsampling/index.md",
  "overall": 5,
- "product": 81,
- "blob": "acb47a31541e3d3b80c29f70970426be38850ff5",
- "by": "別担当の採点（意外性3・具体性3・独自性3・関連性3。冒頭で quality 100・4:2:0 が quality 90・4:4:4 より崩れる実測、写真4枚とUI3枚の容量とΔE00の表、5ツールの既定とquality 89→90で1.5倍の容量の跳ね、ImageMagickが入力のサンプリングを引き継ぐ実測。持ち帰り5・比較5・結び3、読者の場面は一般的で2）",
+ "product": 54,
+ "blob": "38608e06261ad5595b9e4919b93d8f3ffe62e008",
+ "by": "別担当の採点（抜き出しだけで rubric.md に従って採点、2026-12-07。意外性3・具体性と関連性は本文の実験と場面で判定、独自性2）",
  "baseline": [],
- "scored_at": "",
+ "scored_at": "2026-12-07",
  "standard": "gate-v1"
 }

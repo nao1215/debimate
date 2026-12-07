@@ -2,9 +2,9 @@
  "path": "content/notes/image-processing/gamma-correct-resizing/index.md",
  "overall": 4,
  "product": 36,
- "blob": "d27fd86436b5393a33b2f73b1cbc53bcade1d529",
- "by": "別エージェントの採点（rubric と decisions に沿って全文・図・lab の出力と照合）。指摘のうち冒頭の場面、最大の差 63 の理由（LANCZOS の負の重みで光量が 0 を下回り切り詰め）、長い段落と括弧を直した後の版を記録。速さの実測と libvips・sharp の実測は未対応",
+ "blob": "21cdbc79c93570dfb91050087490b5b1081f48f8",
+ "by": "別担当の採点（抜き出しだけで rubric.md に従って採点、2026-12-07。意外性3・具体性と関連性は本文の実験と場面で判定、独自性2）",
  "baseline": [],
- "scored_at": "",
+ "scored_at": "2026-12-07",
  "standard": "gate-v1"
 }

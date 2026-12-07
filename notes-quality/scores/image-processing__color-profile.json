@@ -1,10 +1,10 @@
 {
  "path": "content/notes/image-processing/color-profile/index.md",
- "overall": 5,
- "product": 54,
- "blob": "e165b95a64560eaa59557322de45b51e0de391d4",
- "by": "別担当の採点（意外性3・具体性3・独自性2・関連性3、14処理の表と写真7枚の比較）。採点後の変更は表の2列化・相互リンク1文・写真の出典の記載・語句の直しだけで、同じ点を今の版に付け直した。",
+ "overall": 4,
+ "product": 36,
+ "blob": "a9d7be55b257c7b4ea958b4d1da5717056b20b24",
+ "by": "別担当の採点（抜き出しだけで rubric.md に従って採点、2026-12-07。意外性3・具体性と関連性は本文の実験と場面で判定、独自性2）",
  "baseline": [],
- "scored_at": "",
+ "scored_at": "2026-12-07",
  "standard": "gate-v1"
 }

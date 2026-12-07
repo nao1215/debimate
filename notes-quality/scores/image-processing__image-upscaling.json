@@ -1,10 +1,10 @@
 {
  "path": "content/notes/image-processing/image-upscaling/index.md",
- "overall": 5,
- "product": 81,
- "blob": "77f442848f18386ac01992348dfd1b741e603c1a",
- "by": "別担当の採点（意外性3・具体性3・独自性3・関連性3。表紙が実験の結果で、Real-ESRGAN が Maple Street を別の字に、茶の虹彩を青緑に描く。12枚の PSNR/LPIPS、Tesseract の文字誤り率の表（GAN は補間の1.7〜2.1倍）、JPEG 品質60で SwinIR が補間を下回る逆転。結びは用途と JPEG の有無で分ける判断の図で冒頭の問いに答える）",
+ "overall": 4,
+ "product": 36,
+ "blob": "b02de328c8738850b9c6e52586cf6152d8ae230c",
+ "by": "別担当の採点（抜き出しだけで rubric.md に従って採点、2026-12-07。意外性3・具体性と関連性は本文の実験と場面で判定、独自性2）",
  "baseline": [],
- "scored_at": "",
+ "scored_at": "2026-12-07",
  "standard": "gate-v1"
 }

@@ -2,9 +2,9 @@
  "path": "content/notes/image-processing/image-resampling/index.md",
  "overall": 5,
  "product": 54,
- "blob": "a7d846a5900a755fa8c3d861979408b947eef97c",
- "by": "別エージェントの採点（rubric と decisions に沿って全文・図 13 枚・lab の出力と照合）。指摘の縮小率の谷の説明（2・4・8 で下がる、2 では広げないバイリニアも 2 画素を平均）・図の alt 2 件・段落の分け方・FID の括弧を直した後の版を記録",
+ "blob": "605230707ad4026d209d2f6bf555757a87ab791a",
+ "by": "別担当の採点（抜き出しだけで rubric.md に従って採点、2026-12-07。意外性3・具体性と関連性は本文の実験と場面で判定、独自性2）",
  "baseline": [],
- "scored_at": "",
+ "scored_at": "2026-12-07",
  "standard": "gate-v1"
 }
