@@ -81,9 +81,9 @@ class Svg:
 
 def concept_figure():
     """Left: every node talks to every node. Right: one node asks a few, again and again."""
-    s = Svg(960, 540, "全員と通信する BFT と、少数への問い合わせを繰り返す Snowman")
+    s = Svg(960, 540, "全員の票を全員に届ける PBFT・CometBFT と、少数への問い合わせを繰り返す Snowman")
     s.text(210, 52, "PBFT・CometBFT", 28)
-    s.text(210, 90, "全員が全員に送る", 24, cls="sub")
+    s.text(210, 90, "全員の票を全員に届ける", 24, cls="sub")
     cx, cy, r = 210, 290, 150
     pts = [(cx + r * math.cos(2 * math.pi * i / 8 - math.pi / 2),
             cy + r * math.sin(2 * math.pi * i / 8 - math.pi / 2)) for i in range(8)]
@@ -96,7 +96,7 @@ def concept_figure():
     s.line(425, 30, 425, 510, SUB, 1, "4 4")
 
     s.text(690, 52, "Snowman", 28)
-    s.text(690, 90, "無作為に選んだ k 台に聞き、繰り返す", 24, cls="sub")
+    s.text(690, 90, "1 台が無作為な k 台に聞き、繰り返す", 24, cls="sub")
     rng = random.Random(7)
     field = []
     for row in range(5):
@@ -122,7 +122,7 @@ def concept_figure():
         s.rect(650 + i * 40, 452, 32, 34, GREEN_PALE, GREEN, rx=4)
     s.arrow(858, 469, 892)
     s.text(924, 478, "確定", 24)
-    s.text(740, 522, "β 回続く", 24, cls="sub")
+    s.text(740, 522, "一致した問い合わせが β 回続く", 24, cls="sub")
     s.save("snowman_concept.webp")
 
 
@@ -175,13 +175,13 @@ def counter_figure():
         s.text(x, ys[6] + 8, pref, 22)
         if done:
             s.text(x - 50, ys[3] + 46, "β = 4 に届き、青で確定", 20, color=INK)
-    s.text(col0 + cw * 2.5, ys[3] + 46, "失敗で 0、色が変わると 1 からやり直し", 18, cls="sub")
+    s.text(col0 + cw * 2.5, ys[3] + 46, "失敗で 0、別の色で成功するとその色の 1", 18, cls="sub")
     s.save("snowman_counter.webp")
 
 
 def finality_figure():
     """Where the probability lies: PoW reorgs vs. Snowman's disagreement chance."""
-    s = Svg(1000, 420, "PoW と Snowman で、確率が掛かる場所の違い")
+    s = Svg(1000, 460, "PoW と Snowman で、確率が掛かる場所の違い")
     s.text(250, 44, "PoW（Bitcoin）", 26)
     s.text(250, 78, "待つほど覆りにくいが、ノードは列を組み替える", 20, cls="sub")
     bw, gap = 52, 22
@@ -203,9 +203,9 @@ def finality_figure():
         s.rect(x, 250, bw, 40, OCHRE_PALE, OCHRE)
     s.text(30 + 3 * (bw + gap) + bw / 2, 318, "後から届いた、より重い別の列", 18)
     s.text(250, 370, "重い列が届いたら、上の列を捨てて組み替える", 20)
-    s.text(250, 400, "覆る確率は、待った確認の数で下がる", 20, cls="sub")
+    s.text(250, 400, "覆る確率は、後ろに積まれるほど下がる", 20, cls="sub")
 
-    s.line(500, 30, 500, 400, SUB, 1, "4 4")
+    s.line(500, 30, 500, 440, SUB, 1, "4 4")
 
     s.text(750, 44, "Snowman", 26)
     s.text(750, 78, "確定したブロックは、後から外さない", 20, cls="sub")
@@ -219,8 +219,9 @@ def finality_figure():
         s.rect(700 + 2 * (bw + gap) - 5, y - 5, bw + 10, 50, "none", GREEN, 3)
     s.text(700 + 2 * (bw + gap) + bw / 2 + 64, 205, "確定", 20)
     s.text(750, 330, "通常は、A と B が同じブロックを確定する", 20)
-    s.text(750, 370, "確率 ε で、A と B が別のブロックを確定する", 20)
-    s.text(750, 400, "起きても、プロトコルの中では直らない", 20, cls="sub")
+    s.text(750, 370, "A と B の確定が矛盾する確率は ε 以下", 20)
+    s.text(750, 400, "（想定した割合の不正の下で）", 20, cls="sub")
+    s.text(750, 430, "起きても、プロトコルの中では直らない", 20, cls="sub")
     s.save("snowman_finality.webp")
 
 
@@ -278,16 +279,16 @@ def slush_push_figure(plt):
 
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ax.plot([100 * x for x in xs], [over(x) for x in xs], color=BLUE, lw=2.0,
-            label="青への乗り換えが起きる（20 台中 15 台以上が青）")
+            label="20 台中 15 台以上が青（赤のノードは青へ乗り換える）")
     ax.plot([100 * x for x in xs], [over(1 - x) for x in xs], color=OCHRE, lw=2.0, ls="--",
-            label="赤への乗り換えが起きる（20 台中 15 台以上が赤）")
+            label="20 台中 15 台以上が赤（青のノードは赤へ乗り換える）")
     for x in (0.5, 0.6, 0.7):
         ax.plot([100 * x], [over(x)], "o", color=BLUE)
         ax.annotate(f"{over(x):.2f}", (100 * x, over(x)), textcoords="offset points",
                     xytext=(-30, 6), fontsize=9)
     ax.axvline(50, color=SUB, lw=0.8, ls=":")
     ax.set_xlabel("青を支持するノードの割合（%）")
-    ax.set_ylabel("1 回の問い合わせで\n乗り換えが起きる確率")
+    ax.set_ylabel("1 回の問い合わせで\n15 台以上が同じ色になる確率")
     ax.set_ylim(-0.03, 1.08)
     ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=9)
     ax.spines[["top", "right"]].set_visible(False)
@@ -306,7 +307,7 @@ def epsilon_figure(plt):
                 label=f"α = {alpha}")
     est = (1 - 15 / k) ** 20
     ax.plot([20], [est], "o", color=BLUE)
-    ax.annotate("既定値（α = 15、β = 20）\n約 $9 \\times 10^{-13}$", (20, est),
+    ax.annotate("既定値（α = 15、β = 20）での目安\n約 $9 \\times 10^{-13}$", (20, est),
                 xytext=(19, 1e-4), fontsize=9,
                 arrowprops={"arrowstyle": "-", "color": SUB, "lw": 0.8})
     ax.set_yscale("log")
@@ -361,9 +362,9 @@ def poll_probability_figure(plt):
 
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     ax.plot([100 * f for f in shares], [one(f) for f in shares], color=BLUE, lw=2.0,
-            label="1 回の問い合わせが成功（20 台中 15 台以上が青）")
+            label="1 回で青が成功（20 台中 15 台以上が青）")
     ax.plot([100 * f for f in shares], [one(f) ** beta for f in shares], color=OCHRE,
-            lw=2.0, ls="--", label="20 回続けて成功")
+            lw=2.0, ls="--", label="指定した 20 回が全て青で成功")
     for f in (0.2, 0.25):
         ax.plot([100 * f], [one(f)], "o", color=BLUE)
         ax.annotate(f"{one(f):.2f}", (100 * f, one(f)), textcoords="offset points",

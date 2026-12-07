@@ -1,9 +1,16 @@
-"""Generate the cover diagram of the Proof of Stake note (Python stdlib only).
+"""Generate the diagrams of the Proof of Stake note.
+
+The SVG text is built with the Python standard library; converting it to WebP
+needs google-chrome and Pillow.
 
 concept_figure() draws validators as circles whose area stands for the
 effective balance (the weight in consensus). Validators that follow the rules
 stay in the set; the one that signed two contradicting votes loses part of its
-stake (smaller red circle) and leaves the set.
+stake (smaller red circle) and leaves the set. Its two votes share the same
+target.epoch and differ in head, which is a double vote.
+
+surround_figure() puts the intervals of vote A (2->5) and B, C, D on an epoch
+axis; only A and B form a surround vote (A surrounds B).
 
 checkpoint_figure() lays three epochs on a time axis, marks the checkpoint
 (the block at the first slot of each epoch) and shows what one attestation
@@ -101,7 +108,7 @@ def check(f, cx, cy, r):
 
 
 def concept_figure():
-    f = Svg("預け入れ額を重みにした投票と、矛盾する署名への罰則")
+    f = Svg("有効残高を重みにした投票と、矛盾する署名への罰則")
     f.text(337, 62, "バリデータ（円の面積 = 有効残高）", 28, weight="normal")
     f.box(40, 120, 594, 280, "none", ACCENT, sw=3, dash="10 7", rx=16)
     for cx, r in ((100, 46), (228, 72), (344, 36), (448, 56)):
@@ -115,12 +122,14 @@ def concept_figure():
     f.line(630, 262, 728, 262, SUB, sw=5, arrow="sub")
     f.circle(806, 262, 56, "none", SUB, sw=3, dash="8 6")
     f.circle(806, 262, 38, RED)
-    for x in (742, 872):
-        f.box(x - 48, 118, 96, 46, "#ffffff", OCHRE, sw=3)
-        f.line(x, 164, 806 + (x - 806) * 0.35, 222, OCHRE, sw=3)
-    f.text(742, 150, "投票 1", 24)
-    f.text(872, 150, "投票 2", 24)
-    f.text(807, 152, "≠", 30, RED, weight="normal")
+    # A double vote: same target.epoch, different head (as in the note's text).
+    f.text(806, 98, "同じ target.epoch", 20, SUB)
+    for x, name, head in ((742, "投票 1", "head X"), (872, "投票 2", "head Y")):
+        f.box(x - 48, 112, 96, 64, "#ffffff", OCHRE, sw=3)
+        f.text(x, 139, name, 22)
+        f.text(x, 166, head, 20, SUB)
+        f.line(x, 176, 806 + (x - 806) * 0.35, 222, OCHRE, sw=3)
+    f.text(807, 154, "≠", 30, RED, weight="normal")
     f.text(806, 470, "担保の減額・強制退出", 26, SUB)
     f.save("proof-of-stake_concept.webp")
 
@@ -138,7 +147,7 @@ def surround_figure():
         f.line(ex(e), 92, ex(e), 452, SUB, sw=1.5, dash="6 6")
     rows = (
         ("A", 2, 5, ACCENT, "基準の投票", SUB),
-        ("B", 3, 4, OCHRE, "包囲する", INK),
+        ("B", 3, 4, OCHRE, "A が B を包囲", INK),
         ("C", 2, 4, OCHRE, "包囲しない（起点が同じ）", SUB),
         ("D", 3, 6, OCHRE, "包囲しない（交差のみ）", SUB),
     )
@@ -162,14 +171,19 @@ def surround_figure():
 
 
 def checkpoint_figure():
-    """Three epochs, their checkpoints, and the three parts of one attestation."""
+    """Three epochs, their checkpoints, and the three parts of one attestation.
+
+    The epochs are numbered 10-12: the spec skips justification while
+    processing epochs 0 and 1, so a vote sent early in the chain cannot have
+    epoch 1 as its source.
+    """
     f = Svg("epoch の境界の checkpoint と、attestation が指す head・source・target",
             height=540)
     left, ew = 60, 280            # epoch band: x = left + i * ew, width ew
     by = 210                      # y of the block row
     f.text(40, 50, "時間（1 epoch = 32 slot。図では slot を 4 つに省略）", 24, SUB,
            anchor="start")
-    for i, e in enumerate((1, 2, 3)):
+    for i, e in enumerate((10, 11, 12)):
         x = left + i * ew
         future = i == 2
         f.box(x, 76, ew - 10, 220, "#ffffff" if future else FILL, SUB, sw=1.5,
@@ -180,7 +194,7 @@ def checkpoint_figure():
     for i in range(3):
         for k in range(4):
             if i == 2:
-                continue          # epoch 3 has not happened yet
+                continue          # epoch 12 has not happened yet
             blocks.append((i, k, left + i * ew + 22 + k * 62))
     for (_, _, x), (_, _, nx) in zip(blocks, blocks[1:]):
         f.line(x + 44, by, nx, by, SUB, sw=2.5)
@@ -191,22 +205,22 @@ def checkpoint_figure():
         if cp:
             f.text(x + 4, by - 38, "checkpoint", 20, INK, anchor="start")
 
-    # the attestation sent in epoch 2: one cell per field, one arrow per cell
+    # the attestation sent in epoch 11: one cell per field, one arrow per cell
     src, tgt = left + 22 + 22, left + ew + 22 + 22
     head_x = left + ew + 22 + 3 * 62 + 22
-    cy, cw, ch = 380, 200, 76
+    cy, cw, ch = 380, 220, 76    # wide enough for 「target（ターゲット）」
     cells = (
-        (150, "source（起点）", "直近の justified", src, OCHRE, "sub"),
+        (140, "source（起点）", "直近の justified", src, OCHRE, "sub"),
         (370, "target（ターゲット）", "今の epoch", tgt, OCHRE, "sub"),
-        (590, "head（先頭）", "最新のブロック", head_x, ACCENT, "accent"),
+        (600, "head（先頭）", "投票者が見る先頭", head_x, ACCENT, "accent"),
     )
-    f.box(140, cy - 10, 660, ch + 20, "#ffffff", INK, sw=2.5, rx=10)
+    f.box(130, cy - 10, 700, ch + 20, "#ffffff", INK, sw=2.5, rx=10)
     for x, label, sub, to, color, arrow in cells:
         f.box(x, cy, cw, ch, "#ffffff", color, sw=2, rx=8)
-        f.text(x + cw / 2, cy + 33, label, 22, INK)
+        f.text(x + cw / 2, cy + 33, label, 20, INK)
         f.text(x + cw / 2, cy + 62, sub, 18, SUB)
         f.line(x + cw / 2, cy - 2, to, by + 30, color, sw=3, arrow=arrow)
-    f.text(470, cy + ch + 46, "epoch 2 で送る attestation", 22, INK)
+    f.text(480, cy + ch + 46, "epoch 11 で送る attestation", 22, INK)
     f.save("proof-of-stake_checkpoint.webp")
 
 

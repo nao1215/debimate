@@ -63,7 +63,7 @@ class Svg:
 
 
 def concept_figure():
-    f = Svg(960, 540, "秘密鍵は署名する側の枠を出ず、枠を越えるのは公開してよい 3 つだけ")
+    f = Svg(960, 540, "秘密鍵は署名する側の枠を出ず、検証する側に渡るのは秘密鍵以外の 3 つだけ")
 
     # Two frames: the signer and the verifier.
     f.box(30, 30, 450, 440, "none", SUB, sw=3, rx=18)
@@ -92,13 +92,13 @@ def concept_figure():
     for _, y in pills:
         f.arrow(618, y + 37, 692, 262 + (y + 37 - 262) * 0.3)
 
-    f.text(480, 515, "枠を越えるのは公開してよい 3 つだけ", 26, SUB)
+    f.text(480, 515, "検証する側に渡るのは、秘密鍵以外の 3 つだけ", 26, SUB)
     f.save(HERE / "images" / "digital-signature_concept.svg")
 
 
 def nonce_reuse_figure():
     f = Svg(960, 540, "同じ nonce で作った 2 つの署名から秘密鍵が求まる")
-    f.text(480, 56, "同じ nonce k を 2 回使った 2 つの署名", 28)
+    f.text(480, 56, "同じ秘密鍵・同じ nonce k で、別のメッセージに付けた署名", 26)
     # Two signatures share r (ochre) because k was reused.
     for i, y in enumerate((110, 290)):
         n = "₁₂"[i]
@@ -123,7 +123,7 @@ def nonce_reuse_figure():
 
 
 def sighash_figure():
-    f = Svg(960, 540, "sighash type で署名の範囲に入る入力と出力が変わる")
+    f = Svg(960, 580, "sighash type で署名の範囲に入る入力と出力が変わる")
     panels = [(20, "通常の指定（ALL）", False), (500, "ALL | ANYONECANPAY", True)]
     for x0, title, narrow in panels:
         f.box(x0, 30, 440, 420, "none", SUB, sw=3, rx=18)
@@ -147,6 +147,9 @@ def sighash_figure():
             f.text(x0 + 330, y + 45, f"出力 {j + 1}", 24)
     f.box(270, 478, 34, 34, PALE, ACCENT, rx=6)
     f.text(316, 504, "署名の範囲（書き換えると検証が落ちる）", 24, anchor="start")
+    # The signature cannot cover itself (or the other inputs' proofs), so the
+    # proof fields of every input stay outside the range under any sighash type.
+    f.text(480, 552, "入力のうち、署名などの証明の欄は範囲に入らない", 22, SUB)
     f.save(HERE / "images" / "digital-signature_sighash.svg")
 
 

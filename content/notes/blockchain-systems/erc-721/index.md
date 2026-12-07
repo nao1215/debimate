@@ -15,7 +15,7 @@ topics: ["Smart Contract"]
 
 ERC は、Ethereum の改善提案 [EIP](https://eips.ethereum.org/EIPS/eip-1)（Ethereum Improvement Proposal）のうち、コントラクトのインターフェース（関数の名前や引数）などアプリケーション層の規格に付く分類で、721 は提案の番号です。[ERC-20](../erc-20/) がアドレス（アカウントの宛先）ごとの数量を記録するのに対して、ERC-721 は `tokenId` という番号ごとに所有者を記録します。
 
-画面に表示される NFT には、画像や名前が付いています。しかし、ERC-721 のコントラクトが持っているのは、番号と所有者の対応と、説明の置き場所を指す [URI](https://www.rfc-editor.org/rfc/rfc3986)（Uniform Resource Identifier）の文字列です。以下は、NFT コントラクトが記録するものと、画像や説明の置き場所を分けた図です。
+画面に表示される NFT には、画像や名前が付いています。しかし、ERC-721 のコントラクトが持っているのは、番号と所有者の対応と、任意の拡張を実装していれば、説明の置き場所を指す [URI](https://www.rfc-editor.org/rfc/rfc3986)（Uniform Resource Identifier）を返す関数です。以下は、NFT コントラクトが記録するものと、画像や説明の置き場所を分けた図です。
 
 {{< figure src="images/erc-721_concept.webp" alt="左の青い枠が NFT コントラクト（チェーン上）で、tokenId #1〜#4 と所有者 alice・bob・carol・bob の対応表と、tokenURI(2) が返す文字列 https://…/2.json がある。その文字列から、右の黄土色の点線の枠（チェーンの外のサーバー）にある 2.json に矢印が伸び、2.json の image から画像に矢印が伸びている" caption="チェーン上の所有の記録と、チェーンの外にある JSON と画像" align="center" >}}
 
@@ -46,7 +46,7 @@ ERC-20 と並べると、主な違いは以下の通りです。
 | --- | --- | --- |
 | 記録する対応 | アドレス → 数量 | tokenId → 所有者 |
 | 所有の照会 | `balanceOf(owner)` で数量 | `ownerOf(tokenId)` で所有者 |
-| 本人の送金 | `transfer(to, amount)` | 専用の関数は無く、`transferFrom` などを本人が呼ぶ |
+| 本人による移転 | `transfer(to, amount)` | 専用の関数は無く、`transferFrom` などを本人が呼ぶ |
 | 第三者への許可 | `approve(spender, amount)` で数量 | `approve` で 1 つ、`setApprovalForAll` で全部 |
 | 受け手の確認 | 規格に無い | `safeTransferFrom` が受け手のコントラクトを確認する |
 
@@ -58,7 +58,7 @@ ERC-20 と並べると、主な違いは以下の通りです。
 
 ERC-721 で NFT を移す関数は、`transferFrom` と、引数の数が違う 2 つの `safeTransferFrom` です。ERC-20 の `transfer` に相当する本人専用の関数は無く、所有者も `transferFrom(自分, 宛先, tokenId)` を呼びます。引数が 4 つの `safeTransferFrom` は、宛先に渡す任意のバイト列 `data` を足したものです。
 
-`transferFrom` は、呼び出し元が所有者か、所有者から許可を受けた相手（承認の節で後述）であれば、宛先を確認せずに所有者を書き換えます。仕様のコメントには、次の注意があります。
+`transferFrom` は、呼び出し元が所有者か、所有者から許可を受けた相手（承認の節で後述）であれば、宛先が NFT を受け取れるかを確認せずに所有者を書き換えます。仕様のコメントには、次の注意があります。
 
 > THE CALLER IS RESPONSIBLE TO CONFIRM THAT `_to` IS CAPABLE OF RECEIVING NFTS OR ELSE THEY MAY BE PERMANENTLY LOST
 
@@ -66,9 +66,9 @@ ERC-721 で NFT を移す関数は、`transferFrom` と、引数の数が違う 
 
 #### 受け取れない宛先
 
-Ethereum のアカウントには、秘密鍵でトランザクションに署名する EOA（Externally Owned Account）と、コードを持つコントラクトの 2 種類があります（[Ethereum Account Model](../ethereum-account-model/#eoa-とコントラクトアカウント)）。EOA はコードの長さが 0 で、コントラクトは 1 バイト以上のコードを持ちます。
+Ethereum のアカウントには、秘密鍵でトランザクションに署名する EOA（Externally Owned Account）と、コードを持つコントラクトの 2 種類があります（[Ethereum Account Model](../ethereum-account-model/#eoa-とコントラクトアカウント)）。委任（後述）を設定していない EOA はコードの長さが 0 で、コントラクトは 1 バイト以上のコードを持ちます。
 
-NFT を動かせるのは、所有者と許可を受けた相手が `msg.sender`（その関数の呼び出し元）として呼んだ時だけです。所有者がコントラクトになると、そのコントラクトのコードが `transferFrom` や `approve` を呼ばない限り、誰も動かせません。以下は、NFT を扱うコードを持たないコントラクト（後半の実験で使う `Counter`）に #1 を送った後の図です。
+NFT を動かせるのは、所有者か許可を受けた相手が `msg.sender`（その関数の呼び出し元）として呼んだ時だけです。所有者がコントラクトになると、そのコントラクトのコードが `transferFrom` や `approve` を呼ばない限り、誰も動かせません。以下は、NFT を扱うコードを持たないコントラクト（後半の実験で使う `Counter`）に #1 を送った後の図です。
 
 {{< figure src="images/erc-721_stuck.webp" alt="左上に EOA の alice、右上にコードが increment() だけのコントラクト Counter、下に #1 の所有者が Counter になった NFT コントラクトがある。alice から NFT コントラクトへの transferFrom(Counter, alice, 1) の矢印には赤い × が付き、呼び出し元が所有者でないので拒否と書かれている。Counter から NFT コントラクトへの点線には、呼び出すコードが無いと書かれている" caption="コントラクトが所有者になった NFT は、そのコードが呼ばない限り動かない" align="center" >}}
 
@@ -100,7 +100,7 @@ sequenceDiagram
     end
 ```
 
-上記の図が示す通り、所有者を書き換えた後で確認します。失敗すれば書き換えも取り消されるので、受け取れない宛先に NFT が残ることはありません。
+上記の図が示す通り、所有者を書き換えた後で確認します。失敗すれば書き換えも取り消されるので、`0x150b7a02` を返さない宛先のコントラクトに NFT が残ることはありません。
 
 決められた値の `0x150b7a02` は、`onERC721Received(address,address,uint256,bytes)` という関数の名前と引数の型を keccak256 という[ハッシュ関数](../hash-function/)でハッシュした先頭 4 バイトです。この 4 バイトは関数の識別子（セレクター）と呼ばれ、呼び出す関数を選ぶ時にも使われます。
 
@@ -125,7 +125,7 @@ function safeTransferFrom(address from, address to, uint256 tokenId, bytes memor
 
 ---
 
-### 承認の 2 段
+### 範囲の違う 2 つの承認
 
 ERC-721 の承認には、範囲の違う 2 つの関数があります。ERC-20 と違い、承認に数量はありません。
 
@@ -140,13 +140,13 @@ ERC-721 の承認には、範囲の違う 2 つの関数があります。ERC-20
 
 `setApprovalForAll` は、1 つの NFT を出品するための許可だと思うかもしれません。しかし、許可は番号ではなく所有者と相手の組み合わせに紐づくので、承認した後で受け取った NFT も含まれます。operator は、個々の NFT について `approve` を別の相手に設定することもできます。
 
-許可は `setApprovalForAll(相手, false)` で取り消せます。ただし、取り消しもトランザクションなので、そのトランザクションがブロックに入る前の移転や、すでに終わった移転は戻りません。また、許可はコントラクトごとの記録なので、別の NFT コレクション（別のコントラクト）への許可は残ります。
+許可は `setApprovalForAll(相手, false)` で取り消せます。ただし、取り消しもトランザクションなので、そのトランザクションより先に実行された移転は戻りません。operator が個々の NFT に設定した `approve` も、この取り消しでは解除されません。また、許可はコントラクトごとの記録なので、別の NFT コレクション（別のコントラクト）への許可は残ります。
 
-この形の承認は、取引所（NFT の売買を仲介するコントラクトとサイト）とのやり取りを簡単にします。最後の節で比べる ERC-1155 の仕様でも、同じ形の承認はそのためのものと説明されています。一方で、承認を求める画面を偽装する詐欺の典型的な経路にもなっています。
+この形の承認は、取引所（NFT の売買を仲介するコントラクトとサイト）とのやり取りを簡単にします。最後の節で比べる ERC-1155 の仕様でも、同じ形の承認はそのためのものと説明されています。一方で、承認を求める画面を偽装する詐欺の経路にもなっています。
 
 #### 事故の例：PREMINT
 
-2022 年 7 月 17 日の PREMINT（NFT の優先購入の登録を扱うサービス）の事件は、次のような流れでした。
+2022 年 7 月 17 日の PREMINT（NFT の優先購入を登録するサービス）の事件は、次のような流れでした。
 
 1. 攻撃者は、画像のアップロードに使われていた OSS の脆弱性を突き、サイトが読み込む JavaScript を書き換えた。
 2. 書き換えた JavaScript が、通常の「ウォレット（秘密鍵を管理し、トランザクションに署名するアプリ）の接続」の画面を偽の画面に置き換え、ウォレットへの全面的なアクセスを求めた。
@@ -205,7 +205,7 @@ ERC-721 の承認には、範囲の違う 2 つの関数があります。ERC-20
 
 名前や画像の情報は、実装しなくても良い拡張（任意の拡張）である ERC-721 Metadata が扱います。この拡張は `name()`、`symbol()`、`tokenURI(tokenId)` の 3 つの関数を定め、`tokenURI` は「ERC721 Metadata JSON Schema」（メタデータを書く JSON の形式）に従う JSON を指して良いとしています。
 
-JSON の項目は `name`、`description`、`image` で、`image` は画像の URI です。
+この形式が定める項目は `name`、`description`、`image` で、`image` は画像の URI です。以下の `WEB` は、実行ごとに変わるポート番号です。
 
 ```json
 {"name": "Study NFT #2", "image": "http://127.0.0.1:WEB/img/blue.svg"}
@@ -225,7 +225,7 @@ IPFS の場合は、[IPFS の NFT データのベストプラクティス](https
 
 所有者や発行者がコントラクトの関数で URI を変えられる実装もあります。本記事のサンプルでは、`tokenURI` は管理者が設定した先頭部分（base URI）に番号と `.json` を付けた文字列を返し、管理者は `setBaseURI` で先頭部分を変えられます。
 
-メタデータ（JSON の中身）が変わったことを取引所などに知らせるイベントとして、[ERC-4906](https://eips.ethereum.org/EIPS/eip-4906) が `MetadataUpdate(tokenId)`（範囲なら `BatchMetadataUpdate`）を定めています。逆に、サーバーの上で JSON を書き換えた時は、チェーンに何の記録も残りません。
+メタデータ（JSON の中身）が変わったことを取引所などに知らせるイベントとして、[ERC-4906](https://eips.ethereum.org/EIPS/eip-4906) が `MetadataUpdate(tokenId)`（範囲なら `BatchMetadataUpdate`）を定めています。サーバーの上で JSON を書き換えただけでは、チェーンに何の記録も残りません。
 
 ---
 
@@ -248,7 +248,7 @@ IPFS の場合は、[IPFS の NFT データのベストプラクティス](https
 1. alice に #1〜#3 を発行し、`ownerOf` と `supportsInterface` を確認する。
 2. `Counter` と `StudyReceiver` に、`safeTransferFrom` と `transferFrom` で送る。
 3. #4〜#6 を追加で発行しながら、`approve` と `setApprovalForAll` で carol と bob に許可を出して動かさせ、最後に取り消す。
-4. サーバーの上と `setBaseURI` で、#2 の JSON を書き換える。
+4. サーバーの上で #2 の JSON を書き換え、`setBaseURI` で参照先を替える。
 
 以下は、2 と 3 の部分を抜き出したコードです。`step` はトランザクションを送り、成否と、成功ならイベントのログ、失敗なら revert の理由を 1 行にまとめる補助関数です。`ok` は期待する成否（1 が成功、0 が失敗）で、違えば実験を止めます。
 
@@ -729,7 +729,7 @@ contract StudyReceiver {
 bash content/notes/blockchain-systems/erc-721/lab/run.sh
 ```
 
-以下は、各実験の[出力](lab/output/summary.txt)から要る行を抜き出したものです。HTTP サーバーのポート番号は実行ごとに変わるので、`WEB` に置き換えています。出力の全体（37 行）は、リンク先のファイルにあります。
+以下は、各実験の[出力](lab/output/summary.txt)から必要な行を抜き出したものです。ポート番号は、前述の例と同じく `WEB` に置き換えています。出力の全体（37 行）は、リンク先のファイルにあります。
 
 ```text
 == 1. mint and ownerOf
@@ -785,17 +785,17 @@ after setBaseURI | block=25 owner=bob | http://127.0.0.1:WEB/v2/2.json -> {'name
 server deletes v2/2.json | block=25 owner=bob | http://127.0.0.1:WEB/v2/2.json -> HTTP 404
 ```
 
-4 では、bob が持つ #2 について、JSON の中身が 3 回変わりました。最初の base URI は `…/v1/` で、`setBaseURI` で `…/v2/` に替えています。以下の図は、所有者とブロック番号、サーバーが返した JSON を段階ごとに並べたものです。
+4 では、bob が持つ #2 について、サーバーが返す JSON の中身が 2 回変わりました。最初の base URI は `…/v1/` で、`setBaseURI` で `…/v2/` に替えています。以下の図は、所有者とブロック番号、サーバーが返した JSON を段階ごとに並べたものです。
 
 {{< figure src="images/erc-721_metadata.webp" alt="4 つの段階が横に並ぶ。上の青い帯のチェーン上の ownerOf(2) は、どの段階も bob。ブロック番号は最初とサーバーで書き換えた後が 24、setBaseURI(v2) とサーバーで削除した後が 25。段階の間にはトランザクションなし、トランザクション 1 件・イベントなし、トランザクションなしと書かれている。下の黄土色の点線の枠のサーバーが返す JSON は、v1/2.json の image が blue.svg、red.svg、v2/2.json の image が green.svg と変わり、最後は赤い枠の HTTP 404" caption="所有者が bob のまま、tokenId #2 の JSON が変わる様子" align="center" >}}
 
-Anvil はトランザクションを 1 件受け取るたびにブロックを 1 つ作ります。1 回目はサーバー上でファイルを書き換えたもので、ブロック番号は 24 のままです。つまり、トランザクションは 1 つも発生していません。2 回目は `setBaseURI` のトランザクションで、ブロックは進みましたが、本サンプルは ERC-4906 のイベントを出さないので、出力は `no event` です。最後にファイルを消すと、`ownerOf(2)` は bob のまま、JSON は 404 になりました。
+この実験の Anvil は、トランザクションを 1 件受け取るたびにブロックを 1 つ作ります。1 回目はサーバー上でファイルを書き換えたもので、ブロック番号は 24 のままです。つまり、トランザクションは 1 つも発生していません。2 回目は `setBaseURI` のトランザクションで、ブロックは進みましたが、本サンプルは ERC-4906 のイベントを出さないので、出力は `no event` です。最後にファイルを消すと、`ownerOf(2)` は bob のまま、JSON は 404 になりました。
 
 ---
 
 ### 委任した EOA 宛ての失敗
 
-`safeTransferFrom` は、宛先が持つコードの長さが 0 なら EOA とみなして確認を飛ばします。2025 年に Ethereum が規則を更新した（[Pectra](https://ethereum.org/roadmap/pectra/)。規則の切り替え方は [Ethereum Hard Forks](../ethereum-hard-forks/) を参照）ことで、この前提が崩れる場面ができました。
+`safeTransferFrom` は、宛先が持つコードの長さが 0 なら EOA とみなして確認を飛ばします。2025 年に Ethereum が規則を更新した（[Pectra](https://ethereum.org/roadmap/pectra/)。規則の切り替え方は [Ethereum Hard Forks](../ethereum-hard-forks/) を参照）ことで、コードの長さが 0 でない EOA ができるようになりました。
 
 この更新で入った [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) は、呼び出された EOA の処理を指定したコントラクトのコードに任せる（委任する）仕組みです。委任を設定した EOA は、委任先のアドレスを指す 23 バイトのコード（`0xef0100` の後に委任先のアドレス 20 バイト）を持ちます。そのため `safeTransferFrom` は委任先のコードで `onERC721Received` を呼び、委任先がこの関数を実装していなければ、EOA 宛ての送付でも失敗します。
 
@@ -823,16 +823,16 @@ ERC-1155 は、1 つのコントラクトで複数種類のトークンを数量
 | 移転 | `transferFrom` と `safeTransferFrom` | `safeTransferFrom` と、まとめて送る `safeBatchTransferFrom` だけ |
 | 受け手の確認 | `safeTransferFrom` だけが `onERC721Received` を呼ぶ | 規格の移転関数は、宛先がコントラクトなら必ず `onERC1155Received` などを呼ぶ |
 | 承認 | `approve` と `setApprovalForAll` | `setApprovalForAll` だけ |
-| メタデータ | `tokenURI(tokenId)` | `uri(id)`（任意の拡張）。クライアントが URI の `{id}` を 64 桁の 16 進数に置き換える |
+| メタデータ | `tokenURI(tokenId)`（任意の拡張） | `uri(id)`（任意の拡張）。クライアントが URI の `{id}` を 64 桁の 16 進数に置き換える |
 
-ERC-1155 の規格には確認を飛ばす移転の関数が無く、承認は全部か無しかの 2 択です。`setApprovalForAll` の範囲が、ERC-721 よりも広い種類のトークンに及ぶことになります。
+ERC-1155 の規格には確認を飛ばす移転の関数が無く、承認は全部か無しかの 2 択です。どちらの規格でも、`setApprovalForAll` の対象は、所有者がそのコントラクトで持つトークン全部です。
 
 ---
 
 ### 共通規格で揃うことと揃わないこと
 
-ERC-721 が揃えるのは、所有の照会、移転、許可、通知、機能の判定の呼び出し方です。ウォレットや取引所は、コレクションごとにコードを読まなくても、同じ関数で NFT を表示し、移せます。
+ERC-721 が揃えるのは、所有の照会、移転、許可、機能の判定に使う関数と、変更を知らせるイベントです。ウォレットや取引所は、コレクションごとにコードを読まなくても、同じ関数で NFT を表示し、移せます。
 
-一方で、規格に含まれない部分はコントラクトごとに異なります。発行できる人、URI を変えられる人、移転を止める機能などです。規格は移転と受け取りの関数について、必ず失敗させる（MUST throw。今の Solidity で書くなら revert）条件だけを定めており、それ以外の場面で失敗させることは実装に任せています。ERC-721 に対応していることは、画像が残り続けることも、発行者が URI を変えないことも保証しません。
+一方で、規格に含まれない部分はコントラクトごとに異なります。発行できる人、URI を変えられる人、移転を止める機能などです。規格は移転と受け取りの関数について、必ず失敗させる（MUST throw。今の Solidity で書くなら revert）条件を定めており、それ以外の場面で失敗させることは実装に任せています。ERC-721 に対応していることは、画像が残り続けることも、発行者が URI を変えないことも保証しません。
 
 利用者が確認することは、ERC-20 と同じく 2 つです。送る時は宛先が受け取れるか、許可する時は相手が誰で、どこまで許すかです。特に `setApprovalForAll` は、そのコレクションの NFT 全部を相手に渡す許可として読む必要があります。サイトとの接続を解除しても許可が残ることと、承認する前の確かめ方は、[Wallet のノート](../wallet/#鍵の保護と誤承認への対策)で扱っています。

@@ -14,11 +14,11 @@ Stable Diffusion 系の画像生成では、text encoder と呼ぶ部品がプ�
 
 text encoder には [CLIP](https://arxiv.org/abs/2103.00020)（画像と文章を同じベクトルの空間に対応付けるよう学習したモデル）の文章側が使われていて、一度に 77 トークン（語や語の断片。分け方は [Tokenizer のノート](/notes/generative-ai/tokenizer/)を参照）までしか読めません。
 
-77 トークンのうち 2 個は始まりと終わりの記号に使うので、語に使えるのは 75 トークンです。そこで、長いプロンプトを受け付ける道具は、プロンプトを 75 トークンずつの枠（chunk）に区切って読みます。このため、「75 トークンより後ろ、つまり 2 つ目の枠に書いた語は効かない」と言われることがあります。
+77 トークンのうち 2 個は始まりと終わりの記号に使うので、語に使えるのは 75 トークンです。そこで、道具によっては、長いプロンプトを 75 トークンずつの枠（chunk）に区切って読みます。このため、「75 トークンより後ろ、つまり 2 つ目の枠に書いた語は効かない」と言われることがあります。
 
 しかし、ローカルの [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で同じ語を前と後ろに置いて比べると、後ろに置いた語も前に置いた時と同じくらい効きました。
 
-以下は、`red background`（赤い背景）を置く場所だけを変えて生成した絵の、画面の赤い画素（色相が赤の範囲に入る画素）の割合です。seed（初期のノイズを決めるシード値）を 4 通り変えて生成しています。図の none は `red background` を入れていない基準です。front は 1 つ目の枠（chunk 1）の先頭近く（先頭の 4 語の後）、chunk1_end はその末尾、chunk2_start と chunk2_end は 2 つ目の枠（chunk 2）の先頭と末尾に置いた絵です。
+以下は、`red background`（赤い背景）を置く場所だけを変えて生成した絵の、画面の赤い画素（色相が赤の範囲に入り、彩度と明度も一定以上の画素）の割合です。seed（初期のノイズを決めるシード値）を 4 通り変えて生成しています。図の none は `red background` を入れていない基準です。front は 1 つ目の枠（chunk 1）の先頭近く（`still life` の後）、chunk1_end はその末尾、chunk2_start と chunk2_end は 2 つ目の枠（chunk 2）の先頭と末尾に置いた絵です。
 
 {{< figure src="images/clip-token-limit_position.webp" alt="red background を置いた場所ごとの赤い画素の割合。点は seed ごとの値、横線は 4 seed の平均。入れない基準（none）は約 5%。1 つ目の枠の先頭近く（front）36%、末尾（chunk1_end）30%、2 つ目の枠の先頭（chunk2_start）26%、末尾（chunk2_end）36%" caption="red background を置いた場所と、赤い画素の割合（点は seed ごと、横線は 4 seed の平均。枠 1・枠 2 は chunk 1・chunk 2）" align="center" >}}
 
@@ -38,9 +38,9 @@ text encoder には [CLIP](https://arxiv.org/abs/2103.00020)（画像と文章�
 
 ### 前提: text encoder の出力の使われ方
 
-画像生成モデルの [SDXL](https://arxiv.org/abs/2307.01952)（Stable Diffusion XL）は、ノイズだけの画像から少しずつノイズを取り除いて絵を作る[拡散モデル](/notes/generative-ai/diffusion-model/)です。各ステップで「どこがノイズか」を予測するネットワークを [UNet](https://arxiv.org/abs/1505.04597) と呼びます。プロンプトは、次の順で UNet に届きます（流れの細部は [Prompt Weighting のノートの前提の節](/notes/generative-ai/prompt-weighting/#前提-プロンプトが-unet-に届くまで)）。
+画像生成モデルの [SDXL](https://arxiv.org/abs/2307.01952)（Stable Diffusion XL）は、ノイズだけの画像から少しずつノイズを取り除いて絵を作る[拡散モデル](/notes/generative-ai/diffusion-model/)です。各ステップでノイズを予測するネットワークを [UNet](https://arxiv.org/abs/1505.04597) と呼びます。プロンプトは、次の順で UNet に届きます（流れの細部は [Prompt Weighting のノートの前提の節](/notes/generative-ai/prompt-weighting/#前提-プロンプトが-unet-に届くまで)）。
 
-1. tokenizer が、プロンプトをトークンの番号の列に分けます。
+1. tokenizer が、プロンプトをトークンに分け、番号の列にします。
 2. text encoder が、トークン 1 個につき 1 本のベクトル（埋め込み、embedding）を返します。
 3. UNet は、ノイズを予測する各ステップで、画像の各位置からこのベクトルの列を参照します。各位置が、どのトークンをどれだけ参考にするかの割合を決め、その割合でトークンのベクトルを混ぜて取り込む仕組みで、cross-attention と呼びます。
 
@@ -58,7 +58,7 @@ SDXL の pooled は ViT-bigG 側から取られ、画像の大きさなどの情
 
 ### 77 トークンの区切り
 
-冒頭で述べた通り、長いプロンプトを受け付ける道具は、プロンプトを 75 トークンずつ区切って複数回 encoder に通しています。
+冒頭で述べた通り、道具によっては、長いプロンプトを 75 トークンずつ区切って複数回 encoder に通しています。
 
 ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/sd1_clip.py#L624-L668) の通りです。重みの書式（`(word:1.3)`）を使っていない長いプロンプトは、語の切れ目やカンマの位置に関係なく、75 トークンちょうどで切られます（重みの書式を使った時の区切り方は、本記事では扱いません）。
 
@@ -66,9 +66,9 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 
 {{< figure src="images/clip-token-limit_concept.webp" alt="プロンプトは前後に始まりの記号 S と終わりの記号 E を付けた 77 トークンの枠に区切られる。1〜75 の枠 1 と 76〜150 の枠 2 は別々に text encoder を通り、連結した 154 トークンの列として UNet に渡り、画像の各位置から参照される。点線の pooled は枠 1 の E の位置から取られ、絵全体に効く" caption="長いプロンプトは 75 トークンずつ別々に読まれる（S は始まり、E は終わりの記号）" width="580" align="center" >}}
 
-区切った枠は、それぞれ別に text encoder を通ってから横に連結され、UNet には始まりと終わりの記号を含む 154 トークン（77 × 2）の列として渡ります。ここから、後ろの枠の語が不利になる理由が 2 つ読み取れます。
+区切った枠は、それぞれ別に text encoder を通ってから横に連結され、UNet には始まりと終わりの記号を含む 154 トークン（77 × 2）の列として渡ります。ここから、後ろの枠の語が不利になりそうな理由が 2 つ読み取れます。
 
-1 つ目は、枠の間で文脈がつながらないことです。CLIP の text encoder は、各トークンがそれより前のトークンだけを見てベクトルになる作りです（[comfy/clip_model.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/clip_model.py#L174) の causal mask。仕組みは [KV キャッシュのノート](/notes/generative-ai/kv-cache/)の前提の節を参照）。UNet の cross-attention とは別の仕組みです。
+1 つ目は、枠の間で文脈がつながらないことです。CLIP の text encoder は、各トークンが自分とそれより前のトークンだけを見てベクトルになる作りです（[comfy/clip_model.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/clip_model.py#L174) の causal mask。仕組みは [KV キャッシュのノート](/notes/generative-ai/kv-cache/)の前提の節を参照）。UNet の cross-attention とは別の仕組みです。
 
 その上で枠ごとに別々に読むので、以下の図の通り、枠の中では前の語を見られますが、2 つ目の枠の語は 1 つ目の枠に何が書いてあったかを知らずにベクトルになります。2 つ目の枠の先頭の語の前には、始まりの記号 S しかありません。
 
@@ -76,15 +76,15 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 
 2 つ目は、pooled のベクトルが 1 つ目の枠からだけ取られることです（[encode_token_weights() の first_pooled](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/sd1_clip.py#L49)）。CLIP の pooled は、終わりの記号の位置の出力です（[comfy/clip_model.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/clip_model.py#L186-L189)）。
 
-前のトークンだけを見る作りなので、最後の位置は枠の全てのトークンを見ていて、文章全体のまとめになります。区切りの図の右の pooled（枠 1 の E の位置）がこれで、絵全体に効きます。2 つ目の枠の語は、pooled には入りません。
+後ろのトークンを見ない作りなので、終わりの記号の位置は枠の語を全て見ていて、その枠の語のまとめになります。区切りの図の右の pooled（枠 1 の E の位置）がこれで、絵全体に効きます。2 つ目の枠の語は、pooled には入りません。
 
-一方で、UNet の cross-attention は 154 トークンの全てを参照します。そのため、後ろの枠の語も無視されるわけではありません。どれだけ効きが弱まるかは、画像で確認するしかありません。
+一方で、UNet の cross-attention は 154 トークンの全てを参照します。そのため、後ろの枠の語も無視されるわけではありません。効きが弱まるかどうかは、画像で確認するしかありません。
 
 ---
 
 ### 実験の条件
 
-ローカルの ComfyUI（v0.35.0）の API に、ワークフロー（ノードのつながりを書いた JSON）を 1 枚ずつ送りました。変えたのはプロンプトの文字列だけです。
+ローカルの ComfyUI（v0.35.0）の API に、画像 1 枚ごとに、ワークフロー（ノードのつながりを書いた JSON）を送りました。seed のほかに変えたのは、プロンプトの文字列だけです。
 
 | 項目 | 値 |
 |---|---|
@@ -94,9 +94,9 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 | 解像度・CLIP | 1024 × 1024・最後から 2 番目の層の出力（clip skip 2） |
 | 題材 | 机の上のティーポット・レモンなどの静物（イラスト向けのモデルは人物を描きやすいので、`no humans` を入れ、ネガティブプロンプトに人物の語を入れる） |
 
-同じ seed と同じ設定なら、同じ絵が出ます。全ての生成を終えた後に、実験 2 の 1 条件を同じ設定でもう一度生成すると、画素が完全に一致しました。以下の差は、生成のたびに出るぶれではなく、文字列を変えた結果です。
+全ての生成を終えた後に、実験 2 の 1 条件を同じ seed と同じ設定でもう一度生成すると、画素が完全に一致しました。以下の差は、生成のたびに出るぶれではなく、文字列を変えた結果です。
 
-画像の色は、全画素を HSV（色相・彩度・明度）に変換し、赤・黄などの色相に入る画素の割合として数えました。画素の差（`diff`）は、同じ seed の基準の画像との、RGB（赤・緑・青）の値の差の絶対値の平均（0〜255）です。しきい値は [analyze.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/analyze.py) にあります。
+画像の色は、全画素を HSV（色相・彩度・明度）に変換し、赤・黄などの色相に入り、彩度と明度もしきい値を超える画素の割合として数えました。画素の差（`diff`）は、同じ seed の基準の画像との、RGB（赤・緑・青）の値の差の絶対値の平均（0〜255）です。しきい値は [analyze.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/analyze.py) にあります。
 
 ---
 
@@ -138,7 +138,7 @@ chunk 2: 74 tokens, weights [1.0]
 <figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">chunk2_end</figcaption></figure>
 </div>
 
-どこに置いても、壁は赤くなりました。以下は、基準の絵との画素の差（diff）です。
+seed 201 では、どこに置いても壁は赤くなりました。以下は、基準の絵との画素の差（diff）です。
 
 {{< figure src="images/clip-token-limit_diff.webp" alt="red background を置いた 4 か所ごとの、基準の絵との画素の差。棒は 4 seed の平均で、front 53.2、chunk1_end 48.6、chunk2_start 43.4、chunk2_end 52.1。点は seed ごとの値" caption="red background を置いた場所と、基準の絵との画素の差（棒は 4 seed の平均、点は seed ごと）" align="center" >}}
 
@@ -146,9 +146,7 @@ chunk 2: 74 tokens, weights [1.0]
 
 赤い画素で見ると、2 つ目の枠の先頭（chunk2_start）が 4 seed の平均では一番弱い 26.1% でした。しかし、冒頭のグラフの通り seed ごとの値は他の場所と重なっていて、4 枚では差があるとまでは言えません。2 つ目の枠の末尾は、1 つ目の枠の先頭近く（front）と同じくらい効いています。seed ごとの値は [result_position.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/result_position.json) にあります。
 
-つまり、ComfyUI v0.35.0 では、75 トークンを超えた語も cross-attention を通して効きます。この条件では、区切りの節で挙げた 2 つの不利な理由があっても、効きは大きく下がりませんでした。
-
-pooled に入らない 2 つ目の枠の語も、トークンごとの参照だけで同じくらい効いています。枠をまたいで文脈が切れる 2 つ目の枠の先頭（chunk2_start）も、差は seed のばらつきの範囲でした。pooled だけの効きは測っていません。
+つまり、ComfyUI v0.35.0 では、75 トークンを超えた語も cross-attention を通して効きます。この条件では、区切りの節で挙げた、不利になりそうな 2 つの理由があっても、効きは大きく下がりませんでした。pooled だけの効きは測っていません。
 
 ---
 
@@ -158,7 +156,7 @@ pooled に入らない 2 つ目の枠の語も、トークンごとの参照だ�
 
 本記事では、このように 1 つの語が他の語の描く物を減らしたり置き換えたりすることを競合と呼びます。
 
-そこで、同じ seed のまま語を 1 つずつ外して、外す前の絵と比べる切り分けを試しました。これが冒頭の 3 つ目の疑問に答える、効いている語の探し方で、手順は以下の通りです。
+そこで、同じ seed のまま語を 1 つずつ外して、外す前の絵と比べる切り分けを試しました。手順は以下の通りです。
 
 {{< figure src="images/clip-token-limit_procedure.webp" alt="4 つの段階。全部の語で seed を固定して生成し、同じ seed で 1 語ずつ外して生成し、赤い画素の割合などの症状の指標を比べ、指標が下がった語を原因の候補にする。" caption="1 語ずつ外して原因の語を探す手順" align="center" >}}
 
@@ -197,7 +195,7 @@ pooled に入らない 2 つ目の枠の語も、トークンごとの参照だ�
 
 そのため、画素の差が一番大きい語（この題材では `potted plant`）を原因と決めることはできません。1 語を外すだけで、構図ごと描き直されるからです。
 
-原因を探す時に比べるのは、画素の差ではなく、困っている症状の指標です。赤い画素の割合（2 seed の平均）は、全部の語で 3.8% のところ、`red apple` を外した時だけ 0.6% に下がり、他の 7 通りは 3.0〜5.1% でした。黄色い画素も、`lemons` を外した時に 4.9% から 1.3% に下がります。
+原因を探す時に比べるのは、画素の差ではなく、困っている症状の指標です。赤い画素の割合（2 seed の平均）は、全部の語で 3.8% のところ、`red apple` を外した時が最も低い 0.6% で、他の 7 通りは 3.0〜5.1% でした。黄色い画素も、`lemons` を外した時に 4.9% から 1.3% に下がります。
 
 <br>
 

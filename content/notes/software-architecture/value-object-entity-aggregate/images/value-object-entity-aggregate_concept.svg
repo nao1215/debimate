@@ -50,5 +50,5 @@
 <text x="372" y="517" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">Value Object</text>
 <line x1="548" y1="496" x2="572" y2="520" stroke="#e15759" stroke-width="6" stroke-linecap="round"/>
 <line x1="548" y1="520" x2="572" y2="496" stroke="#e15759" stroke-width="6" stroke-linecap="round"/>
-<text x="588" y="517" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">外から直接は触れない</text>
+<text x="588" y="517" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">外から参照を保持しない</text>
 </svg>

@@ -142,7 +142,7 @@ def concept_figure():
     f.box(300, 486, 60, 44, FILL, SUB, sw=2, rx=22)
     f.text(372, 517, "Value Object", 24, anchor="start")
     f.cross(560, 508, 12, RED)
-    f.text(588, 517, "外から直接は触れない", 24, anchor="start")
+    f.text(588, 517, "外から参照を保持しない", 24, anchor="start")
 
     f.save("value-object-entity-aggregate_concept.svg")
 
@@ -154,7 +154,7 @@ def units_figure():
     """A number that loses its unit between writer and reader.
 
     Top: the Mars Climate Orbiter hand-off. The writer (blue) knows the value
-    is in pound-seconds, the file carries only the number, and the reader
+    is in pound-force seconds, the file carries only the number, and the reader
     (ochre) takes it as newton-seconds. Bottom: a Money value that keeps the
     amount and the currency together, so the pair cannot be split.
     """
@@ -162,7 +162,7 @@ def units_figure():
     f.text(40, 50, "Mars Climate Orbiter の受け渡し（数値は例）", 24, SUB, anchor="start")
     f.box(40, 86, 260, 150, PALE, ACCENT)
     f.text(170, 132, "地上のソフトウェア", 24)
-    f.text(170, 172, "ポンド秒で", 24, SUB)
+    f.text(170, 172, "ポンド重秒で", 24, SUB)
     f.text(170, 208, "書き出す", 24, SUB)
     f.line(306, 161, 372, 161, SUB, sw=4, arrow="ink")
     f.box(380, 106, 200, 110, FILL, SUB)
@@ -171,9 +171,9 @@ def units_figure():
     f.line(586, 161, 652, 161, SUB, sw=4, arrow="ink")
     f.box(660, 86, 260, 150, OCHRE_PALE, OCHRE)
     f.text(790, 132, "軌道の計算", 24)
-    f.text(790, 172, "ニュートン秒", 24, SUB)
+    f.text(790, 172, "仕様のニュートン秒", 24, SUB)
     f.text(790, 208, "として読む", 24, SUB)
-    f.text(480, 280, "100 ポンド秒は約 445 ニュートン秒。ファイルに単位は無い", 24, SUB)
+    f.text(480, 280, "100 ポンド重秒は約 445 ニュートン秒。ファイルに単位は無い", 24, SUB)
     f.line(40, 322, 920, 322, "#dddddd", sw=2)
     f.text(40, 376, "Value Object にした金額", 24, SUB, anchor="start")
     f.box(250, 404, 460, 92, PALE, ACCENT, rx=12)

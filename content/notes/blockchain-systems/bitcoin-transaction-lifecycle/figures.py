@@ -3,7 +3,7 @@
 concept_figure() draws, as a hand-written SVG (Python stdlib only), the places
 one transaction (solid blue; other transactions are white) passes through from left to right: Alice's wallet, the
 mempool of each node (one node does not have it), and a block followed by two
-more blocks (3 confirmations). Waiting places (mempool, the unconfirmed
+more blocks (confirmations 1, 2, 3 under each block). Waiting places (mempool, the unconfirmed
 span) are ochre; the confirmed blocks and span are gray-green.
 
 Run: python3 content/notes/blockchain-systems/bitcoin-transaction-lifecycle/figures.py
@@ -107,10 +107,9 @@ def concept_figure():
         for i in range(8):
             ours = b == 0 and i == 3
             token(f, x + 9 + (i % 2) * 38, 182 + (i // 2) * 43, ours, 34, 30)
-    f.line(620, 384, 930, 384, INK, sw=2.5)
-    f.line(620, 376, 620, 392, INK, sw=2.5)
-    f.line(930, 376, 930, 392, INK, sw=2.5)
-    f.text(775, 420, "承認数 3", 26)
+    # The count grows by one per block: 1 at the block holding it, then 2, 3.
+    for b in range(3):
+        f.text(665 + b * 110, 400, f"承認数 {b + 1}", 22)
 
     # Status shown by the wallet.
     f.line(30, 470, 518, 470, OCHRE, sw=6)

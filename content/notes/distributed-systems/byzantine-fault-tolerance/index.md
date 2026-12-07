@@ -17,11 +17,11 @@ crossTopics:
 
 {{< figure src="images/bft_crash_vs_byzantine.svg" alt="左は停止したノード A が何も送らず、B と C に届く値は食い違わない。右はノード A が B に commit、C に abort を送り、B と C が別々の値を正しいと信じる" caption="止まる故障（左）と嘘をつく故障（右）" align="center" >}}
 
-上記の図の右側の B と C は、自分の手元にある情報だけでは、どちらの値が嘘なのかを判定できません。このような故障を前提にしなければならないのは、運営者の違うノードが同じ台帳を持つ[ブロックチェーン](/notes/blockchain-systems/blockchain-basics/)や、攻撃者に乗っ取られる可能性を想定する複製です。嘘をつくノードがいても合意できる代表的なアルゴリズムである PBFT（Practical Byzantine Fault Tolerance）の[論文](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)では、攻撃に加えてソフトウェアのバグも、このような故障の原因に挙げられています。
+上記の図で右側にいる B と C は、自分の手元にある情報だけでは、どちらの値が嘘なのかを判定できません。このような故障を前提にしなければならないのは、運営者の違うノードが同じ台帳を持つ[ブロックチェーン](/notes/blockchain-systems/blockchain-basics/)や、攻撃者に乗っ取られる可能性を想定する複製です。嘘をつくノードがいても合意できる代表的なアルゴリズムである PBFT（Practical Byzantine Fault Tolerance）の[論文](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)では、攻撃に加えてソフトウェアのバグも、このような故障の原因に挙げられています。
 
 <br>
 
-本記事では、嘘をつくノードがいる前提で合意を成立させる方法について、代表的なアルゴリズムである PBFT を例に説明します。扱う疑問は次の通りです。
+本記事では、嘘をつくノードがいる前提で合意を成立させる方法について、PBFT を例に説明します。扱う疑問は次の通りです。
 
 - 止まる故障と嘘をつく故障では、何が違うのか。署名で防げるのはどこまでか。
 - f 台の嘘つきに耐えるには、なぜ 3f+1 台が必要なのか。
@@ -54,15 +54,15 @@ crossTopics:
   - 署名した 2 つを B と C に別々に送る
 {{< /note-panels >}}
 
-ちなみに、相反する 2 つの署名は誰でも検証できる二枚舌の証拠になり、[Proof of Stake](/notes/blockchain-systems/proof-of-stake/) はこれを根拠に罰則を科します。ただし、罰則は事後の処罰で、嘘が届くことは止めません。
+ちなみに、相反する 2 つの署名は誰でも検証できる二枚舌の証拠になり、[Proof of Stake](/notes/blockchain-systems/proof-of-stake/) には、これを根拠に罰則を科す方式があります。ただし、罰則は事後の処罰で、嘘が届くことは止めません。
 
 ---
 
 ### 3f+1 台が必要な理由
 
-嘘つきの台数の上限を f とします。f 台のノードは黙ったまま応答しない可能性があるので、各ノードは n 台のうち n−f 台の応答が揃った時点で判断を進める必要があります。全員の応答を待つと、嘘つきが黙るだけで合意が止まります。
+ノードの総数を n、嘘つきの台数の上限を f とします。f 台のノードは黙ったまま応答しない可能性があるので、各ノードは n 台のうち n−f 台の応答が揃った時点で判断を進める必要があります。全員の応答を待つと、嘘つきが黙るだけで合意が止まります。
 
-判断に使う n−f 台の集まりは quorum と呼ばれます。停止故障だけを考えるなら、2f+1 台のうち過半数の f+1 台で判断すれば足ります。2 つの quorum は必ず 1 台以上重なり、重なったノードは正直に「先に別の決定を見た」と伝えるからです。
+本記事では、判断に使う n−f 台の集まりを quorum と呼びます。停止故障だけを考えるなら、2f+1 台のうち過半数の f+1 台で判断すれば足ります。2 つの quorum は必ず 1 台以上重なり、重なったノードは正直に「先に別の決定を見た」と伝えるからです。
 
 ビザンチン障害では、重なりに嘘つきが入ると、そのノードは 2 つの quorum に別々の話をします。そのため、2 つの quorum の重なりに、正直なノードが少なくとも 1 台残る必要があります。n−f 台の quorum が 2 つあると、重なりは少なくとも n−2f 台です。そこから嘘つき f 台を除いても 1 台以上残る条件は n−3f ≥ 1、つまり n ≥ 3f+1 です。
 
@@ -74,7 +74,7 @@ crossTopics:
 
 署名を使えば台数を減らせるかは、条件によります。Lamport 氏らは論文で、署名付きのメッセージなら 3 台でも 1 台の嘘つきに耐えるアルゴリズムを示しています。ただし、メッセージは必ず届き、届かなければ受け手がそれを検知できる、という前提を置いています。
 
-PBFT はこの前提を置かず、遅延に上限が無くても安全性が崩れない設計で、その条件では 3f+1 台が最小（論文の言う optimal）です。
+PBFT はこの前提を置きません。遅延に上限が無くても決定が割れない安全性を保ち、f 台が黙っても判断を進める設計で、その条件では 3f+1 台が最小（論文の言う optimal）です。
 
 ---
 
@@ -84,9 +84,9 @@ PBFT はこの前提を置かず、遅延に上限が無くても安全性が崩
 
 前半の `quorum_intersection` は、2 つの quorum と嘘つきの選び方を全て試し、重なりに残る正直なノードの最小数を数えます。
 
-後半の `one_round` は、PBFT の最初の 2 段階だけの 1 ラウンドです。ノード 0 が値を提案する primary で、残りの backup は受け取った値を全員に伝え直します。各ノードは提案と伝え直された値を 1 票ずつ数え、quorum の台数分だけ同じ値が揃ったら、その値で prepared になるものとします。
+後半の `one_round` は、PBFT で最初の 2 段階だけを模した 1 ラウンドです。ノード 0 が値を提案する primary で、残りの backup は受け取った値を全員に伝え直します。各ノードは提案と伝え直された値を 1 票ずつ数え、quorum の台数分だけ同じ値が揃ったら、その値で prepared になるものとします。
 
-単純化として commit と View Change は含めず、メッセージは全て届くものとします。嘘つき 1 台が送り先ごとに commit・abort・沈黙を選ぶ全通りを試します。
+単純化として commit の段階と View Change は含めず、メッセージは全て届くものとします。嘘つき 1 台が送り先ごとに、値の commit・abort か沈黙を選ぶ全通りを試します。
 
 <br>
 
@@ -192,7 +192,7 @@ n=4 quorum=3 faulty=primary cases=27 split= 0 nobody_prepared=13
 n=4 quorum=3 faulty=backup  cases=27 split= 0 nobody_prepared= 0
 ```
 
-前半では、quorum を n−f 台とした場合に反例が出るのは n=3f の 3 台と 6 台だけで、3f+1 の 4 台と 7 台では重なりに正直なノードが必ず残ります。後半では、3 台のまま quorum を 3 台に上げた場合も試しています。結果を整理すると、以下の通りです。
+`split` は正直なノード同士が別の値で prepared になった件数、`nobody_prepared` は 1 台も prepared にならなかった件数です。前半では、quorum を n−f 台とした場合に、試した 5 組で反例が出るのは n=3f の 3 台と 6 台だけで、3f+1 の 4 台と 7 台では重なりに正直なノードが必ず残ります。後半では、3 台のまま quorum を 3 台に上げた場合も試しています。結果を整理すると、以下の通りです。
 
 {{< figure src="images/bft_one_round.svg" alt="縦に 3 台・2 票、3 台・3 票、4 台・3 票で判断する構成、横に嘘をつく primary と、黙る・嘘をつく backup が並ぶ。3 台・2 票は primary が嘘をつくと 9 通り中 2 通りで割れ、backup なら全通りで進む。3 台・3 票は primary では割れないが、backup が黙ると primary が正直でも 9 通り中 4 通りで止まる。4 台・3 票は primary では割れず、誰も prepared にならない 13 通りは View Change に回し、backup なら全通りで進む" caption="構成と嘘つきの位置ごとに、1 ラウンドの全通りをまとめた結果" align="center" >}}
 
@@ -202,7 +202,7 @@ n=4 quorum=3 faulty=backup  cases=27 split= 0 nobody_prepared= 0
 
 ### PBFT の通常動作
 
-[PBFT（Practical Byzantine Fault Tolerance）](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)は、Castro 氏と Liskov 氏が 1999 年に OS の学会 OSDI で発表した、状態機械の複製（全ノードが同じリクエストを同じ順序で実行する構成）のアルゴリズムです。
+[PBFT（Practical Byzantine Fault Tolerance）](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)は、Castro 氏と Liskov 氏が 1999 年に OS の学会 OSDI で発表した、状態機械の複製（正直な全ノードが同じリクエストを同じ順序で実行する構成）のアルゴリズムです。
 
 3f+1 台のうち 1 台が primary としてリクエストに通し番号を振り、残りの backup が番号を検証します。primary を務める期間を view と呼び、view の番号ごとに primary が替わります。
 
@@ -244,16 +244,16 @@ pre-prepare は、primary が「view v で、このリクエストに通し番�
 | 段階 | 次に進む条件 | 防ぐこと |
 |---|---|---|
 | prepare | pre-prepare と、異なる backup からの一致した 2f 個の prepare（prepared） | 同じ view で 1 つの番号に 2 つのリクエストが入ること |
-| commit | prepared に加えて、一致した 2f+1 個の commit（自分の分を含む）。番号の小さいリクエストを実行し終えていれば実行する | primary の交代後に、確定したリクエストが消えること |
-| reply | Client が異なるノードから f+1 個の同じ結果を受け取る | 嘘つきの返した結果を Client が受け入れること |
+| commit | prepared に加えて、異なるノードからの一致した 2f+1 個の commit（自分の分を含む） | primary の交代後に、確定したリクエストが消えること |
+| reply | Client が異なるノードから f+1 個の同じ結果を受け取る | 嘘つきの返した結果だけで Client が受け入れること |
 
-prepare で揃える票は合わせて 2f+1 票で、前節の quorum と同じ台数です。2 つの 2f+1 票は f+1 台以上で重なり、その中の正直なノードは同じ番号に 2 つの prepare を送りません。そのため、primary が二枚舌を使っても、prepared まで進めるのは片方のリクエストだけです。
+各ノードは、番号の小さいリクエストを実行し終えてから、確定したリクエストを実行します。
+
+prepare で揃える票は合わせて 2f+1 票で、n=3f+1 での quorum の n−f 台と同じです。2 つの 2f+1 票は f+1 台以上で重なり、その中の正直なノードは、同じ view で同じ番号に 2 つの pre-prepare や prepare を送りません。そのため、primary が二枚舌を使っても、prepared まで進めるのは片方のリクエストだけです。
 
 <br>
 
-しかし、prepared は自分の手元で順序が揃ったことを示すだけで、他のノードが同じ状態にあるかは分かりません。commit の段階で 2f+1 個の一致した commit が揃えば、少なくとも f+1 台の正直なノードがそのリクエストを prepared にしています。この f+1 台の証明が、次の節の View Change で引き継がれます。
-
-つまり、prepare が守るのは view の中の順序で、commit が守るのは view をまたいだ確定です。
+しかし、prepared は自分の手元で順序が揃ったことを示すだけで、他のノードが同じ状態にあるかは分かりません。commit の段階で 2f+1 個の一致した commit が揃えば、少なくとも f+1 台の正直なノードがそのリクエストを prepared にしています。この f+1 台が持つ証明は、次に説明する View Change で引き継がれます。
 
 ---
 
@@ -261,11 +261,11 @@ prepare で揃える票は合わせて 2f+1 票で、前節の quorum と同じ�
 
 View Change は、primary が止まった時や、順序を進めない時に、次の primary に交代する手続きです。backup は、受け取ったリクエストを一定時間内に実行できないとタイマーを切らし、交代を求める VIEW-CHANGE を全員に送ります。
 
-[Leader and Followers](../leader-and-followers/) の Raft では、Follower は[ハートビート](../heartbeat/)の途絶で Leader を疑います。PBFT の backup がリクエストの実行を見張るのは、嘘をつく primary はハートビートを送り続けたまま順序だけを止められるからです。次の view の primary は、投票ではなく view の番号をノード数で割った余りで決まります。
+[Leader and Followers](../leader-and-followers/) の Raft では、Follower は[ハートビート](../heartbeat/)が一定時間届かないと Leader を疑います。PBFT の backup がリクエストの実行を見張るのは、嘘をつく primary はハートビートを送り続けたまま順序だけを止められるからです。新しい primary は、投票ではなく view の番号をノード数で割った余りで決まります。
 
 VIEW-CHANGE には、送り主が prepared にしたリクエストの証明を入れます。証明は、pre-prepare と 2f 個の一致した prepare をまとめたものです。署名付きのメッセージを束ねているので、嘘つきは存在しない prepared をでっち上げられません。VIEW-CHANGE には古い記録を捨てるためのチェックポイントの情報も入りますが、本記事では省略します。
 
-ここまでの説明は、全てのメッセージに署名する前提で書かれた論文の 4 節の手順です。論文の実装は通常の往復を MAC（Message Authentication Code、共有鍵で作る認証符号）で認証し、MAC では第三者に真正性を示せないので、[5 節](https://www.usenix.org/legacy/events/osdi99/full_papers/castro/castro_html/node5.html)にある通り VIEW-CHANGE と NEW-VIEW にだけ署名を使います。View Change も MAC だけで認証する手順は、[同じ著者の技術メモ](https://dspace.mit.edu/handle/1721.1/149288)で説明されています。
+ここまでの説明は、全てのメッセージに署名する前提で書かれた論文の 4 節の手順です。論文の実装は通常の往復を MAC（Message Authentication Code、共有鍵で作る認証符号）で認証します。MAC では第三者に真正性を示せないので、[5 節](https://www.usenix.org/legacy/events/osdi99/full_papers/castro/castro_html/node5.html)の設計では VIEW-CHANGE と NEW-VIEW にだけ署名を使います。View Change も MAC だけで認証する手順は、[同じ著者の技術メモ](https://dspace.mit.edu/handle/1721.1/149288)で説明されています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -289,13 +289,13 @@ sequenceDiagram
 
 prepared の証明がある番号では最も新しい view の証明にあるリクエストを出し直し、証明が無い番号には何もしないリクエスト（null request）を割り当てます。
 
-証明を引き継ぐ理由は、前の view で確定したリクエストを消さないためです。あるリクエストが正直なノードの 1 台でも確定していれば、f+1 台の正直なノードが prepared の証明を持っています。2f+1 通の VIEW-CHANGE には、その中の 1 台が必ず含まれます。
+証明を引き継ぐ理由は、前の view で確定したリクエストを消さないためです。あるリクエストが正直なノードの 1 台でも確定していれば、少なくとも f+1 台の正直なノードが prepared の証明を持っています。2f+1 通の VIEW-CHANGE には、その中の少なくとも 1 台が必ず含まれます。
 
 NEW-VIEW の中身は添えられた VIEW-CHANGE から計算し直せるので、新しい primary が嘘つきでも、計算と合わない NEW-VIEW は backup に拒否されます。
 
 <br>
 
-View Change を始めるきっかけは、タイマーという時間の仮定です。PBFT は「遅延が時間の経過より速く際限なく伸び続けはしない」という弱い仮定に、処理を進め続ける性質（liveness）でだけ頼ります。タイマーが早く切れすぎても、確定したリクエストは覆りません。
+View Change を始めるきっかけは、タイマーという時間の仮定です。PBFT は「時刻 t に初めて送ったメッセージが届くまでの時間 delay(t) が、2 の t 乗より速く際限なく伸び続けはしない」という弱い仮定に、処理を進め続ける性質（liveness）でだけ頼ります。タイマーが早く切れすぎても、確定したリクエストは覆りません。
 
 遅延に上限が無いネットワークでは、1 台が止まり得るだけで、必ず終わる決定的な合意アルゴリズムを作れないことが [FLP Impossibility](/notes/distributed-systems/flp-impossibility/) として示されています。
 
@@ -305,23 +305,23 @@ View Change を始めるきっかけは、タイマーという時間の仮定�
 
 PBFT は、参加するノードが n 台に決まっていて、互いを認証する鍵を持っていることを前提にしています。f を台数の 1/3 未満とする条件は、1 台が 1 票を持つ数え方の上に成り立っています。
 
-誰でも参加できるネットワークでは、この数え方が崩れます。1 人の攻撃者が多数のノードを立ち上げて、1/3 を超える票を握れるからです。1 人が多数の参加者を装う攻撃は[シビル攻撃（Sybil attack）](https://www.microsoft.com/en-us/research/publication/the-sybil-attack/)と呼ばれます。対策の 1 つは、量産できない資源に票の重みを結び付けることです。
+誰でも参加できるネットワークでは、この数え方が崩れます。1 人の攻撃者が多数のノードを立ち上げて、1/3 以上の票を握れるからです。1 人が多数の参加者を装う攻撃は[シビル攻撃（Sybil attack）](https://www.microsoft.com/en-us/research/publication/the-sybil-attack/)と呼ばれます。対策の 1 つは、量産できない資源に票の重みを結び付けることです。
 
 | 参加の形 | 票の数え方 | 例 |
 |---|---|---|
 | 参加者が決まっている | 1 台 1 票。嘘つきは台数の 1/3 未満 | PBFT |
-| 参加者に票の重みを与える | ステークなどの重みの合計で数える。嘘つきは重みの合計の 1/3 未満 | [Tendermint](/notes/blockchain-systems/cometbft/)、Ethereum の Casper FFG |
+| 参加者に票の重みを与える | ステークなどの重みの合計で数える。嘘つきの重みが合計の 1/3 未満 | [Tendermint](/notes/blockchain-systems/cometbft/)、Ethereum の Casper FFG |
 | 誰でも参加でき、計算量で重みを付ける | 計算量に比例した重み。嘘つきの計算量が過半に届かないこと | [Proof of Work](/notes/blockchain-systems/proof-of-work/) |
 
-[Tendermint の論文](https://arxiv.org/abs/1807.04938)（実装は [CometBFT のノート](/notes/blockchain-systems/cometbft/)で扱っています）は、ノードごとに voting power（票の重み）を持たせ、嘘つきの重みが全体の 1/3 未満であることを前提に PBFT と同じ 2f+1 の閾値を使います。
+[Tendermint の論文](https://arxiv.org/abs/1807.04938)（実装は [CometBFT のノート](/notes/blockchain-systems/cometbft/)で扱っています）は、ノードごとに voting power（票の重み）を持たせ、嘘つきの重みが全体の 1/3 未満であることを前提に、全体の 2/3 を超える重みを閾値にします。
 
 Ethereum の [Finality](/notes/blockchain-systems/finality/) を決める [Casper FFG](https://arxiv.org/abs/1710.09437) も、[合意層の仕様](https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md)では、バリデータの有効残高（effective balance）の合計の 2/3 以上が投票した checkpoint を justified にします。Proof of Work は投票の代わりに、最も多くの計算を積んだ列を選ぶ規則で順序を揃え、確定は覆る確率が下がっていく形で表されます。
 
 <br>
 
-メッセージの数も、参加者を絞る理由になります。PBFT の prepare と commit では各ノードが他の全員に送るので、リクエスト 1 つあたりのメッセージ数はノード数の 2 乗（O(n²)）で増えます。100 台なら、1 段階で約 1 万通です。
+メッセージの数も、参加者を絞る理由になります。PBFT の prepare では各 backup が、commit では各ノードが他の全員に送るので、リクエスト 1 つあたりのメッセージ数はノード数の 2 乗（O(n²)）で増えます。100 台なら、1 段階で約 1 万通です。
 
-Tendermint は全員への直接の送信ではなくゴシップ（隣接するノード同士でメッセージを中継する方式）で配りますが、全員の票を全員に届け、2/3 を超える重みの票を集める点は変わりません。全員の票を集めずに、無作為に選んだ少数への問い合わせを繰り返して通信量を抑える方式は [Snowman](/notes/blockchain-systems/snowman/) のノートで説明しています。
+Tendermint は全員に直接送るのではなくゴシップ（隣接するノード同士でメッセージを中継する方式）で配りますが、全員の票を全員に届け、2/3 を超える重みの票を集める点は変わりません。全員の票を集めずに、無作為に選んだ少数への問い合わせを繰り返して通信量を抑える方式は [Snowman](/notes/blockchain-systems/snowman/) のノートで説明しています。
 
 ---
 
@@ -335,10 +335,10 @@ Tendermint は全員への直接の送信ではなくゴシップ（隣接する
 
 ### 欠点
 
-BFT は、誰も信用しない前提で票を数えます。その代わりに、次の制約があります。
+本記事で説明した PBFT には、次の制約があります。
 
 - 同じ f 台に耐えるのに、停止故障だけを想定する場合の 2f+1 台より多い 3f+1 台が必要になる
-- 各段階で全員が全員に送るので、メッセージ数がノード数の 2 乗で増え、参加者の数を大きくしにくい
+- prepare と commit を全員に送るので、メッセージ数がノード数の 2 乗で増え、参加者の数を大きくしにくい
 - 参加者を事前に決める必要があり、誰でも参加できるネットワークでは票の重みを別に用意する必要がある
 - 同じソフトウェアのバグが全ノードで同時に起きると、嘘つきが f 台を超え、保証が成り立たない
 
@@ -348,6 +348,6 @@ BFT は、誰も信用しない前提で票を数えます。その代わりに�
 
 - 1 つの組織が全ノードを管理し、停止と分断だけを想定すれば足りる場合。Raft の方が台数もメッセージも少ない
 - 参加者の入れ替わりが激しく、誰が投票できるかを決められない場合
-- リクエストごとに非常に多くのノードの票を短い待ち時間で集める必要がある場合
+- リクエストごとに、非常に多くのノードから票を短い待ち時間で集める必要がある場合
 
 欠点の最後に挙げた共通のバグは、台数を増やしても防げません。PBFT の論文でもこれを認めたうえで、ノードが独立に故障する前提を置き、その手段として、ノードごとに実装・OS・管理者を変えることや、N-version programming（別々のチームによる実装）を挙げています。

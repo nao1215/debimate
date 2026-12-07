@@ -9,7 +9,7 @@ wrapTables: true
 topics: ["Storage Engine"]
 ---
 
-Columnar Storage（列指向ストレージ）は、表のデータを行（レコード）ごとではなく列（カラム）ごとに連続して格納する方式です。この方式で格納する DB（データベース）を Column Store、行ごとに格納する一般的な RDB（リレーショナル DB）を Row Store と呼びます。分析用の DB や、[Apache Parquet](https://parquet.apache.org/) のようなファイル形式がこの方式を使っています。
+Columnar Storage（列指向ストレージ）は、表のデータを行（レコード）ごとではなく列（カラム）ごとに連続して格納する方式です。この方式で格納する DB（データベース）を Column Store、一般的な RDB（リレーショナル DB）のように行ごとに格納する DB を Row Store と呼びます。分析用の DB や、[Apache Parquet](https://parquet.apache.org/) のようなファイル形式がこの方式を使っています。
 
 例えば、売上の表から `SELECT sum(amount) FROM sales` を実行する場合、必要なのは `amount` 列だけです。同じ表の 3 行を 2 つの方式で並べると、以下のようになります。
 
@@ -35,12 +35,12 @@ Row Store では、`amount` を集めるために、間に挟まる `id` と `re
 
 Row Store と Column Store は、1 回の処理で触る行と列の形が違います。注文を 1 件登録する、会員番号で 1 人の情報を表示する、といった処理は、少数の行の全ての列を読み書きします。このような処理を OLTP（Online Transaction Processing）と呼びます。
 
-一方で、過去 1 年の売上を地域ごとに合計する処理は、大量の行の少数の列だけを読みます。この処理は OLAP（Online Analytical Processing）と呼びます。
+一方で、過去 1 年の売上を地域ごとに合計する処理は、大量の行から少数の列だけを読みます。この処理は OLAP（Online Analytical Processing）と呼びます。
 
 | 処理の形 | Row Store | Column Store |
 |---|---|---|
 | 1 行の全ての列を読む・書く（OLTP） | 1 行が 1 か所にまとまっていて速い | 列の数だけ別の場所を読み書きする |
-| 大量の行の数列だけを読む（OLAP） | 使わない列も同じブロックに載ってくる | 使う列だけを読める |
+| 大量の行から少数の列だけを読む（OLAP） | 使わない列も同じブロックに載ってくる | 使う列だけを読める |
 
 Row Store も [B-Tree](/notes/database-systems/b-tree/) の索引があれば、条件に合う少数の行を素早く探せます。しかし、表の大部分を読む集計では索引が役に立ちにくく、表を全部読むことになります（[Index Scan](/notes/database-systems/index-scan/) の「見積もりでシーケンシャルスキャンに負ける条件」）。
 
@@ -48,12 +48,12 @@ Row Store も [B-Tree](/notes/database-systems/b-tree/) の索引があれば、
 
 ### 似た値が並ぶ列の圧縮
 
-列ごとに並べると、同じ型で似た値が隣り合います。都市名の列には数種類の文字列が繰り返し現れ、時刻の列は少しずつ増えていきます。行ごとの並びでは数値と文字列が交互に現れるので、この性質を使えません。Parquet の[エンコードの仕様](https://parquet.apache.org/docs/file-format/data-pages/encodings/)には、次のような方法が定められています。
+列ごとに並べると、同じ型で似た値が隣り合います。例えば、都市名の列には数種類の文字列が繰り返し現れ、時刻の列は少しずつ増えていきます。行ごとの並びでは数値と文字列が交互に現れるので、この性質を使えません。Parquet の[エンコードの仕様](https://parquet.apache.org/docs/file-format/data-pages/encodings/)には、次のような方法が定められています。
 
 | エンコード | やり方 | 効く列の例 |
 |---|---|---|
 | Dictionary（`RLE_DICTIONARY`） | 異なる値の辞書を作り、各行には辞書の番号だけを書く | 都市名・状態のように種類が少ない列 |
-| RLE と bit packing | 同じ番号の連続を「値と回数」で書く。連続しない所は、番号を必要なビット数だけで詰める | 辞書の番号、真偽値 |
+| RLE（Run-Length Encoding）と bit packing | 同じ番号の連続を「値と回数」で書く。連続しない所は、番号を必要なビット数だけで詰める | 辞書の番号、真偽値 |
 | Delta（`DELTA_BINARY_PACKED`） | 隣の値との差を取り、塊の中の最小の差を引いた残りを少ないビット数で詰める。差が一定なら残りは全て 0 になる | 連番、時刻のように単調に増える整数 |
 
 例えば、8 種類の都市名なら辞書の番号は 0〜7 で、3 ビットあれば表せます。`tokyo` という 5 文字を毎行書く代わりに、数ビットの番号だけを書きます。エンコードの後に、[Snappy](https://github.com/google/snappy) や [Zstandard](https://github.com/facebook/zstd) のような汎用の圧縮をさらに掛けることもできます。
@@ -106,7 +106,7 @@ WHERE message::JSON->>'op' = 'READ';
 
 `PARQUET_VERSION v2` は、Parquet の新しいバージョンの形式で書く指定です。v1.5.5 の実験では、V2 を指定した時だけ `id` と `ts` が `DELTA_BINARY_PACKED` になりました。V2 を読めない古い読み手もあります。
 
-どのファイルも DuckDB の既定の Snappy で圧縮されていて（`compression` 列が `SNAPPY`）、下のサイズの比にはエンコードと Snappy の両方の効果が入っています。`sales_shuffled.parquet` は、行の順序だけを崩したファイルです。
+Parquet のファイルはどれも、DuckDB が既定で使う Snappy で圧縮されていて（`compression` 列が `SNAPPY`）、下のサイズの比にはエンコードと Snappy の両方の効果が入っています。`sales_shuffled.parquet` は、行の順序だけを崩したファイルです。
 
 書き出した 400 万行の大きさは、以下の通りです。
 
@@ -117,7 +117,7 @@ WHERE message::JSON->>'op' = 'READ';
 | `sales_shuffled.parquet` | 46,495,391 | 1/4.0 |
 | `sales.parquet` | 11,943,009 | 1/15.6 |
 
-CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet でも、既定の設定のままでは 4.4 倍、行の順序を崩すと 3.9 倍に膨らみます。理由は、列ごとのエンコードを見ると分かります。
+CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet でも、`sales.parquet` と比べると既定の設定のままでは 4.4 倍、行の順序を崩すと 3.9 倍に膨らみます。理由は、列ごとのエンコードを見ると分かります。
 
 ```text
 ┌─────────┬─────────────────────┬─────────┐
@@ -167,7 +167,7 @@ Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（ス�
 
 {{< figure src="images/rowgroups.svg" alt="1 日分の範囲条件で読んだ row group。ts の順に書いたファイルは 33 個中 6 と 7 の 2 個だけを読み、順序を崩したファイルは 33 個全部を読んだ" caption="3 月 1 日の 1 日分を集計した時に読んだ row group" align="center" >}}
 
-`ts` の順に書いたファイルでは、3 月 1 日を範囲に含む row group は 6 と 7 の 2 個だけで、残りの 31 個は統計を見ただけで飛ばしました。順序を崩したファイルでは、どの row group にも 1 月から 10 月までの行が混ざっていて、最小値と最大値の範囲が全て 3 月 1 日を含みます。そのため、統計では 1 個も飛ばせません。同じ行・同じクエリで、読んだ量は 60 倍違いました。
+`ts` の順に書いたファイルでは、3 月 1 日と範囲が重なる row group は 6 と 7 の 2 個だけで、残りの 31 個は統計を見ただけで飛ばしました。順序を崩したファイルでは、どの row group にも 1 月から 10 月までの行が混ざっていて、最小値と最大値の範囲が全て 3 月 1 日を含みます。そのため、統計では 1 個も飛ばせません。同じ行・同じクエリで、読んだ量は 60 倍違いました。
 
 実験で計測した全てのクエリの結果は、以下の通りです。
 
@@ -179,7 +179,7 @@ Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（ス�
 | D. 順序を崩した Parquet で C と同じ | 31,408,300 | 33 | amount, ts |
 | E. Parquet で `id = 2000000` の 1 行 | 366,106 | 1 | 5 列全て |
 
-B は列を選んだ効果で、CSV の 22 分の 1 です。C はさらに row group を飛ばした効果で、B の 16 分の 1 になりました。`EXPLAIN ANALYZE` で見ると、列の絞り込み（`Projections`）と条件（`Filters`）が、Parquet を読む演算子 `PARQUET_SCAN` に入っています（抜粋）。
+B は Parquet から `amount` 列だけを読んだ結果で、CSV の 22 分の 1 です。C はさらに row group を飛ばした効果で、B の 16 分の 1 になりました。`EXPLAIN ANALYZE` で見ると、列の絞り込み（`Projections`）と条件（`Filters`）が、Parquet を読む演算子 `PARQUET_SCAN` に入っています（抜粋）。
 
 ```text
 │         TABLE_SCAN        │
@@ -193,7 +193,7 @@ B は列を選んだ効果で、CSV の 22 分の 1 です。C はさらに row 
 │        14,400 rows        │
 ```
 
-経過時間は、実験した環境（Linux、32 スレッド、ページキャッシュ上）の 2 回目で、A が 0.165 秒、B が 0.003 秒でした。環境で大きく変わる値です。
+経過時間は、実験した環境（Linux、32 スレッド、OS のページキャッシュ上）の 2 回目で、A が 0.165 秒、B が 0.003 秒でした。環境で大きく変わる値です。
 
 zone map で塊を飛ばせるのは、条件に使う列の値が塊ごとにまとまっている時です。[DuckDB の索引の説明](https://duckdb.org/docs/1.5/guides/performance/indexing)も、列の値が整列しているほど zone map の価値が上がるとしています。時刻のように追記の順に増える列は自然にまとまりますが、ランダムな ID やハッシュ値の列では、どの塊も範囲が広くなり飛ばせません。
 
@@ -201,7 +201,7 @@ zone map で塊を飛ばせるのは、条件に使う列の値が塊ごとに�
 
 ### 値の塊をまとめて処理する Vectorized Execution
 
-読む量を減らしても、読んだ値を CPU で計算する時間は掛かります。多くの RDB で、エグゼキュータ（executor）は、上の演算子が下の演算子に次の 1 行を要求する形で動きます（[Query Processing](/notes/database-systems/query-processing/#実行計画から行を引き出すエグゼキュータ)）。1 行ごとに関数を呼ぶので、400 万行の合計なら、足し算 1 回のために関数呼び出しが 400 万回起きます。
+読む量を減らしても、読んだ値を CPU で計算する時間は掛かります。多くの RDB で、エグゼキュータ（executor）は、上の演算子が下の演算子に次の 1 行を要求する形で動きます（[Query Processing](/notes/database-systems/query-processing/#実行計画から行を引き出すエグゼキュータ)）。1 行ごとに関数を呼ぶので、400 万行の合計なら、足し算 1 回ごとに関数呼び出しが 1 回、合わせて 400 万回起きます。
 
 Boncz 氏らの論文 [MonetDB/X100: Hyper-Pipelining Query Execution](https://www.cidrdb.org/cidr2005/papers/P19.pdf)（CIDR 2005）は、[MySQL](https://www.mysql.com/) で [TPC-H](https://www.tpc.org/tpch/)（分析処理のベンチマーク）の Query 1 を実行し、1 行ずつの処理のコストを計測しています。
 
@@ -209,7 +209,7 @@ Boncz 氏らの論文 [MonetDB/X100: Hyper-Pipelining Query Execution](https://w
 
 X100 は、1 行ではなく、約 1000 個の値を並べた配列（vector）を単位にして演算子間で受け渡す方式を取りました。この処理を Vectorized Execution と呼びます。vector は、CPU のキャッシュに収まる大きさの配列です。
 
-以下は、400 万行の合計で、演算子の間の呼び出しが何回起きるかを 2 つの形で比べた図です。
+以下は、400 万行の合計で、1 行ずつ渡す形と 2,048 件の vector ずつ渡す形とで、演算子の間で呼び出しが何回起きるかを比べた図です。
 
 {{< figure src="images/vector.svg" alt="上段は 1 行ずつで、値 1 個ごとに演算子間の呼び出しが 1 回付き、呼び出しは約 400 万回、1 回の中身は足し算 1 回。下段は vector ずつで、2,048 件の配列に呼び出しが 1 回だけ付き、呼び出しは約 2,000 回、1 回の中身は配列を回すループ" caption="1 行ずつと vector ずつの、演算子間の呼び出し" align="center" >}}
 
@@ -227,7 +227,7 @@ Column Store が苦手なのは、OLTP の形の処理です。上記の表の E
 
 更新はさらに不利です。1 行の `amount` を書き換えるとしても、その値は辞書の番号として bit packing で詰められ、圧縮された塊の中にあります。1 か所だけを書き換えるには、塊を展開して作り直すことになります。Parquet のファイルはメタデータを末尾にまとめて書く形式で、一部だけを書き換える手順はありません。変更するなら新しいファイルを書きます。
 
-そのため、更新を受け付ける Column Store は、更新を別の場所に貯めて、後でまとめて列の形に移す設計を取ります。C-Store は、挿入と更新を受け付ける小さな Writeable Store と、読むことに最適化した大きな Read-optimized Store を持ち、tuple mover が前者から後者にまとめて移します。
+そのため、更新を受け付ける Column Store は、更新を別の場所に貯めて、後でまとめて圧縮した列の形に移す設計を取ります。例えば、C-Store は、挿入と更新を受け付ける小さな Writeable Store と、読むことに最適化した大きな Read-optimized Store を持ち、tuple mover が前者から後者にまとめて移します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b"}}}%%
@@ -253,12 +253,12 @@ flowchart LR
 
 ### 欠点
 
-Column Store は、大量の行の少数の列を読む処理に合わせて、値を列ごとに詰めて格納します。その代わりに、次の制約があります。
+Column Store には、次の制約があります。
 
 - 1 行を組み立てるのに、列の数だけ別の場所を読む
 - 圧縮した塊の一部を書き換えられず、更新は別の場所に貯めてまとめる仕組みが必要になる
 - zone map で飛ばせる塊の数が行の順序に左右され、並べ替える列の選び方で他の列の圧縮率も変わる
-- 1 行ずつの小さな挿入が続くと、小さな塊やファイルが増えて読む効率が落ちる
+- 1 行ずつの小さな挿入をまとめずに書き続けると、小さな塊やファイルが増えて読む効率が落ちる
 
 ---
 

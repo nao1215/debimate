@@ -19,6 +19,7 @@ COLOR_GRAY = "#666666"
 plt.rcParams.update({
     "figure.figsize": (6, 4),
     "font.size": 11,
+    "font.family": ["Noto Sans CJK JP", "DejaVu Sans"],
     "axes.spines.top": False,
     "axes.spines.right": False,
     "axes.grid": True,
@@ -67,14 +68,15 @@ for px, py, name in [(1, 2, "Share 1"), (2, 4, "Share 2")]:
     left.annotate(name, (px, py), textcoords="offset points", xytext=(6, -14),
                   fontsize=12, color=COLOR_GRAY)
 left.axvline(0, color=COLOR_GRAY, linestyle="--", linewidth=1)
-left.set_title("2 shares (k-1): q(0) is not determined", fontsize=13)
+left.set_title("Share 2 個（k-1）: q(0) が定まらない", fontsize=13)
 left.set_xlabel("x")
 left.set_ylabel("q(x)")
 left.legend(loc="upper left", frameon=False, fontsize=12)
 
-# 3 点 (1, 2), (2, 4), (3, 7) を通る 2 次式は q(x) = 1 + 0.5x + 0.5x^2 だけ
+# 3 点 (1, 2), (2, 4), (3, 7) を通る 2 次式は q(x) = 1 + 0.5x + 0.5x^2 だけ。
+# 左で q(0) = 1 の曲線を赤で描いたので、右でも同じ赤にして、どの候補が残ったかを対応させる。
 true_poly = 1.0 + 0.5 * x + 0.5 * x**2
-right.plot(x, true_poly, color=COLOR_BLUE, linewidth=1.8)
+right.plot(x, true_poly, color=COLOR_RED, linewidth=1.8)
 right.plot([1, 2, 3], [2, 4, 7], linestyle="none", marker="o", markersize=7,
            color=COLOR_GRAY, zorder=5)
 for px, py, name in [(1, 2, "Share 1"), (2, 4, "Share 2"), (3, 7, "Share 3")]:
@@ -84,7 +86,7 @@ right.plot([0], [1], marker="o", markersize=6, color=COLOR_RED)
 right.annotate("Secret = q(0) = 1", (0, 1), textcoords="offset points",
                xytext=(8, -18), fontsize=12, color=COLOR_RED)
 right.axvline(0, color=COLOR_GRAY, linestyle="--", linewidth=1)
-right.set_title("3 shares (k): one quadratic, one q(0)", fontsize=13)
+right.set_title("Share 3 個（k）: 2 次式も q(0) も 1 つに定まる", fontsize=13)
 right.set_xlabel("x")
 save("sss_polynomial_intuition.svg")
 
@@ -112,18 +114,18 @@ three = count_candidates(ALL_SHARES)
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
 panels = [
-    (axes[0], two, COLOR_BLUE, "2 shares (k-1): every q(0) keeps one polynomial"),
-    (axes[1], three, COLOR_RED, "3 shares (k): only q(0) = 4 survives"),
+    (axes[0], two, COLOR_BLUE, "Share 2 個（k-1）: どの候補にも多項式が 1 本ずつ"),
+    (axes[1], three, COLOR_RED, "Share 3 個（k）: 候補 4 だけに 1 本残る"),
 ]
 for ax, counts, color, title in panels:
     ax.bar(range(P), counts, color=color, width=0.7)
     ax.set_title(title, fontsize=13)
-    ax.set_xlabel("Candidate secret q(0) in GF(13)")
+    ax.set_xlabel("Secret の候補 q(0)（GF(13)）")
     ax.set_xticks(range(P))
     ax.tick_params(axis="x", labelsize=11.5)  # 10・11・12 の目盛りが重ならない大きさ
     ax.set_ylim(0, 1.35)
     ax.set_yticks([0, 1])
-axes[0].set_ylabel("Polynomials that fit")
+axes[0].set_ylabel("条件を満たす多項式の本数")
 save("sss_candidates_mod13.svg")
 
 # --- 図3: x = 13 は GF(13) の中では 0 と同じ（tss-lib などの x 座標の検査漏れ） ---
@@ -141,7 +143,7 @@ def x13_wraps_svg() -> str:
     ink, sub = "#1f1f1f", "#666666"
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
-        'font-family="sans-serif" font-weight="normal">',
+        'font-family="\'Hiragino Sans\',\'Noto Sans CJK JP\',\'Yu Gothic\',sans-serif" font-weight="normal">',
         f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{blue_f}" stroke="{blue}" stroke-width="3"/>',
     ]
@@ -172,15 +174,15 @@ def x13_wraps_svg() -> str:
     # 右の説明
     lx = 520
     rows = [
-        (140, "ID chosen by a participant: x = 13", ink, 26),
-        (185, "integer check: 13 ≠ 0 → accepted", sub, 24),
-        (275, "inside GF(13): 13 = 0", ink, 26),
-        (320, "share for x = 13 is q(0)", sub, 24),
+        (140, "参加者が選んだ ID x = 13", ink, 26),
+        (185, "整数の判定では 13 ≠ 0 なので通る", sub, 24),
+        (275, "GF(13) の中では 13 = 0", ink, 26),
+        (320, "x = 13 の Share は q(0)", sub, 24),
     ]
     for y, s, c, fs in rows:
         out.append(f'<text x="{lx}" y="{y}" font-size="{fs}" fill="{c}">{s}</text>')
     out.append(f'<rect x="{lx - 10}" y="370" width="390" height="70" rx="8" fill="{red_f}" stroke="{red}" stroke-width="2"/>')
-    out.append(f'<text x="{lx + 185}" y="415" font-size="26" fill="{ink}" text-anchor="middle">each dealer\'s secret leaks</text>')
+    out.append(f'<text x="{lx + 185}" y="415" font-size="26" fill="{ink}" text-anchor="middle">各 dealer の Secret が漏れる</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

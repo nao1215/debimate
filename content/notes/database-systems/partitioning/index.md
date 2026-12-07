@@ -11,7 +11,7 @@ crossTopics:
   distributed-systems: ["Partitioning"]
 ---
 
-Partitioning（パーティショニング）は、あるカラムの値によって、1 つの論理的な表を複数の物理的な表に分けて保存する技術です。分ける基準にするカラムをパーティションキー、分けた先の 1 つ 1 つの表をパーティションと呼びます。アプリケーションは今まで通り親の表に SQL を発行し、DB（データベース）がキーの値からレコードの行き先や、読む先のパーティションを選びます。
+Partitioning（パーティショニング）は、あるカラムの値によって、1 つの論理的な表を複数の物理的な表に分けて保存する技術です。分ける基準にするカラムをパーティションキー、分けた先の 1 つ 1 つの表をパーティションと呼びます。アプリケーションは今まで通り親の表に SQL を発行し、DB（データベース）がキーの値からレコードの行き先を選び、問い合わせの条件から読むパーティションを絞ります。
 
 例えば、アクセスログの表を `created_at` の月ごとに分けると、以下のようになります。
 
@@ -40,10 +40,10 @@ Partitioning（パーティショニング）は、あるカラムの値によ�
 表を分ける理由は、大きく以下の 3 つです。
 
 - 問い合わせが読む範囲を減らせる。直近 1 か月のレコードしか見ない画面なら、残りの月のパーティションは開く必要がない
-- 古いレコードは `DELETE` ではなく、パーティションごと `DROP TABLE` や `DETACH PARTITION`（親表から外す操作）で消せる
+- 古いレコードは `DELETE` ではなく、パーティションごと `DROP TABLE` で消したり、`DETACH PARTITION` で親表から外したりできる
 - `VACUUM`（削除済みのレコードが占める領域を回収する処理）や索引の作り直しが、パーティション単位の小さな作業で済む
 
-古いレコードを消す時の差は、数字にすると分かりやすいです。以下は、1 か月 500 万件のパーティションを 2 つ作り、片方を `DELETE`、もう片方を `DROP TABLE` で消した結果です（[01_delete_vs_drop.sql](lab/01_delete_vs_drop.sql) の出力の抜粋）。
+以下は、1 か月 500 万件のパーティションを 2 つ作り、片方を `DELETE`、もう片方を `DROP TABLE` で消した結果です（[01_delete_vs_drop.sql](lab/01_delete_vs_drop.sql) の出力の抜粋）。
 
 ```text
 -- DELETE FROM access_log WHERE created_at >= '2026-09-01' AND created_at < '2026-10-01';
@@ -58,9 +58,9 @@ Time: 29.028 ms
 
 `DELETE` は 2.1 秒、`DROP TABLE` は 29 ミリ秒でした。時間はマシンで変わりますが、差の理由は変わりません。
 
-`DELETE` は 1 件ずつ削除の印を付けるので、印の付いたレコード（`n_dead_tup`）が 500 万件残り、表の大きさも 211 MB のままです。
+`DELETE` は 1 件ずつ削除の印を付けるので、印の付いたレコード（`n_dead_tup`）が 500 万件残り、削除後も表は 211 MB を占めています。
 
-これを回収するのは後で動く `VACUUM` で、その仕組みは [MVCC と VACUUM](/notes/database-systems/mvcc-vacuum/) のノートで扱っています。`DROP TABLE` はファイルごと捨てるので、回収するものがありません。一括の `DELETE` が生む `VACUUM` の負担を避けられる点は、[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/ddl-partitioning.html)でも利点に挙げられています。
+削除済みのレコードが占める領域を回収するのは後で動く `VACUUM` で、その仕組みは [MVCC と VACUUM](/notes/database-systems/mvcc-vacuum/) のノートで扱っています。`DROP TABLE` はファイルごと捨てるので、回収する領域が残りません。一括の `DELETE` が生む `VACUUM` の負担を避けられる点は、[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/ddl-partitioning.html)でも利点に挙げられています。
 
 ---
 
@@ -92,9 +92,9 @@ PostgreSQL が組み込みで持つ分け方は、Range・List・Hash の 3 つ�
 
 ### Partition Pruning
 
-Partition Pruning（パーティションの刈り込み）は、問い合わせの条件から、該当するレコードを持ち得ないパーティションを読む対象から外す処理です。PostgreSQL のプランナ（実行計画を選ぶ段階。[Query Processing](/notes/database-systems/query-processing/) のノートで説明しています）は、各パーティションの範囲の定義と `WHERE` 句を突き合わせ、条件を満たせないことを証明できたパーティションを外します。
+Partition Pruning（パーティションの刈り込み）は、問い合わせの条件から、該当するレコードを持ち得ないパーティションを読む対象から外す処理です。PostgreSQL のプランナ（実行計画を選ぶ段階。[Query Processing](/notes/database-systems/query-processing/) のノートで説明しています）は、各パーティションに定めた範囲と `WHERE` 句を突き合わせ、条件を満たせないことを証明できたパーティションを外します。
 
-証明できるかどうかは、条件の書き方で変わります。以下は、2026 年 1〜6 月の 6 つのパーティションに約 26 万件を入れ、3 月分を 3 通りに数える SQL の抜粋です（[02_pruning.sql](lab/02_pruning.sql)）。(3) では、値を埋めずに作る汎用のプラン（generic plan）で `PREPARE` した文を実行させます。プランを使い回す仕組みは [Query Plan Cache](/notes/database-systems/query-plan-cache/) のノートにあります。
+証明できるかどうかは、条件の書き方で変わります。以下は、2026 年 1〜6 月の 6 つのパーティションに約 26 万件を入れ、3 月分を 3 通りに数える SQL の抜粋です（[02_pruning.sql](lab/02_pruning.sql)）。(3) では、値を埋めずに作る汎用のプラン（generic plan）で、`PREPARE` した文を実行させます。プランを使い回す仕組みは [Query Plan Cache](/notes/database-systems/query-plan-cache/) のノートにあります。
 
 ```sql
 -- 並列実行の行を出さないため max_parallel_workers_per_gather = 0。
@@ -150,7 +150,7 @@ EXPLAIN (...) EXECUTE q('2026-03-01', '2026-04-01');
 
 <br>
 
-[Index Scan](/notes/database-systems/index-scan/#索引があっても絞り込みに使いにくい条件) のノートで扱った「カラムを関数で包むと索引を使いにくい」と同じ形の落とし穴です。つまり、パーティションキーは関数で包まず、範囲の比較で書くのが基本です。[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/ddl-partitioning.html#DDL-PARTITIONING-DECLARATIVE-BEST-PRACTICES)でも、`WHERE` 句に最もよく現れるカラムをキーに選ぶよう勧められています。
+[Index Scan](/notes/database-systems/index-scan/#索引があっても絞り込みに使いにくい条件) のノートで扱った「カラムを関数で包むと索引を使いにくい」と同じ形の落とし穴です。つまり、月ごとの Range の表では、パーティションキーを関数で包まず、範囲の比較で書くのが基本です。[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/ddl-partitioning.html#DDL-PARTITIONING-DECLARATIVE-BEST-PRACTICES)でも、`WHERE` 句に最もよく現れるカラムをキーに選ぶよう勧められています。
 
 (3) は、プランを作る時点では値が分かりません。そのため、プランには 6 つのパーティションが入っていますが、実行を始める時に `$1` と `$2` の値で 5 つを外しました（`Subplans Removed: 5`）。実行時の刈り込みには、この初期化時の段階と、ネストループ結合の内側のように実行中に値が分かる段階の 2 つがあります。
 
@@ -194,7 +194,7 @@ Range は 11 月の 1 つに全件が入り、Hash は 3 つにほぼ均等に�
 
 PostgreSQL の索引は、左側の Local Index のタイプだけです。親表に `CREATE INDEX` や `PRIMARY KEY` を付けると、各パーティションに同じ定義の索引が作られます。パーティションを `DROP` すれば索引も消え、`DETACH` すれば索引は外した表に残ります。
 
-[B-Tree](/notes/database-systems/b-tree/) の索引は 1 つのパーティションの中のレコードしか知らないので、主キーや [UNIQUE 制約](/notes/database-systems/unique-constraint/) にはパーティションキーを含める必要があります。以下は、その制約を確認した SQL と出力です（[04_unique.sql](lab/04_unique.sql)）。
+各パーティションの [B-Tree](/notes/database-systems/b-tree/) 索引は、そのパーティションにあるレコードしか持たないので、主キーや [UNIQUE 制約](/notes/database-systems/unique-constraint/) にはパーティションキーを含める必要があります。以下は、その制約を確認した SQL と出力です（[04_unique.sql](lab/04_unique.sql)）。
 
 ```sql
 -- orders を created_at で 10 月・11 月の 2 つに分けた状態で（抜粋）
@@ -212,7 +212,7 @@ SELECT tableoid::regclass AS partition, id, created_at FROM orders ORDER BY crea
 
 `id` だけの主キーは作れず、`(id, created_at)` なら作れました。しかし、後者が保証するのは `id` と `created_at` の組み合わせの一意性で、同じ `id = 1` が 10 月と 11 月に 1 件ずつ入ってもエラーになりません。
 
-分ける前の表で `id` に主キーを付けていた場合、パーティション化した瞬間に `id` の重複を止める仕組みが消えます。`id` を採番する側で重複しない値を作るか、`id` だけを持つ別の表で一意性を守る必要があります。[MySQL](https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html) も、全ての一意キーがパーティションの式のカラムを含むことを求めます。
+分ける前の表で `id` に主キーを付けていても、`created_at` で分けた表には `id` だけの主キーを作れず、`id` の重複を止める仕組みが無くなります。`id` を採番する側で重複しない値を作るか、`id` だけを持つ別の表で一意性を守る必要があります。[MySQL](https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html) も、全ての一意キーがパーティションの式に使うカラムを含むことを求めます。
 
 <br>
 
@@ -249,7 +249,7 @@ sequenceDiagram
 
 上記の図を 3 本の接続で動かしました。A は親表を読んだ後に 6 秒待つトランザクションで、1 秒おきに B と C を始め、もう 1 秒後に `pg_stat_activity` で待っている接続を見ます。B の DDL を `ALTER TABLE ... ATTACH PARTITION`（親表の外で作った表をパーティションとして繋ぐ操作）に替えた場合も比べました。
 
-以下はスクリプトの要部の抜粋で、全体は [06_lock_queue.sh](lab/06_lock_queue.sh) です。`psql_` は第 1 引数を接続名にして `psql` を呼び、`timed` は完了までの秒数を表示します。
+以下はスクリプトから要部を抜粋したもので、全体は [06_lock_queue.sh](lab/06_lock_queue.sh) です。`psql_` は第 1 引数を接続名にして `psql` を呼び、`timed` は完了までの秒数を表示します。
 
 ```bash
   psql_ A_reader -c "BEGIN; SELECT count(*) FROM q_events; SELECT pg_sleep(6); COMMIT;" >/dev/null &
@@ -320,7 +320,7 @@ ALTER TABLE metrics DETACH PARTITION metrics_2026_11 CONCURRENTLY;
 
 {{< figure src="images/partitioning_times.svg" alt="対数軸の横棒グラフ。1 か月分の DELETE は 2,129 ms、パーティションの DROP は 29 ms。CHECK 制約の無い ATTACH は 346 ms、ある ATTACH は 6 ms" caption="レコード単位の操作とパーティション単位の操作の時間" align="center" >}}
 
-どちらの比較も、レコードを 1 件ずつ扱う操作とパーティションの単位で済ませる操作で、約 70 倍と約 60 倍の差が出ています。
+`DELETE` と `DROP TABLE` で約 70 倍、全レコードを走査する `ATTACH` と走査を省いた `ATTACH` で約 60 倍の差が出ています。
 
 DEFAULT パーティションには落とし穴があります。2027-02 のレコードが 1 件でも入っていると、2027-02 のパーティションは作れず、先にそのレコードを移す必要があります。
 
@@ -349,7 +349,7 @@ B_ddl    finished after 5.2 s
 ### 利点
 
 - キーの範囲で絞る問い合わせは、該当するパーティションだけを読む
-- 古いレコードを `DELETE` ではなくパーティションの `DROP` / `DETACH` で消せ、`VACUUM` の負担も出ない
+- 古いレコードをパーティションの `DROP` で消すか `DETACH` で外せ、`DELETE` による `VACUUM` の負担が出ない
 - `VACUUM` や索引の作り直しが、パーティション単位の小さな作業で済む
 - アプリケーションは親表に SQL を発行するので、パーティションの数や名前を知らなくて良い
 
@@ -357,12 +357,10 @@ B_ddl    finished after 5.2 s
 
 ### 欠点
 
-パーティショニングは、キーの値で置き場所を固定する代わりに、そのキーを通らない操作に制約を負います。
-
 - パーティションキーを含まない一意性は、PostgreSQL と MySQL ではパーティション化した表の制約で守れない
 - キーを関数で包んだ条件や、キー以外のカラムだけの条件では刈り込めず、全パーティションを読む
 - 時刻の Range では書き込みが最新のパーティションに集まり、Hash にすると範囲の検索で刈り込めない
-- パーティションの事前作成・削除と、DEFAULT パーティションの監視が定常作業になる
+- パーティションの事前作成・削除と、DEFAULT パーティションを作るならその監視が定常作業になる
 - パーティションが多いほど、プランを作る時間とメモリが増える
 
 ---

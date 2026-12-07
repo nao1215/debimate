@@ -18,7 +18,7 @@
 <text x="664.7" y="190" fill="#666666" text-anchor="middle">+40 ms</text>
 <line x1="720.0" y1="28" x2="720.0" y2="174" stroke="#d0d0d0" stroke-width="1"/>
 <text x="720.0" y="190" fill="#666666" text-anchor="middle">+60 ms</text>
-<text x="250" y="18" fill="#666666">time from the root span start (each host records its own clock)</text>
+<text x="250" y="18" fill="#666666">time from the POST /checkout start (each host records its own clock)</text>
 <text x="10" y="50" fill="#1f1f1f">POST /orders</text>
 <text x="242" y="50" fill="#666666" text-anchor="end">orders</text>
 <rect x="559.6" y="39" width="165.9" height="14" fill="#7aa6c2" fill-opacity="0.85" stroke="#1f1f1f" stroke-width="0.8"/>
@@ -37,5 +37,5 @@
 <text x="242" y="154" fill="#666666" text-anchor="end">inventory</text>
 <rect x="388.2" y="143" width="58.1" height="14" fill="#7aa6c2" fill-opacity="0.85" stroke="#1f1f1f" stroke-width="0.8"/>
 <line x1="559.6" y1="32" x2="559.6" y2="174" stroke="#1f1f1f" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="553.6" y="50" fill="#1f1f1f" text-anchor="end">parent starts</text>
+<text x="553.6" y="50" fill="#1f1f1f" text-anchor="end">reserve starts (+2 ms)</text>
 </svg>

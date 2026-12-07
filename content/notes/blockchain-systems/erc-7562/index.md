@@ -9,17 +9,17 @@ wrapTables: true
 topics: ["Transaction / Wallet"]
 ---
 
-[ERC-7562](https://eips.ethereum.org/EIPS/eip-7562) は、Ethereum のアカウント抽象化（account abstraction）の仕組みである [ERC-4337](../erc-4337/) で、Bundler がアカウントの検証のコードに課す規則です。検証のコードが使って良い命令と、読み書きして良い storage（コントラクトが持つ永続的な領域で、32 バイトの番号＝slot ごとに値を置く）を決めています。
+[ERC-7562](https://eips.ethereum.org/EIPS/eip-7562) は、Ethereum のアカウント抽象化（account abstraction）の仕組みである [ERC-4337](../erc-4337/) で、Bundler がアカウントを検証するコードに課す規則です。検証のコードが使って良い命令と、読み書きして良い storage（コントラクトが持つ永続的な領域で、32 バイトの番号＝slot ごとに値を置く）を決めています。
 
 本記事で必要な ERC-4337 の前提は、次の流れだけです。ERC-4337 では、利用者のアカウントをコントラクト（スマートアカウント）で作ります。利用者はトランザクションの代わりに UserOperation という依頼を作り、Bundler に送ります。Bundler は集めた UserOperation を 1 件のトランザクションにまとめ、自分の EOA（秘密鍵で署名してトランザクションを送る通常のアカウント）から EntryPoint というコントラクトへ送ります。
 
-EntryPoint は UserOperation ごとに、アカウントの `validateUserOp`（検証）を呼び、通れば中身を実行します。検証の中身はアカウントのコードが決めるので、署名の確かめ方などを自由に書けます。
+EntryPoint は、トランザクションに含まれる全ての UserOperation についてアカウントの `validateUserOp`（検証）を呼び、全件が通ってから中身を実行します。検証の中身はアカウントのコードが決めるので、署名の確かめ方などを自由に書けます。
 
 {{< figure src="images/erc-7562_roles.webp" alt="左から利用者、Bundler、EntryPoint、スマートアカウントの箱が矢印でつながる。利用者から Bundler へ UserOperation、Bundler から EntryPoint へ handleOps（ガス代は Bundler）、EntryPoint からアカウントへ検証から実行。EntryPoint から Bundler へ破線の矢印が戻り、アカウントか Paymaster の deposit から払い戻す（検証を通った分だけ）とある。下に、チェーンの外は利用者と Bundler、チェーンの上は EntryPoint とアカウントとある" caption="ERC-4337 の登場人物と、手数料の流れ" align="center" >}}
 
 上記の図で、利用者と Bundler はチェーンの外、EntryPoint とアカウントはチェーンの上にいます。`handleOps` のトランザクションでは、ガス代はネットワークに払うもので、送った Bundler の EOA から出ます。
 
-ここで、[トランザクションの手数料](../gas-eip-1559/)を先に払うのは、送り主ではなく Bundler です。Ethereum では、途中で失敗して取り消されたトランザクションでも、使った分の手数料はトランザクションを送った側が払います。
+ここで、[トランザクションの手数料](../gas-eip-1559/)を先に払うのは、UserOperation の送り主ではなく Bundler です。Ethereum では、途中で失敗して取り消されたトランザクションでも、使った分の手数料はトランザクションを送った側が払います。
 
 EntryPoint は、検証を通った UserOperation についてだけ、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を Bundler へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前にローカルで検証をシミュレーションします。
 
@@ -27,13 +27,13 @@ EntryPoint は、検証を通った UserOperation についてだけ、アカウ
 
 上記の図にある 3 回の検証は、どれもチェーンにトランザクションを出さずに、ノードに実行だけをさせる呼び出し（`eth_call` など）を使います。1 回目は受け取った時に 1 件だけを検証し、規則に合うかを確認します。
 
-2 回目は、バンドル（bundle、複数の UserOperation をまとめた 1 件の `handleOps` の呼び出し）に入れる前に 1 件ずつ検証し直し、受け取った後に届いた他のトランザクションで結果が変わっていないかを見ます。3 回目は送る直前にバンドル全体を検証し、同じバンドルの UserOperation どうしが邪魔し合わないかを見ます。この 3 回は、ERC-4337 の「Bundler behavior upon receiving a UserOperation」（UserOperation を受け取った Bundler の動作）の節にあります。
+2 回目は、バンドル（bundle、複数の UserOperation をまとめて 1 回で渡す `handleOps` の呼び出し）に入れる前に 1 件ずつ検証し直し、受け取った後に届いた他のトランザクションで結果が変わっていないかを見ます。3 回目は送る直前にバンドル全体を検証し、同じバンドルの UserOperation どうしが邪魔し合わないかを見ます。この 3 回は、ERC-4337 の「Bundler behavior upon receiving a UserOperation」（UserOperation を受け取った Bundler の動作）の節にあります。
 
-シミュレーションで通っても、右端のチェーン上で検証が失敗すれば、手数料を払うのは Bundler です。ERC-7562 の規則で検証から読めるのは、原則として、1 回書き換えても影響がそのアカウントの UserOperation だけに留まる値です。多数の UserOperation をまとめて無効にするには件数分の書き換えが必要なので、シミュレーションの結果をチェーンの上で覆す攻撃が割に合わなくなります。
+シミュレーションで通っても、右端のチェーン上で検証が失敗すれば、手数料を払うのは Bundler です。ERC-7562 の規則で検証から読めるのは、原則として、1 回書き換えても影響がそのアカウントの UserOperation だけに留まる値です。多数の UserOperation を無効にするにはアカウントの数だけ書き換えが必要なので、シミュレーションの結果をチェーンの上で覆す攻撃が割に合わなくなります。
 
 {{< figure src="images/erc-7562_one_write.webp" alt="左右の比較。左は全員が同じ slot を読む場合で、Gate.isOpen の箱を 1 回書き換える（赤い ×）と、そこから線が伸びた 10 個の UserOperation が全て赤（無効）になる。右は各自の slot だけを読む場合で、10 個の slot がそれぞれ 1 つの UserOperation とつながり、1 つの slot を 1 回書き換えると 1 件だけが赤になる" caption="1 回の書き換えで無効にできる UserOperation の数" align="center" >}}
 
-上記の図で、左は多数のアカウントが 1 つのコントラクトの開閉スイッチ（後の実験で使う `Gate.isOpen`）を読む場合です。右のように、各自の slot だけを読ませれば、全員を止めるには件数分の書き換えが必要です。
+上記の図で、左は多数のアカウントが 1 つのコントラクトの開閉スイッチ（後の実験で使う `Gate.isOpen`）を読む場合です。右のように、各自の slot だけを読ませれば、全員を止めるにはアカウントの数だけ書き換えが必要です。
 
 <br>
 
@@ -52,9 +52,9 @@ UserOperation の中身、手数料を肩代わりする Paymaster、アカウ�
 
 通常のトランザクションでは、ノードは受け取ったトランザクションを [mempool](../mempool/)（ブロックに入る前のトランザクションを溜めておく場所）に入れます。EOA のトランザクションが有効かどうかは、署名・nonce（トランザクションの通し番号）・残高の 3 つで判定できます。トランザクションを無効にする方向にこの 3 つを変えられるのは、同じ EOA が送る別のトランザクションだけです。無効になったトランザクションでノードが失うのは検証の計算だけで、お金は失いません。
 
-Bundler も、受け取った UserOperation を自分の mempool に溜めます。しかし、Bundler は無効になった UserOperation の検証に払われない計算を使い、チェーン上で失敗すれば自分の ETH も失います。
+Bundler も、受け取った UserOperation を自分の mempool に溜めます。しかし、Bundler は無効になった UserOperation の検証で計算を失うだけでなく、チェーン上で失敗すれば自分の ETH も失います。
 
-さらに、UserOperation の検証はアカウントのコードが決めます。コードがブロックの時刻や、他のコントラクトが持つ storage を読むと、無関係なトランザクションや時間の経過で結果が変わります。以下は、検証が `block.timestamp`（ブロックの時刻）を読み、期限を過ぎていたら失敗するアカウントで起きる流れです。t+46 は後の実験で出た値で、期限を過ぎたブロックを表します。
+さらに、UserOperation の検証はアカウントのコードが決めます。コードがブロックの時刻や、他のコントラクトが持つ storage を読むと、無関係なトランザクションや時間の経過で結果が変わります。以下は、検証が `block.timestamp`（ブロックの時刻）を読み、期限を過ぎていたら失敗するアカウントで起きる流れです。t+46 は後の実験で出た値で、46 秒後の期限ちょうどのブロックです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f8eed8","noteBorderColor":"#d4a24c","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -73,7 +73,7 @@ sequenceDiagram
 
 <br>
 
-ERC-7562 の Rationale は、これを大量無効化攻撃（mass invalidation attack）と呼び、方法を 3 つ挙げています。
+受け取った時の検証を通った多数の UserOperation を後からまとめて無効にする攻撃は、ERC-7562 の Rationale で大量無効化攻撃（mass invalidation attack）と呼ばれ、方法が 3 つ挙げられています。
 
 1. 受け取った時の検証は通り、バンドルを作る時の検証で失敗する UserOperation を送る（冒頭の図にある 2 回目の検証で見つかる）
 2. 1 件ずつなら有効で、同じバンドルに入ると無効になる UserOperation を送る（3 回目で見つかる）
@@ -81,11 +81,11 @@ ERC-7562 の Rationale は、これを大量無効化攻撃（mass invalidation 
 
 {{< figure src="images/erc-7562_attacks.webp" alt="上に、受け取った時、バンドルの前、送る直前の 3 回の検証と、ブロックの中の箱が左から並ぶ。下の 3 行で、方法 1（後で失敗する）はバンドルの前の検証で丸が付き見つかる。方法 2（一緒だと失敗する）は送る直前の検証で見つかる。方法 3（前に割り込む）はブロックの中まで線が伸びて赤い × があり、検証の後なので見つからないとある" caption="大量無効化の 3 つの方法が見つかる場所" align="center" >}}
 
-3 つ目の割り込みは、ブロックに入るトランザクションの順序はブロックを作る側が手数料の単価などで決める、という性質を使います。Bundler のトランザクションを見てから、より高い単価のトランザクションを[前に入れる](../mev/)わけです。
+3 つ目の割り込みは、ブロックに入るトランザクションの順序はブロックを作る側が手数料の単価などで決める、という性質を使います。攻撃者は Bundler のトランザクションを見てから、より高い単価のトランザクションを送り、[前に入れさせます](../mev/)。
 
 どれも、攻撃者の少ないコストで、Bundler に多数の UserOperation について手数料や検証の手間を負わせる経路です。1 つ目と 2 つ目は検証で見つけて捨てられますが、何度も繰り返されると手間だけが残ります。
 
-ERC-7562 は検証のコードをサンドボックス（sandbox）に閉じ込め、他の UserOperation、外部から変更される storage、ブロックの時刻のような環境から切り離します。この制限があれば、3 つ目の割り込みでも 1 回の変更で無効にできるのは 1 つのアカウントの分だけになります。
+ERC-7562 は検証のコードをサンドボックス（sandbox）に閉じ込め、他の UserOperation、外部から変更される storage、ブロックの時刻のような環境から切り離します。この制限があれば、3 つ目の割り込みでも 1 回の変更で無効にできるのは、原則として 1 つのアカウントの分だけになります。
 
 ERC-7562 はプロトコルの規則だと思うかもしれません。しかし、仕様の Abstract が述べる通り、規則を守らせるのはブロックビルダー（トランザクションを選んでブロックを組み立てるノード）と Bundler で、確認する場所はオフチェーンです。
 
@@ -126,7 +126,7 @@ ERC-7562 は、storage とコード以外の情報を読む命令を「環境」
 
 上記に加えて、次の制限があります。
 
-- `GAS` は、直後に `CALL` などの呼び出しが続く場合だけ使える（OP-012）。残りのガスをそのまま呼び出し先に渡す定型で、値をほかの命令が読めないから
+- `GAS` は、直後に `CALL` などの呼び出しが続く場合だけ使える（OP-012）。残りのガスを呼び出し先に渡す定型で、値をほかの命令が読めないから
 - `BALANCE` と `SELFBALANCE` は、stake をした主体だけが使える（OP-080）
 - 値を付けた `CALL` は、EntryPoint への支払いを除いて禁止（OP-061）
 - コードの無いアドレスへの `CALL` や `EXTCODESIZE` などは禁止（OP-041）。例外は、デプロイ中の Factory が送り主のアドレスに触れる場合だけ（OP-042）
@@ -153,9 +153,9 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 `keccak` は Ethereum が使うハッシュ関数、`||` はバイト列の連結です。
 
-例えば、[Solidity](https://soliditylang.org/) の `mapping(address => uint256) balanceOf` は、`balanceOf[A]` を `keccak(A || p)` の slot に置きます（p は mapping 自体の slot 番号）。そのため、[ERC-20](../erc-20/) のトークンにある自分の残高は、アカウントに関連する storage です。n の幅があるので、mapping の値が複数の slot を占める構造体でも含まれます。
+例えば、[Solidity](https://soliditylang.org/) の `mapping(address => uint256) balanceOf` は、`balanceOf[A]` を `keccak(A || p)` の slot に置きます（p は mapping 自体の slot 番号）。そのため、残高をこの mapping で持つ [ERC-20](../erc-20/) のトークンでは、自分の残高はアカウントに関連する storage です。n の幅があるので、mapping の値が複数の slot を占める構造体でも含まれます。
 
-{{< figure src="images/erc-7562_associated.webp" alt="トークンのコントラクトの storage の表。mapping balanceOf の slot 番号を p とする。slot の番号 keccak(A || p) の値は balanceOf[A] で、A に関連する slot（青）。keccak(B || p) の値は balanceOf[B]、p 以外の固定の番号の値は totalSupply などで、どちらも A には関連しない（灰色）。下に、A の検証は他人のコントラクトの中でも A に関連する slot なら読めるとある" caption="トークンの storage の中の、A に関連する slot" align="center" >}}
+{{< figure src="images/erc-7562_associated.webp" alt="トークンのコントラクトの storage の表。mapping balanceOf の slot 番号を p とする。slot の番号 keccak(A || p) の値は balanceOf[A] で、A に関連する slot として青く塗られている。keccak(B || p) の値は balanceOf[B]、p 以外の固定の番号の値は totalSupply などで、どちらも A には関連しない（灰色）。下に、A の検証は他人のコントラクトの中でも A に関連する slot なら読めるとある" caption="トークンの storage で A に関連する slot" align="center" >}}
 
 アカウントの検証が触れるのは、自分の storage と、他のコントラクトにある関連する slot です（STO-010・STO-021）。次の節で扱う stake をした主体には、もう少し広い範囲が認められます。`TLOAD`・`TSTORE` で扱う一時的な storage（[EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)）も、同じ規則で判定します（OP-070）。
 
@@ -167,10 +167,10 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 | 触れる storage | 許される条件 |
 | --- | --- |
 | アカウント自身の storage | 常に（STO-010） |
-| 他のコントラクトにある、アカウントに関連する slot | アカウントが作成済み、または Factory が stake している（STO-021・STO-022） |
+| 主体でない他のコントラクトにある、アカウントに関連する slot | アカウントが作成済み、または Factory が stake している（STO-021・STO-022） |
 | stake した Paymaster・Factory 自身の storage | 常に（STO-031） |
-| 他のコントラクトにある、stake した Paymaster・Factory に関連する slot | 読み書きできる（STO-032） |
-| 主体でないコントラクトの任意の slot | stake した Paymaster・Factory だけ、読むことができる（STO-033） |
+| 主体でない他のコントラクトにある、stake した Paymaster・Factory に関連する slot | 読み書きできる（STO-032） |
+| 主体でないコントラクトにある任意の slot | stake した Paymaster・Factory だけ、読むことができる（STO-033） |
 
 </details>
 
@@ -178,7 +178,7 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 この制限で、storage を 1 回変更して無効にできる UserOperation は、原則として 1 つのアカウントの分に限られます。
 
-仕様の試算では、無効化に必要な最小の変更は storage の書き換え 1 回の 5,000 gas です。トランザクション 1 件ごとの基本料（21,000 gas）は別で、1 件のトランザクションで多数の slot を書き換えると、1 UserOperation あたりのコストはこの値に近づきます。
+仕様の試算では、無効化に必要な最小の変更は storage の書き換え 1 回の 5,000 gas です。トランザクション 1 件ごとに掛かる基本の 21,000 gas は別で、1 件のトランザクションで多数の slot を書き換えると、1 UserOperation あたりのコストはこの値に近づきます。
 
 ノードが 1 ブロックで 2,000 件の不正な UserOperation を処理できると仮定すると、その全てを無効にし続けるには 1 ブロックあたり 10,000,000 gas が必要です。この量は、2026 年 11 月時点でメインネットのブロックが持つガスの上限（6,000 万）の 6 分の 1 に当たり、これを毎ブロック払い続けることになります。
 
@@ -198,7 +198,7 @@ stake は没収されません。検知はオフチェーンなので没収は�
 
 <br>
 
-reputation は、Bundler が主体ごとに数える成功率です。`opsSeen` は受け取った有効な UserOperation のうちその主体を参照した数、`opsIncluded` はそのうちチェーンに載った数です。
+reputation は、Bundler が主体ごとに次の 2 つを数えて決める評価です。`opsSeen` は受け取った有効な UserOperation のうちその主体を参照した数、`opsIncluded` はそのうちチェーンに載った数です。
 
 どちらも 1 時間ごとに 23/24 倍され、仕様では 4 日でおよそ 1% に減るとされています（23/24 を 96 回掛けると約 1.7%）。`max_seen = opsSeen // 10` として、状態は次の通りです。
 
@@ -208,9 +208,9 @@ reputation は、Bundler が主体ごとに数える成功率です。`opsSeen` 
 | THROTTLED | `max_seen > opsIncluded + 10` | mempool に 4 件、1 つのバンドルに 4 件、mempool に 10 ブロックまで |
 | OK | それ以外 | stake した主体は件数の制限なし |
 
-例えば、`opsSeen` が 1,000 なら `max_seen` は 100 で、載った数が 89 件以下で THROTTLED、49 件以下で BANNED です。受け付けた UserOperation の 1 割ほどがチェーンに載っていれば、OK のままです。
+例えば、`opsSeen` が 1,000 なら `max_seen` は 100 で、載った数が 50〜89 件なら THROTTLED、49 件以下なら BANNED です。受け付けた UserOperation の 1 割ほどがチェーンに載っていれば、OK のままです。
 
-冒頭の図の 2 回目の検証を通った後で、バンドルを作る段階（3 回目の検証）で失敗させた主体は、数に関係なく BANNED になります。1 件ずつの検証を通しながらバンドルの中だけで失敗するのは偶然では起きにくいので、即座に止めます（検知の方法は「規則を確かめる仕組み」の節）。
+冒頭の図にある 2 回目の検証を通った後で、バンドルを作る段階（3 回目の検証）で失敗させた主体は、数に関係なく BANNED になります。1 件ずつの検証を通しながらバンドルの中だけで失敗するのは偶然では起きにくいので、即座に止めます（検知の方法は「規則を確かめる仕組み」の節）。
 
 stake しない主体には、件数の上限があります。ERC-4337 は mempool に溜める UserOperation を送り主ごとに 1 件を基本とし（stake した送り主は例外）、複数を受け付ける Bundler に判断を任せています。
 
@@ -228,7 +228,7 @@ EntryPoint は検証の時に、手数料の上限額（prefund）を前払い�
 
 nonce の key（並列に使える nonce の系列）を分ければ、同じ送り主でも順序に縛られずに 2 件を出せるので、残高だけが衝突します。この例は後の実験で確認します。
 
-同じ理由で、バンドルを作る Bundler は、別の UserOperation の送り主のアドレスに触れる UserOperation と、同じバンドルで作られるアカウントに触れる UserOperation を除きます（ERC-4337 の Bundling）。送り主の storage は、その送り主自身の検証が書き換えられるので、後ろで動く検証の前提が崩れ得ます。
+同じ理由で、バンドルを作る Bundler は、別の UserOperation で送り主になっているアドレスに触れる UserOperation と、同じバンドルで作られるアカウントに触れる UserOperation を除きます（ERC-4337 の Bundling）。送り主の storage は、その送り主自身の検証が書き換えられるので、後ろで動く検証の前提が崩れ得ます。
 
 ---
 
@@ -253,9 +253,7 @@ EntryPoint が委任した EOA を送り主として扱えるのは v0.8 以降�
 
 ### 規則を確かめる仕組み
 
-冒頭の図で 3 回目の検証が必要なのは、悪意のある stake した主体が、バンドルの検証の中で動いていることを検知して revert できるからです（仕様の Validation Rules）。stake した主体は広い storage を読めるので、1 件ずつの検証では通り、バンドルの中でだけ失敗するように書けます。検知の方法は仕様に挙がっていませんが、例えば、同じバンドルで先に動いた UserOperation が書いた値を読めば、1 件だけのシミュレーションとの違いを見分けられます。
-
-3 回目で見つかった主体は、前節の reputation で BANNED になります。
+冒頭の図で 3 回目の検証が必要なのは、悪意のある stake した主体が、バンドル全体を検証する中で動いていることを検知して revert できるからです（仕様の Validation Rules）。stake した主体は広い storage を読めるので、1 件ずつの検証では通り、バンドルの中でだけ失敗するように書けます。検知の方法は仕様に挙がっていませんが、例えば、同じバンドルで先に動いた UserOperation が書いた値を読めば、1 件だけのシミュレーションとの違いを見分けられます。
 
 `eth_call` で `handleOps` を呼ぶだけでは、成否と戻り値しか分かりません。規則を当てるには、検証で使われた命令、触れた storage の slot、`keccak` の入力（関連する slot の判定に必要）が必要です。Bundler は、実行の途中経過を記録して返す [`debug_traceCall`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtracecall) と、その記録の形を決める tracer で、これを集めます。
 
@@ -273,7 +271,7 @@ EntryPoint が委任した EOA を送り主として扱えるのは v0.8 以降�
 
 ---
 
-### ローカルでの検証の実験
+### 検証をローカルで試す実験
 
 実験では、[Foundry](https://github.com/foundry-rs/foundry) のローカル用ノード [Anvil](https://getfoundry.sh/anvil/overview) に、ERC-4337 のノートと同じ [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction/tree/v0.9.0) v0.9.0 の EntryPoint と [SimpleAccount](https://github.com/eth-infinitism/account-abstraction/blob/v0.9.0/contracts/accounts/SimpleAccount.sol)・Factory をデプロイします。Bundler のソフトウェアは使わず、スクリプトが Bundler の役を代わります。
 
@@ -299,19 +297,19 @@ EntryPoint が委任した EOA を送り主として扱えるのは v0.8 以降�
 | --- | --- |
 | SimpleAccount v0.9.0 | 所有者の署名（自分の storage にある所有者と照合） |
 | TokenAccount | LabToken の `balanceOf[自分]` が 1 以上 |
-| DeadlineAccount | 何も読まず、`validUntil` を返す |
+| DeadlineAccount | ブロックの時刻を読まず、`validUntil` を返す |
 | TimeAccount | `block.timestamp` が期限より前 |
-| BalanceAccount | 自分の ETH の残高が 0 より多い |
+| BalanceAccount | 自分が持つ ETH の残高が 0 より多い |
 | GateAccount | Gate というコントラクトの `isOpen` が true |
 
 実験の出力は 4 段で、それぞれ次を確認します。
 
 1. 6 つのアカウントの検証を `eth_call` と検査器に掛け、EntryPoint が通すものと規則が拒否するものを比べる
-2. 時刻を読む TimeAccount が、シミュレーションでは通り、期限を過ぎたブロックで失敗した時に誰が払うか
+2. 時刻を読む TimeAccount が、シミュレーションでは通り、期限ちょうどのブロックで失敗した時に誰が払うか
 3. 10 個の GateAccount が読む Gate を攻撃者が同じブロックで閉じる割り込み（大量無効化の 3 つ目）
 4. 前払い 1 件分の ETH しか持たない同じ送り主が、2 件の UserOperation を出す組み合わせ（大量無効化の 2 つ目）
 
-時刻を扱う 2 つのアカウントの違いは、次の部分だけです。
+時刻を扱う 2 つのアカウントで、期限を判定する部分は次の通りです。
 
 ```solidity
 // TimeAccount: TIMESTAMP を読む（OP-011 の違反）
@@ -328,9 +326,9 @@ function _check() internal view override returns (uint256) {
 
 使った Anvil は `erc7562Tracer` に対応していない（`unsupported tracer type` を返す）ので、スクリプトは `debug_traceCall` が既定で使う tracer（命令ごとの記録）から規則を判定します。
 
-以下は、その小さな検査器から規則を当てる部分の抜粋です。呼び出しの深さを追ってアカウントの frame（呼び出しの単位）だけを選ぶ処理は、後に載せた run.py の全体にあります。
+以下は、その小さな検査器から規則を当てる部分の抜粋です。呼び出しの深さを追ってアカウントの frame（呼び出しの単位）と、そこから呼んだ先の frame だけを選ぶ処理は、後に載せた run.py の全体にあります。
 
-対応する規則は OP-011・OP-012・OP-070・OP-080・STO-010・STO-021 だけで、stake や Factory・Paymaster の規則は判定しません。`keccak` の入力も、アカウントの frame 内で計算したものだけを見ます。
+対応する規則は OP-011・OP-012・OP-070・OP-080・STO-010・STO-021 だけで、stake や Factory・Paymaster の規則は判定しません。`keccak` の入力も、それらの frame 内で計算したものだけを見ます。
 
 ```python
 # Inside check7562(): one struct log `log` of the account's frames.
@@ -364,7 +362,7 @@ def associated(slot, addr, hashes):
     return False
 ```
 
-`KECCAK256` の入力と結果を記録しておき、`SLOAD` の slot がその結果と一致すれば、関連する storage と判定します。
+`KECCAK256` の入力と結果を記録しておき、`SLOAD` の slot が送り主のアドレスか、先頭 32 バイトが送り主のアドレスである 64 バイトの入力から計算したハッシュに 0〜128 を足した値なら、関連する storage と判定します。
 
 trace を取る時は、検証する UserOperation の後ろに、コードの無い送り主の UserOperation を足して `handleOps` を呼びます。2 件目が `AA20 account not deployed` で失敗するので、バンドルは実行の前に revert し、trace には検証だけが残ります。ERC-4337 が Simulation の節で挙げている手法です。
 
@@ -975,7 +973,7 @@ Assertions: PASS
 
 Bundler が払ったのは 207,780 gwei（103,890 gas × 2 gwei）、攻撃者が払ったのは 64,287 gwei（21,429 gas × 3 gwei）で、10 個の GateAccount は、deposit と残高が 1 gwei も減っていません。
 
-10 件の UserOperation は全て、次の検証で無効になっています。GateAccount は Gate の slot 0 を読む時点で検査器が規則違反と判定するので、ERC-7562 に従う Bundler はこのバンドルを作りません。
+Gate を閉じた後に検証し直すと、10 件の UserOperation は全て無効になっています。GateAccount は Gate の slot 0 を読む時点で検査器が規則違反と判定するので、ERC-7562 に従う Bundler はこのバンドルを作りません。
 
 4 段目では、1 件分の前払い（600,000 gwei）に対して 900,000 gwei しか持たないアカウントが、nonce の key を変えて 2 件を出しています。1 件ずつなら通り、バンドルにすると 2 件目（op 1）が `AA21 didn't pay prefund` で失敗しました。送り主ごとに 1 件、または一緒に検証する、という規則が必要な理由です。
 
@@ -984,17 +982,15 @@ Bundler が払ったのは 207,780 gwei（103,890 gas × 2 gwei）、攻撃者�
 ### 利点
 
 - Bundler が、他人のトランザクションや時間の経過でただ働きさせられる経路を塞げる
-- 規則を共有するので、どの Bundler も同じ UserOperation を有効と判定し、P2P の mempool で配れる
+- 規則を共有するので、受け取った UserOperation を P2P の mempool で他の Bundler に配れる
 - stake すれば、Paymaster や Factory も自分の storage を使った検証を書ける
 
 ---
 
 ### 欠点
 
-ERC-7562 は、検証を他の UserOperation から切り離す代わりに、検証で書けるコードを狭めています。
-
-- 外部の価格や、他のコントラクトが持つ状態に頼る検証は、標準の mempool では受け付けられない
-- 規則を当てるには `debug_traceCall` と専用の tracer が必要で、Bundler を動かすノードを選ぶ
+- 外部の価格や、他のコントラクトにあるアカウントに関連しない slot に頼るアカウントの検証は、標準の mempool では受け付けられない
+- 規則を当てるには `debug_traceCall` で検証の命令と slot を記録する必要があり、Bundler を動かすノードを選ぶ
 - 命令が増えるたびに一覧の更新が必要で、仕様と実装の間に遅れが出る
 - reputation は Bundler ごとの数え方なので、同じ主体の扱いが Bundler で一時的にずれ得る
 
@@ -1004,4 +1000,4 @@ ERC-7562 は、検証を他の UserOperation から切り離す代わりに、�
 
 - 検証の段階で、[オラクル](../oracle/)の価格や、他のアカウントが持つ状態を読みたい場合。読むのは実行の段階に移す
 - 規則を緩めた検証が必要で、標準の mempool に載せられない場合。仕様では alternative mempool（規則を合意し直した別の mempool）も定義されているが、参加する Bundler に限られる
-- Bundler を経由せず、自分の EOA から `handleOps` を直接送る運用。この場合は自分で手数料のリスクを負うので、ERC-7562 は守る相手がいない
+- Bundler を経由せず、自分の EOA から `handleOps` を直接送る運用。この場合は自分で手数料のリスクを負うので、ERC-7562 が手数料の損から守る Bundler がいない

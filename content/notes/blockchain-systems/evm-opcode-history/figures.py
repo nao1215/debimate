@@ -218,31 +218,46 @@ def prevrandao():
     s.save("evm-opcode-history_prevrandao.webp")
 
 
-# 6b. Why 0x0a exists: the EVM cannot read a blob, only its hash, so a short proof is checked instead.
+# 6b. Why 0x0a exists: the EVM cannot read a blob, only its versioned hash, so a proof about one point is checked.
 def kzg():
-    s = Svg(960, 420, "blob を運ぶトランザクションには blob と versioned hash が入る。EVM は blob を読めず、BLOBHASH 命令で versioned hash だけを読む。"
-                      "rollup のコントラクトは、versioned hash・commitment・点 z・値 y・証明を 0x0a に渡し、blob がその点でその値を取るかを確かめる")
-    s.rect(30, 30, 360, 250, GRAY_PALE, SUB, 2, rx=10)
-    s.text(50, 66, "blob を運ぶトランザクション", 24, "start")
-    s.rect(50, 86, 320, 80, OCHRE_PALE, OCHRE, 2.5, rx=8)
-    s.text(210, 122, "blob（128 KiB）", 24)
-    s.text(210, 154, "EVM からは読めない", 20, cls="sub")
-    s.rect(50, 186, 320, 74, "#ffffff", SUB, 2, rx=8)
-    s.text(210, 220, "versioned hash", 24, cls="mono")
-    s.text(210, 248, "commitment のハッシュ", 20, cls="sub")
-    s.line(372, 223, 466, 223)
-    s.text(419, 204, "BLOBHASH", 15, cls="sub")
-    s.rect(470, 170, 200, 106, "#ffffff", SUB, 2.5, rx=8)
-    s.text(570, 214, "rollup の", 24)
-    s.text(570, 246, "コントラクト", 24)
-    s.line(672, 223, 716, 223)
-    s.rect(720, 150, 220, 146, BLUE_PALE, BLUE, 2.5, rx=8)
-    s.text(830, 190, "0x0a で検証", 26)
-    s.text(830, 226, "commitment が", 20, cls="sub")
-    s.text(830, 252, "versioned hash と合うか", 18, cls="sub")
-    s.text(830, 280, "点 z で値 y か", 20, cls="sub")
-    s.text(480, 340, "z・y・commitment・証明は、送る側が blob から計算して渡す", 22, cls="sub")
-    s.text(480, 376, "確かめられるのは、その blob のその点の値", 22, cls="sub")
+    s = Svg(960, 580, "blob はトランザクションに添えて送り、EVM からは読めない。トランザクションに入る versioned hash だけを BLOBHASH 命令で読める。"
+                      "rollup のコントラクトは、送る側から点 z・値 y・commitment・証明を受け取り、versioned hash と合わせて 0x0a に渡す。"
+                      "0x0a は、versioned hash が commitment と合うかと、blob を多項式とみなした時に点 z で値 y を取るかを確かめる")
+    # blob: sent alongside the transaction, not readable from the EVM.
+    s.rect(30, 30, 360, 130, OCHRE_PALE, OCHRE, 2.5, rx=8)
+    s.text(210, 72, "blob（128 KiB）", 24)
+    s.text(210, 108, "トランザクションに添えて送る", 20, cls="sub")
+    s.text(210, 140, "EVM からは読めない", 20, cls="sub")
+    s.line(210, 162, 210, 238, SUB, 2, arrow=False, dash="6 5")
+    s.text(226, 206, "添える", 18, "start", "sub")
+    # The transaction itself carries the versioned hash.
+    s.rect(30, 240, 360, 180, GRAY_PALE, SUB, 2, rx=10)
+    s.text(50, 276, "トランザクション", 24, "start")
+    s.rect(50, 294, 320, 110, "#ffffff", SUB, 2, rx=8)
+    s.text(210, 330, "versioned hash", 24, cls="mono")
+    s.text(210, 362, "commitment の SHA-256 の", 18, cls="sub")
+    s.text(210, 388, "先頭 1 バイトを 0x01 に替えた値", 18, cls="sub")
+    # The sender computes the values from the blob and passes them to the contract.
+    s.line(392, 95, 456, 95)
+    s.rect(460, 30, 240, 130, "#ffffff", SUB, 2.5, rx=8)
+    s.text(580, 70, "送る側が渡す値", 24)
+    s.text(580, 106, "点 z・値 y", 20, cls="sub")
+    s.text(580, 138, "commitment・証明", 20, cls="sub")
+    s.line(580, 162, 580, 290)
+    s.line(392, 349, 486, 349)
+    s.text(439, 333, "BLOBHASH", 15, cls="sub")
+    s.rect(490, 294, 180, 110, "#ffffff", SUB, 2.5, rx=8)
+    s.text(580, 342, "rollup の", 24)
+    s.text(580, 374, "コントラクト", 24)
+    s.line(672, 349, 716, 349)
+    s.rect(720, 236, 220, 226, BLUE_PALE, BLUE, 2.5, rx=8)
+    s.text(830, 280, "0x0a で検証", 26)
+    for k, t in enumerate(("versioned hash が", "commitment と合うか")):
+        s.text(830, 320 + k * 28, t, 18, cls="sub")
+    for k, t in enumerate(("blob を多項式とみなし", "点 z で値 y を取るか")):
+        s.text(830, 396 + k * 28, t, 18, cls="sub")
+    s.text(480, 520, "commitment は blob から、y と証明は blob と点 z から計算する", 20, cls="sub")
+    s.text(480, 552, "確かめられるのは、その blob のその点の値", 20, cls="sub")
     s.save("evm-opcode-history_kzg.webp")
 
 # 7b. The name people use does not tell the category.

@@ -81,23 +81,25 @@ def concept_figure():
     # Right: the server sends the intermediate and its own certificate.
     f.box(310, top, 630, h, FILL, "none", sw=0, rx=14)
     f.text(332, top + h - 20, "サーバーが送る", 24, SUB, anchor="start")
-    f.box(340, 230, 210, 84, "#ffffff", ACCENT, sw=3)
-    f.text(445, 281, "Intermediate", 26)
+    f.box(330, 230, 240, 84, "#ffffff", ACCENT, sw=3)
+    f.text(450, 281, "Intermediate CA", 26)
     f.box(660, 210, 260, 124, "#ffffff", ACCENT, sw=3)
     f.text(790, 260, "example.test", 26, weight="normal")
     f.text(790, 300, "サーバー証明書", 24, SUB)
 
-    f.arrow(240, 272, 334, 272, ACCENT, sw=5)
-    f.text(287, 258, "署名", 24, SUB)
-    f.arrow(550, 272, 654, 272, ACCENT, sw=5)
-    f.text(602, 258, "署名", 24, SUB)
+    f.arrow(240, 272, 324, 272, ACCENT, sw=5)
+    f.text(282, 258, "署名", 24, SUB)
+    f.arrow(570, 272, 654, 272, ACCENT, sw=5)
+    f.text(612, 258, "署名", 24, SUB)
 
     # Up: using the leaf as a CA is rejected (CA:FALSE).
     f.box(660, 30, 260, 70, "#ffffff", SUB, sw=3, dash="8 6")
     f.text(790, 74, "evil.example.test", 24)
     f.arrow(790, 208, 790, 108, SUB, sw=5, dash="10 8")
+    f.text(808, 166, "署名", 24, SUB, anchor="start")
     f.cross(790, 140, 15, RED)
-    f.text(640, 150, "CA ではない", 24, RED, anchor="end")
+    f.text(640, 118, "サーバー証明書を発行者にすると", 24, SUB, anchor="end")
+    f.text(640, 150, "CA ではないので拒否", 24, RED, anchor="end")
 
     # Down: checks against the name, the period and the purpose.
     for i, label in enumerate(("名前", "期限", "用途")):
@@ -112,7 +114,7 @@ def concept_figure():
 
 def name_constraints_figure():
     """permitted;DNS:example.test on the intermediate, as in the OpenSSL check."""
-    f = Svg(960, 540, "nameConstraints で、Intermediate CA が発行できる名前の範囲を絞る")
+    f = Svg(960, 540, "nameConstraints で、Intermediate CA が発行した証明書のうち検証に通る名前を絞る")
     f.parts.append(markers())
     f.box(380, 24, 200, 64, PALE, ACCENT)
     f.text(480, 65, "Root CA", 26)
@@ -123,15 +125,18 @@ def name_constraints_figure():
 
     # The permitted name space.
     f.box(40, 290, 520, 220, FILL, SUB, sw=2.5, dash="10 7", rx=16)
-    f.text(64, 330, "example.test の下", 24, SUB, anchor="start")
+    f.text(64, 330, "example.test 自身とその下の名前", 24, SUB, anchor="start")
     f.box(110, 380, 360, 76, "#ffffff", ACCENT)
     f.text(290, 427, "www.example.test", 26)
     f.box(620, 380, 300, 76, "#ffffff", SUB)
     f.text(770, 427, "www.other.test", 26)
     f.cross(905, 372, 16, RED)
+    f.text(290, 492, "検証に通る", 24, SUB)
     f.text(770, 492, "error 47 で拒否", 24, SUB)
     f.arrow(420, 236, 300, 372, SUB)
+    f.text(376, 268, "署名", 24, SUB, anchor="end")
     f.arrow(560, 236, 740, 372, SUB)
+    f.text(614, 268, "署名", 24, SUB, anchor="start")
     f.save(HERE / "images" / "pki_name_constraints.svg")
 
 
@@ -157,12 +162,15 @@ def lifecycle_figure():
 
     # Below the bar.
     f.line(x0, y + h + 4, x0, 360, SUB, sw=2.5)
-    f.text(x0 - 10, 392, "発行時に CT ログへ記録（SCT）", 24, anchor="start")
-    f.text(x0 - 10, 424, "誤発行を第三者が観測できる", 24, SUB, anchor="start")
+    f.text(x0 - 10, 392, "発行時に CT ログへ提出し、", 24, anchor="start")
+    f.text(x0 - 10, 424, "SCT を受け取る", 24, anchor="start")
+    f.text(x0 - 10, 456, "ログに入った後、誤発行を", 24, SUB, anchor="start")
+    f.text(x0 - 10, 488, "第三者が観測できる", 24, SUB, anchor="start")
     f.line(x_rev, y + h + 4, x_rev, 360, SUB, sw=2.5)
     f.text(x_rev + 20, 392, "失効（CRL / OCSP）", 24, anchor="start")
-    f.text(x_rev + 20, 424, "取れない時に止めるかは", 24, SUB, anchor="start")
-    f.text(x_rev + 20, 456, "クライアント次第", 24, SUB, anchor="start")
+    f.text(x_rev + 20, 424, "失効情報を取れない時に", 24, SUB, anchor="start")
+    f.text(x_rev + 20, 456, "接続を止めるかは", 24, SUB, anchor="start")
+    f.text(x_rev + 20, 488, "クライアント次第", 24, SUB, anchor="start")
     f.text(480, 520, "時間 →", 24, SUB)
     f.save(HERE / "images" / "pki_lifecycle.svg")
 

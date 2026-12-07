@@ -83,7 +83,7 @@ def band(f, y, start, commit, name, fill, stroke):
 
 
 def concept_figure():
-    f = Svg(960, 540, "write skew: 同じ時点を読み、別々のレコードを書く 2 本")
+    f = Svg(960, 540, "write skew: それぞれの開始時点で同じ残高を読み、別々のレコードを書く 2 本")
     f.text(R, 75, "時間 →", 24, SUB, anchor="end")
     lane(f, XY, "x", C1, PALE, ACCENT)
     lane(f, YY, "y", C2, OCHRE_PALE, OCHRE)
@@ -98,6 +98,8 @@ def concept_figure():
     # Writes at commit: T1 -> x, T2 -> y. Different records, no overlap.
     f.line(C1, 90, C1, XY - 6, ACCENT, sw=6, arrow="blue")
     f.line(C2, 355, C2, YY + LH + 6, OCHRE, sw=6, arrow="ochre")
+    f.text(C1 + 20, 127, "x を書いてコミット", 20, SUB, anchor="start")
+    f.text(C2 + 20, 332, "y を書いてコミット", 20, SUB, anchor="start")
     f.text(480, 458, "縦線の時点で読むので、どちらも x = 50、y = 50 を見る", 24, SUB)
     # Only the verdict "-100" is red; the rest of the sentence stays black.
     f.parts.append(

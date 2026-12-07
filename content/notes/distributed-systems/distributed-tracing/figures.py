@@ -56,7 +56,7 @@ def waterfall(rows, t_min, t_max, path, marks=()):
             out.append(f'<text x="{x(t):.1f}" y="{height - 14}" fill="{SUB}" '
                        f'text-anchor="middle">{t:+d} ms</text>')
         t += step
-    out.append(f'<text x="{label_w}" y="18" fill="{SUB}">time from the root span start '
+    out.append(f'<text x="{label_w}" y="18" fill="{SUB}">time from the POST /checkout start '
                f'(each host records its own clock)</text>')
     for i, (depth, name, service, start, dur, status) in enumerate(rows):
         y = top + i * row_h
@@ -128,7 +128,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     waterfall(NORMAL, 0, 80, OUT / "distributed_tracing_waterfall.svg")
     waterfall(SKEWED, -110, 60, OUT / "distributed_tracing_skew.svg",
-              marks=[(2, "parent starts")])
+              marks=[(2, "reserve starts (+2 ms)")])
     id_tree(OUT / "distributed_tracing_ids.svg")
 
 

@@ -7,9 +7,10 @@ Chrome at 2x and saved as WebP (Pillow). Only the WebP file is kept in images/.
 
 concept_figure() draws a phone that keeps only block headers on the left and
 the Merkle tree of an 8-transaction block on the right. To show that Tx2 is in
-the block, only the sibling hashes on the path (ochre) are sent; the phone
-computes the path nodes (accent) up to the root in one of its headers, and the
-other hashes (gray) are never sent.
+the block, the phone receives only the sibling hashes on the path (ochre),
+computes the path nodes (accent) from the txid of Tx2 up to the root, and
+compares that root with the root in one of its headers (dashed line, no
+arrowhead, labelled 照合). The other hashes (gray) are never received.
 
 The figures of the duplication and 64-byte weaknesses moved to
 ../bitcoin-merkle-tree-attacks/figures.py.
@@ -88,11 +89,11 @@ GRAY = "#dddddd"
 
 
 def concept_figure():
-    f = Svg(960, 540, "ヘッダだけを持つ端末が、少数の兄弟ハッシュで包含を確かめる")
+    f = Svg(960, 570, "ヘッダだけを持つ端末が、少数の兄弟ハッシュで包含を確かめる")
 
     # Left: the phone keeps only the chain of 80-byte headers.
     f.text(135, 62, "携帯端末", 26, weight="normal")
-    f.box(50, 84, 170, 380, FILL, SUB, sw=2.5, rx=24)
+    f.box(50, 84, 170, 400, FILL, SUB, sw=2.5, rx=24)
     strip_top, sh, sg = 112, 36, 12
     mine = 3
     for k in range(6):
@@ -101,11 +102,11 @@ def concept_figure():
         f.box(70, y, 130, sh, ACCENT if hit else PALE, ACCENT, sw=2, rx=4)
         if hit:
             f.text(135, y + 27, "ルート", 24)
-    f.text(135, 440, "ヘッダだけ", 24, SUB)
+    f.text(135, 450, "ヘッダだけ", 24, SUB)
 
     # Right: the full block on another participant, as a Merkle tree.
     f.text(615, 62, "ブロック全体を持つ参加者", 26, weight="normal")
-    f.box(290, 84, 650, 380, "#ffffff", SUB, sw=2.5, rx=16)
+    f.box(290, 84, 650, 400, "#ffffff", SUB, sw=2.5, rx=16)
     ys = [404, 316, 228, 140]
     xs = [[330 + i * 80 for i in range(8)]]
     while len(xs[-1]) > 1:
@@ -129,20 +130,22 @@ def concept_figure():
                 fill = GRAY
             w = 92 if lv == 3 else 56
             f.box(x - w / 2, ys[lv] - 20, w, 40, fill, rx=6, sw=0)
-    f.text(xs[0][target], ys[0] + 9, "Tx2", 24)
+    # The leaf is the txid of Tx2, not the transaction itself.
+    f.text(xs[0][target], ys[0] + 50, "Tx2 の txid", 22)
     f.text(xs[3][0], ys[3] + 9, "ルート", 24)
 
-    # The root of the tree is the root in one of the phone's headers.
+    # The phone compares the root it computed with the root in its header.
     y = strip_top + mine * (sh + sg) + sh / 2
     f.raw(f'<path d="M{xs[3][0] - 50},{ys[3]} C 420,{ys[3]} 330,{y} 206,{y}" '
           f'fill="none" stroke="{ACCENT}" stroke-width="4" '
-          f'stroke-dasharray="8 7" marker-end="url(#arrow-accent)"/>')
+          f'stroke-dasharray="8 7"/>')
+    f.text(257, 244, "照合", 22)
 
-    legend = [(OCHRE, "証明として渡る"), (ACCENT, "端末が計算"), (GRAY, "渡らない")]
+    legend = [(OCHRE, "端末が受け取る"), (ACCENT, "端末が計算"), (GRAY, "受け取らない")]
     x = 56
     for color, label in legend:
-        f.box(x, 494, 30, 30, color, rx=4, sw=0)
-        f.text(x + 42, 518, label, 24, anchor="start")
+        f.box(x, 514, 30, 30, color, rx=4, sw=0)
+        f.text(x + 42, 538, label, 24, anchor="start")
         x += 60 + 26 * len(label) + 40
     f.save("bitcoin-merkle-tree_concept.webp")
 

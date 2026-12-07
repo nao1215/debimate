@@ -14,11 +14,14 @@
 <line x1="870" y1="120" x2="870" y2="216" stroke="#666666" stroke-width="2.5" stroke-linecap="round"/>
 <text x="880" y="106" font-size="26" font-weight="normal" text-anchor="end" style="fill:#1f1f1f">有効期限</text>
 <line x1="90" y1="294" x2="90" y2="360" stroke="#666666" stroke-width="2.5" stroke-linecap="round"/>
-<text x="80" y="392" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">発行時に CT ログへ記録（SCT）</text>
-<text x="80" y="424" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">誤発行を第三者が観測できる</text>
+<text x="80" y="392" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">発行時に CT ログへ提出し、</text>
+<text x="80" y="424" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">SCT を受け取る</text>
+<text x="80" y="456" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">ログに入った後、誤発行を</text>
+<text x="80" y="488" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">第三者が観測できる</text>
 <line x1="560" y1="294" x2="560" y2="360" stroke="#666666" stroke-width="2.5" stroke-linecap="round"/>
 <text x="580" y="392" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">失効（CRL / OCSP）</text>
-<text x="580" y="424" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">取れない時に止めるかは</text>
-<text x="580" y="456" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">クライアント次第</text>
+<text x="580" y="424" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">失効情報を取れない時に</text>
+<text x="580" y="456" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">接続を止めるかは</text>
+<text x="580" y="488" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">クライアント次第</text>
 <text x="480" y="520" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">時間 →</text>
 </svg>

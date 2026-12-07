@@ -61,10 +61,9 @@
 <rect x="887" y="268" width="34" height="30" rx="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
 <rect x="849" y="311" width="34" height="30" rx="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
 <rect x="887" y="311" width="34" height="30" rx="5" fill="#ffffff" stroke="#666666" stroke-width="2"/>
-<line x1="620" y1="384" x2="930" y2="384" stroke="#1f1f1f" stroke-width="2.5" stroke-linecap="round"/>
-<line x1="620" y1="376" x2="620" y2="392" stroke="#1f1f1f" stroke-width="2.5" stroke-linecap="round"/>
-<line x1="930" y1="376" x2="930" y2="392" stroke="#1f1f1f" stroke-width="2.5" stroke-linecap="round"/>
-<text x="775" y="420" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">承認数 3</text>
+<text x="665" y="400" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">承認数 1</text>
+<text x="775" y="400" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">承認数 2</text>
+<text x="885" y="400" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">承認数 3</text>
 <line x1="30" y1="470" x2="518" y2="470" stroke="#d4a24c" stroke-width="6" stroke-linecap="round"/>
 <text x="274" y="512" font-size="28" font-weight="normal" text-anchor="middle" style="fill:#666666">未確認</text>
 <line x1="620" y1="470" x2="930" y2="470" stroke="#8fae86" stroke-width="6" stroke-linecap="round"/>

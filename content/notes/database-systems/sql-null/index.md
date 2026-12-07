@@ -9,7 +9,7 @@ wrapTables: true
 topics: ["Data Modeling"]
 ---
 
-会員の表に、紹介してくれた会員の id を入れる `referred_by` というカラムがあります。紹介を受けずに入会した会員は `NULL` です。この表から「まだ誰も紹介していない会員」を数える SQL を書きました。何件返るか、予想してみてください。
+会員の表に、紹介してくれた会員の id を入れる `referred_by` というカラムがあります。紹介を受けずに入会した会員の `referred_by` は `NULL` です。この表から「まだ誰も紹介していない会員」を数える SQL を書きました。何件返るか、予想してみてください。
 
 ```sql
 SELECT count(*) FROM members
@@ -30,7 +30,7 @@ WHERE id NOT IN (SELECT referred_by FROM members);
 
 図の UNKNOWN は、TRUE でも FALSE でもない 3 つ目の結果です。副問い合わせ（subquery、SQL の中に入れた SELECT）が返す 5 行に `NULL` が 2 つ混ざったことで、3・4・5 の 3 人の条件が UNKNOWN になり、結果から消えました。
 
-エラーも警告も出ず、件数が少なく返るだけなので、`NULL` を含まないテストのデータでは正しく動きます。紹介を受けない会員が初めて登録された日から、本番の結果だけが 0 件になります。
+エラーも警告も出ず、件数が少なく返るだけなので、`NULL` を含まないテストのデータでは正しく動きます。本番で紹介を受けない会員が 1 人でも登録されると、その時点から結果が 0 件になります。
 
 <br>
 
@@ -49,13 +49,13 @@ WHERE id NOT IN (SELECT referred_by FROM members);
 
 ### 3 つ目の真理値 UNKNOWN
 
-`NULL` は、カラムに値が入っていないことを表す印です。数値の 0 や空の文字列は値なので、`NULL` とは別に扱われます。`NULL` と何かを比べると、結果は TRUE でも FALSE でもない UNKNOWN になります。
+`NULL` は、カラムに値が入っていないことを表す印です。数値の 0 や空の文字列は値なので、`NULL` とは別に扱われます。`NULL` を `=` や `<` で何かと比べると、結果は TRUE でも FALSE でもない UNKNOWN になります。
 
 `NULL = NULL` も UNKNOWN です。SQL は UNKNOWN を `NULL` として返すので、`NULL = NULL` を計算すると、4 つの DBMS で `NULL` が返りました。値が分からない 2 つが等しいかどうかは分からない、という扱いです。
 
 `WHERE email = NULL` と書くと、どの行でも UNKNOWN になり、1 行も返りません。`NULL` かどうかは、TRUE か FALSE だけを返す専用の述語 `IS NULL`・`IS NOT NULL` で調べます。
 
-TRUE・FALSE・UNKNOWN の 3 つで条件を評価する仕組みは、[三値論理](https://www.postgresql.org/docs/18/functions-logical.html)（three-valued logic）と呼ばれます。UNKNOWN が `AND`・`OR`・`NOT` を通ると、次の結果になります。
+TRUE・FALSE・UNKNOWN の 3 つで条件を評価する仕組みは、[三値論理](https://www.postgresql.org/docs/18/functions-logical.html)（three-valued logic）と呼ばれます。B を UNKNOWN とした時、`AND`・`OR`・`NOT` は次の結果になります。
 
 | A | B | A AND B | A OR B | NOT A |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ TRUE・FALSE・UNKNOWN の 3 つで条件を評価する仕組みは、[三値�
 SELECT count(*) FROM members WHERE email <> 'sato@example.com';  -- 2
 ```
 
-`email` が `NULL` の takahashi と tanaka は、比較が UNKNOWN になって消えます。`NULL` の会員も数えたいなら、`email IS NULL OR email <> 'sato@example.com'` と書くか、[IS DISTINCT FROM](https://www.postgresql.org/docs/18/functions-comparison.html) を使います。
+`email` が `NULL` の takahashi と tanaka は、比較が UNKNOWN になって消えます。`email` が `NULL` の会員も数えたいなら、`email IS NULL OR email <> 'sato@example.com'` と書くか、[IS DISTINCT FROM](https://www.postgresql.org/docs/18/functions-comparison.html) を使います。
 
 `IS DISTINCT FROM` は `NULL` を 1 つの値として比べ、TRUE か FALSE だけを返す演算子です。PostgreSQL・SQLite・DuckDB は受け付け、MySQL 8.4 は構文エラーでした。MySQL では、`NULL` どうしを等しいと見なす `<=>` を使い、`NOT (email <=> 'sato@example.com')` と書きます。
 
@@ -88,9 +88,9 @@ UNKNOWN    AND  TRUE    AND  TRUE    AND  UNKNOWN    AND  TRUE   →  UNKNOWN
 
 `AND` でつないだ中に UNKNOWN が 1 つでもあると、全体は FALSE か UNKNOWN にしかならず、TRUE にはなりません。リストに `NULL` が入った時点で、`NOT IN` はどの行でも TRUE を返せなくなります。
 
-逆向きの `IN` は `OR` でつながるので、この問題が起きません。`id IN (SELECT referred_by FROM members)` は、id=1 なら `1 = 1` が TRUE で全体も TRUE になり、4 つの DBMS で正しく 2 件を返しました。`IN` で正しく動いていた条件に `NOT` を付けた途端に、0 件になります。
+逆向きの `IN` は `OR` でつながるので、一致する値があれば TRUE を返せます。`id IN (SELECT referred_by FROM members)` は、id=1 なら `1 = 1` が TRUE で全体も TRUE になり、4 つの DBMS で正しく 2 件を返しました。`IN` で正しく動いていた条件に `NOT` を付けた途端に、0 件になります。
 
-`NOT EXISTS` は、条件に合う行が 1 行でもあるかを問います。`EXISTS` が返すのは TRUE か FALSE だけで、副問い合わせの中で比較が UNKNOWN になった行は、合う行に数えないだけです。次の 3 つの書き方は、4 つの DBMS で全て 3 件を返しました。
+`NOT EXISTS` は、条件に合う行が 1 行も無いかを問います。`EXISTS` が返すのは TRUE か FALSE だけで、副問い合わせの中で比較が UNKNOWN になった行は、合う行に数えないだけです。次の 3 つの書き方は、4 つの DBMS で全て 3 件を返しました。
 
 ```sql
 -- 1. NOT EXISTS
@@ -107,11 +107,11 @@ LEFT JOIN (SELECT DISTINCT referred_by FROM members) r ON r.referred_by = m.id
 WHERE r.referred_by IS NULL;
 ```
 
-ただし、`NOT EXISTS` へ書き換えると結果が変わる行もあります。それは `NOT IN` の左に書いたカラムが `NULL` の行です。例えば `referred_by NOT IN (SELECT id FROM members)` なら、`referred_by` が `NULL` の sato と tanaka が当たります。
+ただし、`NOT EXISTS` へ書き換えると結果が変わる行もあります。それは `NOT IN` の左に書いたカラムが `NULL` の行です。例えば `referred_by NOT IN (SELECT id FROM members)` なら、`referred_by` が `NULL` の sato と tanaka がその行です。
 
 この行は、副問い合わせが 1 行でも返せば、`NOT IN` では UNKNOWN になって消えます。`NOT EXISTS` では等しい行が見つからないので残ります。`NOT IN` の左が `NULL` になる行を 1 行だけ用意した実験では、4 つの DBMS で `NOT IN` が 0 件、`NOT EXISTS` が 1 件でした。
 
-`NOT IN` は、PostgreSQL の Wiki の「[Don't Do This](https://wiki.postgresql.org/wiki/Don%27t_Do_This#Don.27t_use_NOT_IN)」で、避けるべき SQL の書き方の最初に挙げられ、`NOT EXISTS` への書き換えが勧められています。理由は 2 つで、1 つは上の 0 件、もう 1 つは後の節で測る実行時間です。`IS NOT NULL` で `NULL` を除いた `NOT IN` は件数こそ正しく返しますが、遅さは残ります。
+`NOT IN` は、PostgreSQL の Wiki の「[Don't Do This](https://wiki.postgresql.org/wiki/Don%27t_Do_This#Don.27t_use_NOT_IN)」で、避けるべき SQL の書き方の最初に挙げられ、`NOT EXISTS` への書き換えが勧められています。理由は 2 つで、1 つは上の 0 件、もう 1 つは後の節で測る実行時間です。`IS NOT NULL` で `NULL` を除いた `NOT IN` は件数こそ正しく返しますが、遅くなる条件は残ります。
 
 #### ORM が組み立てる NOT IN
 
@@ -136,7 +136,7 @@ WHERE NOT (EXISTS (SELECT * FROM members AS members_1 WHERE members_1.referred_b
 => ['takahashi', 'tanaka', 'ito']
 ```
 
-`not_in` は名前の通り `NOT IN` に変換され、空の一覧を返しました。SQLAlchemy はカラムが `NULL` を許すことを知っていますが、`NOT IN` を書き換えたり警告を出したりはしませんでした。`referred_by` は他の会員を指す外部キーにもしています。外部キー制約は `NULL` を拒まないので、[Foreign Key](../foreign-key/) を張っていても、この 0 件は防げません。
+`not_in` は名前の通り `NOT IN` に変換され、空の一覧を返しました。`referred_by` を `NULL` を許すカラムとして宣言していても、SQLAlchemy は `NOT IN` を書き換えたり警告を出したりはしませんでした。`referred_by` は他の会員を指す外部キーにもしています。外部キー制約は `NULL` を拒まないので、[Foreign Key](../foreign-key/) を張っていても、この 0 件は防げません。
 
 #### OUTER JOIN が作る NULL {#outer-join-が作り出す-null}
 
@@ -151,9 +151,9 @@ LEFT JOIN members r ON r.id = m.referred_by;               -- 5
 -- 上に WHERE r.name IS DISTINCT FROM 'sato' を足す         -- 3
 ```
 
-紹介者のいない sato と tanaka は、結合で `r.name` が `NULL` になり、`<>` の比較が UNKNOWN になって消えます。残ったのは ito の 1 件だけで、`LEFT JOIN` で残したはずの行を `WHERE` が除き、内部結合と同じ結果になりました。`IS DISTINCT FROM` で書けば、紹介者のいない 2 人も残って 3 件です。
+紹介者のいない sato と tanaka は、結合で `r.name` が `NULL` になり、`<>` の比較が UNKNOWN になって消えます。残ったのは ito の 1 件だけで、`LEFT JOIN` で残したはずの行を `WHERE` が除き、内部結合と同じ結果になりました。`IS DISTINCT FROM` で書けば、紹介者のいない 2 人も残って 3 件です。MySQL は `NOT (r.name <=> 'sato')` で同じ 3 件でした。
 
-同じ `r.name <> 'sato'` を `ON r.id = m.referred_by AND r.name <> 'sato'` のように `ON` に書くと、4 つの DBMS で 5 件でした。`LEFT JOIN` の `ON` は結合の相手を選ぶ条件なので、条件が UNKNOWN でも左の会員は捨てられず、相手を `NULL` で埋めて残ります。絞り込みたい条件は `WHERE` に、相手を選ぶ条件は `ON` に書きます。
+同じ `r.name <> 'sato'` を `ON r.id = m.referred_by AND r.name <> 'sato'` のように `ON` に書くと、4 つの DBMS で 5 件でした。`LEFT JOIN` の `ON` は結合の相手を選ぶ条件なので、条件が FALSE でも UNKNOWN でも左の会員は捨てられず、相手を `NULL` で埋めて残ります。絞り込みたい条件は `WHERE` に、相手を選ぶ条件は `ON` に書きます。
 
 結合が作った `NULL` と、相手の表に保存された `NULL` は、`r.name` を見ても区別できません。相手が見つかったかどうかは、`NULL` になり得ない相手の主キー（`r.id`）が `NULL` かどうかで判断します。結合と、後の節で見る 0 行の集計は、`NOT NULL` のカラムからも `NULL` を作ります。
 
@@ -161,7 +161,7 @@ LEFT JOIN members r ON r.id = m.referred_by;               -- 5
 
 ### CHECK・UNIQUE・GROUP BY での NULL
 
-`WHERE` で捨てられた UNKNOWN は、制約やグループ分けの中では別の扱いを受けます。以下は、同じ表に 4 つの仕組みを当てた時の、UNKNOWN と `NULL` の行き先です。
+`WHERE` で捨てられた UNKNOWN は、制約やグループ分けの中では別の扱いを受けます。以下は、4 つの仕組みを当てた時の、UNKNOWN と `NULL` の行き先です。
 
 {{< figure src="images/sql-null_gates.webp" alt="4 つの枠。WHERE は TRUE の行だけ残すので UNKNOWN の行は捨て、email が NULL の 2 人は結果に入らない。CHECK は FALSE の行だけ拒むので UNKNOWN の行は入り、NULL は入って -1 は拒否される。UNIQUE は等しい値の 2 行目を拒むが NULL どうしは等しくないので、NULL の行が 2 行とも入る。GROUP BY・DISTINCT は同じ値を 1 つにまとめ、NULL も 1 つにまとまるので、NULL の 2 人が 1 つのグループになる" caption="UNKNOWN と NULL が、WHERE・CHECK・UNIQUE・GROUP BY でどう扱われるか" align="center" >}}
 
@@ -181,9 +181,9 @@ INSERT INTO u VALUES (NULL);
 INSERT INTO u VALUES (NULL);  -- 4 つの DBMS で通る
 ```
 
-アドレスを任意入力にした会員の表では、未入力の会員が何人いても登録できるので、多くの場合はこの扱いが望ましい動きです。重複を防ぐ仕組みの全体は、[UNIQUE Constraint](../unique-constraint/) のノートで扱っています。
+例えば、アドレスを任意入力にした会員の表では、未入力の会員が何人いても登録できるので、多くの場合はこの扱いが望ましい動きです。重複を防ぐ仕組みの全体は、[UNIQUE Constraint](../unique-constraint/) のノートで扱っています。
 
-一意制約が `NULL` を何件許すかは、SQL 標準が決めずに DBMS に任せている所です。[PostgreSQL の文書](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS)にも「The default null treatment in unique constraints is implementation-defined according to the SQL standard」（一意制約が null をどう扱うかの既定は、SQL 標準では実装定義）とあります。
+一意制約が `NULL` を何件許すかは、SQL 標準が決めずに DBMS に任せています。[PostgreSQL の文書](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS)にも「The default null treatment in unique constraints is implementation-defined according to the SQL standard」（一意制約が null をどう扱うかの既定は、SQL 標準では実装定義）とあります。
 
 `NULL` を 1 つまでにしたい時の手段も、DBMS ごとに違います。PostgreSQL 15 以降は `UNIQUE NULLS NOT DISTINCT` と書くと 2 つ目の `NULL` を拒み、実験の PostgreSQL 18 でも重複のエラーになりました。MySQL・SQLite・DuckDB では、この構文自体が構文エラーです。
 
@@ -193,7 +193,7 @@ INSERT INTO u2 VALUES (NULL);
 INSERT INTO u2 VALUES (NULL);  -- PostgreSQL 18 は重複のエラー
 ```
 
-反対に、SQL Server は既定で `NULL` を 1 つしか許しません。[Microsoft の文書](https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints)には「only one null value is allowed per column」（1 つのカラムに NULL は 1 つまで）とあります。SQL Server から PostgreSQL へ移すと、`NULL` が 1 つまでという前提が気づかないうちに外れます。
+反対に、SQL Server の一意制約は既定で `NULL` を 1 つしか許しません。[Microsoft の文書](https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints)には「only one null value is allowed per column」（1 つのカラムに NULL は 1 つまで）とあります。SQL Server から PostgreSQL へ移すと、`NULL` が 1 つまでという前提が気づかないうちに外れます。
 
 主キーにも差がありました。主キーは SQL 標準では `NOT NULL` を含みますが、SQLite は `INTEGER PRIMARY KEY`・`WITHOUT ROWID` の表・`STRICT` の表などの例外を除いて、主キーのカラムに `NULL` を許します。`code VARCHAR(10) PRIMARY KEY` の表に `NULL` を 2 行入れると、SQLite だけが 2 行とも受け付け、他の 3 つは拒否しました。この動きは、SQLite の[文書](https://www.sqlite.org/lang_createtable.html#the_primary_key)によると、初期のバージョンにあった不具合を互換のために残したものです。
 
@@ -229,7 +229,7 @@ INSERT INTO u2 VALUES (NULL);  -- PostgreSQL 18 は重複のエラー
 
 ### DBMS で分かれる並び順と連結
 
-ここまでの結果は、4 つの DBMS で同じでした。分かれたのは、`NULL` の並び順と文字列の連結です。以下は、`ORDER BY email` の昇順（ASC）と降順（DESC）で、`NULL` がどこに並んだかの図です。
+前の節で集計した結果は、4 つの DBMS で同じでした。分かれたのは、`NULL` の並び順と文字列の連結です。以下は、`ORDER BY email` の昇順（ASC）と降順（DESC）で、`NULL` がどこに並んだかの図です。
 
 {{< figure src="images/sql-null_order.webp" alt="ORDER BY email の結果を DBMS ごとに ASC と DESC で並べた図。PostgreSQL は ASC で NULL が末尾、DESC で NULL が先頭。MySQL と SQLite は ASC で NULL が先頭、DESC で NULL が末尾。DuckDB は ASC でも DESC でも NULL が末尾" caption="ORDER BY email で NULL が並ぶ位置（上が先頭）" align="center" >}}
 
@@ -237,7 +237,7 @@ PostgreSQL は、[文書](https://www.postgresql.org/docs/18/queries-order.html)
 
 最高点の会員を `ORDER BY score DESC LIMIT 1` で取ると、PostgreSQL は点の無い suzuki を返し、他の 3 つは 90 点の tanaka を返しました。`score` が `NULL` なのは suzuki と ito の 2 人で、`NULL` どうしの順は決まっていないので、PostgreSQL が 2 人のどちらを返すかも保証されません。
 
-DB を移した時や、開発に SQLite、本番に PostgreSQL を使う構成では、並び順が黙って変わります。
+DBMS を移した時や、開発に SQLite、本番に PostgreSQL を使う構成では、並び順が気づかないうちに変わります。
 
 `ORDER BY score DESC NULLS LAST` と書けば、PostgreSQL・SQLite・DuckDB は 90 点の tanaka を返しますが、MySQL 8.4 は構文エラーでした。4 つ全てで同じ結果にするなら、`NULL` かどうかを先に並べる式を足します。
 
@@ -245,7 +245,7 @@ DB を移した時や、開発に SQLite、本番に PostgreSQL を使う構成�
 SELECT name FROM members ORDER BY score IS NULL, score DESC LIMIT 1;  -- 4 つとも tanaka
 ```
 
-`score IS NULL` は、値がある行で FALSE、`NULL` の行で TRUE になり、昇順では FALSE が先に並ぶので、`NULL` の会員が末尾に回ります。逆に `NULL` を先頭に揃えたい時は `score IS NULL DESC` と書きます。並べたカラムの値を手掛かりに次のページを読む [Keyset Pagination](../keyset-pagination/) では、`NULL` を含むカラムを並びのキーにすると、`NULL` の行を境目の比較で取りこぼします。
+`score IS NULL` は、値がある行で FALSE、`NULL` の行で TRUE になり、昇順では FALSE が先に並ぶので、`score` が `NULL` の会員が末尾に回ります。逆に `NULL` を先頭に揃えたい時は `score IS NULL DESC` と書きます。並べたカラムの値を手掛かりに次のページを読む [Keyset Pagination](../keyset-pagination/) では、`NULL` を含むカラムを並びのキーにすると、境目の比較が `NULL` の行で UNKNOWN になり、その行を取りこぼします。
 
 <br>
 
@@ -259,7 +259,7 @@ SELECT name FROM members ORDER BY score IS NULL, score DESC LIMIT 1;  -- 4 つ�
 
 MySQL の `||` は既定では論理和の `OR` で、`'a' || 'b'` は文字列を数値として評価した 0 になります。`sql_mode` に `PIPES_AS_CONCAT` を足すと、`ab` を返しました。
 
-`concat` 関数は、PostgreSQL・SQLite・DuckDB では `NULL` を無視し、MySQL では 1 つでも `NULL` があると結果が `NULL` になります。氏名を `concat(last_name, ' ', middle_name, ' ', first_name)` で組み立てると、ミドルネームの無い人の氏名が MySQL だけ空になります。
+`concat` 関数は、PostgreSQL・SQLite・DuckDB では `NULL` を無視し、MySQL では 1 つでも `NULL` があると結果が `NULL` になります。例えば、氏名を `concat(last_name, ' ', middle_name, ' ', first_name)` で組み立てると、ミドルネームの無い人の氏名が MySQL だけ `NULL` になります。
 
 もう 1 つ、Oracle Database は長さ 0 の文字列を `NULL` として扱います。Oracle の[文書](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/Nulls.html)には「The database currently treats a character value with a length of zero as null」（現状、長さ 0 の文字値を NULL として扱う）とあり、空の文字列を入れたつもりのカラムが `IS NULL` に当たります。
 
@@ -278,7 +278,7 @@ SELECT count(*) FROM big b
 WHERE NOT EXISTS (SELECT 1 FROM big r WHERE r.referred_by = b.id);
 ```
 
-`work_mem` は、PostgreSQL が並べ替えやハッシュ表に使うメモリの上限で、既定は 4MB です。64kB にも絞ったのは、少ない行数でも、副問い合わせの結果がメモリに収まらない状態を作るためです。既定のままと 64kB の場合を並べると、次の通りでした。
+`work_mem` は、PostgreSQL が並べ替えやハッシュ表の処理 1 つごとに使うメモリの上限で、既定は 4MB です。64kB にも絞ったのは、少ない行数でも、副問い合わせの結果がメモリに収まらない状態を作るためです。既定のままと 64kB の場合を並べると、次の通りでした。
 
 {{< figure src="images/sql-null_not_in_time.webp" alt="横軸は会員の行数 5,000 から 80,000、縦軸は実行時間の対数。work_mem 64kB の NOT IN だけが 1.1 秒、4.6 秒、15.2 秒、72.5 秒、259.5 秒と行数が 2 倍になるたびに 3〜5 倍に伸びる。work_mem 4MB の NOT IN と、どちらの work_mem の NOT EXISTS も 1 ms から 55 ms の範囲に収まる" caption="NOT IN と NOT EXISTS の実行時間（PostgreSQL 18、3 回の最小値。64kB の NOT IN は 40,000 行以上で 1 回）" align="center" >}}
 
@@ -295,9 +295,9 @@ Merge Anti Join (actual rows=10506.00 loops=1)
   Merge Cond: (b.id = r.referred_by)
 ```
 
-`SubPlan` は副問い合わせ、その下の `Materialize` は副問い合わせの結果を一度ためたものです。`NOT IN` は、外側の 20,000 行の 1 行ごとに、このためた結果を先頭から読み直し（`loops=20000`）、平均で 13,747 行を読んでいます。
+`SubPlan` は副問い合わせ、その下の `Materialize` は副問い合わせの結果を一度ためたものです。`NOT IN` は、外側の 20,000 行それぞれについて、このためた結果を先頭から読み直し（`loops=20000`）、平均で 13,747 行を読んでいます。
 
-`NOT EXISTS` は、相手の見つからない行だけを残す結合（`Anti Join`）として、2 つの表を 1 回ずつ読むだけです。
+`NOT EXISTS` は、相手の見つからない行だけを残す結合（`Anti Join`）として、`big` を外側と副問い合わせで 1 回ずつ読むだけです。
 
 実行計画を選ぶ部分をプランナと呼びます。プランナが `NOT IN` を同じ結合に書き換えないのは、リストに `NULL` があると 1 行も返さないという `NOT IN` の意味が、結合では表せないからです。副問い合わせで `NULL` を除いても、PostgreSQL 18 では書き換えられませんでした。実行計画の読み方は、[Query Processing](../query-processing/) のノートで扱っています。
 
@@ -308,13 +308,13 @@ rows=  250000  work_mem=4MB  Filter: (NOT (ANY (id = (hashed SubPlan 1).col1)))
 rows=  300000  work_mem=4MB  Filter: (NOT (ANY (id = (SubPlan 1).col1)))
 ```
 
-20 万行で試した時は速かった `NOT IN` が、会員が 30 万人を超えた日から、1 行ごとに副問い合わせを読み直す計画に変わります。Wiki によると、この計画の時間は行数の 2 乗で伸びます（O(N²)）。境目の行数は、`work_mem` と副問い合わせの行の大きさで変わります。
+この条件では、25 万行と 30 万行の間で、`NOT IN` が 1 行ごとに副問い合わせを読み直す計画に変わります。Wiki によると、この計画の時間は行数の 2 乗で伸びます（O(N²)）。境目の行数は、`work_mem` と副問い合わせの行の大きさで変わります。
 
 ---
 
 ### NULL を許すカラムを作る前に
 
-冒頭の 0 件は、`referred_by` に `NULL` が 1 つ入った時点で決まっていました。SQL を書く側から見ると、`NULL` を許すカラムは、それを使う全ての SQL に三値論理を持ち込みます。
+SQL を書く側から見ると、`NULL` を許すカラムは、それを使う全ての SQL に三値論理を持ち込みます。
 
 最初に決めるのは、`NULL` を許すかどうかです。値が必ず入るカラムには `NOT NULL` を付けます。そのカラムを条件に使っても、カラム自身の `NULL` が原因で UNKNOWN になることは無くなり、読み出すコードからも `NULL` の分岐が減ります。ただし、`OUTER JOIN` が埋める `NULL` と 0 行の集計が返す `NULL` は、`NOT NULL` のカラムからも生まれます。
 
@@ -328,11 +328,11 @@ rows=  300000  work_mem=4MB  Filter: (NOT (ANY (id = (SubPlan 1).col1)))
 | 0 と同じ | 欠席は 0 点 | `NULL` でなく 0 を保存する |
 | 当てはまらない | 受験の対象外 | 対象外の行を母数から外す |
 
-`avg(score)` の正しい値が 76.67 と 46.00 に分かれたのは、未採点と 0 点を同じ `NULL` で表せてしまうからです。`deleted_at` が `NULL` なら未削除という [Soft Delete](../soft-delete/) の約束のように、意味が 1 つなら `NULL` で困りません。
+平均の正しい値が 76.67 と 46.00 に分かれたのは、未採点と 0 点を同じ `NULL` で表せてしまうからです。`deleted_at` が `NULL` なら未削除という [Soft Delete](../soft-delete/) の約束のように、意味が 1 つなら `NULL` で困りません。
 
 意味を 1 つに決められないなら、状態を表すカラムを別に持つか、紹介の関係を別の表に出して行が無いことで表します。別の表に出せば、`referred_by` の `NULL` そのものが無くなります。
 
-`NULL` を避けて特別な値を入れる手もありますが、問題の場所が移るだけです。年齢に 0 を入れる設計は 0 歳の会員が現れた時点で意味が衝突し、期限の `9999-12-31` は「期限が最も遠い契約」を求めた結果に紛れ込みます。特別な値を使ってよいのは、本物の値として入り得ず、集計や範囲の比較に混ざっても意味が壊れない時だけです。
+`NULL` を避けて特別な値を入れる手もありますが、問題の場所が移るだけです。例えば、年齢に 0 を入れる設計は 0 歳の会員が現れた時点で意味が衝突し、期限の `9999-12-31` は「期限が最も遠い契約」を求めた結果に紛れ込みます。特別な値を使ってよいのは、本物の値として入り得ず、集計や範囲の比較に混ざっても意味が壊れない時だけです。
 
 2 つ目は、`NULL` を許すカラムに否定の条件を書く時の形です。`<>` と `NOT IN` は UNKNOWN の行を結果から除くので、`NOT EXISTS` か `IS DISTINCT FROM` で書きます。ORM のメソッドが組み立てる SQL も、`NOT IN` になっていないかを一度は見ておきたい所です。
 
@@ -343,7 +343,7 @@ rows=  300000  work_mem=4MB  Filter: (NOT (ANY (id = (SubPlan 1).col1)))
 | `NULL` の並び順 | `ORDER BY score IS NULL, score DESC` |
 | 0 行の集計 | `coalesce(sum(score), 0)` |
 | `NULL` を含む連結 | `coalesce` で空の文字列にしてから連結 |
-| 一意制約が許す `NULL` の数 | 使う DBMS の既定を確認し、要るなら制約を足す |
+| 一意制約が許す `NULL` の数 | 使う DBMS の既定を確認し、必要なら制約を足す |
 
 どれも、`NULL` を含まないテストのデータでは見つかりません。テストに使うデータへ `NULL` の行を 1 つ足して同じ SQL を流すと、冒頭の `NOT IN` のように件数が減る SQL が見つかります。
 

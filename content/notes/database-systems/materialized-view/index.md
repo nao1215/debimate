@@ -11,11 +11,11 @@ crossTopics:
   software-architecture: ["CQRS / Event Sourcing"]
 ---
 
-Materialized View（マテリアライズドビュー）は、問い合わせの結果を表として DB（データベース）に保存し、読む時には保存した結果を返す仕組みです。普通の view（ビュー）は `SELECT` の定義だけを持ち、参照される度に元の表から計算し直します。materialized view は計算済みの結果を持つので、読む時は計算しません。
+Materialized View（マテリアライズドビュー）は、問い合わせの結果を表として DB（データベース）に保存し、読む時には保存した結果を返す仕組みです。普通の view（ビュー）は `SELECT` の定義だけを持ち、参照される度に元の表から計算し直します。materialized view は計算済みの結果を持つので、読む時は元の表から計算し直しません。
 
-保存するのは問い合わせの結果で、同じ形の SQL の実行計画を使い回す [Query Plan Cache](../query-plan-cache/) とは別の仕組みです。
+保存するのは問い合わせの結果で、同じ形の SQL で実行計画を使い回す [Query Plan Cache](../query-plan-cache/) とは別の仕組みです。
 
-その代わりに、元の表を更新しても保存した結果は自動では変わりません。売上の集計が 1 秒前後から 1 ミリ秒未満に縮んだ代わりに、ダッシュボードが昨日の数字を出し続ける、という状態が起こります。以下は、普通の view と materialized view で、`SELECT` がどこまで読みに行くかを並べた図です。
+元の表を更新しても保存した結果は自動では変わりません。売上の集計が 1 秒前後から 1 ミリ秒未満に縮んだ代わりに、ダッシュボードが昨日の数字を出し続ける、という状態が起こります。以下は、普通の view と materialized view で、`SELECT` がどこまで読みに行くかを並べた図です。
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ flowchart LR
     end
 ```
 
-上記の図の materialized view では、`SELECT` が 365 件の集計結果だけを読みます。500 万件の注文表を読むのは `REFRESH`（保存した結果の作り直し）の時だけで、`REFRESH` と `REFRESH` の間に入った注文は、`SELECT` の結果に出ません。
+上記の図の materialized view では、`SELECT` が 365 件の集計結果だけを読みます。作成した後に 500 万件の注文表を読むのは `REFRESH`（保存した結果の作り直し）の時だけで、`REFRESH` と `REFRESH` の間に入った注文は、`SELECT` の結果に出ません。
 
 <br>
 
@@ -51,7 +51,7 @@ flowchart LR
 
 集計を含む問い合わせは、結果が小さくても、読む量は元の表の大きさで決まります。日別の売上を 1 か月分だけ表示する場合でも、注文表の全件を日付でまとめてから 31 日分を取り出すなら、500 万件を読みます。後の実験では、この問い合わせに 1 秒前後かかりました。
 
-1 秒弱の問い合わせでも、ダッシュボードを開く度に実行されると DB の負荷になります。10 人が 1 分ごとに画面を更新すれば、同じ 500 万件を 1 分に 10 回読みます。しかも、過去の日付の売上は、注文の取り消しなどが無い限り変わりません。毎回同じ手順で、変わらない結果を計算し直していることになります。
+1 秒前後の問い合わせでも、ダッシュボードを開く度に実行されると DB の負荷になります。例えば、10 人が 1 分ごとに画面を更新すれば、同じ 500 万件を 1 分に 10 回読みます。しかも、過去の日付の売上は、注文の取り消しなどが無い限り変わりません。毎回同じ手順で、変わらない結果を計算し直していることになります。
 
 materialized view は、この計算を `REFRESH` の時に 1 回だけ実行し、結果を残します。[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/rules-materializedviews.html)にも、過去の売上をグラフにしたい場合に、当日の不完全なデータを除いて日別に集計し、夜間に `REFRESH` する例があります。
 
@@ -63,7 +63,7 @@ materialized view では、元の表が唯一の書き込み先で、materialize
 
 `REFRESH` は、作成時に保存した定義の問い合わせを実行し直し、その結果で中身を置き換えます。
 
-そのため、2 つの値が食い違った時に正しいのは、常に元の表です。materialized view は消しても、定義さえあれば `REFRESH` で作り直せます。逆に、materialized view にしか無い情報を持たせることはできません。
+そのため、2 つの値が食い違った時に正しいのは、常に元の表です。materialized view の中身は、`REFRESH` で定義の問い合わせから作り直せます。逆に、materialized view にしか無い情報を持たせることはできません。
 
 更新を受ける側と、画面や集計に合わせた形で読む側を分ける構図は、[CQRS](/notes/software-architecture/cqrs/) の読み取りモデルと同じです。CQRS は読み取りモデルへの反映をアプリケーションで実装することもありますが、materialized view では DB が定義の問い合わせから結果を作るので、反映の処理を自分で書かずに済みます。
 
@@ -83,17 +83,15 @@ Oracle は[読み手と書き手が互いを待たない](https://docs.oracle.co
 
 incremental refresh は、元の表に入った変更から、結果のどこが変わるかを計算して反映します。Oracle Database の fast refresh は、元の表の変更を materialized view log という表に記録しておき、それを使って反映します。
 
-PostgreSQL 17 の標準機能には incremental refresh がありません。拡張の pg_ivm は、`pgivm.create_immv()` で作った IMMV という表について、元の表に文単位の `AFTER` トリガー（変更の文が終わった後に自動で動く処理）を作り、元の表を更新した同じトランザクションの中で IMMV も更新します。
+PostgreSQL 17 の標準機能には incremental refresh がありません。拡張の pg_ivm は、`pgivm.create_immv()` で作った IMMV という表について、元の表に文単位の `AFTER` トリガー（変更する SQL 文が終わった後に自動で動く処理）を作り、元の表を更新した同じトランザクションの中で IMMV も更新します。
 
 その代わり、元の表への書き込みは遅くなり、使える集約関数も `count`・`sum`・`avg`・`min`・`max` に限られます。
 
 <br>
 
-変更分だけの反映は、常に速いわけではありません。
-
 view の保守を整理した Gupta 氏と Mumick 氏の論文「[Maintenance of Materialized Views: Problems, Techniques, and Applications](http://sites.computer.org/debull/95JUN-CD.pdf)」（IEEE Data Engineering Bulletin, Vol. 18, No. 2, 1995）は、変更分だけを計算する方が安いという考えは経験則に過ぎず、元の表を全件消した場合のように、作り直した方が安い場合もあると指摘しています。
 
-concurrent refresh は名前が紛らわしいのですが、PostgreSQL の `CONCURRENTLY` は incremental refresh ではありません。[PostgreSQL の実装](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/commands/matview.c)では、定義の問い合わせを全て実行して一時的な表に新しい結果を作り、今の中身と全カラムで突き合わせて、変わったレコードだけを `DELETE` と `INSERT` で書きます。
+concurrent refresh、つまり PostgreSQL の `CONCURRENTLY` は incremental refresh ではありません。[PostgreSQL の実装](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/commands/matview.c)では、定義の問い合わせを全て実行して一時的な表に新しい結果を作り、今の中身と全カラムで突き合わせて、変わったレコードだけを `DELETE` と `INSERT` で書きます。
 
 元の表を読む量は full refresh と同じで、変わるのは置き換え方です。この間のロックは `EXCLUSIVE` で、`SELECT` が取る `ACCESS SHARE` ロックとは衝突しません。
 
@@ -150,11 +148,11 @@ GROUP BY 1;
 
 <br>
 
-注文表は 249 MB、`daily_sales` は 365 件で 32 kB になりました。注文表から集計した場合と `daily_sales` から読んだ場合で、3 月の売上合計を 3 回ずつ測った時間は、以下の通りです（[run.sh の出力](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/materialized-view/lab/output.txt)の (c-1)・(c-2)）。
+注文表は 249 MB、`daily_sales` は 365 件で 32 kB になりました。注文表から集計した場合と `daily_sales` から読んだ場合で、3 月の売上合計を 3 回ずつ求めた時間は、以下の通りです（[run.sh の出力](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/materialized-view/lab/output.txt)の (a)）。
 
 {{< figure src="images/materialized-view_query_times.svg" alt="対数軸の横棒グラフ。500 万件の注文表から集計すると 1,044〜1,210 ms、365 件の daily_sales から読むと 0.56〜0.69 ms で、約 1,800 分の 1 になった" caption="注文表から集計した時間と daily_sales から読んだ時間" align="center" >}}
 
-1〜1.2 秒かかっていた集計が、1 ミリ秒を切り、およそ 1,800 分の 1 になりました。次に、3 月 1 日に 100 万円の注文を 1 件足し、同じ日の売上を注文表と `daily_sales` の両方から読みました（`run.sh` の (b)）。
+1〜1.2 秒かかっていた集計が 1 ミリ秒を切り、3 回の平均でおよそ 1,800 分の 1 になりました。次に、3 月 1 日に 100 万円の注文を 1 件足し、同じ日の売上を注文表と `daily_sales` の両方から読みました（`run.sh` の (b)）。
 
 ```text
    source    |  total
@@ -255,7 +253,7 @@ Time: 1.077 ms
 
 {{< figure src="images/refresh_timeline.svg" alt="REFRESH の実行中、通常の REFRESH では SELECT が約 2.8 秒待ち、CONCURRENTLY では約 1 ミリ秒で古い値を返した" caption="REFRESH の実行中に読み手が待った時間" align="center" >}}
 
-上記の図の下段では、`reader` は待たずに返りましたが、読んだのは直前に足した 1 円を含まない 63629337 です。`CONCURRENTLY` は読み手を止めない代わりに、`REFRESH` がコミットするまで古い結果を返します。上段の `reader` は待たされた分、コミット後の新しい値を読んでいます。
+上記の図の下段では、`reader` の `SELECT` は待たずに返りましたが、読んだのは直前に足した 1 円を含まない 63629337 です。`CONCURRENTLY` は読み手を止めない代わりに、`REFRESH` がコミットするまで古い結果を返します。上段の `reader` は待たされた分、コミット後の新しい値を読んでいます。
 
 どちらも `REFRESH` の所要時間は 2.7〜3 秒で、`CONCURRENTLY` だから速くなるわけではありません。
 
@@ -298,7 +296,7 @@ ON CONFLICT (name) DO UPDATE SET refreshed_at = EXCLUDED.refreshed_at;
 COMMIT;
 ```
 
-`now()` はトランザクションの開始時刻を返すので、記録されるのは `REFRESH` を始めた時刻です。画面には「2026-11-10 08:10 時点の集計」のように出せます。PostgreSQL のドキュメントの売上の例が当日の分を `WHERE invoice_date < CURRENT_DATE` で除いているのも、途中までの数字を確定した数字と並べないための工夫と読めます。
+`now()` はトランザクションの開始時刻を返すので、記録されるのは、`REFRESH` の直前に `BEGIN` を実行した時刻です。画面には「2026-11-10 08:10 に更新を始めた集計」のように出せます。PostgreSQL のドキュメントにある売上の例が当日の分を `WHERE invoice_date < CURRENT_DATE` で除いているのも、途中までの数字を確定した数字と並べないための工夫と読めます。
 
 ---
 
@@ -306,9 +304,9 @@ COMMIT;
 
 materialized view は中身を表として持つので、普通の表と同じく索引を張れます。索引で速くなるのは、materialized view のレコードが多く、その一部だけを条件で取り出す場合です。例えば、顧客ごと・日ごとに集計した数百万件の materialized view から 1 人分を読むなら、索引でレコードの在り処を直接求められます（[Index Scan](../index-scan/)）。
 
-今回の 365 件の `daily_sales` なら、全件を読んでも 1 ミリ秒を切ります。
+今回の 365 件の `daily_sales` では、索引が無くても 3 月の売上合計を 1 ミリ秒未満で求められました。
 
-その代わり、索引も `REFRESH` の度に作り直しのコストがかかります。`REFRESH` の前後で、`daily_sales` と UNIQUE 索引の格納先ファイルの番号（`relfilenode`）を比べた結果が以下です（抜粋）。
+一方で、索引を張ると、`REFRESH` の度に索引を作り直すか更新するコストがかかります。`REFRESH` の前後で、`daily_sales` と UNIQUE 索引を格納するファイルの番号（`relfilenode`）を比べた結果が以下です（抜粋）。
 
 ```text
          at         |     relname     | relfilenode

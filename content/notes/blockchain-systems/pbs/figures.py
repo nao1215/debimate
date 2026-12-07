@@ -3,7 +3,7 @@
 python3 figures.py  ->  images/pbs_concept.webp   （4 つの役割と、それぞれが見るもの・渡すもの）
                         images/pbs_signed.webp    （proposer が署名するブロックの入れ子と、relay が中身を探した block_hash）
                         images/pbs_incident.webp  （2023 年 4 月の relay の事故と修正の前後）
-                        images/pbs_epbs.webp      （プロトコルに組み込んだ PBS で、ブロックが 2 つに分かれる様子）
+                        images/pbs_epbs.webp      （プロトコルに組み込んだ PBS で、proposer が署名するブロックと builder が後で公開する中身）
 
 SVG を組み立て、Chrome の headless で 2 倍の解像度に描いてから WebP にする。images/ には WebP だけを置く。
 
@@ -79,6 +79,9 @@ def rows(f, x, y, w, labels, hidden=False):
             f.text(x + w / 2, yy + 23, label, 16 if len(label) > 8 else 20)
 
 
+TXS = ["B searcher の買い", "A 利用者の買い", "C searcher の売り"]
+
+
 def concept_figure():
     f = Svg(960, 540, "searcher・builder・relay・proposer が見るものと渡すもの")
     cols = [  # (中心 x, 名前, 役割, 線, 面)
@@ -93,11 +96,11 @@ def concept_figure():
         f.text(cx, 116, role, 20, SUB)
     # searcher: bundle だけ
     f.text(115, 160, "bundle", 20, SUB)
-    rows(f, 45, 174, 140, ["B 買い", "A 利用者", "C 売り"])
+    rows(f, 25, 174, 180, TXS)
     # builder と relay: ブロックの中身が見える
     for cx in (355, 600):
         f.text(cx, 160, "ブロックの中身", 20, SUB)
-        rows(f, cx - 80, 174, 160, ["B 買い", "A 利用者", "C 売り", "他のトランザクション", "proposer へ送金"])
+        rows(f, cx - 90, 174, 180, TXS + ["他のトランザクション", "proposer へ送金"])
     # proposer: ヘッダーだけ
     f.text(840, 160, "ヘッダーと入札額", 20, SUB)
     f.box(770, 174, 140, 32, "#ffffff", OCHRE, sw=2, rx=4)
@@ -122,17 +125,19 @@ def signed_figure():
         y = 120 + i * 52
         f.box(66, y, 508, 42, "#ffffff", LINE, sw=1.5, rx=6)
         f.text(84, y + 28, name, 20, anchor="start")
-        f.text(250, y + 28, note, 16 if len(note) > 12 else 20, SUB, anchor="start")
+        f.text(240, y + 28, note, 15 if len(note) > 12 else 20, SUB, anchor="start")
     # 内側: 実行内容を指すヘッダー
     f.box(66, 262, 508, 108, PALE, BLUE, sw=2, rx=6)
     f.text(84, 292, "execution payload header（中身を指すヘッダー）", 20, anchor="start")
     f.box(84, 308, 300, 44, "#ffffff", BLUE, sw=2, rx=4)
     f.text(100, 337, "block_hash", 20, anchor="start")
     f.text(234, 337, "中身のハッシュ値", 18, SUB, anchor="start")
-    f.text(574, 404, "block_hash は事故でもそのまま", 18, SUB, anchor="end")
+    f.text(70, 236, "事故では parent root と state root が 0 にされた", 15, SUB, anchor="start")
+    f.text(70, 254, "（state root がこの階層の欄かは報告に書かれていない）", 15, SUB, anchor="start")
+    f.text(574, 404, "事故でも block_hash は元のままだった", 18, SUB, anchor="end")
     # 右: 中身
-    f.text(780, 30, "relay が持つ中身", 20)
-    f.text(780, 54, "（execution payload）", 18, SUB)
+    f.text(780, 30, "relay が持つ", 20)
+    f.text(780, 54, "中身（execution payload）", 18)
     f.box(660, 66, 240, 354, PALE, BLUE)
     for i, label in enumerate(["bot の買い", "囮の交換", "bot の売り", "他のトランザクション", "proposer へ送金"]):
         f.box(690, 96 + i * 62, 180, 40, "#ffffff", LINE, sw=1.5, rx=4)
@@ -163,23 +168,24 @@ def incident_figure():
             f.text(x + w / 2, y + 78, l2, 21)
             if k < 3:
                 f.arrow(x + w + 3, y + h / 2, xs[k + 1] - 5, y + h / 2)
-    f.text(480, 420, "あわせて、relay の beacon node も、検証してから配る必要があった", 20, SUB)
+    f.text(480, 420, "relay の beacon node は検証の前に中身を配っていたので、検証してから配るようにも直した", 19, SUB)
     f.save("pbs_incident.webp")
 
 
 def epbs_figure():
-    f = Svg(960, 420, "プロトコルに組み込んだ PBS で、ブロックが 2 つに分かれる様子")
+    f = Svg(960, 420, "プロトコルに組み込んだ PBS で、proposer が署名するブロックと builder が後で公開する中身")
     # proposer のブロック
     f.text(240, 44, "1. proposer が署名するブロック", 24)
     f.box(40, 66, 400, 230, OCHRE_PALE, OCHRE)
-    f.box(70, 96, 340, 110, "#ffffff", LINE, sw=1.5, rx=6)
-    f.text(240, 136, "builder の入札", 22)
-    f.text(240, 172, "支払いの約束 ＋ 中身のハッシュ値", 20, SUB)
+    f.text(240, 104, "slot・parent_root などの欄", 20, SUB)
+    f.box(70, 120, 340, 100, "#ffffff", LINE, sw=1.5, rx=6)
+    f.text(240, 158, "builder の入札", 22)
+    f.text(240, 192, "支払いの約束 ＋ 中身のハッシュ値", 20, SUB)
     f.text(240, 256, "proposer の署名", 22)
     # builder の中身
     f.text(720, 44, "2. builder が後で公開する中身", 24)
     f.box(520, 66, 400, 230, PALE, BLUE)
-    for i, label in enumerate(["B 買い", "A 利用者", "C 売り", "他のトランザクション"]):
+    for i, label in enumerate(TXS + ["他のトランザクション"]):
         f.box(600, 90 + i * 48, 240, 38, "#ffffff", LINE, sw=1.5, rx=4)
         f.text(720, 90 + i * 48 + 27, label, 20)
     f.arrow(444, 181, 512, 181)

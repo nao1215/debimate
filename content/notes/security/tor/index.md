@@ -9,15 +9,15 @@ wrapTables: true
 topics: ["Privacy"]
 ---
 
-Tor は、通信を複数のリレー（中継役のサーバー）に順に通し、回線のどの 1 台からも接続元と接続先の両方が見えないようにする通信の仕組みです。通常の Web サイトに接続する場合は、Guard・Middle・Exit という 3 台のリレーを経由します。
+Tor は、通信を複数のリレー（中継役のサーバー）に順に通し、経由するリレーのどの 1 台からも接続元と接続先の両方が見えないようにする通信の仕組みです。通常の Web サイトに接続する場合は、Guard・Middle・Exit という 3 台のリレーを経由します。
 
-例えば、自社の情報が無断で転載されていないかを Web サイトで確認したい時、普通の HTTP クライアントで接続すると、相手のサーバーには調査する側の IP アドレスが残ります。
+例えば、自社の情報が無断で転載されていないかを Web サイトで確認したい時、普通の HTTP クライアントで接続すると、相手のサーバーには調査する側の IP アドレスが見えます。
 
 以下は、各リレーが知る範囲と、リレーを通るたびに暗号の層が 1 枚ずつ剥がれる様子を示した図です。
 
 {{< figure src="images/tor_concept.svg" alt="各リレーが知る範囲は前後の隣だけを覆う帯で、どの帯も Client と Web サーバーの両方には届かない。通信は Client を出る時に 3 層で包まれ、リレーごとに 1 層ずつ剥がれて、Exit から Web サーバーまでは Tor の層が無い。" caption="各リレーが知る範囲と、リレーごとに剥がれる暗号化の層" align="center" >}}
 
-上記の図のどの帯も、Client と Web サーバーの両方には届きません。Tor の名前は The Onion Router に由来し、リレーごとに別の鍵で通信を包む構造から付いています。
+上記の図のどの帯も、Client と Web サーバーの両方には届きません。Tor の名前は The Onion Router に由来し、クライアントがリレーごとに別の鍵で通信を包む構造から付いています。
 
 <br>
 
@@ -29,7 +29,7 @@ Tor は、通信を複数のリレー（中継役のサーバー）に順に通�
 - Onion Service への接続は、通常の Web サイトへの接続と何が違うのか。
 - Tor では、どんな攻撃を防げないのか。2014 年に起きた攻撃は、どこを突いたのか。
 
-後半では、Go から Tor を使うライブラリ tornago を例に、プログラムが触れる Tor の機能を紹介します。リレーの運用方法、Tor Browser の設定手順、特定のサイトへの到達方法、鍵の合意手順と暗号の種類は扱いません。
+後半では、Go から Tor を使うライブラリ tornago を例に、プログラムが触れる Tor の機能を紹介します。リレーの運用方法、Tor Browser の設定手順、特定のサイトに到達する方法、鍵の合意手順と暗号の種類は扱いません。
 
 ---
 
@@ -48,9 +48,9 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の ISP（Internet Service Provider、契約している回線業者）と経路上の装置は、中身を読めなくても「誰が、どこに、いつ、どれだけ」を記録できます。接続先の Web サーバーは、リクエストの中身に加えて、接続してきた相手の IP アドレスを受け取ります。
+ISP（Internet Service Provider、契約している回線業者）と経路上の装置は、中身を読めなくても、接続元と接続先の IP アドレス、通信の時刻と通信量を記録できます。接続先の Web サーバーは、リクエストの中身に加えて、接続してきた相手の IP アドレスを受け取ります。
 
-素朴な対策は、プロキシを 1 台挟んで接続元を付け替える方法です。この形では、そのプロキシ 1 台が接続元と接続先の両方を知ります。単純なプロキシは、[Tor Project の説明](https://support.torproject.org/about/how-is-tor-different-from-other-proxies/)の言う「a single point of trust and failure」（信頼と障害が集まる単一の点）になります。Tor はこれに対して、層状に暗号化したうえで通信を複数のリレーに通します。
+素朴な対策は、プロキシを 1 台挟んで接続元を付け替える方法です。この形では、そのプロキシ 1 台が接続元と接続先の両方を知ります。単純なプロキシは、[Tor Project の説明](https://support.torproject.org/about/how-is-tor-different-from-other-proxies/)にある「a single point of trust and failure」（信頼と障害が集まる単一の点）になります。Tor はこれに対して、層状に暗号化したうえで通信を複数のリレーに通します。
 
 ---
 
@@ -79,11 +79,9 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-観測できる情報を整理すると次のようになります。
-
-| 地点 | 接続元 IP | 最終的な接続先 | 通信の中身 |
+| 地点 | 利用者の IP | 最終的な接続先 | 通信の中身 |
 | --- | --- | --- | --- |
-| ISP・経路上の装置 | 見える | 見えない | 見えない |
+| 利用者と Guard を結ぶ区間の ISP・装置 | 見える | 見えない | 見えない |
 | Guard Relay | 見える | 見えない | 見えない |
 | Middle Relay | 見えない | 見えない | 見えない |
 | Exit Relay | 見えない | 見える | HTTPS でなければ見える |
@@ -93,11 +91,11 @@ flowchart TB
 
 <br>
 
-1 台目は、ほかの 2 台と違い、回線を作るたびにネットワーク全体から選び直すことはせず、[Tor の guard 仕様](https://spec.torproject.org/guard-spec/index.html)に従って少数の候補を使い続けます。1 台目と、接続先に近い端（通常は Exit Relay）の両方を攻撃者が持つと、時刻と通信量を突き合わせて接続元と接続先を結び付けられます（後述の Traffic correlation）。
+1 台目について、クライアントはほかの 2 台と違い、回線を作るたびにネットワーク全体から選び直さず、[Tor の guard 仕様](https://spec.torproject.org/guard-spec/index.html)に従って少数の候補を使い続けます。1 台目と、接続先に近い端（通常は Exit Relay）の両方を攻撃者が持つと、時刻と通信量を突き合わせて接続元と接続先を結び付けられます（後述の Traffic correlation）。
 
 毎回選び直す構成では、作り直すたびにこの組み合わせを引く機会が生まれます。候補を使い続ければ、最初に攻撃者のリレーを引かなかった利用者は、その後も 1 台目で観測されません。候補は永久に固定されず、入れ替えも起こります。
 
-この差をシミュレーションで確認します。攻撃者が Guard と Exit の帯域のそれぞれ割合 c を持ち、リレーは帯域に比例して選ばれるとします。
+この差をシミュレーションで確認します。攻撃者が Guard と Exit の帯域のそれぞれ割合 c を持ち、リレーは帯域に比例して選ばれ、Guard と Exit の選択は互いに独立とします。
 
 Guard を選び直す場合、1 本の回線で両端が攻撃者になる確率は c^2 で、C 本作ると [guard 仕様](https://spec.torproject.org/guard-spec/index.html)の冒頭が示す `1-(1-F)^C`（F = c^2）になります。Guard を固定する場合は、最初に攻撃者の Guard を引いた割合 c の利用者だけが対象です。
 
@@ -113,7 +111,7 @@ for i in range(1, CIRCUITS + 1):
         break  # 正直な Guard を固定した利用者は期間中に観測されない
 ```
 
-以下は、利用者ごとに作った回線の本数と、両端を握られた利用者の割合です。
+以下は、利用者ごとに作った回線の本数と、両端を握られた回線が 1 本以上ある利用者の割合です。
 
 {{< figure src="images/tor_guard_exposure.svg" alt="回線を作った本数を横軸、両端を攻撃者に握られた回線が 1 本以上ある利用者の割合を縦軸にしたグラフ。Guard を毎回選び直すと c = 0.05 でも 1,000 本で 92% に達するが、Guard を固定すると c = 0.05 で 5%、c = 0.10 で 10% の所で頭打ちになる" caption="Guard を選び直す場合と固定する場合の、両端を握られた利用者の割合（シミュレーション）" align="center" >}}
 
@@ -143,9 +141,9 @@ c=0.10 fixed guard   C=    1:  0.94% (exact  1.00%)  C=   10:  6.49% (exact  6.5
 
 ### 層ごとの鍵による暗号化
 
-各リレーが自分の層だけを開けて次のリレーに渡せるのは、クライアントが鍵を作る順序によるものです。クライアントは回線を 1 台ずつ伸ばしながら、各リレーとの handshake（相手と値をやり取りして、2 者だけが知る鍵を作る手順）を通じて、そのリレーとの通信に使う鍵材料をそれぞれ導出します。
+各リレーが自分の層だけを開けて次のリレーに渡せるのは、クライアントがリレーごとに別の鍵を作るからです。クライアントは回線を 1 台ずつ伸ばしながら、各リレーとの handshake（相手と値をやり取りして、2 者だけが知る鍵を作る手順）を通じて、そのリレーとの通信に使う鍵材料をそれぞれ導出します。
 
-最初に Guard Relay との間で鍵を導出し、その鍵で暗号化した通信の中を通して Middle Relay と handshake します。次に、その 2 重の暗号の中を通して Exit Relay と handshake します。鍵を[入れ子](https://support.torproject.org/about-tor/how-tor-works/key-management/)で作るため、Guard Relay は Middle Relay 以降の鍵を知りません。
+最初に Guard Relay との間で鍵を導出し、その鍵で暗号化した通信の中を通して Middle Relay と handshake します。次に、Guard と Middle の鍵で 2 重に暗号化した通信を通して、Exit Relay と handshake します。鍵を[入れ子](https://support.torproject.org/about-tor/how-tor-works/key-management/)で作るため、Guard Relay は Middle Relay 以降の鍵を知りません。
 
 以下は、包み方と剥がし方です。図の K1・K2・K3 は 1 リレーにつき 1 つの鍵として書いた概念上の表記で、実際には送信と受信の方向などに応じた鍵が導出されます。
 
@@ -156,7 +154,7 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の Guard Relay は K1 の層だけを開け、同じ回線で次に並ぶリレーに流します。転送先は回線を伸ばす時に決まっており、cell（Tor が回線上で通信を運ぶ固定長の単位）を開けると指示が現れるわけではありません。残りは K2 と K3 で包まれたままなので、中身も最終的な宛先も読めません。
+上記の図にある Guard Relay は K1 の層だけを開け、同じ回線で次に並ぶ Middle Relay に転送します。転送先は回線を伸ばす時に決まっており、cell（Tor が回線上で通信を運ぶ単位）を開けると指示が現れるわけではありません。残る 2 層は K2 と K3 で包まれたままなので、Guard Relay には中身も最終的な宛先も読めません。
 
 ---
 
@@ -217,13 +215,13 @@ sequenceDiagram
     R-->>S: 中身を読まずに転送
 ```
 
-上記の図の Rendezvous Point は、クライアントが選んだ待ち合わせ役で、クライアントが張った回線で 3 台目に当たるリレーです。クライアントとサービスはそれぞれ自分の回線を張った先で落ち合うので、Rendezvous Point から見えるのは両方の回線で自分の直前にいるリレーだけです。どちらの IP アドレスも分かりません。
+上記の図にある Rendezvous Point は、クライアントが選んだ待ち合わせ役で、クライアントが張った回線で 3 台目に当たるリレーです。クライアントとサービスはそれぞれ自分の回線を張った先で落ち合うので、Rendezvous Point から見えるのは両方の回線で自分の直前にいるリレーだけです。クライアントとサービスのどちらの IP アドレスも分かりません。
 
 接続はクライアント側 3 台とサービス側 3 台の、合計 6 台を経由します。既定の構成では、クライアントとサービスも互いの IP アドレスを知らないまま通信できます。
 
-通信が Tor の外に出ない点も、通常の Web アクセスとの違いになります。[Tor Project の案内](https://support.torproject.org/tor-browser/features/onion-services/)によると、Tor ユーザーと onion service の間の通信は全て End-to-End に暗号化されるので、HTTPS で接続するかどうかを気にする必要はありません。
+[Tor Project の案内](https://support.torproject.org/tor-browser/features/onion-services/)によると、Tor ユーザーと onion service が交わす通信は全て End-to-End に暗号化されるので、HTTPS で接続するかどうかを気にする必要はありません。
 
-守られるのはクライアントとサービスの間の転送路で、繋いだ先が意図した相手かどうかは別の問題です。`.onion` のアドレスは長い文字列なので、似せたアドレスに誘導される余地は残ります。
+守られるのはクライアントとサービスを結ぶ転送路で、繋いだ先が意図した相手かどうかは別の問題です。`.onion` のアドレスは長い文字列なので、似せたアドレスに誘導される余地は残ります。
 
 ---
 
@@ -231,7 +229,7 @@ sequenceDiagram
 
 「Tor を使えば匿名」という要約は成り立ちません。[Tor の設計論文](https://svn-archive.torproject.org/svn/projects/design-paper/tor-design.html)は、遅延の小さい実用的なシステムでは防げないとして、ネットワークの全ての通信路を観測できる攻撃者（global passive adversary）を想定から外し、通信の一部を観測できる相手を想定しています。
 
-想定の外に残る攻撃を次に示します。
+Tor が防がない攻撃を次に示します。
 
 | 攻撃 | 何が起きるか | Tor での位置付け |
 | --- | --- | --- |
@@ -264,11 +262,11 @@ flowchart TB
     classDef note fill:#f7f1e5,stroke:#c5b99b,color:#403c32;
 ```
 
-上記の図の Traffic correlation は、回線の中身を解読しない攻撃で、両端を観測できれば global passive adversary でなくても仕掛けられます。論文でも「Tor only minimally hides such correlations」（Tor がこの相関を隠せるのは最小限にとどまる）と認められています。
+上記の図にある Traffic correlation は、回線の中身を解読しない攻撃で、両端を観測できれば global passive adversary でなくても仕掛けられます。論文にも「Tor only minimally hides such correlations」（Tor がこの相関を隠せるのは最小限にとどまる）と書かれています。
 
-この形の攻撃が起きたのが、2014 年の [relay early traffic confirmation attack](https://blog.torproject.org/tor-security-advisory-relay-early-traffic-confirmation-attack/) です。2014 年 1 月 30 日に約 115 台のリレーが加わり、Guard になれるリレーを合わせた通信容量の約 6.4% を占めました。
+両端に攻撃者のリレーを置いた攻撃が起きたのが、2014 年の [relay early traffic confirmation attack](https://blog.torproject.org/tor-security-advisory-relay-early-traffic-confirmation-attack/) です。2014 年 1 月 30 日に約 115 台のリレーが加わり、Guard になれるリレーを合わせた通信容量の約 6.4% を占めました。
 
-これらは Guard に加えて、Onion Service の descriptor を預かる役にも就いています。Exit Relay を運用した形跡はなく、接続先に近い端に立ったのは descriptor を預かる役でした。
+これらのリレーは Guard に加えて、Onion Service の descriptor を預かる役にも就いています。Exit Relay を運用した形跡はなく、接続先に近い端に立ったのは descriptor を預かる役でした。
 
 descriptor を預かる役は、descriptor を載せに来た回線と取りに来た回線に、relay と relay early という 2 種類の cell の並びで Onion Service の名前を書き込みました。
 
@@ -278,7 +276,7 @@ relay early の cell は通常クライアントの方向には流れないの�
 
 表の Traffic correlation が両端の時刻と通信量を見比べるのに対し、この攻撃は片方の端で印を付け、もう片方の端で読む能動的な形でした。Tor Project は 7 月 4 日にこれらのリレーを外し、relay early の cell を印に使えなくするバージョン（0.2.4.23 など）を出しました。
 
-さらに、十分なクライアントが更新した後に、使う Guard を 3 台から 1 台に減らす計画も示しています。1 人のクライアントが接するリレーを減らし、攻撃者のリレーに当たる機会を時間をかけて減らすためです。
+さらに、十分なクライアントが更新した後に、使う Guard の数を 3 台から 1 台に減らす計画も示しました。1 人のクライアントが接するリレーを減らし、攻撃者のリレーに当たる機会を時間をかけて減らすためです。
 
 <br>
 
@@ -311,7 +309,7 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図のとおり、Guard Relay の選択も層ごとの暗号化も tor デーモンの仕事で、tornago は、これらのインターフェースを使って構築済みの回線を利用します。Onion Service を立てる場合は、ControlPort に `ADD_ONION` を送ってアドレスを作り、例えばその 80 番ポートをローカルの HTTP サーバーに転送する対応付けを設定します。
+上記の図のとおり、Guard Relay の選択も層ごとの暗号化も tor デーモンの仕事で、tornago は、これらのインターフェースを使って構築済みの回線を利用します。Onion Service を立てる場合は、ControlPort に `ADD_ONION` を送ってアドレスを作り、例えばそのアドレスの 80 番ポートをローカルの HTTP サーバーに転送する対応付けを設定します。
 
 ControlPort からは Onion Service を作ることから回線の制御までできるので、外部のネットワークに開かず、cookie 認証やパスワード認証を設定したうえで使います。
 
@@ -324,7 +322,7 @@ ControlPort からは Onion Service を作ることから回線の制御まで�
 ### 利点
 
 - 回線上の 1 台からは、接続元と接続先の両方を観測できない
-- 入口の候補を少数に絞るので、回線を作り直すたびに攻撃者のリレーを引く機会が増えることを避けられる
+- 入口の候補を少数に絞るので、回線を作り直すたびに攻撃者の Guard を引く機会が増えない
 - Onion Service では、双方が相手の IP アドレスを知らないまま通信できる
 - リレーの一覧が公開されており、単一の事業者を信頼する前提を置かずに済む
 - TCP の通信を SOCKS5 プロキシに向け、名前解決も Tor 側に委ねれば、既存のアプリケーションを通せる
@@ -332,8 +330,6 @@ ControlPort からは Onion Service を作ることから回線の制御まで�
 ---
 
 ### 欠点
-
-Tor を使う場合の制約は次の通りです。
 
 - 複数のリレーを経由し、回線が地理的に遠回りになることもあるため、直接つなぐ場合より遅延が大きい
 - リレーの一覧に署名するディレクトリ権威への信頼は残る

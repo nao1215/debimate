@@ -15,7 +15,7 @@ crossTopics:
 
 例えば、アクセスログを集めて検索用の DB（データベース）に入れる処理を考えます。普段は 1 秒に 100 件を処理できていても、セール開始の瞬間にログが 1 秒 200 件に増えると、差の 100 件は毎秒どこかに溜まります。溜まる場所がメモリ上のキューなら、キューは増え続け、ログが DB に入るまでの遅れも伸び続けます。
 
-しかも、キューへの追加は[メモリが尽きる](/notes/computer-systems/oom-killer/)まで成功を返し続けるので、送る側からは異常が見えません。
+しかも、上限の無いキューなら、追加は[メモリが尽きる](/notes/computer-systems/oom-killer/)まで成功を返し続けるので、送る側からは異常が見えません。
 
 以下は、この例の速度差をキューの水位で表した図です。上は上限のないキュー、下は満杯を Producer に伝えて流入を絞る場合です。
 
@@ -39,9 +39,9 @@ crossTopics:
 
 Producer の到着率（1 秒あたりに届く件数）を λ、Consumer の処理率（1 秒あたりに処理できる件数）を μ とします。λ が μ より小さければ、到着が一時的に偏ってもキューはいずれ空に戻ります。しかし λ が μ を上回る状態が続くと、キュー長は 1 秒ごとに λ − μ 件ずつ増えます。
 
-待ち時間もキュー長に比例して伸びます。キューが先入れ先出し（FIFO）なら、新しく並んだリクエストは、前にいる L 件が処理率 μ で処理し終わるまで待つので、待ち時間はおよそ L ÷ μ 秒です。例えば μ = 100 件/秒で 400 件が並んでいれば、最後尾のリクエストは約 4 秒待ちます。
+待ち時間もキュー長に比例して伸びます。キューが先入れ先出し（FIFO）なら、新しく並んだリクエストは、前にいる n 件が処理率 μ で処理し終わるまで待つので、待ち時間はおよそ n ÷ μ 秒です。例えば μ = 100 件/秒で 400 件が並んでいれば、最後尾のリクエストは約 4 秒待ちます。
 
-キュー長が一定に落ち着いている状態では、平均キュー長 L、キューに入る率 λ、平均待ち時間 W の間に [Little の法則](https://doi.org/10.1287/opre.9.3.383) L = λW が成り立ちます。上限のあるキューが満杯で張り付いている時は、キューに入れる率が μ まで下がるので、W = L ÷ μ として待ち時間を見積もれます。上限の無いキューは落ち着く点を持たないので、L と W は時間に比例して伸び続けます。
+キュー長が一定に落ち着いている状態では、平均キュー長 L、キューに入る率 λ、平均待ち時間 W の間に [Little の法則](https://doi.org/10.1287/opre.9.3.383) L = λW が成り立ちます。上限のあるキューが満杯で張り付いている時は、キューに入れる率が μ まで下がるので、W = L ÷ μ として待ち時間を見積もれます。λ が μ を上回り続ける間、上限の無いキューは落ち着く点を持たないので、L と W は時間に比例して伸び続けます。
 
 ---
 
@@ -53,7 +53,7 @@ Python 標準ライブラリの [asyncio.Queue](https://docs.python.org/3/librar
 
 比べるのは、上限なし（unbounded）、上限 50 件で満杯なら Producer を待たせる（block）、上限 50 件で満杯なら断る（reject）の 3 つです。
 
-以下は [queue_experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/backpressure/lab/queue_experiment.py) の、Producer がキューに入れる部分の抜粋です。3 つの違いは、満杯の時の `put` の呼び方だけです。
+以下は [queue_experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/backpressure/lab/queue_experiment.py) の、Producer がキューに入れる部分の抜粋です。block だけは、待たされた分だけ次のリクエストを作る時刻も後ろへずれます。
 
 ```python
 if mode == "reject":
@@ -176,11 +176,11 @@ reject       800      372   377    50       0.54        0.50      0.6
 
 {{< figure src="images/queue_growth.svg" alt="到着 200 件/秒・処理 100 件/秒で 4 秒動かした結果。上限なしのキューは長さも待ち時間も直線的に伸び、上限 50 件のキューは block と reject のどちらも 50 件と約 0.5 秒で頭打ちになる" caption="3 種類のキューのキュー長と待ち時間の推移" align="center" >}}
 
-上限なしのキュー（図の unbounded）は、800 件全てを受け付け、1 件も断っていません。しかし処理できたのは 376 件で、423 件はメモリ上に並んだまま、最後尾は 4 秒以上待つ見込みです。メモリも 4.4 MB と、上限ありの 7 倍に増えました。4 秒で止めたので小さな値ですが、到着が続く限り、この線は伸び続けます。つまり、上限の無いキューは、メモリが尽きるまで「受け付けた」という成功を返し続けます。
+上限なしのキュー（図の unbounded）は、800 件全てを受け付け、1 件も断っていません。しかし処理を終えたのは 376 件、処理中が 1 件で、423 件はメモリ上に並んだまま、最後尾は 4 秒以上待つ見込みです。Python が確保したメモリの最大値も 4.4 MB と、上限ありの 7 倍に増えました。4 秒で止めたので小さな値ですが、この速度差が続く限り、キュー長と待ち時間の線は伸び続けます。
 
 上限ありの 2 つ（図の bounded: block と bounded: reject）は、キュー長が 50 件、待ち時間が約 0.5 秒で止まりました。設定は 100 件/秒ですが、`asyncio.sleep` が指定より少し長く眠るので、1 件は約 10.6 ms かかり、処理率は約 94 件/秒（4 秒で 377 件）に下がりました。
 
-満杯の時にキューに入れる率はこの処理率と同じなので、Little の法則から W = 50 ÷ 94 ≒ 0.53 秒となり、測った値とほぼ一致します。上限の長さが、そのまま待ち時間の上限を決めています。
+満杯の時にキューに入れる率はこの処理率と同じなので、Little の法則から平均待ち時間は W = 50 ÷ 94 ≒ 0.53 秒となり、測った最大値の 0.54 秒に近い値です。処理率が保たれる間は、上限の長さが待ち時間の上限を決めます。
 
 ---
 
@@ -217,7 +217,7 @@ block は、Producer が自分の速度を変えられる時に、何も失わ�
 
 ### 送る量を決める側
 
-キューの外では、Producer と Consumer の間で「どれだけ送って良いか」を誰が決めるかで、方式が 3 つに分かれます。以下の図の黄土色の積み上がりは、送れずに待つリクエストの場所です。
+キューの外では、Producer と Consumer の間で「どれだけ送って良いか」を誰が決めるかで、方式が 3 つに分かれます。以下の図では、黄土色の積み上がりが、送れずに待つリクエストの場所を表します。
 
 {{< figure src="images/backpressure_flow_control.svg" alt="3 段の図。Push は Producer が作った分だけ Consumer に送り、Consumer の手前にリクエストが積み上がる。Pull は Consumer が fetch した分だけが届く。Credit-based は Consumer が request(n) で許可し、Producer は n 件までを送り、残りは Producer の手元で待つ" caption="Push・Pull・Credit-based の送る量の決め方" align="center" >}}
 
@@ -227,7 +227,7 @@ Push は、Webhook（イベントを相手の URL に POST する仕組み）の
 
 その代わりに、Pull 型ではデータが無い時も問い合わせを繰り返す無駄が生じます。Kafka は、データが届くまでリクエストを待たせておく long poll でこの無駄を避けています。
 
-Credit-based は、Push の速さを残したまま Pull と同じ上限を付ける方式です。[Reactive Streams](https://www.reactive-streams.org/) では、Subscriber が `Subscription.request(n)` で受け取れる件数を伝え、[仕様](https://github.com/reactive-streams/reactive-streams-jvm/blob/v1.0.4/README.md)のルール 1.1 で、Publisher が送る `onNext` の総数はそれまでに要求された総数以下と定めています。
+Credit-based は、Push の速さを残したまま Pull と同じ上限を付ける方式です。[Reactive Streams](https://www.reactive-streams.org/) では送り手を Publisher、受け手を Subscriber と呼び、Subscriber が `Subscription.request(n)` で受け取れる件数を伝え、[仕様](https://github.com/reactive-streams/reactive-streams-jvm/blob/v1.0.4/README.md)のルール 1.1 で、Publisher が送る `onNext` の総数はそれまでに要求された総数以下と定めています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -243,19 +243,19 @@ sequenceDiagram
     P->>S: onNext(3)
 ```
 
-上記の図で、Publisher は 3 件目を手元に持っていても、Subscriber の `request(1)` が届くまで送りません。待つ場所が Subscriber のキューではなく Publisher 側になるので、Subscriber のメモリは許可した件数分で頭打ちになります。
+上記の図で、Publisher は 3 件目を手元に持っていても、Subscriber の `request(1)` が届くまで送りません。待つ場所が Subscriber のキューではなく Publisher 側になり、Subscriber に届く件数は、それまでに許可した件数を超えません。
 
-なお、`request(Long.MAX_VALUE)` は「事実上無制限」とみなして良いとルール 3.17 にあり、これを呼ぶと Push と変わりません。
+なお、`request(Long.MAX_VALUE)` は「事実上無制限」とみなして良いとルール 3.17 にあり、これを呼ぶと、送る件数の上限は Push と変わりません。
 
-TCP も同じ構造です。[RFC 9293](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6) では、受信側が各セグメントで受け取れるシーケンス番号の範囲（受信ウィンドウ）を広告し、送信側はその範囲に収まるように送ります。アプリケーションが受信バッファを読まなければウィンドウは 0 まで縮み、送信側は止まります。
+TCP も同じ構造です。[RFC 9293](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6) では、受信側が各セグメントで受け取れるシーケンス番号の範囲（受信ウィンドウ）を広告し、送信側はその範囲に収まるように送ります。アプリケーションが受信バッファを読まなければウィンドウは 0 まで縮み、送信側は新しいデータを送れなくなります。
 
 ちなみに [RFC 9293 の 3.8.6.1](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6.1) では、受信側がウィンドウを閉じたまま無期限に待つ場面として、RFC 1122 にある「プリンタの紙切れ」の例が引かれています。紙が補充されるまで、送信側はウィンドウが開いたかを確認する小さなセグメント（zero-window probe）を定期的に送りながら接続を保ちます。
 
-[HTTP/2](https://www.rfc-editor.org/rfc/rfc9113#section-5.2) は、1 本の TCP 接続に複数のストリームを載せるので、ストリームごとと接続全体の 2 段でウィンドウを持ちます。初期値はどちらも 65,535 バイトで、対象は DATA フレームだけです。受信側は処理した分を `WINDOW_UPDATE` フレームで返し、送信側が送れる量を広げます。
+[HTTP/2](https://www.rfc-editor.org/rfc/rfc9113#section-5.2) は、1 本の TCP 接続に複数のストリームを載せるので、ストリームごとと接続全体の 2 段でウィンドウを持ちます。初期値はどちらも 65,535 バイトで、対象は DATA フレームだけです。受信側は追加で受け取れるバイト数を `WINDOW_UPDATE` フレームで知らせ、送信側が送れる量を広げます。
 
-この制御は隣り合う 2 点の間だけで閉じています。中継するプロキシは `WINDOW_UPDATE` を次の接続に転送しません（[RFC 9113 の 6.9](https://www.rfc-editor.org/rfc/rfc9113#section-6.9)）。それでも、プロキシの先の受信側が転送を絞れば、プロキシの受信バッファが埋まり、その影響は間接的に元の送信者まで伝わり得ます。
+この制御は隣り合う 2 点の間だけで閉じています。中継するプロキシは `WINDOW_UPDATE` を次の接続に転送しません（[RFC 9113 の 6.9](https://www.rfc-editor.org/rfc/rfc9113#section-6.9)）。それでも、プロキシの先にある受信側が転送を絞れば、プロキシの受信バッファが埋まり、その影響は間接的に元の送信者まで伝わり得ます。
 
-つまり、各区間がそれぞれ上限を持っていれば、下流の詰まりは区間ごとの満杯の連鎖として上流に届きます。どこか 1 つの区間に上限の無いバッファがあると、連鎖はそこで止まり、詰まりはそのバッファに溜まります。
+つまり、各区間がそれぞれ上限を持ち、満杯の時に上流からの受け取りを止めていれば、下流の詰まりは区間ごとの満杯の連鎖として上流に届きます。どこか 1 つの区間に上限の無いバッファがあると、連鎖はそこで止まり、詰まりはそのバッファに溜まります。
 
 ---
 
@@ -330,9 +330,9 @@ layers  retry=1  retry=2  retry=3  one-layer(r=3)  budget10%
 
 3 層がそれぞれ 3 回再試行すると、1 回の操作が最下層では 64 回の試行になります。Google の [SRE 本の Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) にも、同じ条件の例として 64 回（4³）が出てきます。
 
-AWS の [Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) では、5 層の各層が 3 回再試行すると 243 倍になると説明されています。243 は 3⁵ で、1 層あたり合計 3 回の試行として計算した値なので、上記の出力の retry=2 の列と同じ値です。下流が遅れて失敗している時ほど、この最大値に近づきます。
+AWS の [Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) では、5 層の各層が 3 回再試行すると 243 倍になると説明されています。243 は 3⁵ で、1 層あたり合計 3 回の試行として計算した値なので、上記の出力にある retry=2 の列と同じ値です。下流が遅れて失敗している時ほど、この最大値に近づきます。
 
-増幅を抑える方法のうち 2 つは、上記の出力の右 2 列に対応します。
+増幅を抑える方法のうち 2 つは、上記の出力にある右 2 列に対応します。
 
 - 再試行する層を 1 つに絞る。拒否した層の直上だけが再試行し、それより上には「過負荷なので再試行しない」というエラーを返す（SRE 本の [Handling Overload](https://sre.google/sre-book/handling-overload/)）
 - 再試行の回数に上限（retry budget）を設ける。同じ章の例は、1 リクエストあたり最大 3 回に加えて、クライアントごとに再試行をリクエスト数の 10% までに抑える形で、上記の計算では 5 層でも約 1.6 倍に収まる
@@ -342,7 +342,7 @@ AWS の [Timeouts, retries, and backoff with jitter](https://builder.aws.com/con
 
 ### 下流の遅延を上流に伝える方法
 
-HTTP の API には `request(n)` のような許可の仕組みが無いので、サーバーは断るレスポンスで詰まりを伝えます。[RFC 6585](https://www.rfc-editor.org/rfc/rfc6585#section-4) の 429 Too Many Requests は、クライアントが[一定時間に送りすぎた](../rate-limiting/)時のレスポンスです。[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4) の 503 Service Unavailable は、一時的な過負荷や保守で処理できない時のレスポンスです。
+HTTP の API には、リクエストの件数を `request(n)` のように許可する仕組みが無いので、サーバーは断るレスポンスで詰まりを伝えます。[RFC 6585](https://www.rfc-editor.org/rfc/rfc6585#section-4) の 429 Too Many Requests は、クライアントが[一定時間に送りすぎた](../rate-limiting/)時のレスポンスです。[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4) の 503 Service Unavailable は、一時的な過負荷や保守で処理できない時のレスポンスです。
 
 どちらも `Retry-After` ヘッダで、次に送るまで待つ秒数か日時（例えば `Retry-After: 30`）を付けられます。
 
@@ -352,11 +352,9 @@ HTTP の API には `request(n)` のような許可の仕組みが無いので�
 
 ネットワーク機器のキュー管理アルゴリズム [CoDel（RFC 8289）](https://www.rfc-editor.org/rfc/rfc8289)は、パケットのキュー長ではなくキューに滞在した時間を見て、滞在時間が目標を超えた状態が続いた時に捨て始めます。サーバーのキューでも、取り出したリクエストの待ち時間が閾値を超えていたら処理せずに断る、という形で応用できます。
 
-待ち時間の判断は、リクエストに期限を持たせると層を越えて伝わります。deadline propagation は、最上位の層が期限（deadline）を決めて下の層に渡し、各層が期限を過ぎたリクエストを処理せずに捨てる方法です（SRE 本の Addressing Cascading Failures）。これにより、呼び出し側が既に諦めたリクエストをサーバーが処理し続ける状態を避けられます。
+待ち時間の判断は、リクエストに期限を持たせると層を越えて伝わります。deadline propagation は、最上位の層が期限（deadline）を決めて下の層に渡し、各層が期限を過ぎたリクエストを処理せずに捨てる方法です（SRE 本の Addressing Cascading Failures）。これにより、呼び出し側が既に諦めたリクエストの処理をサーバーが新しく始める状態を避けられます。
 
-似た目的の仕組みに [Circuit Breaker](/notes/software-architecture/circuit-breaker/) があります。Circuit Breaker は、失敗が続いている下流への呼び出しを一定時間止める仕組みで、失敗を検知して呼び出しを遮断します。Backpressure は、下流が処理できる量に流量を合わせる仕組みで、下流が正常に動いていても速度差があれば働きます。
-
-そのため 2 つは併用でき、速度差は Backpressure で合わせ、失敗し続ける下流への呼び出しは Circuit Breaker で止める、という分担になります。
+似た目的の仕組みに [Circuit Breaker](/notes/software-architecture/circuit-breaker/) があります。Circuit Breaker は、失敗が続いている下流への呼び出しを一定時間止める仕組みです。Backpressure は、下流が処理できる量に流量を合わせる仕組みで、下流が正常に動いていても速度差があれば働きます。そのため 2 つは併用できます。
 
 ---
 

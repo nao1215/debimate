@@ -88,7 +88,7 @@ GRAY = "#dddddd"
 
 def concept_figure():
     """Two build rules, two weaknesses."""
-    f = Svg(960, 540, "奇数の複製と、葉と内部ノードを区別しない計算が、それぞれ弱点になる")
+    f = Svg(1020, 540, "奇数の複製と、葉と内部ノードを区別しない計算が、それぞれ弱点になる")
 
     def node(x, y, w, s, fill=PALE, stroke=ACCENT, dash="", color=INK, size=22):
         f.box(x - w / 2, y - 22, w, 44, fill, stroke, dash=dash)
@@ -96,40 +96,41 @@ def concept_figure():
             f.text(x, y + 7, s, size, color)
 
     # Left: duplicating the odd node.
-    f.box(20, 20, 450, 500, FILL, rx=16)
-    f.text(245, 64, "規則 1：奇数なら最後を複製", 26)
-    lx = [80, 185, 300, 405]
+    f.box(20, 20, 480, 500, FILL, rx=16)
+    f.text(260, 64, "規則 1：奇数なら最後を複製", 26)
+    lx = [95, 200, 315, 420]
     mx = [(lx[0] + lx[1]) / 2, (lx[2] + lx[3]) / 2]
     for k, x in enumerate(mx):
-        f.line(245, 150, x, 218, SUB, sw=2.5)
+        f.line(260, 150, x, 218, SUB, sw=2.5)
         for c in (2 * k, 2 * k + 1):
             f.line(x, 262, lx[c], 318, SUB, sw=2.5)
-    node(245, 128, 110, "ルート")
+    node(260, 128, 110, "ルート")
     for x in mx:
         node(x, 240, 90, "")
     for k, x in enumerate(lx):
         dup = k == 3
         node(x, 340, 90, "Tx2" if dup else f"Tx{k}", "#ffffff" if dup else PALE,
              SUB if dup else ACCENT, "7 6" if dup else "", SUB if dup else INK)
-    f.text(405, 394, "計算上の複製", 20, SUB)
-    f.text(245, 446, "Tx2 を 2 回並べた 4 件と同じルート", 22, RED)
-    f.text(245, 486, "→ 正当なブロックを拒ませる", 22)
+    f.text(420, 394, "計算上の複製", 20, SUB)
+    f.text(260, 446, "Tx2 を 2 回並べた 4 件と同じルート", 22, RED)
+    f.text(260, 486, "→ 正当なブロックを拒ませる", 22)
 
-    # Right: a 64-byte transaction read as an internal node.
-    f.box(490, 20, 450, 500, FILL, rx=16)
-    f.text(715, 64, "規則 2：葉も内部ノードも同じ計算", 26)
-    f.line(715, 150, 610, 218, SUB, sw=2.5)
-    f.line(715, 150, 800, 218, SUB, sw=2.5)
-    node(715, 128, 110, "ルート")
-    node(610, 240, 90, "")
-    node(800, 240, 180, "T（64 バイト）", OCHRE_PALE, OCHRE)
-    f.line(770, 262, 650, 318, OCHRE, sw=2.5, dash="7 6")
-    f.line(830, 262, 835, 318, OCHRE, sw=2.5, dash="7 6")
-    node(650, 340, 130, "左 32 バイト", "#ffffff", OCHRE, "7 6", SUB, size=20)
-    node(835, 340, 196, "偽のトランザクション", "#ffffff", OCHRE, "7 6", size=18)
-    f.text(800, 394, "内部ノードと偽る", 20, SUB)
-    f.text(715, 446, "ブロックに無いトランザクションの証明が通る", 22, RED)
-    f.text(715, 486, "→ ライト・クライアントを騙す", 22)
+    # Right: a 64-byte transaction read as an internal node. Its children are
+    # the first 32 bytes of T and the txid of the fake transaction.
+    f.box(520, 20, 480, 500, FILL, rx=16)
+    f.text(760, 64, "規則 2：葉も内部ノードも同じ計算", 26)
+    f.line(760, 150, 650, 218, SUB, sw=2.5)
+    f.line(760, 150, 850, 218, SUB, sw=2.5)
+    node(760, 128, 110, "ルート")
+    node(650, 240, 90, "")
+    node(850, 240, 180, "T（64 バイト）", OCHRE_PALE, OCHRE)
+    f.line(820, 262, 650, 318, OCHRE, sw=2.5, dash="7 6")
+    f.line(880, 262, 855, 318, OCHRE, sw=2.5, dash="7 6")
+    node(650, 340, 120, "左 32 バイト", "#ffffff", OCHRE, "7 6", SUB, size=18)
+    node(855, 340, 250, "偽のトランザクションの txid", "#ffffff", OCHRE, "7 6", size=17)
+    f.text(850, 394, "内部ノードと偽る", 20, SUB)
+    f.text(760, 446, "ブロックに無いトランザクションの証明が通る", 21, RED)
+    f.text(760, 486, "→ ライト・クライアントを騙す", 22)
     f.save("bitcoin-merkle-tree-attacks_concept.webp")
 
 
@@ -169,43 +170,56 @@ def duplicate_figure():
 
     # Bitcoin Core's fix: a pair of equal hashes marks the block as mutated.
     f.box(rx_leaf[2] - 52, ys["leaf"] - 36, 204, 72, "none", RED, sw=3, dash="8 6")
-    f.text((rx_leaf[2] + rx_leaf[3]) / 2, 466, "ペアの 2 つが同じ", 24)
+    f.text((rx_leaf[2] + rx_leaf[3]) / 2, 466, "複製する前からペアの 2 つが同じ", 22)
     f.text((rx_leaf[2] + rx_leaf[3]) / 2, 500, "→ 棄却", 24, RED)
     f.save("bitcoin-merkle-tree-attacks_duplicate.webp")
 
 
 def depth_figure():
-    """The forged proof is one level deeper than the honest proof of T."""
-    f = Svg(960, 560, "T を葉とする正しい証明と、T を内部ノードとする 1 段深い偽の証明")
-    rows = [150, 260, 370, 480]
+    """The forged proof is one level deeper than the honest proof of T.
 
-    def chain(cx, head, leaf_label, depth4, px):
+    T is the second leaf (index 1), not the first: the first leaf is the
+    coinbase, and T spends an existing output. So sibling A is on the left and
+    sibling B on the right, in both proofs.
+    """
+    f = Svg(1040, 610, "T を葉とする正しい証明と、T を内部ノードとする 1 段深い偽の証明")
+    rows = [150, 260, 370, 480]
+    gap, sw_ = 24, 65  # gap between a node and its sibling, half width of a sibling
+
+    def chain(cx, head, depth4):
         f.text(cx, 56, head, 26)
-        sx = px + 160
-        levels = [("ルート", "", 0), ("計算値", "兄弟 B", 1), (leaf_label, "兄弟 A", 1)]
+        px = cx
+        # (label, half width, font size, sibling label, sibling side: -1 left / 1 right)
+        levels = [("ルート", 80, 22, "", 0), ("計算値", 80, 22, "兄弟 B", 1),
+                  ("T の txid", 80, 22, "兄弟 A", -1)]
         if depth4:
-            # The fake transaction is the right child; the first 32 bytes of T are the left.
-            levels.append(("偽のトランザクション", "左 32 バイト", -1))
-        for k, (pl, sl, side) in enumerate(levels):
+            # The fake transaction's txid is the right child; the first 32 bytes of T are the left.
+            levels.append(("偽のトランザクションの txid", 135, 17, "左 32 バイト", -1))
+        for k, (pl, hw, size, sl, side) in enumerate(levels):
             y = rows[k]
-            bx = sx if side > 0 else px - 180
+            shw = sw_ if len(sl) <= 4 else 80  # a long sibling label gets a wider box
+            bx = px + side * (hw + gap + shw)
             if k > 0:
                 f.line(px, y - 26, px, rows[k - 1] + 26, ACCENT, sw=4)
-                f.line(bx - 50 * side, y - 26, px + 20 * side, rows[k - 1] + 26, OCHRE, sw=2.5)
             dashed = k == 3
-            hw = 100 if dashed else 85
-            f.box(px - hw, y - 26, 2 * hw, 52, "#ffffff" if dashed else PALE, ACCENT,
+            f.box(px - hw, y - 26, 2 * hw, 52, PALE, ACCENT,
                   dash="7 6" if dashed else "")
-            f.text(px, y + 8, pl, 18 if dashed else 22)
+            f.text(px, y + 8, pl, size)
             if sl:
-                f.box(bx - 70, y - 26, 140, 52, OCHRE_PALE, OCHRE)
-                f.text(bx, y + 9, sl, 22)
+                f.line(bx, y - 26, px + 30 * side, rows[k - 1] + 26, OCHRE, sw=2.5)
+                f.box(bx - shw, y - 26, 2 * shw, 52, OCHRE_PALE, OCHRE)
+                f.text(bx, y + 8, sl, 20 if len(sl) > 4 else 22)
         n = 3 if depth4 else 2
         f.text(cx, 540, f"証明のハッシュ {n} 個", 24, RED if depth4 else INK)
 
-    chain(240, "正しい証明（T は葉）", "T の txid", False, 190)
-    chain(720, "偽の証明（T を内部ノードに）", "T の txid", True, 700)
-    f.line(480, 90, 480, 420, "#cccccc", sw=2, dash="6 6")
+    chain(260, "正しい証明（T は 2 番目の葉）", False)
+    chain(780, "偽の証明（T を内部ノードに）", True)
+    f.line(520, 90, 520, 420, "#cccccc", sw=2, dash="6 6")
+    # Legend: which boxes the client receives and which it computes.
+    f.box(300, 572, 36, 26, OCHRE_PALE, OCHRE, rx=5)
+    f.text(346, 592, "証明で受け取るハッシュ", 20, anchor="start")
+    f.box(600, 572, 36, 26, PALE, ACCENT, rx=5)
+    f.text(646, 592, "クライアントが計算する値", 20, anchor="start")
     f.save("bitcoin-merkle-tree-attacks_depth.webp")
 
 

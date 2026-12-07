@@ -2,7 +2,7 @@
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f}</style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker><marker id="arrowred" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e15759"/></marker></defs>
 <rect width="960" height="540" fill="#ffffff"/>
-<text x="480" y="56" font-size="28" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">同じ nonce k を 2 回使った 2 つの署名</text>
+<text x="480" y="56" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">同じ秘密鍵・同じ nonce k で、別のメッセージに付けた署名</text>
 <rect x="40" y="110" width="330" height="140" rx="14" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="3"/>
 <text x="205" y="154" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">署名 1</text>
 <rect x="70" y="176" width="110" height="52" rx="10" fill="#f8eed8" stroke="#d4a24c" stroke-width="3"/>

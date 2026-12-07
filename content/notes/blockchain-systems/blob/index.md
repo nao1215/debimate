@@ -13,11 +13,11 @@ blob は、Ethereum のトランザクションに添えて送る、1 個 131,07
 
 blob を主に使うのは [rollup](../rollup/) です。rollup は Ethereum とは別のチェーン（L2）で多くのトランザクションを実行し、その中身をまとめて Ethereum（L1）に書き込みます。以前の書き込み先は、コントラクトに渡す入力のデータである calldata でした。
 
-Dencun の後は書き込み先が blob に移りました。[Vitalik Buterin の振り返り](https://vitalik.eth.limo/general/2024/03/28/blobs.html)には、rollup の手数料が当初 100 分の 1 以下になったと書かれています。
+Dencun の後は、多くの rollup が書き込み先を blob に移しました。[Vitalik Buterin の振り返り](https://vitalik.eth.limo/general/2024/03/28/blobs.html)には、rollup の手数料が当初 100 分の 1 以下になったと書かれています。
 
 {{< figure src="images/blob_overview.webp" alt="左に blob を添えたトランザクションがあり、calldata・versioned hash・blob の 3 つの部分に分かれる。calldata の中身と versioned hash は、右上の実行レイヤー（EVM が動き、ブロックに残り続ける）へ入り、calldata は CALLDATALOAD、versioned hash は BLOBHASH で読める。blob は右下のコンセンサス・レイヤーへ入り、beacon node が 4096 epoch（約 18 日）は提供する義務を負い、その先は保証されない" caption="ブロックに入った後の calldata と blob の行き先" align="center" >}}
 
-送る時は本体を添えて実行クライアントに渡しますが、上記の図のように、ブロックに入った後の中身は、コントラクトを実行する EVM と同じ実行レイヤー（execution layer）に残りません。中身を持ち続けて提供するのは、ブロックの合意を取るコンセンサス・レイヤー（consensus layer）のノードで、beacon node と呼ばれます。
+送る時は blob の本体を添えて実行クライアントに渡しますが、上記の図のように、ブロックに入った後の中身は、コントラクトを実行する EVM と同じ実行レイヤー（execution layer）に残りません。中身を持ち続けて提供するのは、ブロックの合意を取るコンセンサス・レイヤー（consensus layer）のノードで、beacon node と呼ばれます。
 
 コントラクトから見えるのは、blob の中身から計算した 32 バイトの要約値である versioned hash だけです。beacon node が blob を提供する義務も、約 18 日で終わります。その代わり、大きなデータなら calldata より安く置けます。
 
@@ -51,7 +51,7 @@ calldata は、実行と同じ gas で値段が付き、計算を求める他の
 
 <br>
 
-rollup がデータを Ethereum に載せるのは、誰でも後から rollup の状態を再計算でき、不正があれば指摘できるようにするためです。この性質をデータ可用性（data availability）と呼びます。
+rollup がデータを Ethereum に載せるのは、誰でも後から rollup の状態を再計算でき、不正があれば指摘できるようにするためです。再計算に必要なデータを誰でも取得できる性質をデータ可用性（data availability）と呼びます。
 
 再計算に必要なのはデータそのもので、EVM の中で読めなくても構いません。不正を指摘できる期間が過ぎた後に、全てのノードが持ち続ける必要もありません。blob は、この用途に合わせて、EVM から読めない代わりに安く、期限付きで提供するデータとして作られました。rollup がデータを何に使うかは [rollup のノート](../rollup/)で扱っています。
 
@@ -59,7 +59,7 @@ rollup がデータを Ethereum に載せるのは、誰でも後から rollup �
 
 ### コントラクトから見えるもの
 
-実験では、今の mainnet と同じ規則で anvil を起動し、5 バイトの `hello` を blob に入れてコントラクトへ送りました。コントラクトは、1 個目と 2 個目の versioned hash（`BLOBHASH(0)`・`BLOBHASH(1)`）と、calldata の長さ（`CALLDATASIZE`）をストレージに書くだけです。Solidity を使わず、[EVM](../evm/) の命令を並べたバイトコードを直接置いています。
+実験では、anvil を `--hardfork osaka` で起動し、5 バイトの `hello` を blob に入れてコントラクトへ送りました。コントラクトは、1 個目と 2 個目の versioned hash（`BLOBHASH(0)`・`BLOBHASH(1)`）と、calldata の長さ（`CALLDATASIZE`）をストレージに書くだけです。Solidity を使わず、[EVM](../evm/) の命令を並べたバイトコードを直接置いています。
 
 ```shell
 # BLOBHASH(0)・BLOBHASH(1)・CALLDATASIZE をスロット 0・1・2 に書くだけのコントラクト
@@ -113,11 +113,11 @@ slot2 CALLDATASIZE  0
 
 KZG commitment の計算では、blob を 32 バイトずつ区切り、それぞれをある素数より小さい整数として扱います。そのため、各 32 バイトの先頭を 0 にして 31 バイトずつ詰める符号化がよく使われます。
 
-cast の符号化では、最初の 32 バイトをデータの長さに使います。実験の blob でも、先頭の 32 バイトに長さの 5 が入り、`hello` は次の 32 バイトから始まっていました。残る 4095 個に 31 バイトずつ詰めるので、1 個の blob に入るのは 4095 × 31 = 126,945 バイトです。一方で、課金は blob の個数で決まります。今回の 5 バイトでも `blobGasUsed` は 131,072 で、1 個を満たした時と同じ額を払っています。
+cast の符号化では、最初の 32 バイトをデータの長さに使います。実験の blob でも、先頭の 32 バイトに長さの 5 が入り、`hello` は次の 32 バイトから始まっていました。残る 4095 個の 32 バイトに 31 バイトずつ詰めるので、1 個の blob に入るのは 4095 × 31 = 126,945 バイトです。一方で、課金は blob の個数で決まります。今回の 5 バイトでも `blobGasUsed` は 131,072 で、1 個を満たした時と同じ額を払っています。
 
 #### ノードの RPC から取れるもの
 
-anvil は、トランザクションの照会（`eth_getTransactionByHash`）で blob の中身も返します。これは開発用の anvil が blob の中身を手元に持っているからです。mainnet の実行クライアントに同じ照会をしても、返るのは versioned hash だけです。
+anvil は、トランザクションの照会（`eth_getTransactionByHash`）で blob の中身も返します。これは開発用の anvil が blob の中身を手元に持っているからです。mainnet の実行クライアントに同じ照会をしても、blob について返るのは versioned hash だけです。
 
 中身は beacon node の [Beacon API](https://ethereum.github.io/beacon-APIs/) にある `/eth/v1/beacon/blobs/{block_id}` から、ブロックやスロットを指定して取ります。
 
@@ -133,7 +133,7 @@ GET https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/blobs/15315356
   HTTP 200, 5,505,185 bytes, 21 blobs of 131,072 bytes each
 ```
 
-45 日前の blob も 21 個返りました。ただし、これはそのノードの設定です。60 日前のスロットを問い合わせた時は HTTP 403 が返り、その記録も [beacon_old_blobs.txt](lab/output/beacon_old_blobs.txt) に残しています。期間を過ぎた blob は、[Blobscan](https://blobscan.com/) のように blob を集めて保存するサービスか、自分で保存した写しから取ります。
+45 日前の blob も 21 個返りました。ただし、4096 epoch を過ぎた blob を返すかは、そのノードの設定次第です。60 日前のスロットを問い合わせた時は HTTP 403 が返り、その記録も [beacon_old_blobs.txt](lab/output/beacon_old_blobs.txt) に残しています。期間を過ぎた blob は、[Blobscan](https://blobscan.com/) のように blob を集めて保存するサービスか、自分で保存した写しから取ります。
 
 <br>
 
@@ -164,7 +164,7 @@ blob の値段は、ブロックごとに 1 つ決まる blob 専用の base fee
 | 2025-12-09 | Fusaka の BPO1 | 10 | 15 |
 | 2026-01-07 | Fusaka の BPO2 | 14 | 21 |
 
-BPO（Blob Parameter Only）は、Fusaka で入った [EIP-7892](https://eips.ethereum.org/EIPS/eip-7892) の仕組みで、blob の個数と単価の変わり方だけを変える小さなアップグレードです。この先の予定は [Ethereum Hard Forks](../ethereum-hard-forks/#今後の予定) で扱っています。2026-11-12 に mainnet のノードへ `eth_config` を問い合わせると、有効な設定は BPO2 で、次の変更は予定されていませんでした。
+BPO（Blob Parameter Only）は、Fusaka で入った [EIP-7892](https://eips.ethereum.org/EIPS/eip-7892) の仕組みで、blob の個数と単価の変わり方だけを変える小さなアップグレードです。この先の予定は [Ethereum Hard Forks](../ethereum-hard-forks/#今後の予定) で扱っています。2026-11-12 に mainnet のノードへ `eth_config` を問い合わせると、有効な設定は BPO2 で、次の変更は設定されていませんでした。
 
 #### 溜まった超過分で単価が決まる
 
@@ -195,7 +195,7 @@ def blob_base_fee(excess, params):
 
 <br>
 
-この式で前のブロックから次の `excessBlobGas` を計算し、mainnet のヘッダーと照らしました。2024-03-27 の 800 ブロック（Cancun の式）と、2026-11-12 の 300 ブロック（BPO2 の式）で、全てのブロックで値が一致しています。Cancun は、Dencun のうち実行レイヤー側の呼び名です。
+blobfee.py の `next_excess` で前のブロックから次の `excessBlobGas` を計算し、mainnet のヘッダーと照らしました。2024-03-27 の 800 ブロック（Cancun の式）と、2026-11-12 の 300 ブロック（BPO2 の式）で、全てのブロックで値が一致しています。Cancun は、Dencun のうち実行レイヤー側の呼び名です。
 
 ```text
 Cancun の式: 次のブロックの excessBlobGas が一致 799/799
@@ -203,7 +203,7 @@ BPO2 の式: 次のブロックの excessBlobGas が一致 299/299
 BPO2 から EIP-7918 を外した式: 次のブロックの excessBlobGas が一致 100/299
 ```
 
-ローカルの anvil（Foundry 1.7.1）でも上限の 9 個を 3 ブロック続けて載せましたが、`excessBlobGas` は 0 のまま動きませんでした（[anvil_excess.txt](lab/output/anvil_excess.txt)）。既定の設定で動かした anvil では値上がりを再現できなかったので、以降は mainnet のヘッダーを使います。
+ローカルの anvil（Foundry 1.7.1）でも上限の 9 個を 3 ブロック続けて載せましたが、`excessBlobGas` は 0 のまま動きませんでした（[anvil_excess.txt](lab/output/anvil_excess.txt)）。`--hardfork osaka` で起動した anvil では値上がりを再現できなかったので、以降は mainnet のヘッダーを使います。
 
 #### 1 wei から 2 時間で 737 gwei
 
@@ -211,13 +211,13 @@ Dencun から 2 週間ほど、blob の単価は 1 wei のままでした。roll
 
 {{< figure src="images/blob_fee_spike.webp" alt="2024-03-27 の mainnet の動画。上の段は blob gas 1 あたりの単価を対数の縦軸で描き、下の段はブロックごとの blob の数を棒で描く。16:12 まで単価は 1 wei のまま。その後は上限の 6 個のブロックが続き、単価は 16:58 に 100 万 wei、17:11 に 1 gwei を超え、18:13 に 737 gwei で最も高くなり、18:31 には 57.4 gwei まで下がる。実際のブロックの時刻を 1000 倍速で再生し、最後の状態で 3.5 秒止まる" caption="2024-03-27 に blob の単価が上がる様子（ヘッダーから計算、実時間の 1000 倍速で再生）" align="center" >}}
 
-ヘッダーから計算すると、最後に 1 wei だったのは 16:12:47 UTC のブロック 19,526,747 です。そこから 18:13:23 のブロック 19,527,315 までの 568 ブロックのうち、316 ブロックが上限の 6 個を載せました。
+ヘッダーから計算すると、最後に `excessBlobGas` が 0 だったのは 16:12:47 UTC のブロック 19,526,747 です。そこから 18:13:23 のブロック 19,527,315 までの 568 ブロックのうち、316 ブロックが上限の 6 個を載せました。
 
 最も高いブロックの単価は 736,862,660,297 wei（約 737 gwei）で、2 時間で約 7,400 億倍です。[CoinDesk](https://www.coindesk.com/tech/2024/03/28/ethereum-hit-by-blobscriptions-in-first-stress-test-of-blockchains-new-data-system)も翌日の報道で、Dune の集計から「少なくとも 582 gwei」まで上がったと伝えています。
 
 <br>
 
-最も高いブロックで 1 個の blob を満たした時、1 バイトあたりの値段は、同じブロックで calldata に書いた時（0 でないバイト 1 つで 16 gas）の 0.93 倍でした。数時間だけですが、blob は calldata とほぼ同じ値段まで上がったことになります。
+最も高いブロックで 1 個の blob を満たした時、1 バイトあたりの値段は、同じブロックで calldata に書いた時（0 でないバイト 1 つで 16 gas）の 0.93 倍でした。
 
 この後、単価は数十 gwei の辺りで上下しました。Vitalik Buterin は先の振り返りで、blob の値段が初めて需要で決まる段階に入ったと書いています。
 
@@ -231,9 +231,9 @@ Dencun から 2 週間ほど、blob の単価は 1 wei のままでした。roll
 
 {{< figure src="images/blob_fee_reserve.webp" alt="2026-11-12 12:56〜13:56 UTC の mainnet（BPO2: target 14、max 21）。上の段は対数の縦軸で、実際の単価（赤）が下限 base fee × 8192 / 131072（灰色の破線）にほぼ重なって 500 万から 5,000 万 wei の間を動く。同じ使われ方を EIP-7918 なしの式に通した場合（青）は下がり続け、約 48 分で 1 wei になる。下の段はブロックごとの blob の数で、多くのブロックが target 14 の破線より下にある" caption="2026-11-12 の単価と下限（ヘッダーから計算）" align="center" >}}
 
-2026-11-12 の 1 時間（300 ブロック）では、1 ブロックに載った blob は平均 8.5 個、[中央値](/ml/math/median/)で 7 個で、target の 14 個を下回っています。それでも単価の中央値は 22,253,942 wei で、下限の中央値 23,579,818 wei とほぼ同じでした。300 ブロックのうち 213 ブロックは下限を下回り、そこから押し戻されています。
+2026-11-12 の 1 時間（300 ブロック）では、1 ブロックに載った blob は平均 8.5 個、[中央値](/ml/math/median/)で 7 個で、target の 14 個を下回っています。それでも単価の中央値は 22,253,942 wei で、下限の中央値 23,579,818 wei とほぼ同じでした。300 ブロックのうち 213 ブロックは、単価が下限を下回っていました。
 
-同じ使われ方を EIP-7918 なしの式に通すと、単価は約 48 分で 1 wei まで下がります。少なくともこの 1 時間の単価は、blob の需要よりも、実行の base fee に連動して決まっていました。
+開始時の `excessBlobGas` とブロックごとに載った blob の数を EIP-7918 なしの式に通すと、単価は約 48 分で 1 wei まで下がります。少なくともこの 1 時間の単価は、blob の需要よりも、実行の base fee に連動して決まっていました。
 
 ---
 
@@ -254,13 +254,11 @@ bytes gasUsed
 
 {{< figure src="images/blob_cost_crossover.webp" alt="横軸は送るデータの大きさ（1 バイトから blob 6 個分の 761,670 バイト、対数）、縦軸は手数料（ETH、対数）。2026-11-12 の中央値（base fee 0.377 gwei、blob gas の単価 0.0223 gwei）で計算した。calldata（黒、21,000 + 40 × バイト数 gas）は右上がりで、anvil で測った 5・100・1,000・1 万・10 万バイトの点が線に乗る。blob（赤、21,000 gas + blob の数 × 131,072 blob gas）は 126,945 バイトごとに一段上がる階段で、1 トランザクションの上限の 6 個で終わる。calldata の線は 1 トランザクションの gas 上限に届く 418,905 バイトで終わる。194 バイトで 2 本の線が交わり、それより小さいデータでは calldata の方が安い" caption="データの大きさと手数料（2026-11-12 の中央値で計算）" align="center" >}}
 
-この日の中央値では、194 バイトより小さいデータは calldata の方が安くなりました。図の右端で 2 本の線が途中で終わるのは、1 つのトランザクションに載る量に上限があるからです。Fusaka から、blob は [EIP-7594](https://eips.ethereum.org/EIPS/eip-7594) で 6 個まで、calldata は [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825) が定めた gas の上限で 418,905 バイトまでです。
+この 1 時間の中央値では、194 バイトより小さいデータは calldata の方が安くなりました。図の右端で 2 本の線が途中で終わるのは、1 つのトランザクションに載る量に上限があるからです。Fusaka から、blob は [EIP-7594](https://eips.ethereum.org/EIPS/eip-7594) で 6 個まで、calldata は [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825) が定めた gas の上限で、この実験の条件では 418,905 バイトまでです。
 
 <br>
 
 図からは、blob を 1 個送る手数料のうち大きいのはトランザクション自体の 21,000 gas だと分かります。中央値で計算すると、21,000 gas 分が約 0.0000079 ETH、blob 1 個分が約 0.0000029 ETH でした。1 つのトランザクションに blob を複数添えれば 21,000 gas を分け合えるので、データを溜めてから送る方が 1 バイトあたりは安くなります。
-
-rollup にとって、この 21,000 gas は、1 つの batch に何件分詰めるかの判断に関わります。
 
 冒頭で挙げた Vitalik Buterin の振り返りは、圧縮しない 1 件をおよそ 180 バイトと見積もっています。この見積もりなら、1 個の blob に 705 件が入ります。2026-11-12 の中央値で、21,000 gas を含めた 1 件あたりの手数料を計算すると次の通りです。rollup のコントラクトを動かす分の gas は含めていません。
 
@@ -283,8 +281,6 @@ blob が埋まる 705 件までは、件数を増やすほど 1 件あたりは�
 
 ### blob を使う前に見ること
 
-blob に何かを載せる前に、次の 4 つを見ます。
-
 1. データが数百バイト以下なら、calldata と比べる。
 2. コントラクトが中身を使うなら、証明を渡す形にする。
 3. 18 日より後に読むなら、自分で保存先を用意する。
@@ -292,7 +288,7 @@ blob に何かを載せる前に、次の 4 つを見ます。
 
 1 つ目は、上記の逆転を描いた図の通りです。単価が下限に張り付いている間は、blob 1 個の手数料が base fee × 8,192、calldata が base fee × 40 × バイト数なので、逆転は 8,192 / 40 = 約 205 バイトの辺りにあり、base fee が上下してもこの位置は動きません。
 
-単価が下限より高い時は、逆転の位置も大きい方へ動きます。この日の 194 バイトが少し小さいのは、単価の中央値が下限をわずかに下回っていたからです。
+単価が下限より高い時は、逆転の位置も大きい方へ動きます。この 1 時間の 194 バイトが少し小さいのは、単価の中央値が下限をわずかに下回っていたからです。
 
 2 つ目は、コントラクトから見える値が versioned hash だけだからで、中身の一部を使うなら point evaluation precompile に証明を渡します。
 
@@ -300,4 +296,4 @@ blob に何かを載せる前に、次の 4 つを見ます。
 
 3 つ目は、beacon node が blob を提供するのが最短 4096 epoch で、その先はノードの設定次第だからです。
 
-4 つ目は、ローカルの anvil（Foundry 1.7.1、既定の設定）では `excessBlobGas` が動かず、値上がりを再現できなかったからです。本記事の [blobfee.py](lab/blobfee.py) のように、仕様の式とヘッダーの値から計算する方法もあります。式の上では、上限の個数が 1 時間（300 ブロック）続くと仮定すると、今の設定でも単価は約 170 億倍になります。
+4 つ目は、ローカルの anvil（Foundry 1.7.1、`--hardfork osaka`）では `excessBlobGas` が動かず、値上がりを再現できなかったからです。本記事の [blobfee.py](lab/blobfee.py) のように、仕様の式とヘッダーの値から計算する方法もあります。式の上では、上限の個数が 1 時間（300 ブロック）続くと仮定すると、今の設定でも単価は約 170 億倍になります。

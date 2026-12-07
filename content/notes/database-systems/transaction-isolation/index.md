@@ -13,7 +13,7 @@ Transaction Isolation（分離）は、複数のトランザクションを同�
 
 トランザクションは複数の読み書きを 1 つのまとまりとして扱う単位で、まとまりを全部反映して終えることをコミット（commit）、全部無かったことにして終えることを中止（abort）と言います。
 
-例えば、在庫を引き当てる処理を考えます。残り 1 個の商品に 2 件の注文がほぼ同時に届くと、どちらの処理も残数として 1 を読み、そこから 1 を引いた 0 を書きます。読んだ値をアプリケーション側で計算して書き戻す形なので、DB（データベース）から見れば 2 件とも正しい更新です。
+例えば、在庫を引き当てる処理を考えます。残り 1 個の商品に 2 件の注文がほぼ同時に届くと、どちらの処理も残数として 1 を読み、そこから 1 を引いた 0 を書きます。読んだ値をアプリケーション側で計算して書き戻す形なので、DB（データベース）が受け取るのは、どちらも残数を 0 にする更新です。
 
 同じレコードを読んでから書く 2 本のトランザクションを以下に示します。
 
@@ -32,28 +32,28 @@ sequenceDiagram
     Note over A,B: 2 件売れたのに<br/>減ったのは 1 個
 ```
 
-上記の図で注文 B が読んだ 1 は、注文 A が書き込む前の値です。この異常は lost update と呼ばれます。2 件目が中止されなければ、エラーは出ないまま在庫が 0 になり、後の棚卸しで初めて数が合わないと分かります。
+上記の図で注文 B が読んだ 1 は、注文 A が書き込む前の値です。この異常は lost update と呼ばれます。2 件目が中止されなければ、エラーは出ないまま在庫が 0 になり、注文の数と在庫が減った数を比べるまで気付けません。
 
 DBMS（Database Management System）は、こうした異常をどこまで許すかを段階で選ばせており、この段階を分離レベルと呼びます。SQL 標準は 4 段階を定めています。どのレベルで動かすかは、接続ライブラリの設定や `SET TRANSACTION ISOLATION LEVEL` でトランザクションごとに指定します。
 
-SQL 標準の 4 段階と、それぞれで起き得る異常を以下に示します。
+SQL 標準の 4 段階と、それぞれで起き得る 3 つの異常を以下に示します。冒頭の lost update は、この 3 つに入りません。
 
 {{< figure src="images/transaction-isolation_concept.svg" alt="SQL 標準の 4 つの分離レベルを行、dirty read・nonrepeatable read・phantom read を列にした格子。起き得る組み合わせを黄土色で塗っており、READ UNCOMMITTED の 3 つから SERIALIZABLE の 0 個まで、段階が上がるほど塗った範囲が階段状に減る。" caption="SQL 標準の分離レベルごとに、起き得る現象" align="center" >}}
 
-上記の図の通り、段階を上げるほど起き得る異常が減ります。各異常の中身は後の節で説明します。
+上記の図では、段階を上げるほど起き得る異常が減ります。各異常は後の節で説明します。
 
 <br>
 
-本記事では、1 台の DBMS の中で複数のトランザクションが同時に走る場合を例に、こうした異常の型と、分離レベルという段階がそれをどこまで防ぐのかを説明します。段階がある理由から始めて、次の疑問に答えます。
+本記事では、1 台の DBMS で複数のトランザクションが同時に走る場合を例に、こうした異常の型と、分離レベルがそれをどこまで防ぐのかを説明します。次の疑問に答えます。
 
 - なぜ分離レベルという段階があるのか。
 - 同時実行では、どんな異常が現れるのか。
 - SQL 標準の分離レベルは、それぞれどの異常を防ぐのか。
-- 冒頭の在庫の取り合いは、REPEATABLE READ にすれば止まるのか。
+- 冒頭で挙げた在庫の取り合いは、REPEATABLE READ にすれば止まるのか。
 - 読み取りの可視性と書き込みの競合は、どんな仕組みで制御されるのか。
 - 分離レベルを上げても解けないのは、どんな場合なのか。
 
-複数の DB にまたがる更新は [2PC](../../distributed-systems/two-phase-commit/) の題材とします。ACID のうち原子性と耐久性を支える仕組みは [WAL](../../distributed-systems/write-ahead-log/) で扱っているので、ここでは分離だけを見ます。分離レベルには SQL 標準が定めている部分と DBMS ごとに決めて良い部分があるので、標準の規則を軸に置き、実装で分かれる所は都度断ります。
+複数の DB にまたがる更新は [2PC](../../distributed-systems/two-phase-commit/) の題材とします。ACID のうち原子性と耐久性を支える仕組みは [WAL](../../distributed-systems/write-ahead-log/) で扱っているので、ここでは分離だけを見ます。
 
 ---
 
@@ -61,7 +61,7 @@ SQL 標準の 4 段階と、それぞれで起き得る異常を以下に示し�
 
 正しさだけを求めるなら、トランザクションを 1 本ずつ順に実行すれば済みます。同時に 1 本しか走っていなければ、互いの途中経過を読むことも、自分が読んだ値を横から書き換えられることもありません。
 
-ただし、この方式では接続を増やしても処理量が伸びず、1 本の長いトランザクションが後続を全部待たせます。そこで DBMS は、複数のトランザクションを重ねて実行しつつ、1 本ずつ実行した場合と同じ結果に近づけます。SQL 標準の最も強いレベルは、この一致そのものを要求しています。
+ただし、この方式では接続を増やしても処理量が伸びず、1 本の長いトランザクションが後続を全部待たせます。そこで DBMS は、複数のトランザクションを重ねて実行しつつ、1 本ずつ実行した場合と同じ結果に近づけます。SQL 標準の最も強いレベルは、この一致を要求しています。
 
 残りの 3 レベルは、同時実行で起きる異常（標準の言葉では現象、phenomena）のうち、各レベルで起きてはならないものによって定義されています。全部を直列実行と一致させる代わりに許す現象を増やし、DBMS が並行して処理しやすいようにしています。減るコストが待ちなのか、中止と再試行なのか、検査なのかは実現方式で変わるので、レベルを下げれば必ず速くなるとは限りません。
 
@@ -79,7 +79,7 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-分離レベルが定めるのは、並行実行でどのような観測と結果を許すかです。上記の図に並べた 3 つの問いがその中身です。
+上記の図に並べた 3 つの問いが、分離レベルが定める中身です。
 
 どう実現するかは、分離レベルが決めていません。DBMS はこの保証を満たすために、読み取りの可視性を制御したり、競合する処理を待たせたり、中止したりします。
 
@@ -87,7 +87,7 @@ flowchart TB
 
 ### 同時実行で現れる異常
 
-標準が名前を付けた異常は 3 つで、どれも 1 本のトランザクションの読み書きの間に、別のトランザクションの書き込みが入り込む形をしています。
+標準が名前を付けた異常は 3 つで、どれも別のトランザクションが書いた内容が、読み取りの結果に現れる形をしています。
 
 | 異常 | 何が起きるか |
 | --- | --- |
@@ -95,9 +95,9 @@ flowchart TB
 | nonrepeatable read | 一度読んだレコードを読み直すと、値が変わっているかレコードが消えている |
 | phantom read | 同じ検索条件で読み直すと、条件に合うレコードの集合が変わっている |
 
-後ろの 2 つの違いは、変わるのが読んだレコードなのか、条件に合うレコードの集合なのかです。標準の文言では、phantom read は別のトランザクションが条件に合うレコードを新たに生成する場合を指します。削除や更新で集合が変わる場合まで phantom read に含めるのは広い解釈で、後で取り上げる [1995 年の論文](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf)がこの立場を取っています。
+標準の文言では、phantom read は別のトランザクションが条件に合うレコードを新たに生成する場合を指します。削除や更新で集合が変わる場合まで phantom read に含めるのは広い解釈で、後で取り上げる [1995 年の論文](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf)がこの立場を取っています。
 
-以下は、1 本のトランザクションの中で 2 種類の読み直しを並べた流れです。
+以下は、T1 が同じトランザクションで 2 種類の読み直しをする流れです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -115,13 +115,13 @@ sequenceDiagram
     Note over T1,T2: 集合の要素が増える<br/>phantom read
 ```
 
-上記の図の後半のように条件に合うレコードが入れ替わる場合、読んだレコードを 1 つずつロック（印を付けて、他のトランザクションの書き込みを待たせること）しても防げません。この点が、phantom read を分けて扱う理由になります。
+上記の図では、後半で条件に合うレコードが新しく挿入されます。この場合、読んだレコードを 1 つずつロック（印を付けて、他のトランザクションが書き込むのを待たせること）しても防げません。この点が、phantom read を分けて扱う理由になります。
 
 <br>
 
 標準の 3 つの現象だけでは、商用の DBMS が実装している分離レベルを区別できません。Berenson 氏らが 1995 年に発表した論文「[A Critique of ANSI SQL Isolation Levels](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf)」はこの点を指摘し、異常を足しました。
 
-足した異常には、コミットしていない書き込みを別のトランザクションが上書きする dirty write と、冒頭の在庫の例で挙げた lost update が入ります。
+足した異常には、コミットしていない書き込みを別のトランザクションが上書きする dirty write と、冒頭で在庫の例に挙げた lost update が入ります。
 
 論文には、nonrepeatable read の意味を広げ、読んだレコードを他のトランザクションが書き換えること自体まで含めて禁止すれば、lost update も併せて防げると書かれています。これは論文が採る広い解釈での話であって、標準の表で REPEATABLE READ を選べばどの DBMS でも lost update が防がれる、という意味にはなりません。
 
@@ -163,9 +163,9 @@ PostgreSQL は 4 つ全部を指定として受け付けるものの、内部で
 
 [Oracle Database のドキュメント](https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/data-concurrency-and-consistency.html)では、提供する分離レベルとして read committed（既定）と serializable、および読み取り専用のモードが挙げられており、read uncommitted と repeatable read はありません。
 
-[MySQL](https://www.mysql.com/) の既定のストレージエンジンである [InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) は、4 つ全部に対応した上で既定を REPEATABLE READ としています。設定するレベル名を揃えても、実際に防がれる現象は揃いません。
+[MySQL](https://www.mysql.com/) で既定のストレージエンジンである [InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) は、4 つ全部に対応した上で既定を REPEATABLE READ としています。設定するレベル名を揃えても、実際に防がれる現象は揃いません。
 
-例えば、冒頭の在庫の取り合いを PostgreSQL 17.11 と MySQL 8.4.11 の InnoDB で再現します。在庫のテーブルに残数 1 のレコードを置き、2 本の接続（注文 A・注文 B）を開いて、以下の SQL を上から順に打ちます。注文 B は、注文 A がコミットする前に残数を読みます。
+例えば、冒頭で挙げた在庫の取り合いを PostgreSQL 17.11 と MySQL 8.4.11 の InnoDB で再現します。在庫のテーブルに残数 1 のレコードを置き、2 本の接続（注文 A・注文 B）を開いて、以下の SQL を上から順に打ちます。注文 B は、注文 A がコミットする前に残数を読みます。
 
 ```sql
 -- 準備（PostgreSQL・MySQL 共通）
@@ -214,7 +214,7 @@ Query OK, 0 rows affected (0.00 sec)
 +-----+--------+
 ```
 
-PostgreSQL では注文 B が中止され、B が足した注文のレコードも取り消されました（B の `COMMIT` は `ROLLBACK` として扱われます）。MySQL では 2 本ともエラー無しでコミットし、冒頭の図のとおり 2 件売れて減ったのは 1 個になりました。この差がどこから来るかは、書き込みの競合の処理で見ます。
+PostgreSQL では注文 B が中止され、B が足した注文のレコードも取り消されました（B の `COMMIT` は `ROLLBACK` として扱われます）。MySQL では 2 本ともエラー無しでコミットし、冒頭の図のとおり 2 件売れて減ったのは 1 個になりました。この差がどこから来るかは、書き込みが競合した時の扱いを説明する節で見ます。
 
 ---
 
@@ -222,9 +222,9 @@ PostgreSQL では注文 B が中止され、B が足した注文のレコード�
 
 DBMS は、読み取りに使う値の選択と、競合する書き込みの制御を組み合わせます。何を可視にするかを制御する代表的な方法として、スナップショットとロックがあります。
 
-スナップショットとは、レコードに複数のバージョンがある時に、その読み取りにどれを見せるかを決める基準です。ここでのバージョンは、レコードを更新しても古い内容を消さずに残した、レコードの各時点の内容を指します。ある論理的な時点を決め、その時点でコミットしていたバージョンだけを見せます。DB 全体を複製するわけではありません。
+スナップショットとは、レコードに複数のバージョンがある時に、その読み取りにどれを見せるかを決める基準です。ここでのバージョンは、レコードを更新しても古い内容を消さずに残した、時点ごとの内容を指します。ある論理的な時点を決め、他のトランザクションが書いたバージョンは、その時点でコミットしていたものだけを見せます。DB 全体を複製するわけではありません。
 
-レコードの複数のバージョンを保持し、スナップショットに従って可視なバージョンを選ぶ方式が [MVCC](https://doi.org/10.1145/319996.319998)（Multiversion Concurrency Control）です。
+レコードごとに複数のバージョンを保持し、スナップショットに従って可視なバージョンを選ぶ方式が [MVCC](https://doi.org/10.1145/319996.319998)（Multiversion Concurrency Control）です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -264,7 +264,7 @@ sequenceDiagram
 
 どちらの方式になるかはレベルで決まり、PostgreSQL と InnoDB はどちらも READ COMMITTED が文ごと、REPEATABLE READ が固定です。
 
-同じ REPEATABLE READ でも、固定の基準になるのは PostgreSQL が最初の文、InnoDB が最初の読み取りです。
+同じ REPEATABLE READ でも、固定の基準になるのは PostgreSQL が最初の文、InnoDB がロックを伴わない最初の読み取りです。
 
 InnoDB のドキュメントには、ロックを伴わない通常の `SELECT`（consistent read）が「[the snapshot established by the first such read in that transaction](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html)」（そのトランザクションの中で最初のそうした読み取りで確立されたスナップショット）を読み続けるとあります。
 
@@ -284,7 +284,7 @@ flowchart LR
 
 ロックだけで SERIALIZABLE を実現する代表が [2 相ロック](https://doi.org/10.1145/360363.360369)（two-phase locking）です。ロックを取り終えてから解放を始め、解放後は新しいロックを取らない規則です。検索条件の範囲まで含めてロックし、この規則を守れば、並行実行の結果が直列実行と一致します。
 
-範囲をロックして phantom read を防ぐ実装では、条件に合うレコードが後から入り得る、索引に並んだキーとキーの間（隙間）までロックする必要があります。MySQL の InnoDB はこの方法を使い、単位になるのは [Index Scan](../index-scan/) で見た索引の範囲です。ドキュメントには、一意索引を一意な条件で引く場合、見付けたレコードだけをロックして隙間はロックしないと書かれています。
+範囲をロックして phantom read を防ぐ実装では、条件に合うレコードが後から入り得る、索引に並んだキーとキーの間（隙間）までロックする必要があります。MySQL の InnoDB は REPEATABLE READ でこの方法を使い、単位になるのは [Index Scan](../index-scan/) で見た索引の範囲です。ドキュメントには、一意索引を一意な条件で引く場合、見付けたレコードだけをロックして隙間はロックしないと書かれています。
 
 それ以外の検索条件では、ロックを伴う読み取りと `UPDATE`・`DELETE` が、走査した索引の範囲を「[using gap locks or next-key locks to block insertions by other sessions into the gaps covered by the range](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)」（gap lock か next-key lock で、その範囲に含まれる隙間への他セッションからの挿入を防ぐ）形でロックします。
 
@@ -292,7 +292,7 @@ gap lock は隙間へのロック、next-key lock はレコードとその手前
 
 {{< figure src="images/transaction-isolation_gap_lock.svg" alt="索引のキー 10・20・30・40 を並べた 3 行。レコードのロックはキー 20 だけを塗り、15 の挿入は通る。gap lock は 10 と 20 の間の隙間だけを塗り、15 の挿入は待つ。next-key lock は隙間とキー 20 をまとめて塗り、15 の挿入は待つ" caption="3 種類のロックが覆う、索引の範囲" align="center" >}}
 
-15 は 10 と 20 の間の隙間に入るので、キー 20 のレコードだけをロックしても挿入は止まりません。
+15 は 10 と 20 に挟まれた隙間に入るので、キー 20 のレコードだけをロックしても挿入は止まりません。
 
 <br>
 
@@ -314,17 +314,17 @@ gap lock は隙間へのロック、next-key lock はレコードとその手前
 
 2 本のトランザクションが同じレコードを書こうとした時の扱いは、大きく 3 通りに分かれます。
 
-- ロックで待たせる。先に取った方がコミットするまで、もう一方は止まる
+- ロックで待たせる。先に取った方がコミットか中止で終わるまで、もう一方は止まる
 - 競合を検査して片方を中止する。コミットの時点で判定する形が代表になる
-- 待たせた上で中止する。相手のコミットを待ち、コミットしていたら自分を中止する
+- 待たせた上で中止する。相手が実行中なら終わるのを待ち、相手がコミットしていたら自分を中止する
 
 PostgreSQL の REPEATABLE READ は 3 番目です。先ほどの実験では注文 A が既にコミットしていたので、注文 B は待たずに中止されました。
 
-ドキュメントには、先に更新した側がコミットしていれば「[rolled back with the message ERROR: could not serialize access due to concurrent update](https://www.postgresql.org/docs/current/transaction-iso.html)」（ERROR: could not serialize access due to concurrent update というメッセージでロールバックされる）とあります。
+ドキュメントには、先に更新した側がコミットしていれば「[rolled back with the message ERROR: could not serialize access due to concurrent update](https://www.postgresql.org/docs/current/transaction-iso.html)」（このメッセージでロールバックされる）とあります。
 
 Oracle の serializable も同じ形で、トランザクションの開始後にコミットした更新に当たると `ORA-08177` を返します。待たせる方式なら[デッドロック](../deadlock/)への備え、中止させる方式なら[再試行](/notes/distributed-systems/retry-backoff/)の処理が必要です。
 
-読み取りの可視性と書き込みの競合は分けて考えられ、1 つの DBMS が複数の方式を組み合わせます。操作ごとにどちらが働くのかは以下の通りで、この分かれ方は InnoDB と PostgreSQL のどちらにも当てはまります。
+読み取りの可視性と書き込みの競合は分けて考えられ、1 つの DBMS が複数の方式を組み合わせます。操作ごとにどちらが働くのかは以下の通りで、実験で使った REPEATABLE READ では、この分かれ方は InnoDB と PostgreSQL のどちらにも当てはまります。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -340,7 +340,7 @@ MySQL の実験で注文 B の `UPDATE` が通ったのも、この分かれ方�
 
 実験の B はスナップショットから 1 を読みましたが、`UPDATE` は A がコミットした 0 のレコードに当たりました。値が既に 0 なので結果は `0 rows affected` で、B が読んだ 1 と食い違うことは検査されないままコミットしています。
 
-読み取りをトランザクション単位のスナップショットで固定し、書き込みは同じデータへの競合を検出して処理する、という組み合わせが Snapshot Isolation です。冒頭に挙げた在庫の取り合いのような競合は防げる一方で、別々のレコードを書き換えて制約を壊す write skew は残ります。[Snapshot Isolation](../snapshot-isolation/) で扱います。
+読み取りをトランザクション単位のスナップショットで固定し、書き込みは同じデータへの競合を検出して片方を中止する、という組み合わせが Snapshot Isolation です。冒頭に挙げた在庫の取り合いのような競合は防げる一方で、別々のレコードを書き換えて制約を壊す write skew は残ります。[Snapshot Isolation](../snapshot-isolation/) で扱います。
 
 ---
 
@@ -359,12 +359,12 @@ MySQL の実験で注文 B の `UPDATE` が通ったのも、この分かれ方�
 
 - 強い分離では待ち・中止と再試行・競合検査などのコストが増える場合があり、どこに現れるかは実現方式で変わる
 - 同じレベル名でも DBMS ごとに保証が違い、移す時に挙動が変わる
-- 中止されたトランザクションを再試行する処理が、アプリケーション側に必要
-- 弱いレベルで起きる異常はエラーにならず結果の値としてだけ現れるため、テストで気付きにくい
+- 直列化の失敗などで中止されたトランザクションを再試行する処理が、アプリケーション側に必要
+- lost update のように、弱いレベルでエラーにならず結果の値にだけ現れる異常は、テストで気付きにくい
 
-冒頭の在庫の引き当てで、最後の 2 つを数えました。PostgreSQL 17.11 で、残数を読んでから自分で計算した値を書き戻すトランザクションを [pgbench](https://www.postgresql.org/docs/current/pgbench.html) から並行に流し、READ COMMITTED と SERIALIZABLE で比べます。
+在庫を引き当てる冒頭の処理で、失われた更新と再試行を数えました。PostgreSQL 17.11 で、残数を読んでから自分で計算した値を書き戻すトランザクションを [pgbench](https://www.postgresql.org/docs/current/pgbench.html) から並行に流し、READ COMMITTED と SERIALIZABLE で比べます。
 
-各クライアントが 200 件ずつ注文し、直列化の失敗で中止された時は先頭から再試行します（上限 10,000 回）。失われた更新は「コミットした注文の数 − 在庫が減った数」です。
+各クライアントが 200 件ずつ注文し、直列化の失敗で中止された時は先頭から再試行します（初回を含め最大 10,000 回試行）。失われた更新は「コミットした注文の数 − 在庫が減った数」です。
 
 ```sql
 BEGIN;
@@ -374,7 +374,7 @@ UPDATE stock SET qty = :qty - 1 WHERE id = 1;
 END;
 ```
 
-全体は [lab/lost_update.py](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/transaction-isolation/lab/lost_update.py) にあります。結果は次の通りです。
+上記は注文 1 件分の処理で、テーブルの準備と分離レベルの指定を含む全体は [lab/lost_update.py](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/transaction-isolation/lab/lost_update.py) にあります。結果は次の通りです。
 
 {{< figure src="images/transaction-isolation_lost_update.svg" alt="並列度を 1 から 32 に増やした時の、失われた更新の割合（左）と注文 1 件あたりの再試行回数（右）。READ COMMITTED は 2 並列で 48%、32 並列で 97% の更新を失い、再試行は 0。SERIALIZABLE は失われた更新が 0 で、再試行は 32 並列で 1 件あたり 27 回に増える。" caption="並列度と、失われた更新・再試行の回数" align="center" >}}
 
@@ -397,7 +397,7 @@ serializable         32    6400            6400             0        1556   1719
 
 READ COMMITTED はエラーを 1 件も返さないまま、32 並列では 6,400 件の注文に対して在庫が 200 個しか減りませんでした。SERIALIZABLE では失われた更新（Lost updates）が 0 件になった代わりに、32 並列（Concurrent clients）で注文 1 件あたり平均 27 回の再試行（Retries per order）が起きています。
 
-2 回流すと再試行の回数は少し動き（32 並列で 171,923 回と 163,073 回）、SERIALIZABLE の失われた更新は 2 回とも 0 件でした。同じ 1 件に更新が集中する形なので、次の節の 4 つ目にも当たります。
+2 回流すと再試行の回数は少し動き（32 並列で 171,923 回と 163,073 回）、SERIALIZABLE の失われた更新は 2 回とも 0 件でした。同じ 1 件に更新が集中する形なので、次の節で挙げる 4 つ目にも当たります。
 
 ---
 
@@ -410,4 +410,4 @@ READ COMMITTED はエラーを 1 件も返さないまま、32 並列では 6,40
 
 1 つ目が分離レベルで解けないのは、トランザクションを開いたまま人の操作を待つと、その間ロックと接続を握り続けるからです。そのため、読んだ時のバージョン番号を更新条件に入れ、値が変わっていたら弾く方法（楽観ロック）が使われます。
 
-2 つ目と 3 つ目は、DB のロックやスナップショットが及ばない状態を含むためで、複数の DB にまたがるコミットは [2PC](../../distributed-systems/two-phase-commit/) の題材になります。4 つ目は、レベルを上げるほど中止が増える形なので、同じレコードに更新が集中しないよう、更新するレコードの分け方を変える必要があります。
+2 つ目と 3 つ目は、DB のロックやスナップショットが及ばない状態を含むためで、複数の DB にまたがるコミットは [2PC](../../distributed-systems/two-phase-commit/) の題材になります。4 つ目は、上記の実験で SERIALIZABLE にした時のように中止と再試行が増える形なので、同じレコードに更新が集中しないよう、更新するレコードの分け方を変える必要があります。

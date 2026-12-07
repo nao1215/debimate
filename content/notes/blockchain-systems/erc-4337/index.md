@@ -17,13 +17,13 @@ Ethereum のアカウントには、秘密鍵で署名してトランザクシ�
 
 <br>
 
-ERC-4337 では、利用者はトランザクションの代わりに UserOperation という依頼を作ります。Bundler と呼ぶ第三者がそれを集め、自分の EOA から普通のトランザクション 1 件として送ります。そのトランザクションの宛先は、全てのスマートアカウントが共有する EntryPoint というコントラクトです。
+ERC-4337 では、利用者はトランザクションの代わりに UserOperation という依頼を作ります。Bundler と呼ぶ第三者がそれを集め、自分の EOA から普通のトランザクション 1 件として送ります。そのトランザクションの宛先は、スマートアカウントが共有する EntryPoint というコントラクトです。
 
 UserOperation は、普通のトランザクションとは別の置き場（UserOperation の mempool）で Bundler どうしの間を配られます。EntryPoint は依頼ごとにアカウントの検証と実行を呼び、使った分の手数料は、アカウントか、手数料を肩代わりする Paymaster の預け金（deposit）から Bundler に返します。
 
 {{< figure src="images/erc-4337_concept.webp" alt="上段は破線で囲んだチェーンの外の層で、青い UserOperation のカード（署名の形式は自由）が黄土色の Bundler（EOA・ガス代を払う）に渡る。Bundler から handleOps のトランザクションが下段の灰色の層（チェーンの上、プロトコルは従来のまま）に下り、EntryPoint の中で 1. 検証（使える処理に制限）→ 2. 実行（任意のコード）の順に処理し、スマートアカウントと、使う場合は Paymaster を呼ぶ。EntryPoint から Bundler へ、手数料を ETH で返す破線の矢印が戻る" caption="チェーンの外の UserOperation と、チェーンに載る 1 件のトランザクション" align="center" >}}
 
-上記の図では、上段がチェーンの外、灰色の下段はチェーンの上です。下段は従来の Ethereum と何も変わらず、チェーンから見えるのは、Bundler の EOA が EntryPoint の `handleOps` という関数を呼ぶ普通のトランザクションだけです。
+上記の図では、上段がチェーンの外、灰色の下段はチェーンの上です。下段は従来の Ethereum と何も変わらず、チェーンに送られるのは、Bundler の EOA が EntryPoint の `handleOps` という関数を呼ぶ普通のトランザクションだけです。
 
 <br>
 
@@ -50,7 +50,7 @@ EOA のトランザクションは、プロトコルが決めた 1 通りの方�
 | 手数料は送り主が ETH で払う | ETH を持たない新しい利用者は、最初の操作ができない |
 | 1 件のトランザクションで呼べる宛先は 1 つ | トークンの使用許可（`approve`）と交換を 1 回でまとめられない |
 
-アカウント抽象化（account abstraction）は、検証と手数料の払い方をプロトコルが固定した規則から外し、アカウント自身のコードに任せる考え方です。[Wallet](../wallet/) で触れたスマートアカウントや[マルチシグ](../safe-multisig/)は、この考え方をコントラクトで実現しています。ただし冒頭で述べた通り、スマートアカウントは自分ではトランザクションを送れないので、誰かの EOA が呼び出す必要がありました。
+アカウント抽象化（account abstraction）は、検証と手数料の払い方をプロトコルが固定した規則から外し、アカウント自身のコードに任せる考え方です。[Wallet](../wallet/) で触れたスマートアカウントや[マルチシグ](../safe-multisig/)は、この考え方をコントラクトで実現しています。ただし、スマートアカウントは自分ではトランザクションを送れないので、誰かの EOA が呼び出す必要がありました。
 
 <br>
 
@@ -70,10 +70,10 @@ UserOperation を受け取ってからチェーンに載るまでには、次の
 | --- | --- |
 | スマートアカウント | `validateUserOp` で署名を検証し、操作を実行するコントラクト |
 | Bundler | UserOperation を集め、`handleOps` を呼ぶトランザクションを EOA から送るノード |
-| EntryPoint | 全てのアカウントが共有するコントラクト。検証と実行を順に呼ぶ |
+| EntryPoint | アカウントが共有するコントラクト。検証と実行を順に呼ぶ |
 | Factory | まだ無いアカウントを作るコントラクト |
 | Paymaster | 手数料を肩代わりするかを判断するコントラクト |
-| Aggregator | 複数の UserOperation の署名をまとめて 1 回で検証するコントラクト（本記事では扱いません） |
+| Aggregator | 複数の UserOperation について、署名をまとめて 1 回で検証するコントラクト（本記事では扱いません） |
 | UserOperation mempool | Bundler どうしが UserOperation を交換する P2P のネットワーク |
 
 以下は、1 件の UserOperation がチェーンに載るまでの流れです。
@@ -105,7 +105,7 @@ EntryPoint の `handleOps` は、ループを 2 回回します。1 回目は全
 
 上記の図のように、参照実装の EntryPoint では、検証で 1 件でも失敗すると、`handleOps` は `FailedOp` などのエラーでトランザクションごと取り消されます。検証の中で受け取った前払いも取り消しで戻るので、手数料は誰からも入らず、そのトランザクションのガス代は Bundler の損です。一方、検証を通った後なら、実行が失敗しても前払いから使った分の手数料が払われます（Bundler がトランザクションに積んだガスが足りない場合を除く）。
 
-検証を全て先に済ませるので、ある UserOperation の実行が、同じトランザクションに入った別の UserOperation で検証した結果を変えることもありません。手数料を払うかどうかは検証で決まり、その検証の結果は実行に左右されないわけです。
+検証を全て先に済ませるので、ある UserOperation の実行が、同じトランザクションに入った別の UserOperation で検証した結果を変えることもありません。
 
 <br>
 
@@ -130,17 +130,17 @@ Bundler の負担は、EntryPoint が後で返します。EntryPoint は、ア�
 | Paymaster なし | アカウント自身。deposit の不足分を検証の中で前払いし、使わなかった分は deposit に残る |
 | Paymaster あり | Paymaster の deposit。代わりに USDC を受け取る、アプリの運営者が負担する、などは Paymaster のコードで決める |
 
-つまり、手数料が消えるわけではなく、ETH で払う主体が利用者からほかの誰かに移るだけです。Paymaster は、自分の deposit を減らす相手を選ぶ必要があるので、署名した承認やトークンの支払いを `validatePaymasterUserOp` で確認します。
+つまり、手数料が消えるわけではなく、Paymaster を指定すると ETH で払う主体がアカウントから Paymaster に移るだけです。Paymaster は、自分の deposit を減らす相手を `validatePaymasterUserOp` で選びます。例えば、署名した承認やトークンの支払いを確認します。
 
 <br>
 
-EntryPoint が測れないガスもあります。どのトランザクションにも掛かる基本料 21,000 を束ねた UserOperation の数で割った分や、UserOperation を呼び出しデータとして載せる分です（トランザクションのデータもバイト数に応じてガスが掛かります）。これは UserOperation の `preVerificationGas` に書き、アカウントや Paymaster が一緒に払います。低すぎる値の UserOperation は Bundler の赤字になるので、受け取られません。
+EntryPoint が測れないガスもあります。どのトランザクションにも掛かる基本料 21,000 gas を束ねた UserOperation の数で割った分や、UserOperation を呼び出しデータとして載せる分です（トランザクションのデータもバイト数に応じてガスが掛かります）。これは UserOperation の `preVerificationGas` に書き、アカウントか Paymaster がほかのガスの手数料と一緒に払います。低すぎる値の UserOperation は Bundler の赤字になるので、受け取られません。
 
 ---
 
 ### 作る前から決まるアドレス
 
-コントラクトを作る通常の方法（`CREATE` 命令や、EOA から送る作成用のトランザクション）では、作る側の [nonce でアドレスが変わる](../ethereum-address/)ので、先に別のトランザクションを出すと予定のアドレスからずれます。ERC-4337 の Factory は `CREATE2` という命令を使い、アドレスは次の式で作る前から決まります。
+コントラクトを作る通常の方法（`CREATE` 命令や、EOA から送る作成用のトランザクション）では、作る側の [nonce でアドレスが変わる](../ethereum-address/)ので、作る前にその nonce が進むと予定のアドレスからずれます。ERC-4337 の Factory は `CREATE2` という命令を使い、アドレスは次の式で作る前から決まります。
 
 ```text
 address = keccak256(0xff ‖ factory ‖ salt ‖ keccak256(creationCode))[12:]
@@ -152,7 +152,7 @@ address = keccak256(0xff ‖ factory ‖ salt ‖ keccak256(creationCode))[12:]
 
 <br>
 
-ウォレットはこのアドレスを先に利用者に見せ、ETH やトークンを受け取れるようにします。アドレスに残高はあっても、まだコードはありません。最初の UserOperation で `initCode` に Factory のアドレスと `createAccount` の呼び出しを入れておくと、EntryPoint は検証の前にアカウントを作ります。
+ウォレットはこのアドレスを先に利用者に見せ、ETH やトークンを受け取れるようにします。アドレスに残高はあっても、まだコードはありません。最初の UserOperation で `initCode` に Factory のアドレスと `createAccount` の呼び出しを入れておくと、EntryPoint は `validateUserOp` を呼ぶ前にアカウントを作ります。
 
 <br>
 
@@ -181,7 +181,7 @@ Bundler のソフトウェアと UserOperation の mempool は使いません。
 | 部品 | バージョンと補足 |
 | --- | --- |
 | Anvil・[`cast`](https://getfoundry.sh/cast/overview)（Foundry） | 1.7.1。実行規則は Prague |
-| コンパイラ | [solc 0.8.28](https://github.com/argotorg/solidity/releases/tag/v0.8.28)。設定はリポジトリの [Hardhat](https://hardhat.org/) の設定に合わせる |
+| コンパイラ | [solc 0.8.28](https://github.com/argotorg/solidity/releases/tag/v0.8.28)。設定はリポジトリにある [Hardhat](https://hardhat.org/) の設定に合わせる |
 | EntryPoint | v0.9.0（コミット `b36a1ed`）。GPL-3.0 |
 | SimpleAccount と Factory | v0.9.0。MIT |
 | `TestPaymasterAcceptAll` | v0.9.0。GPL-3.0。無条件に手数料を払う試験用で、本番には使えない |
@@ -195,7 +195,7 @@ Bundler のソフトウェアと UserOperation の mempool は使いません。
 
 以下は、UserOperation を作って署名し、`handleOps` を送る部分の抜粋です。`cast` は Foundry の CLI、`call` は読み取りの呼び出し、`send` はトランザクションの送信、`entry_point` と `sender` はデプロイ済みの EntryPoint と、これから作るアカウントのアドレスです。
 
-`u128x2` は 2 つの値を 32 バイトに詰める補助関数で、v0.7 以降の EntryPoint（バージョンの違いは付録）はガスの上限 2 つと手数料の単価 2 つをこの形で受け取ります。`OP_TYPE` と `op_tuple` は構造体の型と値を `cast` に渡す文字列、`handle_ops` は `handleOps` の呼び出しデータを作る関数、`o` は送る UserOperation です。
+`u128x2` は 2 つの値を 32 バイトに詰める補助関数で、v0.7 以降の EntryPoint（バージョンの違いは付録）はガスの上限 2 つと手数料の単価 2 つをこの形で受け取ります。`OP_TYPE` と `op_tuple` は構造体の型と値を `cast` に渡す文字列、`handle_ops` は `handleOps` の呼び出しデータを作る関数、`o` は署名済みの UserOperation です。
 
 ```python
 def user_op(nonce, to, init=b'', pm='0x'):
@@ -488,7 +488,7 @@ finally:
 bash content/notes/blockchain-systems/erc-4337/lab/run.sh
 ```
 
-実行すると、4 段に分かれた[出力](lab/output/summary.txt)が出ます。手順は [lab/README.txt](lab/README.txt) にまとめています。
+実行すると、[出力](lab/output/summary.txt)は 4 段に分かれます。手順は [lab/README.txt](lab/README.txt) にまとめています。
 
 <br>
 
@@ -533,7 +533,7 @@ getSenderAddress     : 0xD34A413E5659cCDc5f14B5DDb5e8c3C232E4EA21
 code before          : 0x  balance: 0.1 ETH
 ```
 
-2 段目は、署名した後に送金額を 0.01 ETH から 1 ETH に書き換えた場合と、所有者以外の鍵で署名した場合です。どちらもチェーンには送らず、`handleOps` を `eth_call`（トランザクションを出さずに実行だけを試す呼び出し）で試しています。どちらも検証で `AA24 signature error` になり、アカウントは作られません。ちなみに、`AA2` で始まるコードはアカウントの検証で失敗したことを表します。
+2 段目は、署名した後に送金額を 0.01 ETH から 1 ETH に書き換えた場合と、所有者以外の鍵で署名した場合です。どちらもチェーンには送らず、`handleOps` を `eth_call`（トランザクションを出さずに実行だけを試す呼び出し）で試しています。どちらも検証で `AA24 signature error` になりました。送っていないので、チェーン上にアカウントは作られません。ちなみに、`AA2` で始まるコードはアカウントの検証で失敗したことを表します。
 
 ```text
 value changed after signing : FailedOp(0, "AA24 signature error")
@@ -542,11 +542,11 @@ signed by another key       : FailedOp(0, "AA24 signature error")
 
 <br>
 
-3 段目では、このアカウントから 3 件の UserOperation を順に送ります。op1 は `initCode` 付きでアカウントを作り、手数料を自分で払います。op2 は作成済みのアカウントが自分で払い、op3 は Paymaster に払わせます。どれも 0.01 ETH の送金です。
+3 段目では、Bundler 役の EOA が、このアカウントの UserOperation 3 件を 1 件ずつ `handleOps` で送ります。op1 は `initCode` 付きでアカウントを作り、手数料を自分で払います。op2 は作成済みのアカウントが自分で払い、op3 は Paymaster に払わせます。どれも 0.01 ETH の送金です。
 
 op1 の後、同じアドレスに 141 バイトのコード（OpenZeppelin の [ERC1967Proxy](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/proxy/ERC1967/ERC1967Proxy.sol)）が置かれました。SimpleAccount の本体は Factory が作った別のアドレスにあり、アカウントのアドレスにあるのは、処理を本体に委ねる[プロキシ](../upgradeable-proxy/)です。
 
-3 段目の結果では、所有者の EOA は、全ての行で残高が 0 のままです。op1 と op2 では、アカウントの残高と deposit の合計が、送金額に加えて手数料（op1 は、`preVerificationGas` を含めて UserOperation に請求された 298,816 gas × 2 gwei = 597,632 gwei）だけ減りました。op3 では、アカウントは送金額しか減らず、手数料は Paymaster の deposit から引かれています。
+3 段目の結果では、所有者の EOA は、全ての行で残高が 0 のままです。op1 と op2 では、アカウントの残高と deposit の合計が、送金額に加えて手数料だけ減りました。op1 の手数料は、`preVerificationGas` を含めて UserOperation に請求された 298,816 gas × 2 gwei = 597,632 gwei です。op3 では、アカウントは送金額しか減らず、手数料は Paymaster の deposit から引かれています。
 
 以下は、3 段目で送った UserOperation の手数料と、Bundler 自身が払ったトランザクションのガス代を並べたグラフです。手数料の棒は、払った主体で色を分けています。
 
@@ -568,8 +568,8 @@ EIP-7702 は、EOA にコントラクトのコードを委任する仕組みで�
 
 | | ERC-4337 だけ | EIP-7702 で委任した EOA |
 | --- | --- | --- |
-| アドレス | 新しいアカウントのアドレス。資産の移動が必要 | 今の EOA のアドレスのまま |
-| 鍵の扱い | 所有者の鍵や承認の条件はアカウントのコードが決め、差し替えもできる | EOA の元の秘密鍵が、委任後もトランザクションに署名でき、委任先も変えられる |
+| アドレス | 新しいアカウントのアドレス。既存の EOA にある資産を使うには移動が必要 | 今の EOA と同じアドレス |
+| 鍵の扱い | 所有者の鍵や承認の条件はアカウントのコードが決め、差し替えもできる | 委任前と同じ EOA の秘密鍵が、委任後もトランザクションに署名でき、委任先も変えられる |
 | 変わる層 | コントラクトと別の mempool だけ | プロトコル（新しいトランザクションの型） |
 
 EntryPoint v0.8 以降は、委任済みの EOA を UserOperation の送り主として扱えます。`initCode` の先頭 20 バイトを `0x7702` で始まる目印の値にすると、EntryPoint は委任先のアドレスを `userOpHash` に含めます。
@@ -590,8 +590,8 @@ Bundler は、UserOperation に付いた委任の承認（委任を許す EOA �
 ### 欠点
 
 - 同じ送金でも、EOA より多くのガスを使う（実験では作成なしで約 5.4〜5.6 倍）
-- Bundler・mempool・Paymaster という、トランザクションの外にある仕組みに頼る
-- 全てのアカウントが EntryPoint を信頼するので、EntryPoint の欠陥が全体に及ぶ
+- チェーンの外にある Bundler と mempool に頼る。肩代わりには Paymaster も必要
+- EntryPoint の欠陥が、それを信頼する全てのアカウントに及ぶ
 - 検証のコードに ERC-7562 の制限が掛かる。ブロックの時刻は直接読めず、有効期間を EntryPoint に返す形でしか条件にできない（詳細は ERC-7562 のノート）。他のコントラクトが持つ状態を広く読むには、ETH をステーク（stake）として預ける必要がある
 
 ---
@@ -606,7 +606,7 @@ Bundler は、UserOperation に付いた委任の承認（委任を許す EOA �
 
 ### 付録: EntryPoint のバージョン
 
-アカウントは信頼する EntryPoint のアドレスをコードに持つので（SimpleAccount では `immutable`）、EntryPoint のバージョンを変えるにはアカウントの更新が必要です。本記事の実験は v0.9.0 を使っています。
+アカウントは信頼する EntryPoint のアドレスをコードに持ちます。SimpleAccount のように `immutable` で持つ場合は、EntryPoint のバージョンを変えるにはアカウントの更新が必要です。本記事の実験は v0.9.0 を使っています。
 
 <br>
 

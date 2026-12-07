@@ -51,14 +51,14 @@ plt.figure()
 plt.bar(positions, candidates, width=0.55,
         color=[COLOR_RED, COLOR_RED, COLOR_BLUE, COLOR_BLUE, COLOR_BLUE],
         edgecolor="white", linewidth=0.5, log=True,
-        label="Keys reachable from the seed ($2^{seed}$)")
+        label="Upper bound on keys reachable from the seed ($2^{seed}$)")
 plt.axhline(2.0 ** 256, color=COLOR_GRAY, linestyle="--", linewidth=1,
             label="Key space of a 256-bit key ($2^{256}$)")
 for pos, bits, note in [(0, 8, "256"), (1, 15, "32,768")]:
     plt.text(pos, 2.0 ** bits * 30, note, ha="center", color=COLOR_RED, fontsize=9)
 plt.xticks(positions, [f"{b}" for b in seed_bits])
 plt.xlabel("Seed size (bits)")
-plt.ylabel("Number of reachable keys")
+plt.ylabel("Max. number of reachable keys")
 plt.ylim(1, 10.0 ** 95)
 plt.legend(loc="upper left", fontsize=9, framealpha=1.0)
 save("random_number_seed_space.svg")
@@ -98,7 +98,7 @@ plt.figure(figsize=(7, 3.6))
 plt.bar(values, counts, width=1.0,
         color=[COLOR_RED if c == 2 else COLOR_BLUE for c in counts])
 plt.xlabel("Value returned by byte % 200")
-plt.ylabel("Number of source bytes")
+plt.ylabel("Byte values giving this result")
 plt.yticks([0, 1, 2])
 plt.xlim(-1, 200)
 plt.text(5, 2.18, "0-55: two source bytes each", color=COLOR_RED, fontsize=9)
@@ -112,7 +112,7 @@ n = np.logspace(3, 15, 400)
 plt.figure()
 for bits, color in [(64, COLOR_RED), (96, COLOR_BLUE), (128, COLOR_GREEN)]:
     p = -np.expm1(-(n ** 2) / (2.0 * 2.0 ** bits))
-    plt.loglog(n, p, color=color, linewidth=1.6, label=f"{bits}-bit nonce")
+    plt.loglog(n, p, color=color, linewidth=1.6, label=f"{bits}-bit random nonce")
 plt.axvline(2.0 ** 32, color=COLOR_GRAY, linestyle="--", linewidth=1)
 plt.text(2.0 ** 32 * 1.6, 1e-8, "$2^{32}$ invocations", color=COLOR_GRAY, fontsize=9)
 plt.xlabel("Number of nonces issued under one key")

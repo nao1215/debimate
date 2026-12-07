@@ -15,15 +15,15 @@ topics: ["Interoperability"]
 
 例えば、Alice が手持ちの 100 ETH を別のチェーンで動くアプリケーションで使いたいとします。bridge を使う場合、Alice は Ethereum 上にある bridge の金庫に 100 ETH を預けてロックし、相手のチェーンで 100 wrapped ETH を受け取ります。
 
-wrapped ETH は、金庫に入った ETH と引き換えられるトークン（チェーン上で残高を管理される資産）です。以下では、預ける側を source chain、受け取る側を destination chain と呼びます。
+wrapped ETH は、金庫に入った ETH と引き換えられるトークン（チェーン上で残高を管理される資産）です。以下では、預ける側を source chain、受け取る側を destination chain と呼び、ETH を戻す時もこの呼び名を使います。
 
 {{< figure src="images/bridge_concept.webp" alt="左の預ける側（source chain）の金庫に青い丸で描いたコインがロックされ、右の受け取る側（destination chain）には同じ数の点線の丸で描いた引換券（wrapped token）が発行されている。間に黄土色の「検証役」の箱があり、預け入れが本当にあったかを確認してから発行を許可する" caption="ロックした分だけ引換券を発行し、間で預け入れを確認する" align="center" >}}
 
-上記の図で中央にある検証役が、本記事の主題です。destination chain は source chain の台帳を直接読めないため、誰かが「100 ETH の預け入れがあった」と伝え、destination chain はその主張を何らかの方法で確認してから引換券を発行します。この確認を偽れば、金庫に何も入れずに引換券を作れます。
+上記の図で中央にある検証役が、本記事の主題です。destination chain は source chain の台帳を直接読めないため、誰かが「100 ETH の預け入れがあった」と伝え、destination chain はその主張を何らかの方法で確認してから引換券を発行します。偽の預け入れの主張がこの確認を通れば、金庫に何も入れずに引換券を作れます。
 
 <br>
 
-本記事では、bridge は何を信頼して、別のチェーンで起きた出来事を受け入れるのかを説明します。チェーン同士が直接確かめ合えない理由から始め、資産の移し方を 2 つのタイプに絞って確認した後、預け入れの確かめ方を 4 つ比べます。最後に、署名の鍵を奪われた時に何が起きるかを Python の実験で確認し、実際の事故がどの確かめ方を破ったかを対応させます。
+本記事では、bridge は何を信頼して、別のチェーンで起きた出来事を受け入れるのかを説明します。
 
 source chain のトランザクションをどの時点で確定と見なすかは [Finality](../finality/) で、事故の詳しい経緯は [Bridge の事故](../bridge-incidents/) で扱います。
 
@@ -37,7 +37,7 @@ source chain のトランザクションをどの時点で確定と見なすか�
 
 <br>
 
-ただし、材料があることと、destination chain がそれを安く検証できることは別です。source chain のトランザクションが正しく確定したかを自分で確認するには、source chain が使う合意の規則（どのブロックを正しいと認めるか。承認者が付けた署名の数や、計算量の大きさで決まる）をコントラクトとして実装する必要があります。相手が [Proof of Work](../proof-of-work/) なのか [CometBFT](../cometbft/) なのかで、必要な処理も変わります。この負担を避けるために、多くの bridge は確認を外部の署名者に任せてきました。
+ただし、材料があることと、destination chain がそれを安く検証できることは別です。source chain のトランザクションが正しく確定したかを自分で確認するには、source chain が使う合意の規則（どのブロックを正しいと認めるか。承認者が付けた署名や、計算量の大きさで決まる）をコントラクトとして実装する必要があります。相手が [Proof of Work](../proof-of-work/) なのか [CometBFT](../cometbft/) なのかで、必要な処理も変わります。この負担を避けるために、多くの bridge は確認を外部の署名者に任せてきました。
 
 ---
 
@@ -68,7 +68,7 @@ sequenceDiagram
     S->>A: 40 を払い出す
 ```
 
-上記の流れでは、wrapped token の価値は金庫の中身に依存します。発行済みの wrapped token の総量が金庫の残高を超えると、最後に払い出しを求めた人から順に受け取れなくなります。bridge で起きた事故の多くは、この 2 つの量の対応が崩れることで起きます。
+上記の流れでは、wrapped token の価値は金庫の中身に依存します。発行済みの wrapped token の総量が金庫の残高を超えると、金庫を使い切った後に払い出しを求めた人は受け取れなくなります。後の節で取り上げる事故では、偽の預け入れや焼却が本物として扱われ、この 2 つの量の対応が崩れました。
 
 #### burn and mint
 
@@ -94,7 +94,7 @@ bridge の運営者が選んだ署名者（bridge によって validator や gua
 
 #### ライト・クライアント
 
-ライト・クライアントは、チェーンの全トランザクションを持たずにブロックヘッダ（ブロックの要約。ブロック内のトランザクションをまとめたハッシュを含む）だけを追い、トランザクションがブロックに入っていることを短い証明で確認するクライアントです（Bitcoin での例は [Bitcoin Merkle Tree](../bitcoin-merkle-tree/)）。この証明は、[Merkle Tree](../merkle-tree/) の葉から根までの経路のハッシュで、Merkle proof と呼びます。
+ライト・クライアントは、チェーンの全トランザクションを持たずにブロックヘッダ（ブロックの要約。ブロック内のトランザクションをまとめたハッシュを含む）だけを追い、トランザクションがブロックに入っていることを短い証明で確認するクライアントです（Bitcoin での例は [Bitcoin Merkle Tree](../bitcoin-merkle-tree/)）。この証明は、[Merkle Tree](../merkle-tree/) の葉から根までの経路の各段で兄弟となるハッシュを並べたもので、Merkle proof と呼びます。
 
 bridge では、source chain のライト・クライアントを destination chain のコントラクトとして実装し、ヘッダと Merkle proof から預け入れを確認します。[Cosmos](https://cosmos.network/) のチェーン間で使われる [IBC（Inter-Blockchain Communication）](https://github.com/lfdt-ibc/ibc) は、相手のチェーンを追うライト・クライアントを各チェーンに置き、相手のヘッダに付いた承認者（相手のチェーンでブロックを承認する参加者）の署名と、メッセージの存在を示す Merkle proof を検証します。
 
@@ -106,7 +106,7 @@ bridge では、source chain のライト・クライアントを destination ch
 
 <br>
 
-この方法で信頼するのは、source chain 自体の合意です。source chain の承認者のうち[多くが結託して](/notes/distributed-systems/byzantine-fault-tolerance/)不正な状態に署名すれば、ライト・クライアントも騙されます。しかし、それは source chain 自体が壊れた状態であり、bridge のために新しい信頼の相手は増えません。
+この方法で信頼するのは、source chain 自体の合意です。source chain の承認者のうち[多くが結託して](/notes/distributed-systems/byzantine-fault-tolerance/)不正な状態に署名すれば、ライト・クライアントも騙されます。しかし、その場合は source chain 自体が不正な状態を承認しており、bridge のために新しい信頼の相手は増えません。
 
 その代わりに、相手のチェーンごとに合意の規則を検証するコードが必要です。Bitcoin のように、後からブロックが差し替わる可能性が残るチェーンでは、何ブロック待つかも決める必要があります。検証コードや証明の形式に欠陥があれば、偽の Merkle proof が通ります。Bitcoin の Merkle Tree には、64 バイトのトランザクションを使って偽の包含証明を通す[弱点](../bitcoin-merkle-tree-attacks/)が知られています。
 
@@ -128,15 +128,15 @@ destination chain は、その計算を正しく実行したことを示す短�
 
 {{< figure src="images/bridge_trust.webp" alt="4 段の図。外部の署名者は 9 人中 5 人の署名を確認し、署名者の過半を信頼する。ライト・クライアントは source chain のヘッダと Merkle の経路を確認し、source chain の合意と検証コードの実装を信頼する。異議の受付期間は期間中に異議が出ずに経過したことを確認し、正直な監視者が 1 人いて期間内に動けることを信頼する。有効性の証明は証明を検証し、source chain の合意と証明系・回路の実装を信頼する" caption="destination chain が確認するものと、信頼する相手" align="center" >}}
 
-外部の署名者だけは、bridge のために新しく加わる相手を信頼します。ライト・クライアントと有効性の証明は、source chain の合意と検証のコードに寄せています。異議の受付期間は、正直な監視者が 1 人いることに寄せています。
+外部の署名者だけは、CCTP のように発行者が署名する場合を除き、bridge のために新しく加わる相手を信頼します。ライト・クライアントと有効性の証明が信頼するのは、source chain の合意と検証のコードです。異議の受付期間が信頼するのは、正直な監視者が 1 人いることです。
 
 ---
 
 ### 署名鍵を奪われた bridge の実験
 
-外部の署名者を使う bridge で、署名鍵の過半を奪われると何が起きるかを Python で確認しました。2 つのチェーンを辞書で表し、9 人の署名者のうち 5 人の署名があればメッセージを受け入れます。
+外部の署名者を使う bridge で、署名鍵の過半を奪われると何が起きるかを Python で確認しました。1 つの `Bridge` で、source chain にある金庫の残高を `locked`、destination chain の利用者ごとの残高を辞書 `wrapped` で表し、9 人の署名者のうち 5 人の署名があればメッセージを受け入れます。メッセージには通し番号 `nonce` を含め、処理済みの番号を `used` に記録して同じメッセージの二重処理を防ぎます。
 
-標準ライブラリだけで動かすため、署名は [HMAC](https://docs.python.org/3/library/hmac.html) で代用しています。実際の bridge は [Digital Signature](../digital-signature/) で扱った公開鍵の署名を使いますが、閾値を数えて受け入れる処理は同じです。
+標準ライブラリだけで動かすため、署名は [HMAC](https://docs.python.org/3/library/hmac.html) で代用しています。実際の bridge は [Digital Signature](../digital-signature/) で扱った公開鍵の署名を使いますが、有効な署名の数を閾値と比べて受け入れる処理は同じです。
 
 ```python
 import hashlib
@@ -222,7 +222,7 @@ report("after forged release", b)
 print(f"wrapped coins without backing: {b.supply() - b.locked}")
 ```
 
-`nonce` はメッセージの通し番号で、処理済みの番号を `used` に記録して同じメッセージの二重処理を防ぎます。上記は、冒頭の説明文を除いた [lab/bridge_sim.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/cross-chain-bridge/lab/bridge_sim.py) の全体です。出力は以下です。
+上記は、冒頭の説明文を除いた [lab/bridge_sim.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/cross-chain-bridge/lab/bridge_sim.py) の全体です。出力は以下です。
 
 ```text
 after deposits                       locked= 400 wrapped= 400
@@ -235,26 +235,26 @@ wrapped coins without backing: 360
 
 {{< figure src="images/bridge_backing.webp" alt="棒グラフ。預け入れの後は金庫の残高 400・wrapped token の総量 400、Alice の払い出しの後は 360・360 で揃っている。9 本中 5 本の鍵を奪われて偽の払い出しが通った後は、金庫の残高が 0 になり、wrapped token だけが 360 残る" caption="偽の払い出しの前後での、金庫の残高と wrapped token の総量" align="center" >}}
 
-4 本の鍵では払い出しを拒否しましたが、5 本目で通りました。`release` は署名の数だけを確認し、destination chain で焼却があったかを確認する手段を持たないからです。なお、拒否された時は `used` に記録しないため、同じ番号 3 で送り直せます。
+`release` は 4 本の鍵で署名した払い出しを拒否し、5 本では受け入れました。確認するのは処理済みの番号と署名の数だけで、destination chain で焼却があったかを確認する手段を持たないからです。なお、拒否された時は `used` に記録しないため、同じ番号 3 で送り直せます。
 
-偽の払い出し（forged release）の後も destination chain の 360 wrapped はそのまま残り、Alice と Carol の残高表示は変わりません。しかし、金庫（locked）は空なので、2 人が焼却して払い出しを求めても受け取れません。外部の署名者を使うタイプで信頼していた「署名者の過半は正直」という前提が崩れると、destination chain からは何も異常が見えないまま裏付けが消えます。
+偽の払い出し（forged release）の後も destination chain の 360 wrapped はそのまま残り、Alice と Carol の残高表示は変わりません。しかし、金庫（locked）は 0 なので、2 人の 360 wrapped に対して払い出せる資産は金庫に残っていません。外部の署名者を使うタイプで信頼していた「署名者の過半は正直」という前提が崩れると、destination chain からは何も異常が見えないまま裏付けが消えます。
 
 ---
 
-### 事故で破られた所
+### 事故で破られた箇所
 
 2022 年には、bridge の大きな事故が続きました。以下の表は、そのうち 4 件について、前節までのどの確かめ方のどこが破られたかを並べたものです。
 
-| 事故 | 時期 | 確かめ方 | 破られた所 |
+| 事故 | 時期 | 確かめ方 | 破られた場所 |
 | --- | --- | --- | --- |
 | [Wormhole](../bridge-incidents/#wormhole) | 2022 年 2 月 | 外部の署名者 | 署名を確認するコード |
-| [Ronin](../bridge-incidents/#ronin) | 2022 年 3 月 | 外部の署名者 | 署名者の鍵 4 本と、残っていた署名の代行の許可（計 9 人中 5 人分） |
+| [Ronin](../bridge-incidents/#ronin) | 2022 年 3 月 | 外部の署名者 | 署名者の鍵 4 本と、署名を代行する許可が残っていたこと（計 9 人中 5 人分） |
 | [Nomad](../bridge-incidents/#nomad) | 2022 年 8 月 | 異議の受付期間 | 確認済みの扱いにする初期値 |
 | [BSC Token Hub](../bridge-incidents/#bsc-token-hub) | 2022 年 10 月 | ライト・クライアント | Merkle proof を確認するコード |
 
-Ronin は、前節の実験と同じ場面です。運営する会社の鍵 4 本と、署名を代行する許可が残っていた 1 本の計 5 本で、偽の払い出しが通りました。残りの 3 件では鍵は奪われておらず、署名や証明を確認するコードの欠陥で、偽の預け入れや焼却が本物として扱われました。
+Ronin は、前節の実験と同じく 5 人分の署名がそろって偽の払い出しが通ったケースで、署名は運営する会社の鍵 4 本による 4 人分と、残っていた代行の許可で得た 1 人分でした。残りの 3 件では鍵は奪われておらず、表に挙げた欠陥で、偽の預け入れや焼却が本物として扱われました。
 
-4 件とも、金庫やトークンのコントラクト自体ではなく、相手のチェーンで起きた預け入れや焼却を確認する部分が破られています。どの確かめ方でも、信頼の前提には「確認するコードが正しい」ことが含まれます。2021 年の Poly Network では、確認を通ったメッセージが呼ぶ関数を 4 バイトのセレクターで選ぶ部分が破られました。この仕組みは [Hash Function](../hash-function/) のノートで扱っています。各事故の経緯と再現は [Bridge の事故](../bridge-incidents/) で扱います。
+4 件とも、金庫やトークンのコントラクト自体ではなく、相手のチェーンで起きた預け入れや焼却を確認する部分が破られています。どの確かめ方でも、信頼の前提には「確認するコードが正しい」ことが含まれます。2021 年の Poly Network では、確認を通ったメッセージが、送り手の決めた名前から作る 4 バイトのセレクターで、特権を持つコントラクトの関数を呼べました。この仕組みは [Hash Function](../hash-function/) のノートで扱っています。各事故の経緯と再現は [Bridge の事故](../bridge-incidents/) で扱います。
 
 ---
 
@@ -266,9 +266,9 @@ bridge の wrapped token は、名前に元の資産名が入っていても、�
 
 - 預け入れを誰が、どの方法で確認しているか。外部の署名者なら、署名者の人数と閾値、鍵を誰が持っているか。
 - コントラクトを更新できる管理者がいるか。更新の権限を持つ鍵は、検証の方法を丸ごと差し替えられます（[Upgradeable Proxy](../upgradeable-proxy/)）。
-- source chain のトランザクションをどの時点で確定と見なしているか。[Finality](../finality/) より前に発行する bridge は、source chain のブロックが差し替わると裏付けを失います。
+- source chain のトランザクションをどの時点で確定と見なしているか。[Finality](../finality/) より前に発行する bridge は、source chain のブロックが差し替わって預け入れが消えると裏付けを失います。
 - 受け取るトークンが発行者自身の発行したものか、bridge の wrapped token か。
 
 確定と見なす時点は、速さとの引き換えです。2026 年 11 月時点で CCTP の[公式ドキュメント](https://developers.circle.com/cctp/concepts/finality-and-block-confirmations)では、Ethereum からの標準の転送は確定を待つため約 65 ブロック・15〜19 分かかり、確定前に attestation を出す Fast Transfer は 2 ブロック・約 20 秒です。
 
-確定前の発行は、Circle が確保した USDC の枠（[Fast Transfer Allowance](https://developers.circle.com/cctp/concepts/fast-transfer-allowance)）の範囲に限られます。source chain の焼却が確定すると枠に戻り、枠を使い切ると Fast Transfer は一時的に使えません。枠は、確定前の焼却を信じて発行して良い総額の上限です。どの bridge でも、速さと引き換えに何を信頼しているかを分けて確認する必要があります。
+確定前の発行は、Circle が確保した USDC の枠（[Fast Transfer Allowance](https://developers.circle.com/cctp/concepts/fast-transfer-allowance)）の範囲に限られます。source chain の焼却が確定するとその額が枠に戻り、枠を使い切ると Fast Transfer は一時的に使えません。枠は、確定前の焼却を信じて発行して良い総額の上限です。どの bridge でも、速さと引き換えに何を信頼しているかを分けて確認する必要があります。

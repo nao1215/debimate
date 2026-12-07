@@ -11,7 +11,7 @@ topics: ["Smart Contract"]
 
 リエントランシー（reentrancy）は、[スマートコントラクト](../smart-contract/)が外部のアドレスへ ETH を送ったり、別のコントラクトを呼んだりしている途中に、呼ばれた側から元のコントラクトの関数を呼び直されることです。残高を減らす前に送金する実装では、呼び直された関数がまだ減っていない残高を読み、同じ預け金を何度も払い出します。この穴を突く攻撃をリエントランシー攻撃と呼びます。
 
-リエントランシーが起きる場所は、ETH の送金に限りません。[Solidity のドキュメント](https://docs.soliditylang.org/en/v0.8.28/security-considerations.html#reentrancy)が書く通り、他のコントラクトの関数を呼ぶ処理はすべて、相手にコードを実行させる機会になります。[NFT の規格の ERC-721](../erc-721/) のように、トークンの受け渡しの途中で受け手の関数を呼ぶ規格もあります。
+リエントランシーが起きる場所は、ETH の送金に限りません。[Solidity のドキュメント](https://docs.soliditylang.org/en/v0.8.28/security-considerations.html#reentrancy)が書く通り、他のコントラクトの関数を呼ぶ処理はすべて、相手にコードを実行させる機会になります。[NFT の規格である ERC-721](../erc-721/) の `safeTransferFrom` のように、トークンの受け渡しの途中で受け手の関数を呼ぶ関数もあります。
 
 <br>
 
@@ -19,7 +19,7 @@ topics: ["Smart Contract"]
 
 {{< figure src="images/reentrancy_callstack.webp" alt="上から下へ、青い銀行の withdraw（1 回目）、黄土色の攻撃側の receive、青い withdraw（2 回目）、receive、withdraw（3 回目）、点線の「… 11 回目まで」と、幅が少しずつ狭くなる帯が入れ子に並ぶ。上端に左から右へ「時間」の矢印。各 withdraw の帯の左端に「1 ETH を読む」、右端に灰色の「残高を 0 にする」がある。下に「どの withdraw も、まだ 0 になっていない残高 1 ETH を読んで送る」「右端の「残高を 0 にする」は、深い呼び出しから順に戻る時に実行される」" caption="送金のたびに withdraw が呼び直され、残高を 0 にする処理は最後に回る" align="center" >}}
 
-上記の図の帯の幅は、それぞれの関数が動いている時間を表しています。残高を 0 にする処理（`balances[msg.sender] = 0`）は、各帯の右端、つまり内側の呼び出しがすべて戻った後にしか実行されません。
+上記の図で、帯はそれぞれの関数が呼ばれてから戻るまでの区間を表しています。残高を 0 にする処理（`balances[msg.sender] = 0`）は、各帯の右端、つまり内側の呼び出しがすべて戻った後にしか実行されません。
 
 <br>
 
@@ -28,16 +28,16 @@ topics: ["Smart Contract"]
 - 送金の途中で、なぜ相手のコードが動くのか。
 - 2016 年の The DAO では、何が起きたのか。
 - 状態を先に更新する書き方とロックは、それぞれ何を防ぐのか。
-- ロックを付けても防げない、関数をまたぐリエントランシーと読み取り専用のリエントランシーはどう起きるのか。
-- 送金の gas を 2300 に絞る対策は、なぜ今は勧められないのか。
+- ロックの無い関数から入る、関数をまたぐリエントランシーと読み取り専用のリエントランシーはどう起きるのか。
+- 送金の gas を 2,300 に絞る対策は、なぜ今は勧められないのか。
 
-署名の使い回しや[オラクルの価格操作](../oracle/)のような、リエントランシーとは別の攻撃は扱いません。
+署名の使い回しや、リエントランシーを使わない[オラクルの価格操作](../oracle/)は扱いません。
 
 ---
 
 ### 外部呼び出しで制御が移る
 
-[EVM](../evm/) は 1 本のトランザクションを 1 本の流れで実行します。コントラクト A が B を呼ぶと、A の実行は B が終わるまで止まり、その間は B のコードが動きます。B がコントラクトなら、ETH を受け取っただけでも `receive` または `fallback` という関数が動きます。B はその中で、止まっている A の関数を含め、どの関数でも呼べます。並列に動くスレッドはありません。同期的な呼び出しが入れ子になるだけで起きる問題です。
+[EVM](../evm/) は 1 本のトランザクションを 1 本の流れで実行します。コントラクト A が B を呼ぶと、A の実行は B が終わるまで止まり、その間は B のコードが動きます。B がコントラクトなら、ETH を受け取っただけでも `receive` または `fallback` という関数が動きます。B はその中で、止まっている A の関数を含め、外部から呼べる関数を呼べます。並列に動くスレッドはありません。同期的な呼び出しが入れ子になるだけで起きる問題です。
 
 例えば、預かった ETH を引き出す次の銀行は、送金の後に残高を 0 にしています。
 
@@ -81,7 +81,7 @@ receive() external payable {
 }
 ```
 
-ETH が届くたびに、銀行にまだ 1 ETH 以上あれば `withdraw` を呼び直します。呼び直しが拒否された時は、`try` で受け止めて理由をログに残し、トランザクション全体は成功させます。`crossFunction_` は後の節で使う切り替えです。銀行と攻撃側のコントラクトの全体は [lab/Bank.sol](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/Bank.sol)、トランザクションを送るスクリプトは [lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/run.py) にあります。説明用の実装で、監査は受けていません。
+ETH が届くたびに、銀行にまだ 1 ETH 以上あれば `withdraw` を呼び直します。呼び直しが拒否された時は、`try` と `catch` で受け止めて理由をログに残し、トランザクション全体は成功させます。`crossFunction_` は後の節で使う切り替えです。銀行と攻撃側のコントラクトの全体は [lab/Bank.sol](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/Bank.sol)、トランザクションを送るスクリプトは [lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/run.py) にあります。説明用の実装で、監査は受けていません。
 
 最初の節で示した脆弱な銀行を攻撃した結果は次の通りです。
 
@@ -92,7 +92,7 @@ ETH が届くたびに、銀行にまだ 1 ETH 以上あれば `withdraw` を呼
     alice withdraw() -> reverted
 ```
 
-1 回のトランザクションで ETH が 11 回届き、銀行の 11 ETH はすべて攻撃側のコントラクトに移りました。帳簿の上では Alice の預け金は 5 ETH のままですが、銀行に ETH が無いので、Alice の `withdraw` は失敗（revert。トランザクションを取り消して状態を元に戻す）します。後で説明する 3 つの対策（状態を先に更新する CEI と、2 種類のロック）を入れた銀行に、同じ攻撃をした結果と並べたのが次の図です。
+1 回のトランザクションで ETH が 11 回届き、銀行の 11 ETH はすべて攻撃側のコントラクトに移りました。帳簿の上では Alice の預け金は 5 ETH のままですが、銀行に ETH が無いので、Alice の `withdraw` は失敗（revert。その呼び出しで変えた状態を元に戻す）します。3 つの対策（状態を先に更新する CEI と、2 種類のロック）を入れた銀行に、同じ攻撃をした結果と並べたのが次の図です。
 
 {{< figure src="images/reentrancy_balance.webp" alt="横軸は攻撃側に ETH が届いた回数 0〜11、縦軸は銀行の ETH 残高。黄土色の階段の線は 11 から 1 回ごとに 1 ずつ下がり、11 回目で 0 になり赤い×が付く。注記は「被害者の預け金 10 ETH も抜かれる」。青い線は 11 から 1 回目で 10 に下がった後、点線で 10 のまま続き、注記は「2 回目の withdraw が拒否され、攻撃者は自分の 1 ETH だけ受け取る」。凡例は「残高を減らす前に送る銀行」「CEI の銀行・ロックを入れた銀行 2 種（3 つとも同じ値）」" caption="攻撃中の銀行の残高（Anvil での実測）" align="center" >}}
 
@@ -120,7 +120,7 @@ balances[msg.sender] = 0;
 
 子 DAO に移った ETH は、作成の期間として約 27 日間は引き出せない仕組みでした。その間に Ethereum のコミュニティは[ハードフォーク](../ethereum-hard-forks/)を選び、[ブロック 1,920,000](https://eips.ethereum.org/EIPS/eip-779) で、The DAO と攻撃者のものを含む子 DAO の ETH、[約 1,200 万 ETH](https://blog.ethereum.org/2016/07/20/hard-fork-completed) を回収用のコントラクト WithdrawDAO に移しました。
 
-EVM の命令などの規則は変えず、特定のアカウントの残高を 1 回だけ書き換える変更です。この変更を受け入れなかった参加者の列は Ethereum Classic として続いています。規則の切り替えで履歴が 2 本に分かれる仕組みは [Blockchain Basics](../blockchain-basics/) で、ハードフォークという更新の進め方は [Ethereum のハードフォーク](../ethereum-hard-forks/)のノートで扱っています。
+EVM の命令などの規則は変えず、特定のアカウントの残高を 1 回だけ書き換える変更です。この変更を受け入れなかった参加者のチェーンは、Ethereum Classic として続いています。規則の切り替えで履歴が 2 本に分かれる仕組みは [Blockchain Basics](../blockchain-basics/) で、ハードフォークという更新の進め方は [Ethereum のハードフォーク](../ethereum-hard-forks/)のノートで扱っています。
 
 ---
 
@@ -148,7 +148,7 @@ function withdraw() external {
 
 #### pull 型の支払い
 
-CEI をさらに進めて、送金そのものを別の関数に切り出す形もあります。例えば、オークションで高い入札が来た時に前の入札者へすぐ返金する（push 型）代わりに、返金額を帳簿に記録しておき、本人に `withdraw` で引き出してもらいます（pull 型）。この形は、Solidity のドキュメントで [Withdrawal from Contracts](https://docs.soliditylang.org/en/v0.8.28/common-patterns.html#withdrawal-from-contracts) として勧められています。
+送金を別の関数に切り出す形もあります。例えば、オークションで高い入札が来た時に前の入札者へすぐ返金する（push 型）代わりに、返金額を帳簿に記録しておき、本人に `withdraw` で引き出してもらいます（pull 型）。この形は、Solidity のドキュメントで [Withdrawal from Contracts](https://docs.soliditylang.org/en/v0.8.28/common-patterns.html#withdrawal-from-contracts) として勧められています。
 
 pull 型にすると、外部を呼ぶ場所が、残高を 0 にしてから送るだけの小さな関数 1 つにまとまります。受け取りを常に失敗させる相手がいても、失敗するのはその相手の引き出しだけで、入札の処理は止まりません。
 
@@ -179,7 +179,7 @@ function _nonReentrantBefore() private {
 
 OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGuardTransient](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/utils/ReentrancyGuardTransient.sol) を加えました。v5.7.0 のソースは、旗を storage に置く ReentrancyGuard を非推奨とし、v6.0 で ReentrancyGuardTransient に置き換えると注記しています。
 
-同じ銀行に Alice が 1 ETH を預けて引き出す、攻撃の無いトランザクションの gas を比べると、次の通りでした。
+各銀行で Alice が 1 ETH を預けて引き出す、攻撃の無いトランザクションの gas を比べると、次の通りでした。
 
 | 銀行 | deposit（gas） | withdraw（gas） |
 |---|---|---|
@@ -187,7 +187,7 @@ OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGua
 | ReentrancyGuard（storage） | 46,341 | 31,447 |
 | ReentrancyGuardTransient | 44,443 | 29,549 |
 
-1 回の呼び出しあたり、storage の旗は約 2,700、transient の旗は 820 の gas が増えました。transient storage は Cancun 以降の EVM でしか使えないので、他のチェーンに置く時は、そのチェーンが EIP-1153 に対応しているかを確かめる必要があります。
+ロック無しの銀行と比べて、1 回の呼び出しあたり storage の旗は約 2,700、transient の旗は 820 の gas が増えました。transient storage は Cancun 以降の EVM でしか使えないので、他のチェーンに置く時は、そのチェーンが EIP-1153 に対応しているかを確かめる必要があります。
 
 ---
 
@@ -195,7 +195,7 @@ OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGua
 
 ロックが呼び直しを拒むのは、付けた関数だけです。呼び直されるのが同じ関数とは限らず、同じ状態を触る別の関数を呼ばれることもあります。これを関数をまたぐリエントランシー（cross-function reentrancy）と呼びます。
 
-実験では、`withdraw` にだけ `nonReentrant` を付け、帳簿の残高を他人へ移す `transferBalance` にはロックを付けない銀行を用意しました。攻撃側は、ETH を受け取った時に `withdraw` ではなく `transferBalance` を呼び、まだ減っていない 1 ETH を Mallory 本人のアカウントへ移します。
+実験では、`deposit` と `withdraw` に `nonReentrant` を付け、帳簿の残高を他人へ移す `transferBalance` にはロックを付けない銀行を用意しました。攻撃側は、ETH を受け取った時に `withdraw` ではなく `transferBalance` を呼び、まだ減っていない 1 ETH を Mallory 本人のアカウントへ移します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#1f1f1f","primaryBorderColor":"#7aa6c2","lineColor":"#666666","textColor":"#1f1f1f","actorBkg":"#eaf1f5","actorBorder":"#7aa6c2","actorTextColor":"#1f1f1f","actorLineColor":"#9cabb5","signalColor":"#666666","signalTextColor":"#1f1f1f","noteBkgColor":"#f8eed8","noteBorderColor":"#d4a24c","noteTextColor":"#1f1f1f"}}}%%
@@ -219,7 +219,9 @@ sequenceDiagram
   TransientGuardedBank: transferBalance rejected: ReentrancyGuardReentrantCall()
 ```
 
-1 ETH の預け金から 2 ETH が引き出され、被害者の預け金が 1 ETH 減りました。3 行目は、旗を transient storage（後述）に置き、`transferBalance` にも `nonReentrant` を付けた銀行です。OpenZeppelin のロックは 1 つのコントラクトで旗を 1 つだけ持つので、どちらの関数に入っても、もう一方の呼び直しを拒否できます。CEI の銀行でも、送金の前に残高が 0 になっているので、`transferBalance` は `no balance` で失敗しました。
+1 ETH の預け金から 2 ETH が引き出され、被害者が預けた 10 ETH に対して、銀行に残ったのは 9 ETH です。
+
+3 行目は、旗を transient storage に置き、`transferBalance` にも `nonReentrant` を付けた銀行です。OpenZeppelin のロックは 1 つのコントラクトで旗を 1 つだけ持つので、どちらの関数に入っても、もう一方の呼び直しを拒否できます。CEI の銀行でも、送金の前に残高が 0 になっているので、`transferBalance` は `no balance` で失敗しました。
 
 The DAO でも、関数の組み合わせが穴になっていました。Daian の分析によると、攻撃者は `splitDAO` の最後で残高が 0 にされる前にトークンを別のアカウントへ移し、後で元のアカウントへ戻して、同じ攻撃を繰り返していました。
 
@@ -227,7 +229,7 @@ The DAO でも、関数の組み合わせが穴になっていました。Daian 
 
 #### 読み取り専用のリエントランシー
 
-ロックは、状態を変える関数に付けるのが普通です。値を返すだけの `view` 関数にはロックが無く、呼び出しの途中の、まだ更新し終わっていない状態をそのまま返します。これを他のコントラクトが価格として読むと、自分にはリエントランシーの穴が無くても誤った値で動きます。この攻撃を読み取り専用のリエントランシー（read-only reentrancy）と呼びます。
+ロックは、状態を変える関数に付けるのが普通です。値を返すだけの `view` 関数にロックが無いと、呼び出しの途中の、まだ更新し終わっていない状態をそのまま返します。これを他のコントラクトが価格として読むと、読んだコントラクトにリエントランシーの穴が無くても誤った値で動きます。この攻撃を読み取り専用のリエントランシー（read-only reentrancy）と呼びます。
 
 2022 年に公開された [ChainSecurity の事後分析](https://web.archive.org/web/20221011152148/https://chainsecurity.com/curve-lp-oracle-manipulation-post-mortem/)によると、ETH を含む [Curve](https://curve.fi/)（トークンを交換する [AMM](../amm/)）のプールの `remove_liquidity` は、[LP トークン（プールの持ち分を表すトークン）](../amm/)を焼いて総量を減らした後、ETH を先に送ってから、もう一方のトークンを送っていました。ETH を受け取った攻撃側のコードが動く間は、プールの残高と LP トークンの総量が合っておらず、`get_virtual_price`（LP トークン 1 枚あたりの価値を返す `view` 関数）が通常より高い値を返します。
 
@@ -239,13 +241,13 @@ OpenZeppelin は v5.5.0 で、`view` 関数に付ける `nonReentrantView` を�
 
 ---
 
-### 2300 gas に頼る対策
+### 2,300 gas に頼る対策
 
 Solidity の `transfer` と `send` は、受け手のコードに 2,300 gas だけを渡します。2,300 gas では storage を書き換えられないので、受け手は呼び直しても何もできず、リエントランシーの対策になると考えられていた時期がありました。
 
 この前提は、命令の gas の値段が変わらないことに依存していました。2019 年のハードフォーク Istanbul で入った [EIP-1884](https://eips.ethereum.org/EIPS/eip-1884) は、storage を読む SLOAD を 200 から 800 gas に上げ、storage を読む受け取り用の関数が 2,300 gas を超える場合があると互換性の節で警告しています。
 
-実験で使った Cancun の規則では、2021 年のハードフォーク Berlin の [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929) でトランザクションの中で初めて読む SLOAD が 2,100 gas になっており、storage の値を 1 つ読んでログに出すだけの `receive` は、`transfer` では失敗しました。
+実験で使った Cancun の規則では、2021 年のハードフォーク Berlin の [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929) でトランザクションの中で storage の位置を初めて読む SLOAD が 2,100 gas になっており、storage の値を 1 つ読んでログに出すだけの `receive` は、`transfer` では失敗しました。
 
 ```text
   payWithTransfer -> reverted; gas given to receiver 2,300, used 2,300, error: out of gas
@@ -254,20 +256,20 @@ Solidity の `transfer` と `send` は、受け手のコードに 2,300 gas だ�
 
 `call` で送ると、受け手は 3,342 gas を使って成功しています。Solidity 0.8.31 は `send` と `transfer` に非推奨の警告を出すようになり、[リリースのお知らせ](https://www.soliditylang.org/blog/2025/12/03/solidity-0.8.31-release-announcement/)は代わりに空のデータの `call` を勧めています。
 
-ただし、`call` は gas を絞らないので、リエントランシーは自分で防ぐ必要があります。お知らせも、transient storage のロックか CEI を挙げています。gas の値段の変更がデプロイ済みのコードに与えた影響は、[Ethereum のハードフォーク](../ethereum-hard-forks/)のノートで扱っています。
+ただし、gas を指定しない `call` は gas を絞らないので、リエントランシーは自分で防ぐ必要があります。お知らせも、transient storage のロックか CEI を挙げています。gas の値段の変更がデプロイ済みのコードに与えた影響は、[Ethereum のハードフォーク](../ethereum-hard-forks/)のノートで扱っています。
 
 ---
 
 ### 対策の利点
 
-- CEI は追加の gas が要らず、送金の前に状態が確定しているので、呼び直しても同じ残高を二重に使えない
+- CEI は実験で gas が増えず、送金の前に残高が 0 になっているので、呼び直しても同じ残高を二重に使えない
 - pull 型にすると、外部を呼ぶ場所が 1 つの小さな関数に集まり、確かめる範囲が狭くなる
 - ロックは関数の並び順を変えずに付けられ、同じ旗を持つ関数どうしの呼び直しをまとめて拒否できる
 - transient storage のロックは、storage のロックより gas が少ない
 
 ### 対策の欠点
 
-どの対策も、外部を呼ぶ間に自分の状態を他人に触らせないことでリエントランシーを防ぎます。その代わりに、次の制約があります。
+CEI と pull 型は送金の前に残高を 0 にし、ロックは同じ旗を持つ関数が実行中なら呼び出しを拒否して、リエントランシーを防ぎます。その代わりに、次の制約があります。
 
 - CEI は関数ごとに守る決まりで、外部を呼ぶ処理が深い所に隠れていると守れているかを見落としやすい
 - ロックは付けた関数の呼び直ししか拒まず、付け忘れた関数から関数をまたぐリエントランシーを受ける
@@ -278,6 +280,6 @@ Solidity の `transfer` と `send` は、受け手のコードに 2,300 gas だ�
 
 - 相手が呼び出しの途中かどうかを確かめずに、別のコントラクトの `view` 関数の値を価格として使う場合
 - 同じ状態を複数のコントラクトで分け持ち、ロックの旗がコントラクトごとに別になっている場合
-- transient storage の無いチェーンに、ReentrancyGuardTransient を使ったコントラクトを置く場合（transient storage に書く命令の TSTORE を実行できず、関数が失敗する）
+- transient storage の無いチェーンに、ReentrancyGuardTransient を使ったコントラクトを置く場合（transient storage を読む命令の TLOAD を実行できず、関数が失敗する）
 
 リエントランシーの対策は、自分のコントラクトで守る決まりです。外部の値を信じて動く部分は、相手のコントラクトが更新の途中ではないかという別の問いとして残ります。

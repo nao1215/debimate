@@ -11,7 +11,7 @@ topics: ["Linux / Userland"]
 
 stdio のバッファリング（buffering）は、C の標準入出力ライブラリ（stdio）や各言語の標準ライブラリが、プログラムが書いた出力をすぐには OS へ渡さず、プロセスのメモリに溜めてからまとめて書き出す仕組みです。書き出しの回数が減るので速くなる一方で、出力先によって「いつ読む側に届くか」が変わります。
 
-以下は、0.5 秒ごとに 1 行を出す C のプログラムを 3 通りの出力先で動かし、読む側に各行が届いた時刻を記録した結果です。端末に出すと 1 行ずつ届くのに、パイプにつなぐと 5 行が終了時にまとめて届きます。3 つ目の `stdbuf -oL` は、後ろに書いたコマンドに 1 行ずつ書き出させるコマンドです（仕組みは後の節で説明します）。
+以下は、0.5 秒ごとに 1 行を出す C のプログラムを 3 通りの条件で動かし、読む側に各行が届いた時刻を記録した結果です。端末に出すと 1 行ずつ届くのに、パイプにつなぐと 5 行が終了時にまとめて届きます。3 つ目の `stdbuf -oL` は、後ろに書いたコマンドに 1 行ずつ書き出させるコマンドです（仕組みは後の節で説明します）。
 
 {{< figure src="images/arrival_c.webp" alt="経過時間が 0 秒から 3 秒まで進む動画。端末とパイプ+stdbuf -oL の行では、0.5 秒ごとに書いた行がすぐ読む側の箱に移る。パイプの行では、書いた行がバッファの箱に赤く積もっていき、2.5 秒にプログラムが終了した時、5 行がまとめて読む側の箱へ移る" caption="同じプログラムでも、パイプにつなぐと行がバッファに溜まり、終了時にまとめて届く（著者の環境で実測した時刻を 0.5 倍速で再生）" align="center" >}}
 
@@ -32,9 +32,9 @@ stdio のバッファリング（buffering）は、C の標準入出力ライブ
 
 ### バッファが置かれる場所
 
-最初に、出力がどこに溜まるのかを押さえます。C の `printf` は、文字列をすぐにカーネルへ渡すわけではありません。stdio が持つバッファ、つまり書く側のプロセスが持つメモリに一度置かれ、後で [`write(2)`](https://man7.org/linux/man-pages/man2/write.2.html) システムコールでまとめてカーネルへ渡されます。`(2)` は man ページの章番号で、2 章はシステムコール（プログラムがカーネルに処理を頼む入口）を表します。
+C の `printf` は、文字列をすぐにカーネルへ渡すわけではありません。stdio が持つバッファ、つまり書く側のプロセスが持つメモリに一度置かれ、後で [`write(2)`](https://man7.org/linux/man-pages/man2/write.2.html) システムコールでまとめてカーネルへ渡されます。`(2)` は man ページの章番号で、2 章はシステムコール（プログラムがカーネルに処理を頼む入口）を表します。
 
-{{< figure src="images/buffer_path.webp" alt="左に書く側のプロセスがあり、その中で printf から stdio のバッファへ矢印が伸びる。バッファから write(2) でカーネルのパイプへ、パイプから読む側のプロセスへ矢印が続く。下に、バッファ無しは書くたびに、行バッファは改行を書いた時に、完全バッファリングは満杯になった時と終了時に write(2) を呼ぶ、と並ぶ" caption="stdio のバッファは書く側のプロセスの中にあり、write(2) を呼ぶ契機が 3 種類ある" align="center" >}}
+{{< figure src="images/buffer_path.webp" alt="左に書く側のプロセスがあり、その中で printf から stdio のバッファへ矢印が伸びる。バッファから write(2) でカーネルのパイプへ、パイプから読む側のプロセスへ矢印が続く。下に、バッファ無しは書くたびに、行バッファは改行を書いた時に、完全バッファリングは満杯になった時と終了時に write(2) を呼ぶ、と並ぶ" caption="stdio のバッファは書く側のプロセスにあり、write(2) を呼ぶ契機が 3 種類ある" align="center" >}}
 
 上記の図で下段が示す通り、バッファリングには 3 つのモードがあります。バッファ無し（unbuffered）は書くたびに、行バッファ（line buffered）は改行を書いた時に、完全バッファリング（fully buffered）はバッファが満杯になった時かプロセスの終了時に `write(2)` を呼びます。どのモードでも、読む側から見えるのは `write(2)` された後のデータだけです。
 
@@ -82,15 +82,15 @@ write(1, "line 1\nline 2\nline 3\nline 4\nline"..., 35) = 35
 
 ### Ctrl-C で消える行
 
-バッファがプロセスのメモリにあることは、遅れるだけでは済まない場面を生みます。プロセスが[シグナル](https://man7.org/linux/man-pages/man7/signal.7.html)（OS がプロセスに送る通知で、Ctrl-C もその 1 つ）で強制終了すると、バッファの中身は書き出されずに消えます。正常に終了する時の書き出し（`exit` の後処理）が走らないからです。メモリ不足で [OOM killer](../oom-killer/) に止められた時も同じです。
+バッファはプロセスのメモリにあるので、出力は遅れるだけでなく消えることもあります。プロセスが[シグナル](https://man7.org/linux/man-pages/man7/signal.7.html)（OS がプロセスに送る通知で、Ctrl-C で送られる `SIGINT` もその 1 つ）で強制終了すると、バッファの中身は書き出されずに消えます。正常に終了する時の書き出し（`exit` の後処理）が走らないからです。メモリ不足で [OOM killer](../oom-killer/) に止められた時も同じです。
 
 以下は、同じ C のプログラムをパイプにつなぎ、1.2 秒後に Ctrl-C と同じ `SIGINT` をパイプライン全体へ送った結果です。
 
 {{< figure src="images/interrupt.webp" alt="経過時間が 0 秒から 2 秒まで進む動画。パイプの行では、0、0.5、1.0 秒に書いた 3 行がバッファの箱に溜まり、1.2 秒の Ctrl-C で取り消し線が付いて強制終了で消えたと表示され、読む側の箱は空のまま。stdbuf -oL を付けたパイプでは、3 行とも書いた直後に読む側の箱へ移っている" caption="1.2 秒で止めると、完全バッファリングでは書いたはずの 3 行が 1 行も届かない" align="center" >}}
 
-完全バッファリングの場合、プログラムは 3 行を書いたつもりでいます。しかし、3 行はプロセスのメモリから出ないまま消えました。`tail -f app.log | grep ERROR | cut -d' ' -f1` を眺めていて Ctrl-C を押すと、途中の `grep` が溜めていた行は `cut` に渡らないまま消えます。最後の数行が画面に出なかった、という現象の正体はこれです。
+完全バッファリングの場合、`printf` は 3 行とも成功を返しています。しかし、3 行はプロセスのメモリから出ないまま消えました。`tail -f app.log | grep ERROR | cut -d' ' -f1` を眺めていて Ctrl-C を押すと、途中の `grep` が溜めていた行は `cut` に渡らないまま消えます。最後の数行が画面に出なかった、という現象の正体はこれです。
 
-実験のスクリプトは、Python から起動して、プロセスグループ（パイプラインに並んだプロセスのまとまり）全体にシグナルを送っています（`stamp.py` は、読んだ行に起動からの秒を付けて出す小さなスクリプトで、[lab](https://github.com/nao1215/debimate/tree/main/content/notes/computer-systems/stdout-buffering/lab) にあります）。
+実験のスクリプトは、Python からパイプラインを起動して、プロセスグループ（パイプラインに並んだプロセスのまとまり）全体にシグナルを送っています（`stamp.py` は、読んだ行に起動からの秒を付けて出す小さなスクリプトで、[lab](https://github.com/nao1215/debimate/tree/main/content/notes/computer-systems/stdout-buffering/lab) にあります）。
 
 ```python
 import os
@@ -124,7 +124,7 @@ for cmd in ["bin/slow_c | python3 stamp.py", "stdbuf -oL bin/slow_c | python3 st
 
 ### 言語ごとの既定
 
-ここまでは C の話でした。バッファを持つのは C の stdio だけではなく、各言語の標準ライブラリがそれぞれのバッファを持ち、既定のモードも違います。同じ実験を Python・Go・Rust でも試しました（各言語のバージョンは [lab の README](https://github.com/nao1215/debimate/tree/main/content/notes/computer-systems/stdout-buffering/lab) にあります）。
+ここまでは C の話でした。バッファを持つのは C の stdio だけではありません。標準ライブラリがバッファを持つかと既定のモードは、言語ごとに違います。同じ実験を Python・Go・Rust でも試しました（各言語のバージョンは [lab の README](https://github.com/nao1215/debimate/tree/main/content/notes/computer-systems/stdout-buffering/lab) にあります）。
 
 {{< figure src="images/arrival_languages.webp" alt="経過時間が 0 秒から 3 秒まで進む動画。C のパイプと Python のパイプ、Python のパイプ+stdbuf -oL では、書いた行がバッファの箱に溜まり、終了時にまとめて読む側の箱へ移る。C のパイプ+stdbuf -oL、Go のパイプ、Rust のパイプでは、書いた行がすぐ読む側の箱へ移る" caption="同じ実験を 4 つの言語で行った結果（パイプの場合）。Python には stdbuf が効かず、Go と Rust はパイプでも 1 行ずつ届く。端末では 4 つとも 1 行ずつ届き、Go と Rust は stdbuf -oL を付けても変わらない" align="center" >}}
 
@@ -145,7 +145,7 @@ for lang in C Python Go Rust; do
 done
 ```
 
-上記の動画を見て分かる通り、C と Python はパイプにつなぐとまとめて届き、Go と Rust はパイプでも 1 行ずつ届きます。ただし、Go と Rust が 1 行ずつ届く理由は違います。
+Go と Rust がパイプでも 1 行ずつ届く理由は違います。
 
 C と Python は、端末なら行バッファ、パイプなら完全バッファリングです。Python の `sys.stdout` は、対話的な時は行バッファ、それ以外は通常のファイルと同じブロック単位のバッファ（つまり完全バッファリング）になると[公式の文書](https://docs.python.org/3/library/sys.html#sys.stdout)に書かれています。著者の環境にある Python 3.14 では、パイプへの書き出しは 1 回あたり約 120KB でした。
 
@@ -187,7 +187,7 @@ _STDBUF_O=L
 LD_PRELOAD=/usr/libexec/coreutils/libstdbuf.so
 ```
 
-上記の通り、GNU 版と uutils 版の `stdbuf` は、差し込むライブラリの場所が違うだけで同じ方式です。
+上記の出力では、GNU 版と uutils 版の `stdbuf` は、どちらも `_STDBUF_O=L` を設定し、`LD_PRELOAD` が指すライブラリの場所だけが違います。
 
 起動したプログラムが動き出す前に `libstdbuf.so` が読み込まれ、環境変数を見て C の [`setvbuf`](https://man7.org/linux/man-pages/man3/setvbuf.3.html) で標準出力のモードを変えます。そのため、効くのは次の条件を全て満たすプログラムだけです。
 
@@ -205,7 +205,7 @@ Python は C で書かれていますが、`print` は C の stdio ではなく 
 |---|---|
 | GNU の grep | [`--line-buffered`](https://www.gnu.org/software/grep/manual/grep.html#Other-Options) |
 | GNU の sed | `-u` |
-| Ubuntu の既定の `awk`（mawk という実装） | `-W interactive` |
+| Ubuntu が既定で使う `awk`（mawk という実装） | `-W interactive` |
 
 2 つ目は、出力先を端末に見せかけることです。`script` や、expect パッケージに入っている `unbuffer` コマンドは、プログラムに疑似端末（pty）を渡すので、端末なら行バッファにするプログラムには効きます。ただし、色を付けるなど端末向けの振る舞いも一緒に有効になります。
 
@@ -213,7 +213,7 @@ Python は C で書かれていますが、`print` は C の stdio ではなく 
 
 ### Ubuntu 26.04 の Rust 製 coreutils
 
-ここまでの話は、昔から変わらない仕組みです。しかし、Ubuntu では身近なコマンドの実装が変わりました。Ubuntu は 25.10 から、coreutils の既定を GNU から Rust 製の [uutils](https://github.com/uutils/coreutils) に切り替えています（[Ubuntu Discourse の報告](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773)）。
+Ubuntu では身近なコマンドの実装が変わりました。Ubuntu は 25.10 から、coreutils の既定を GNU から Rust 製の [uutils](https://github.com/uutils/coreutils) に切り替えています（[Ubuntu Discourse の報告](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773)）。
 
 著者の Ubuntu 26.04.1 では、`cat`・`cut`・`sort`・`stdbuf` などが uutils 0.8.0 で、`cp`・`mv`・`rm` は GNU のままでした。GNU 版も `gnucat`・`gnucut` のように `gnu` を頭に付けた名前で入っているので、同じマシンで 2 つの実装を比べられます。2 つの実装に同じ入力を渡して比べるテストは、[Differential Testing のノート](/notes/software-testing/differential-testing/)で扱っています。
 
@@ -247,11 +247,11 @@ done
 
 {{< figure src="images/coreutils.webp" alt="縦にフィルタ cat、tee、head、tr、cut、fold、uniq、nl、横に GNU そのまま、GNU stdbuf -oL、uutils そのまま、uutils stdbuf -oL。GNU は stdbuf -oL を付けると全て 1 行ずつになる。uutils は stdbuf -oL を付けても、head、cut、fold、uniq、nl は最後にまとめてのまま。tr だけは uutils では何も付けなくても 1 行ずつ" caption="GNU では stdbuf -oL で全て 1 行ずつになるが、uutils では赤枠の 5 つのフィルタに効かない（Ubuntu 26.04.1、uutils 0.8.0）" align="center" >}}
 
-GNU 版は、`stdbuf -oL` を付けると 8 つ全てが 1 行ずつになりました。uutils 版は、`head`・`cut`・`fold`・`uniq`・`nl` の 5 つで `stdbuf -oL` が効かず、最後にまとめて届いたままです。逆に `tr` は、uutils では何も付けなくても 1 行ずつ届き、GNU とは反対の振る舞いでした。
+GNU 版は、`stdbuf -oL` を付けると 8 つ全てが 1 行ずつ届きました。uutils 版は、`head`・`cut`・`fold`・`uniq`・`nl` の 5 つで `stdbuf -oL` が効かず、最後にまとめて届いたままです。逆に `tr` は、uutils では何も付けなくても 1 行ずつ届き、GNU とは反対の振る舞いでした。
 
 何も付けなくても 1 行ずつ届いたコマンドは、出力を溜めていません。strace で数えると、GNU の `cat`・`tee` と uutils の `tr` は、上流から 1 行を読むたびに `write(2)` していました。GNU の `tr` は、終了時に 1 回だけです（lab の `output/exp2_strace_rw.txt`）。
 
-効かない原因が `stdbuf` とフィルタのどちらにあるかを確認するため、組み合わせを入れ替えました。GNU の `stdbuf` は uutils の `cut` に効かず、uutils の `stdbuf` は GNU の `cut` に効きます。原因はフィルタです。uutils のコマンドは Rust で書かれているので、前の節で見た Rust と同じく C の stdio を通らず、`libstdbuf.so` が変える `setvbuf` は出力に関係しません。
+効かない原因が `stdbuf` とフィルタのどちらにあるかを確認するため、組み合わせを入れ替えました。GNU の `stdbuf` は uutils の `cut` に効かず、uutils の `stdbuf` は GNU の `cut` に効きます。原因はフィルタです。uutils のコマンドは Rust で書かれているので、前の節で見た Rust と同じく C の stdio を通らず、`libstdbuf.so` が `setvbuf` で変えるモードは出力に関係しません。
 
 ```console
 $ # GNU の stdbuf + uutils の cut
@@ -274,7 +274,7 @@ $ python3 -u src/slow.py | stdbuf -oL gnucut -c1- | python3 stamp.py
 
 GNU coreutils を前提に書いたシェルスクリプトや、手に馴染んだ `tail -f ... | stdbuf -oL cut ...` のようなパイプラインは、Ubuntu 26.04 では振る舞いが変わります。エラーは出ず、出力が遅れるだけなので、気付きにくい変化です。
 
-行ごとの出力が必要な所では、`gnucut` のように GNU 版を明示するか、GNU の grep にある `--line-buffered` や、Ubuntu が既定で使う `awk`（mawk）の `-W interactive` のように、行単位で書き出すオプションを持つコマンドに寄せる方が確実です。
+行ごとの出力が必要な所では、`stdbuf -oL gnucut` のように GNU 版を明示して `stdbuf` を付けるか、GNU の grep にある `--line-buffered` や、Ubuntu が既定で使う `awk`（mawk）の `-W interactive` のように、行単位で書き出すオプションを持つコマンドに寄せる方が確実です。
 
 ---
 
@@ -352,19 +352,19 @@ failed printing to stdout: Broken pipe (os error 32)
 
 <br>
 
-この違いは、[bash の `set -o pipefail`](https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html) を有効にした CI で表に出ます。`pipefail` はパイプラインの途中にあるコマンドの失敗も全体の失敗として扱うので、`some-command | head -n 1` は、`head` が正しく 1 行を取れても、上流の 141 や 101 で失敗になります。
+この違いは、[bash の `set -o pipefail`](https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html) を有効にした CI で表に出ます。`pipefail` はパイプラインの途中にあるコマンドの失敗も全体の失敗として扱うので、`some-command | head -n 1` は、上流が `head` の終了後にも書くと、`head` が正しく 1 行を取れても、上流の 141 や 101 で失敗になります。
 
 #### 書き込み先が満杯・標準出力が閉じている
 
-`/dev/full` への書き込みは、C と Go で終了コード 0 になりました。理由は 2 つの言語で違います。
+`/dev/full` に `hello` を書いた C と Go のプログラムは、どちらも終了コード 0 で終わりました。理由は 2 つの言語で違います。
 
 C の `printf` は、文字列をバッファに置いた時点で成功を返します。実際の `write(2)` は終了時の後処理で呼ばれ、そこで失敗しても、`main` から `return 0` した後なので誰も気付きません。
 
-Go の `fmt.Println` はバッファを持たないので、失敗はその場で戻り値の `error` として返ります。しかし、`fmt.Println` の戻り値を確認するコードはほとんど書かれないので、エラーは捨てられます。
+Go の `fmt.Println` はバッファを持たないので、失敗はその場で戻り値の `error` として返ります。しかし、実験の Go プログラムは `fmt.Println` の戻り値を確認しないので、エラーは捨てられます。
 
 GNU coreutils は、書き込みの失敗を自分で確認します。`cat` は `write(2)` のたびに結果を見て、起動時には標準出力が開いているかも確認します（[cat.c](https://github.com/coreutils/coreutils/blob/v9.7/src/cat.c)）。
 
-さらに多くのコマンドは、終了時に gnulib（GNU のプログラムが共有する部品集）の [`close_stdout`](https://git.savannah.gnu.org/cgit/gnulib.git/tree/lib/closeout.c) で標準出力を閉じ、その結果も確認します。そのため、満杯でも閉じた標準出力でも 1 で終わり、エラーを表示します。
+さらに多くのコマンドは、終了時に gnulib（GNU のプログラムが共有する部品集）の [`close_stdout`](https://git.savannah.gnu.org/cgit/gnulib.git/tree/lib/closeout.c) で標準出力を閉じ、その結果も確認します。下記の `gnucat` は、満杯でも閉じた標準出力でも 1 で終わり、エラーを表示しました。
 
 ```text
 == gnucat hello.txt > /dev/full
@@ -398,7 +398,7 @@ write(1, "hello\n", 6)                  = -1 EBADF (不正なファイル記述�
 
 {{< figure src="images/closed_stdout.webp" alt="3 行の流れ図。C は起動時に何もせず、printf がバッファに置き、終了時の 1 番への write(2) が EBADF で失敗するが確認せずに 0。Go・Rust・uutils は起動時に 1 番へ /dev/null を開くので 1 番への write(2) は成功し、出力は /dev/null に捨てられて 0。Python は起動時に sys.stdout を None にするので print は何もせず、どこにも書かれずに 0" caption="閉じた標準出力で 0 になる 3 つの経路。どれも hello は誰にも届かない" align="center" >}}
 
-`/dev/null` を開き直すのは、Rust のソースにあるコメントによると、閉じた番号を放っておくと後で開いた無関係のファイルがその番号を受け取り、標準出力への書き込みがそこへ向かってしまうので、それを防ぐためです。上記の図が示す通り、C は終了時に呼ぶ `write(2)` の失敗を見逃し、Python は起動時に `sys.stdout` が `None` になるので何も書きません。どの経路でも、出力が誰にも届かない点は同じです。`/dev/null` に書けたとしても、ログとして残したかった行は捨てられています。そのため、前の図では閉じた標準出力の 0 も赤にしています。
+`/dev/null` を開き直すのは、Rust のソースにあるコメントによると、閉じた番号を放っておくと後で開いた無関係のファイルがその番号を受け取り、標準出力への書き込みがそこへ向かってしまうので、それを防ぐためです。上記の図が示す通り、C は終了時に呼ぶ `write(2)` の失敗を見逃し、Python は起動時に `sys.stdout` が `None` になるので何も書きません。`/dev/null` に書けたとしても、ログとして残したかった行は捨てられています。そのため、書けない状況での終わり方を示した図では、閉じた標準出力の 0 も赤にしています。
 
 <br>
 
@@ -406,7 +406,7 @@ uutils の `cat` も Rust 製なので、同じ仕組みで `/dev/null` へ書�
 
 <br>
 
-自分の CLI で書き込みの失敗を報告したい場合は、終了の直前にバッファを書き出し、その結果を確認します。C なら `fflush(stdout)` と `fclose(stdout)` の戻り値、Go なら `bufio.Writer` の `Flush` と `os.Stdout.Close` の戻り値です。書き込みのたびに確認しなくても、最後に 1 回確認すれば、それまでの失敗も拾えます。
+自分の CLI で書き込みの失敗を報告したい場合は、終了の直前にバッファを書き出し、その結果を確認します。C なら `fflush(stdout)` と `fclose(stdout)` の戻り値、Go なら `bufio.Writer` の `Flush` と `os.Stdout.Close` の戻り値です。
 
 以下は、Go で `bufio.Writer` を使い、終了の直前に確認する例です。`Close` も確認するのは、ファイルなど、閉じる時に初めて失敗が分かる出力先があるからです。
 
@@ -442,7 +442,7 @@ exit=0
 
 1. パイプラインの途中にあるコマンドを後ろから 1 つずつ外し、どれが溜めているかを確認する。
 2. 溜めているコマンドが C で書かれていれば `stdbuf -oL`、Python なら `-u`、grep・sed・awk なら行ごとに書き出すオプションを使う。
-3. Ubuntu 25.10 以降で `stdbuf` が効かない coreutils のコマンドなら、`gnucut` のように GNU 版を明示する。
+3. Ubuntu 25.10 以降で `stdbuf` が効かない coreutils のコマンドなら、`stdbuf -oL gnucut` のように GNU 版を明示する。
 4. どれも使えなければ、`script` や `unbuffer` で出力先を端末に見せかける。
 
 自分でコマンドを書く側なら、パイプの先に何が来るかで既定を選びます。人が `tail -f` の後ろにつなぐコマンドなら行ごとに書き出し、大量の出力を流すコマンドならまとめて書いて、終了時に書き出しの失敗を確認します。

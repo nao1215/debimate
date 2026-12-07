@@ -21,11 +21,11 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
 {{< figure src="images/distributed_tracing_waterfall.svg" alt="注文確定のリクエストが gateway・orders・inventory・mailer を通った時間の図。inventory の 1 回目の呼び出しと mailer の 1 回目の処理がエラーで、どちらも同じ処理がもう 1 回現れている" caption="実験で記録した 1 件の注文確定の Trace" align="center" >}}
 
-上記の図には、同じ在庫引き当て（`reserve`）と同じメール処理（`process`）が 2 回ずつ現れています。1 回目が失敗し、[再試行](../retry-backoff/)（図の resend）と再配送（図の attempt）で 2 回目が成功したからです。記録を読む側がこの重複を理解していないと、「在庫を 2 回引き当てた」と読み違えます。
+上記の図には、同じ在庫引き当て（`reserve`）と同じメール処理（`process`）が 2 回ずつ現れています。1 回目が失敗し、[再試行](../retry-backoff/)（図の resend 1）と再配送（図の attempt 2）で 2 回目が成功したからです。記録を読む側がこの重複を理解していないと、「在庫を 2 回引き当てた」と読み違えます。
 
 <br>
 
-本記事では、分散トレーシングを初めて学ぶ人に向けて、記録の構造と Context の受け渡しを説明し、Python 標準ライブラリだけで作ったトレーサーで癖を再現します。次の疑問に答えます。
+本記事では、分散トレーシングを初めて学ぶ人に向けて、記録の構造と Context の受け渡しを説明し、Python 標準ライブラリだけで作ったトレーサーで、再試行と再配送、時計のずれが記録にどう現れるかを再現します。次の疑問に答えます。
 
 - ログがあるのに、なぜ別の記録の仕組みが必要なのか。
 - Trace・Span・Context は、それぞれ何を表すのか。
@@ -33,7 +33,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 - 再試行とキューの再配送は、記録の上でどう見えるのか。
 - 記録を間引く Sampling と、ホストごとの時計のずれは、何を壊すのか。
 
-本記事では、記録の構造と読み方を説明し、収集基盤の選び方や特定の製品の使い方には触れません。
+収集基盤の選び方や特定の製品の使い方には触れません。
 
 ---
 
@@ -43,7 +43,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
 リクエストごとに ID を発行してログに書けば、同じリクエストの行は集められます。しかし、ID だけでは、行の間の関係が分かりません。在庫サービスの行が 2 つあった時、それが「同じ呼び出しの開始と終了」なのか「別々の 2 回の呼び出し」なのか、どちらの呼び出しが注文サービスのどの処理から出たのかは、ID が同じというだけでは決められません。
 
-分散トレーシングは、ID に加えて「誰に呼ばれたか」と「いつ始まり、いつ終わったか」を記録します。この記録の構造を大規模に運用した例として、Google の [Dapper の論文](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/)（2010 年）が広く参照されています。
+分散トレーシングは、ID に加えて「誰に呼ばれたか」と「いつ始まり、いつ終わったか」を記録します。この記録の構造を大規模に運用した例として、Google が発表した [Dapper の論文](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/)（2010 年）が広く参照されています。
 
 ---
 
@@ -55,7 +55,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
 {{< figure src="images/distributed_tracing_ids.svg" alt="灰色の枠が 1 つの Trace で、中の Span は全て同じ trace ID を持つ。gateway の Span は span ID が A で親が無い root span。その下に親が A の orders の Span（span ID B）があり、さらにその下に親が B の inventory の Span（C）と mailer の Span（D）が並ぶ" caption="trace ID と parent span ID で組み立てる Span の木" align="center" >}}
 
-各 Span が持つのは親の ID だけで、子の一覧は持ちません。木は、記録を集めた側が parent span ID を辿って組み立てます。
+各 Span が持つのは親の ID で、子の一覧は持ちません。木は、記録を集めた側が parent span ID を辿って組み立てます。
 
 [OpenTelemetry](https://opentelemetry.io/)（CNCF のプロジェクトが公開する計装の仕様と実装）の [Tracing API](https://opentelemetry.io/docs/specs/otel/trace/api/) では、Span は主に次の情報を持ちます。
 
@@ -70,7 +70,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 | ステータス（status） | 未設定（Unset）・成功（Ok）・失敗（Error）の 3 値 | `ERROR` |
 | link | 親子ではない別の Span への参照 | 後述 |
 
-Context は、サービスの境界を越えて渡す最小限の情報です。中身は trace ID・span ID・trace flags（記録するかどうかを示す sampled フラグなど）と、製品ごとの追加情報（tracestate）で、開始時刻や属性は渡しません。冒頭のヘッダは、この Context を 1 行の文字列にしたものです。
+Context は、サービスの境界を越えて渡す最小限の情報です。中身は trace ID・span ID・trace flags（記録するかどうかを示す sampled フラグなど）と、製品ごとの追加情報（tracestate）で、開始時刻や属性は渡しません。冒頭のヘッダは、この Context のうち tracestate を除いた値を 1 行の文字列にしたものです。
 
 | 位置 | 値 | 意味 |
 |---|---|---|
@@ -103,16 +103,18 @@ sequenceDiagram
     participant M as mailer
     G->>O: POST /orders<br/>traceparent ヘッダ
     O->>I: POST /reserve<br/>traceparent ヘッダ
-    I-->>O: 503 / 200
+    I-->>O: 503
+    O->>I: POST /reserve（再試行）<br/>traceparent ヘッダ
+    I-->>O: 200
     O->>Q: メッセージ<br/>属性に traceparent
     M->>Q: 取り出す
     Q-->>M: メッセージ
-    Note over Q,M: 取り出した時点で<br/>orders の処理は終わっている
+    Note over Q,M: 実験の記録では、取り出した時点で<br/>orders の処理は終わっていた
 ```
 
-上記の図のキューから先では、mailer がメッセージを取り出した時に、送った側の Span は既に終わっています。HTTP の子は親の時間の内側に収まりますが、キューの先の処理は親より後に始まり、親が終わった後も続きます。この形は異常ではありません。
+実験の記録では、mailer がメッセージを取り出した時に、送った側の Span は既に終わっていました。HTTP の子は親の時間の内側に収まりますが、送った側は、キューから取り出した側の処理が終わるのを待たないので、その処理は親が終わった後も続くことがあります。この形は異常ではありません。
 
-キューの先の処理は、送った側の子になるとは限りません。1 回の取り出しで 100 件のメッセージをまとめて処理すると、その処理には親が 100 個あることになりますが、Span の親は 1 つしか持てません。このような場合、親子ではなく link で関係を記録します。
+キューの先の処理は、送った側の子になるとは限りません。1 回の取り出しで 100 件のメッセージをまとめて処理すると、その処理には親の候補が 100 個ありますが、Span の親は 1 つしか持てません。このような場合、親子ではなく link で関係を記録します。
 
 link は「この Span は、あの Span と関係がある」という参照で、別の Trace の Span も指せます。メッセージングの規約は link を既定にし、1 件だけを処理する場合に限って、作成時の Context を親にしてもよいとしています。実験は 1 件ずつ処理するので、親子で記録しています。
 
@@ -196,13 +198,13 @@ def call(tracer, parent, url, name, **attrs):
             worker.end(span)
 ```
 
-`call` は、呼び出しごとに新しい Span を作り、その span ID をヘッダに入れて送ります。受け取った側の `parse_traceparent` は、ヘッダの parent-id を親として返すだけで、自分の span ID は `start` が作ります。
+`call` は、呼び出しごとに新しい Span を作り、その span ID をヘッダに入れて送ります。受け取った側の `parse_traceparent` は、ヘッダの trace-id・parent-id・trace-flags を親の Context として返すだけで、自分の span ID は `start` が作ります。
 
-gateway には、冒頭のヘッダをそのまま付けたリクエストを送りました。そのため、記録した Trace の trace ID は冒頭の値と一致し、root span の親は記録に無い `00f067aa0ba902b7` になります。
+gateway には、冒頭のヘッダをそのまま付けたリクエストを送りました。そのため、記録した Trace の trace ID は冒頭の値と一致し、記録の一番上にある `POST /checkout` の親は、記録に無い `00f067aa0ba902b7` になります。
 
-このコードでは、ID の生成に `os.urandom`、時刻に `time.time()`（壁時計）を使い、span をファイルに直接書いています。実際のトレーサーは Span をバッファに貯めて収集サーバーに送りますが、記録の構造は同じです。`app.delivery_attempt` は、実験のために付けた独自の属性名で、OpenTelemetry の規約にある名前ではありません。
+このコードでは、ID の生成に `os.urandom`、時刻に `time.time()`（壁時計）を使い、Span をファイルに直接書いています。実際のトレーサーは Span をバッファに貯めて収集サーバーに送りますが、記録の構造は同じです。`app.delivery_attempt` は、実験のために付けた独自の属性名で、OpenTelemetry の規約にある名前ではありません。
 
-以下が実行結果です（[output.txt](lab/output.txt)）。時刻と span ID は実行ごとに変わります。1 回目は時計のずれ無し、2 回目は inventory の時計を 100 ms 遅らせました。
+以下が実行結果です（[output.txt](lab/output.txt)）。時刻と span ID は実行ごとに変わります。`start` は `POST /checkout` の開始からの経過時間、`dur` は Span の長さで、どちらもミリ秒に丸めています。1 回目は時計のずれ無し、2 回目は inventory の時計を 100 ms 遅らせました。
 
 ```text
 $ python3 lab/run.py --json
@@ -249,7 +251,7 @@ POST /checkout [gateway] start=+0ms dur=62ms OK
 
 <br>
 
-1 件の注文確定から、10 個の Span ができました。在庫の引き当てとメールの処理は、それぞれ 2 つの Span として現れています。2 回目の実行では、inventory の Span が親の `reserve` より 99 ms 前に始まっています。呼ぶ前に呼ばれた処理が始まることは無いので、この表示は時計のずれで生じた見かけです。次の節から、この 2 つの現象を順に読み解きます。
+1 件の注文確定から、10 個の Span ができました。在庫の引き当ては orders と inventory がそれぞれ 2 つ、メールの処理は mailer が 2 つの Span として記録しています。2 回目の実行では、inventory の Span が親の `reserve` より 99 ms 前に始まっています。呼ぶ前に呼ばれた処理が始まることは無いので、この表示は時計のずれで生じた見かけです。
 
 ---
 
@@ -259,15 +261,15 @@ POST /checkout [gateway] start=+0ms dur=62ms OK
 
 実験の出力では、1 回目の `reserve` が `ERROR`、2 回目が `OK` で `http.request.resend_count=1` を持ちます。読む側は、同じ親の下に同じ名前の Span が並んでいたら、ステータスと試行回数の属性で失敗した試行と成功した試行を見分けます。
 
-ただし、失敗した Span は「何も起きなかった」ことを意味しません。実験の inventory は 503 を返す前に何も変更していませんが、在庫を減らした後でレスポンスだけがタイムアウトする場合もあります。その場合、呼ぶ側の Span は `ERROR` でも、在庫は減っています。Span のステータスは呼ぶ側から見た結果で、相手の DB の状態ではありません。
+ただし、失敗した Span は「何も起きなかった」ことを意味しません。実験の inventory は 503 を返す前に何も変更していませんが、在庫を減らした後でレスポンスだけがタイムアウトする場合もあります。その場合、呼ぶ側の Span は `ERROR` でも、在庫は減っています。呼ぶ側の Span のステータスは呼ぶ側から見た結果で、相手の DB（データベース）の状態ではありません。
 
-2 回目の試行で在庫が二重に減らないことは、記録の仕組みではなく、[Idempotency](../idempotency/) のような受け取る側の設計が保証します。
+2 回目の試行で在庫が二重に減らないことは、記録の仕組みではなく、[冪等性（Idempotency）](../idempotency/)のような受け取る側の設計が保証します。
 
-キューの再配送も同じ形の記録を作ります。実験の mailer は、1 回目の処理でメールを送った後、ack を返す前に落ちました。キューは処理が終わっていないと判断して同じメッセージを再び渡し、2 回目の処理が成功しました。
+キューの再配送も同じ形の記録を作ります。実験の mailer は、1 回目の処理でメールを送った後、ack を返す前に落ちた扱いにし、キューによる再配送の代わりに、同じメッセージを自分でキューに戻しました。2 回目の処理は成功しました。
 
 2 つの `process order.created` は同じ親を持ち、実際にメールを送る処理なら、利用者には同じメールが 2 通届きます。少なくとも 1 回届けるキューでは、この重複を前提にして処理を冪等にします。送る側で DB の更新とメッセージ送信が食い違う問題には、[Transactional Outbox](../transactional-outbox/) で対処します。
 
-重複した Span は、件数の集計も狂わせます。Span の数から「在庫引き当ての回数」を数えると、実際の注文の数より多くなります。業務の回数を数えるなら、成功した Span だけを数えるか、業務側の記録から数えます。再試行が増えると下流へのリクエストも増えるので、[Circuit Breaker](/notes/software-architecture/circuit-breaker/) で呼び出しを止める判断と組み合わせて読みます。
+重複した Span は、件数の集計も狂わせます。Span の数から「在庫引き当ての回数」を数えると、実際の注文の数より多くなります。業務の回数を数えるなら、業務側の記録から数えます。再試行が増えると下流へのリクエストも増えるので、[Circuit Breaker](/notes/software-architecture/circuit-breaker/) で呼び出しを止める判断と組み合わせて読みます。
 
 ---
 
@@ -279,7 +281,7 @@ POST /checkout [gateway] start=+0ms dur=62ms OK
 
 | タイプ | 決める時点 | 長所 | 短所 |
 |---|---|---|---|
-| head sampling | Trace の最初の Span を作る時 | 単純で、捨てる Trace の Span を作らずに済む | 後でエラーになる Trace を選んで残せない |
+| head sampling | Trace の最初の Span を作る時 | 単純で、捨てる Trace の Span を記録せずに済む | 後でエラーになる Trace を選んで残せない |
 | tail sampling | Trace の Span が揃った後 | エラーや遅い Trace を選んで残せる | 全ての Span を一度受け取り、判断まで保持する必要がある |
 
 head sampling では、入口のサービスが trace ID などから残すかを決め、その結果を trace-flags の sampled フラグに入れて下流に伝えます。下流はフラグに従うので、1 つの Trace の Span が揃って残るか、揃って捨てられます。
@@ -298,7 +300,7 @@ Span の開始・終了時刻は、その Span を記録したホストの時計
 
 {{< figure src="images/distributed_tracing_skew.svg" alt="orders の reserve が +2 ms に始まるのに、子である inventory の POST /reserve が -97 ms に始まって見える図" caption="inventory の時計を 100 ms 遅らせた時の Trace" align="center" >}}
 
-上記の図で、`POST /reserve` の棒の長さは 20 ms と 21 ms で、時計をずらさなかった 1 回目の実行（21 ms と 20 ms）と変わりません。同じホストの時計で測った開始と終了の差は、ずれの影響を受けません。狂うのは、別のホストで測った時刻同士を比べた時だけです。
+上記の図で、`POST /reserve` の棒の長さは 20 ms と 21 ms で、時計をずらさなかった 1 回目の実行（21 ms と 20 ms）とほぼ同じです。同じホストの時計で測った開始と終了の差は、ずれの影響を受けません。狂うのは、別のホストで測った時刻同士を比べた時だけです。
 
 そのため、Trace の時刻は次のように読みます。
 
@@ -306,7 +308,7 @@ Span の開始・終了時刻は、その Span を記録したホストの時計
 - 呼ぶ側の Span と呼ばれた側の Span の開始時刻の差は、そのままネットワークの遅延とは読めない。差には時計のずれが混ざる
 - 呼ぶ側は呼ばれる側より先に送り、呼ばれる側はレスポンスを返すより先に受け取るので、呼ばれた側の Span は呼ぶ側の Span の内側にあるはずである。外にはみ出していたら、時計のずれを疑う。ただし、キューの先の処理は親の外にはみ出すのが通常なので、この見方は HTTP のような同期の呼び出しに限る
 
-最後の性質は、Dapper の論文でも、サーバー側の時刻の上限と下限を決めるために使われています。表示する側のツールによっては、この性質を使って子の Span の位置を補正します。
+同期の呼び出しで子が親の内側に収まる性質は、Dapper の論文でも、サーバー側の時刻の上限と下限を決めるために使われています。表示する側のツールによっては、この性質を使って子の Span の位置を補正します。
 
 例えば、[Jaeger](https://www.jaegertracing.io/docs/2.23/deployment/configuration/#clock-skew-adjustment) は問い合わせを受ける側で補正し、補正した Span に画面上で警告を出します。補正の上限は `max_clock_skew_adjust` で決め、`0s` にすると補正しません。そのため、画面の並びが記録された生の時刻と違う場合があります。
 
@@ -321,11 +323,11 @@ Span の開始・終了時刻は、その Span を記録したホストの時計
 
 ### 欠点
 
-分散トレーシングは、各サービスが Context を受け取り、Span を記録して次に渡すことで成り立ちます。その代わりに、次の制約があります。
+分散トレーシングは、各サービスが Context を受け取り、Span を記録し、Context を次に渡すことで成り立ちます。そのため、次の制約があります。
 
 - 1 つのサービスでも Context を渡し忘れると、そこで Trace が切れ、下流は別の Trace として記録される
 - HTTP クライアント、キュー、スレッドの切り替えごとに計装が必要で、非同期処理ほど手間が増える
-- Span の数はリクエストの数と呼び出しの深さに比例し、保存・送信のコストを抑えるには Sampling が必要になる
+- Span の数はリクエストの数と、1 件あたりの呼び出しと再試行の数に比例し、保存・送信のコストを抑えるには Sampling が必要になる
 - 属性に個人情報や認証情報を入れると、収集基盤に広く複製される。W3C Trace Context は `traceparent` と `tracestate` に個人を特定できる情報を入れることを禁じ、OpenTelemetry も[機微な情報を最初から集めない](https://opentelemetry.io/docs/security/handling-sensitive-data/)ことを勧めている
 - 外部から届いた `traceparent` をそのまま引き継ぐと、相手が sampled フラグを立てたリクエストを大量に送り、記録の量を増やせる（[W3C Trace Context §7.2](https://www.w3.org/TR/trace-context/#denial-of-service)）。外部との境界では Trace を新しく始め直す選択肢がある
 

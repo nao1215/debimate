@@ -15,7 +15,7 @@ topics: ["Smart Contract"]
 
 [EIP-712](https://eips.ethereum.org/EIPS/eip-712) は、このメッセージが構造を持つデータ（型と項目名の付いたデータ）の時に、それを[ハッシュ](../hash-function/)して署名する手順を定めた規格です。EIP（Ethereum Improvement Proposal）は Ethereum の仕様に対する提案で、その中でアプリが共通で使う規格を ERC（Ethereum Request for Comments）と呼びます。
 
-[ウォレット](../wallet/)は署名を求める画面で、例えばトークンの利用承認なら `spender`（使う相手）・`value`（量）・`deadline`（期限）のような項目を並べて表示でき、コントラクトは同じ手順でハッシュを計算して署名を検証します。
+[ウォレット](../wallet/)は署名を求める画面で、例えばトークンの利用承認なら `spender`（使う相手）・`value`（量）・`deadline`（署名を使える期限）のような項目を並べて表示でき、コントラクトは同じ手順でハッシュを計算して署名を検証します。
 
 以下は、EIP-712 で鍵が署名する 32 バイトの組み立てです。
 
@@ -41,11 +41,11 @@ topics: ["Smart Contract"]
 
 署名を検証するコントラクトの多くは、ecrecover という組み込みの関数を用います。ecrecover は、ハッシュと署名から署名者のアドレスを復元する関数です。コントラクトは、復元したアドレスが期待する相手かを比べます。
 
-コントラクトが受け取るのはハッシュと署名だけで、ユーザーが署名の前に画面で何を見たかは分かりません。何を見せるかは、署名を頼まれたウォレットに任されています。
+ecrecover に渡るのはハッシュと署名だけで、ユーザーが署名の前に画面で何を見たかはコントラクトには分かりません。何を見せるかは、署名を頼まれたウォレットに任されています。
 
 サイトがウォレットに署名を頼む時は、JSON-RPC（ウォレットやノードを呼ぶ共通の API）のメソッドを呼びます。[MetaMask](https://metamask.com/) の `eth_sign` は、渡された 32 バイトのハッシュにそのまま署名するメソッドでした。ハッシュから元のデータは分からないので、ウォレットは `0x9f3b…` のような 16 進の列しか表示できません。
 
-トランザクションへの署名も、トランザクションのハッシュに対する署名なので、渡されたハッシュがトランザクションに署名するためのハッシュ（署名を除いた内容から作るハッシュ）であれば、その署名を付けて誰でもトランザクションとして送れます。ユーザーは知らないうちにトランザクションに署名することになります。以下は、その流れです。
+トランザクションへの署名も、署名を除いた内容から作るハッシュに対する署名です。そのため、渡されたハッシュがトランザクションに署名するためのハッシュであれば、その署名を付けて誰でもトランザクションとして送れます。ユーザーは知らないうちにトランザクションに署名することになります。以下は、その流れです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -59,7 +59,7 @@ sequenceDiagram
     Note over W,N: ユーザーが署名したトランザクションとして実行される
 ```
 
-MetaMask は 2024 年 5 月作成の [MIP-3](https://github.com/MetaMask/metamask-improvement-proposals/blob/main/MIPs/mip-3.md) で、この方法の廃止を決めています。
+MetaMask は 2024 年 5 月作成の [MIP-3](https://github.com/MetaMask/metamask-improvement-proposals/blob/main/MIPs/mip-3.md) で、`eth_sign` の廃止を決めています。
 
 <br>
 
@@ -69,9 +69,9 @@ MetaMask は 2024 年 5 月作成の [MIP-3](https://github.com/MetaMask/metamas
 
 {{< figure src="images/eip-712_prefix.webp" alt="署名するバイト列の先頭 1 バイトを 0x00 から 0xff の帯で表した図。左端の 0x01〜0x04 が型付きトランザクションの種類、0xc0 から右端が旧来のトランザクション（RLP のリスト）、その間の 0x19 だけが EIP-191（personal_sign・EIP-712）。トランザクションと EIP-191 のデータは先頭の 1 バイトで重ならない" caption="署名するバイト列の先頭 1 バイトの使い分け" align="center" >}}
 
-上記の図で帯は、先頭 1 バイトが取りうる 256 通りの値を左から並べたものです。トランザクションが使う範囲は左端の 4 つと右側の 64 個で、EIP-191 の `0x19` はその間に入ります。
+上記の図で帯は、先頭 1 バイトが取りうる 256 通りの値を左から並べたものです。トランザクションが使う範囲は左端の 0x01〜0x04 と右側の 64 個で、EIP-191 の `0x19` はその間に入ります。
 
-よく使われる `personal_sign` は、この形の 1 つ（バージョン `0x45`）で、メッセージの前に `\x19Ethereum Signed Message:\n` と長さを付けてからハッシュします。文字列なら画面に表示できますが、ハッシュを渡されれば、やはり 16 進の列が並ぶだけです。
+よく使われる `personal_sign` は、この形の 1 つ（バージョン `0x45` は接頭辞の `E`）で、メッセージの前に `\x19Ethereum Signed Message:\n` と長さを付けてからハッシュします。文字列なら画面に表示できますが、ハッシュを渡されれば、やはり 16 進の列が並ぶだけです。
 
 | 方法 | 署名する 32 バイト | ウォレットが表示できるもの |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ digest          = keccak256(0x19 ‖ 0x01 ‖ domainSeparator ‖ hashStruct(mes
 
 `typeHash` を先頭に入れるので、項目の並びが同じでも、型の名前や項目名が違えば別のハッシュになります。EIP-712 の Rationale は、ERC-20 と [ERC-721](../erc-721/)（NFT の規格）の `transfer(address,uint256)` が、数量と識別子という意味の違う `uint256` を同じ形で持つ例を挙げ、型の意味まで区別する理由にしています。
 
-先頭の `0x19 0x01` は、EIP-191 のバージョン `0x01` を表します。トランザクションの署名対象は `0x19` で始まらず、`personal_sign` はバージョン `0x45` なので、3 種類の署名対象が同じバイト列になることはありません。
+先頭の `0x19 0x01` は、EIP-191 のバージョン `0x01` を表します。
 
 <br>
 
@@ -118,8 +118,8 @@ domain separator は、`EIP712Domain` という型の hashStruct です。項目
 | --- | --- | --- |
 | `name` | 署名の領域の名前（アプリやプロトコルの名前） | 別のアプリでの再利用 |
 | `version` | 署名の領域（アプリやプロトコル）のメジャーバージョン | 古いバージョンの署名の流用 |
-| `chainId` | [EIP-155](https://eips.ethereum.org/EIPS/eip-155) のチェーン ID | 別のチェーンでリプレイされる |
-| `verifyingContract` | 署名を検証するコントラクトのアドレス | 別のコントラクトでリプレイされる |
+| `chainId` | [EIP-155](https://eips.ethereum.org/EIPS/eip-155) のチェーン ID | 別のチェーンでリプレイされること |
+| `verifyingContract` | 署名を検証するコントラクトのアドレス | 別のコントラクトでリプレイされること |
 | `salt` | 最後の手段として区別に使う 32 バイト | 上記で区別できない場合 |
 
 `name` と `version` は、アプリが自分で名乗る文字列です。登録制ではないので、別のコントラクトも同じ名前を名乗れます。区別の決め手になるのは `chainId` と `verifyingContract` です。
@@ -132,7 +132,7 @@ domain separator は、`EIP712Domain` という型の hashStruct です。項目
 
 EIP-712 の手順を Python で書き、仕様のテストベクタ（仕様に載っている入力と期待値。送り主・宛先・本文を持つ `Mail` という型の例）、ウォレットの署名、コントラクトによる検証の 3 つと突き合わせます。
 
-環境は、開発ツール [Foundry](https://github.com/foundry-rs/foundry) の Anvil（ローカルだけで動くノード）を `127.0.0.1` だけで 2 つ起動し、chain ID を 31337 と 31338 にしたものです。秘密鍵は Anvil が既定で作るテスト用のアカウントだけを使います。広く公開されている鍵なので、公開のネットワークでは使えません。ツールのバージョンは [lab/output/versions.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/output/versions.txt) に残しています。
+環境は、開発ツール [Foundry](https://github.com/foundry-rs/foundry) の Anvil（ローカルだけで動くノード）を `127.0.0.1` だけで 2 つ起動し、chain ID を 31337 と 31338 にしたものです。秘密鍵は Anvil が既定で作るテスト用のアカウントだけを使います。広く公開されている鍵なので、公開のネットワークで使ってはいけません。ツールのバージョンは [lab/output/versions.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/output/versions.txt) に残しています。
 
 トークンは、[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [ERC20Permit](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/token/ERC20/extensions/ERC20Permit.sol) を継承した学習用の `StudyPermitToken` です（監査していません）。
 
@@ -246,9 +246,9 @@ def digest(typed):
 
 {{< figure src="images/eip-712_sig.webp" alt="65 バイトの署名が、左から r（32 バイト）、s（32 バイト）、v（1 バイト）の順に並ぶ帯。下に、v は署名から求まる公開鍵の 2 つの候補のどちらかを選ぶと書かれている" caption="65 バイトの署名の並び（r・s・v）" align="center" >}}
 
-ecrecover は、上記の図にある r・s・v の 3 つから署名者を復元します。v は、署名から求まる公開鍵の 2 つの候補のどちらを使うかを選ぶ値です。コードの `sig[130:132]` などは、16 進の文字列からこの区切りを切り出しています。
+ecrecover は、ハッシュと、上記の図にある r・s・v の 3 つから署名者を復元します。v は、署名から求まる公開鍵の 2 つの候補のどちらを使うかを選ぶ値です。コードの `sig[130:132]` などは、16 進の文字列からこの区切りを切り出しています。
 
-`a` と `b` は chain ID 31337 と 31338 の Anvil、`token_b` は 31338 にデプロイしたトークンです。コントラクトのアドレスはデプロイした側のアドレスとそのトランザクション数で決まるので、同じアカウントの 1 件目のデプロイにすると 31337 のトークンと同じアドレスになります。`token_2` は 31337 にもう 1 つデプロイした同名のトークン、`psig` は permit 関数の型です。
+`a` と `b` は chain ID 31337 と 31338 の Anvil、`token_b` は 31338 にデプロイしたトークンです。コントラクトのアドレスはデプロイした側のアドレスとそのトランザクション数で決まるので、同じアカウントの 1 件目のトランザクションでデプロイすると 31337 のトークンと同じアドレスになります。`token_2` は 31337 にもう 1 つデプロイした同名のトークン、`psig` は permit 関数の名前と引数の型を並べた文字列です。
 
 `permit_typed` は前述の Permit 型と domain を組み立てる関数（spender、value = 100、nonce = 0、期限 1 時間）、`checker` は ecrecover でアドレスを復元する学習用のコントラクト `SigCheck`（監査していません）、`a.call` は [`eth_call`](https://ethereum.org/developers/docs/apis/json-rpc/) （トランザクションを送らずに関数を呼ぶ）で呼び出して、結果か失敗（revert）の理由を返す関数です。
 
@@ -298,13 +298,13 @@ same signature, 2nd token on 31337 | revert ERC2612InvalidSigner(recovered=0x0eE
 
 1 は、EIP-712 の仕様にある `Mail` の例です。手で計算した 5 つの値は、仕様に付いた [Example.js](https://github.com/ethereum/EIPs/blob/master/assets/eip-712/Example.js) の期待値と一致し、仕様に載っている署名から復元したアドレスも、例の送り主 `0xCD2a…D826` になりました。
 
-2 では、コントラクトの `DOMAIN_SEPARATOR()` と Python の値が一致し、Python で計算したハッシュから owner のアドレスが復元されました。ウォレット（Anvil）とコントラクトと Python が、同じ 32 バイトを見ていたことになります。
+2 では、コントラクトの `DOMAIN_SEPARATOR()` と Python の値が一致し、Python で計算したハッシュと Anvil が返した署名から owner のアドレスが復元されました。
 
 同じ署名を chain ID 31338 の同じアドレスのトークンや、同じ名前を持つ別のトークンに渡すと、どちらも `ERC2612InvalidSigner` で失敗（revert）しました。以下は、1 つの署名を 3 つのトークンに渡した結果をまとめた図です。
 
 {{< figure src="images/eip-712_replay.webp" alt="左の 1 つの署名（owner 0x7099…）から 3 本の矢印が出る。上の青い枠の chain ID 31337 のトークン（署名したドメイン）では owner が復元され、署名者が owner と一致する。下の 2 つの枠、chain ID 31338 の同じアドレスのトークン（chainId が違う）と chain ID 31337 の別のトークン（verifyingContract が違う）では、0x099c… と 0x0eEA… が復元され、灰色の枠からまとめて revert に繋がる" caption="1 つの permit の署名を 3 つのトークンに渡した結果" align="center" >}}
 
-ドメインが違うのでトークンが計算するハッシュが変わり、署名から復元されるのは owner とは無関係のアドレスになります。署名が「無効」と判定されるのではなく、別人の署名として扱われる点が、ecrecover で署名者を復元する検証の特徴です。
+ドメインが違うのでトークンが計算するハッシュが変わり、署名から復元されるのは owner とは無関係のアドレスになります。署名が「無効」と判定されるのではなく、別のアドレスが復元される点が、ecrecover で署名者を復元する検証の特徴です。
 
 同じ 32 バイトに `personal_sign` で署名させた結果が、出力の 3 です。
 
@@ -314,13 +314,13 @@ ecrecover(digest, personal_sign) | 0x317EddB3BcF4583bA6C9C7744A4Ded28CAC3DE57
 ecrecover(EIP-191 hash, personal_sign) | 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
 ```
 
-`personal_sign` の署名は、接頭辞を付けたハッシュに対してだけ owner を復元します。permit は接頭辞の無いハッシュで検証するので、この署名では承認できません。逆に、接頭辞を付けない `eth_sign` が使えるウォレットでは、16 進の列に署名させるだけで permit が成立していたことになります。
+`personal_sign` の署名は、接頭辞を付けたハッシュに対してだけ owner を復元します。permit は `personal_sign` の接頭辞を付けない digest で検証するので、この署名では承認できません。逆に、接頭辞を付けない `eth_sign` が使えるウォレットでは、16 進の列に署名させるだけで permit が成立していたことになります。
 
 ---
 
 ### permit - 署名だけで成立する承認
 
-ERC-20 の `approve` は、所有者がトランザクションを送り、`msg.sender`（トランザクションの送り主）として承認を記録します。そのため、トークンを使うには承認と利用の 2 件のトランザクションが必要で、[手数料](../gas-eip-1559/)の ETH も持っている必要がありました。
+ERC-20 の `approve` は、所有者がトランザクションを送り、`msg.sender`（関数を直接呼んだアドレス）として承認を記録します。そのため、トークンを使うには承認と利用の 2 件のトランザクションが必要で、[手数料](../gas-eip-1559/)の ETH も持っている必要がありました。
 
 ERC-2612 の `permit(owner, spender, value, deadline, v, r, s)` は、所有者の EIP-712 署名を受け取って `allowance[owner][spender]`（spender が使える上限）を設定します。仕様にも明記されている通り、`permit` を呼ぶのは誰でも構いません。
 
@@ -354,11 +354,11 @@ owner の送信数（`owner txs`）は最後まで 0 で、100 枚すべてが s
 
 「署名は送金ではないので、署名するだけなら安全」と考える方がいるかもしれません。しかし、permit の署名は、`approve` のトランザクションと同じ権限を渡します。違いは、相手がいつ使うかを所有者が見られないことです。
 
-期限前の署名は、所有者が自分で permit を送って nonce を進めれば無効にできます（ERC-2612 の Security Considerations）。ただし、それもトランザクションで、トランザクションがブロックに入る順は[送った順とは限らない](../mempool/)ので、相手より先に届く保証はありません。サイトとの接続を解除しても、渡した署名は相手の手元に残ります。
+期限前の署名は、所有者が自分で別の permit に署名して送り、nonce を進めれば無効にできます（ERC-2612 の Security Considerations）。ただし、それもトランザクションで、トランザクションがブロックに入る順は[送った順とは限らない](../mempool/)ので、相手より先に届く保証はありません。サイトとの接続を解除しても、渡した署名は相手の手元に残ります。
 
 <br>
 
-permit は、ERC-2612 に対応したトークンでしか使えません。対応していないトークンでも署名で承認できるよう、交換サービス [Uniswap](https://uniswap.org/) は [Permit2](https://github.com/Uniswap/permit2/tree/cc56ad0f3439c502c246fc5cfcc3db92bb8b7219) というコントラクトを公開しています。ユーザーは先に各トークンで Permit2 を `approve` しておき、以後はサービスごとの許可を EIP-712 の署名で Permit2 に渡します。
+ERC-2612 の permit は、対応したトークンでしか使えません。対応していないトークンでも署名で承認できるよう、交換サービス [Uniswap](https://uniswap.org/) は [Permit2](https://github.com/Uniswap/permit2/tree/cc56ad0f3439c502c246fc5cfcc3db92bb8b7219) というコントラクトを公開しています。ユーザーは先に各トークンで Permit2 を `approve` しておき、以後はサービスごとの許可を EIP-712 の署名で Permit2 に渡します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b"}}}%%
@@ -379,16 +379,16 @@ flowchart LR
 
 2024 年 9 月 28 日、同社は 1 件の [Permit 署名で 12,083 spWETH（約 3,243 万ドル）が失われた](https://x.com/realScamSniffer/status/1839923975184625832)と報告しています。spWETH は、貸借サービス [Spark](https://spark.finance/) に WETH（ETH を ERC-20 の形にしたトークン）を預けると受け取るトークンです。
 
-では、EIP-712 で項目が読めれば、署名の中身も安全なのでしょうか。EIP-712 が保証するのは、画面に出した項目と署名するハッシュが対応することまでです。
+では、EIP-712 で項目が読めれば、署名の中身も安全なのでしょうか。EIP-712 が定めるのはハッシュの計算手順までで、画面に何を出すかはウォレット次第です。
 
 {{< figure src="images/eip-712_scam.webp" alt="左の破線の枠が詐欺サイトで、URL は画面に出ても署名には入らないと書かれている。右は署名するメッセージの項目（Permit の例）で、verifyingContract（本物のトークン）と chainId（操作するつもりのチェーン）は黄土色で本物のまま、spender（攻撃者のアドレス）、value（最大値・無制限）、deadline（遠い将来）は赤で差し替えられている" caption="詐欺サイトが求める Permit の項目の例：ドメインは本物のまま" align="center" >}}
 
-上記の図で黄土色の項目は本物のままで、赤の項目だけが攻撃者の都合に変わっています。上記の詐欺でも、ドメインは本物のトークンで、署名も仕様通りに作られていました。署名を求めたサイトの URL は、ウォレットの画面に出ることはあっても、ドメインにもメッセージにも含まれません。`name` は自己申告の文字列なので、攻撃者のコントラクトが有名なトークンと同じ名前を名乗ることもできます。
+上記の図で黄土色の項目は本物のままで、赤の項目だけが攻撃者の都合に変わっています。上記の詐欺でも、ドメインは本物のトークンで、署名も仕様通りに作られていました。署名を求めたサイトの URL は、ウォレットの画面に出ることはあっても、ドメインにも Permit のメッセージにも含まれません。`name` は自己申告の文字列なので、攻撃者のコントラクトが有名なトークンと同じ名前を名乗ることもできます。
 
 画面で判断するのは人です。例えば Permit なら、図の 5 つの項目を次のように確認します。
 
 - `verifyingContract` と `chainId` が、操作するつもりのトークンとチェーンか。
-- `spender` が、利用するつもりのサービスのコントラクトか。
+- `spender` が、利用するつもりのサービスのアドレスか。
 - `value` が必要な量か。最大値（無制限）になっていないか。
 - `deadline` が、遠い将来になっていないか。
 
@@ -406,5 +406,5 @@ flowchart LR
 
 - 同じドメインの中で再利用されるのは防がない。nonce や期限はアプリが設計する。
 - 署名は相手の手元に残り、所有者は使われる時点を見られない。取り消しにはトランザクションが必要になる。
-- 読めることと安全なことは別で、詐欺は正規のドメインのまま spender だけを差し替える。
+- 読めることと安全なことは別で、詐欺は正規のドメインのまま spender・value・deadline を差し替える。
 - ecrecover で比べる検証は、秘密鍵を持たないコントラクトのアカウントが出す署名を受け付けない。その対処は [ERC-1271](../erc-1271/) のノートで説明している。

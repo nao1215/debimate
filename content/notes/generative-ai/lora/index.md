@@ -9,15 +9,15 @@ wrapTables: true
 topics: ["Image Generation"]
 ---
 
-LoRA（Low-Rank Adaptation）は、学習済みモデルの重み行列 `W` を書き換えずに、`W` に足す差分だけを 2 つの細長い行列 `B` と `A` の積として学習する手法です。[Hu 氏らの論文](https://arxiv.org/abs/2106.09685)（2021 年）は大規模言語モデルの追加学習を対象にしていましたが、現在は画像生成モデルに画風やキャラクターを足すファイルの形式としても広く使われています。
+LoRA（Low-Rank Adaptation）は、学習済みモデルの重み行列 `W` を書き換えずに、`W` に足す差分だけを 2 つの細長い行列 `B` と `A` の積として学習する手法です。[Hu 氏らの論文](https://arxiv.org/abs/2106.09685)（2021 年）は大規模言語モデルの追加学習を対象にしていましたが、現在は画像生成モデルに画風やキャラクターを足す手法としても広く使われています。
 
-例えば、自分の PC で使う画像生成のベースモデルは 6.9 GB ありますが、本記事の説明用に用意した独自の画風 LoRA（`example_style_lora.safetensors`）は 170 MB です。プロンプトでは、この LoRA の画風を出すための語（起動語）を `<trigger>` と書きます。この 170 MB をベースモデルに重ねて読み込むと、同じプロンプトでも絵柄が変わります。
+例えば、自分の PC で使う画像生成のベースモデルは 6.9 GB ありますが、本記事の説明用に用意した独自の画風 LoRA（`example_style_lora.safetensors`）は 170 MB です。プロンプトでは、この LoRA の画風を出すための語（起動語）を `<trigger>` と書きます。この LoRA をベースモデルに重ねて読み込むと、同じプロンプトでも絵柄が変わります。
 
 以下は、1 つの重み行列について、凍結した `W` と、学習する `B`・`A` の大きさを面積で比べた図です。
 
 {{< figure src="images/lora_concept.svg" alt="左に 1280 × 1280 の正方形 W があり、学習しない。右に同じ大きさの点線の正方形 ΔW = BA があり、その左の辺に幅 32 の細長い B、上の辺に高さ 32 の細長い A が付いている。学習するのは B と A の 81,920 個だけで、W の 1,638,400 個の 5%" caption="凍結した W と、学習する細長い B・A の大きさ" align="center" >}}
 
-`B` と `A` を掛けると `W` と同じ形の差分 `ΔW` ができますが、保存するのは細い 2 本だけです。差分の大きさは、強さ（weight）と呼ばれる係数で読み込む時に変えられます。
+`B` と `A` を掛けると `W` と同じ形の差分 `ΔW` ができますが、学習して保存するのは細い 2 本だけです。差分の大きさは、強さ（weight）と呼ばれる係数で読み込む時に変えられます。
 
 <br>
 
@@ -25,19 +25,19 @@ LoRA（Low-Rank Adaptation）は、学習済みモデルの重み行列 `W` を�
 
 - 重みを直接追加学習すると、何が困るのか。
 - なぜ細長い 2 つの行列で、画風のような変化を足せるのか。
-- LoRA ファイルには何が入っていて、ベースモデルの何割の大きさなのか。
+- LoRA ファイルには何が入っていて、ベースモデルと比べて何割の大きさなのか。
 - 強さを 0 から 1.0 に変えると、画像に何が起きるのか。
 - LoRA が向かない場面はどこか。
 
-LoRA の学習の手順（学習画像の準備や学習率の調整）は説明しません。
+LoRA を学習する手順（学習画像の準備や学習率の調整）は説明しません。
 
 ---
 
 ### 前提: 画像生成モデルと重み
 
-[Stable Diffusion XL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)（SDXL）系の画像生成モデルは、ノイズだけの画像から少しずつノイズを取り除いて絵を作る拡散モデルです。各ステップで「どこがノイズか」を予測するのが [UNet](https://arxiv.org/abs/1505.04597) と呼ばれるネットワークで、プロンプトの文字列を UNet が使える数値に変換するのが [text encoder](/notes/generative-ai/prompt-weighting/#前提-プロンプトが-unet-に届くまで) です。
+[Stable Diffusion XL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)（SDXL）系の画像生成モデルは、ノイズだけの画像から少しずつノイズを取り除いて絵を作る拡散モデルです。各ステップで取り除くノイズを予測するのが [UNet](https://arxiv.org/abs/1505.04597) と呼ばれるネットワークで、プロンプトの文字列を UNet が使える数値に変換するのが [text encoder](/notes/generative-ai/prompt-weighting/#前提-プロンプトが-unet-に届くまで) です。
 
-どちらも内部は多数の線形層でできています。線形層は、入力のベクトル `x` に重み行列 `W` を掛けて `y = Wx` を返す層です（行列の積は「[ベクトルと行列の演算](/ml/math/vector-matrix-ops/)」を参照）。モデルが描ける対象や絵柄は、この `W` の値の組み合わせとして保存されています。モデルのファイルは、`W` などの数値の配列（テンソル）をまとめたもので、実験 1 のベースモデルには 2,515 個のテンソルが入っています。
+どちらも内部に多数の線形層を含みます。線形層は、入力のベクトル `x` に重み行列 `W` を掛けて `y = Wx` を返す層です（行列の積は「[ベクトルと行列の演算](/ml/math/vector-matrix-ops/)」を参照）。モデルが描ける対象や絵柄は、この `W` に入った値の組み合わせとして保存されています。モデルのファイルは、`W` などの数値の配列（テンソル）をまとめたもので、実験 1 のベースモデルには 2,515 個のテンソルが入っています。
 
 学習とは、出力と正解の[ずれ](/ml/ml/loss-functions/)が小さくなる方向に `W` の値を少しずつ動かす処理です（[勾配降下法](/ml/math/gradient-descent-sgd/)）。つまり、画風を足すとは「画風が出る方向にベースモデルの `W` を動かすこと」です。
 
@@ -45,13 +45,13 @@ LoRA の学習の手順（学習画像の準備や学習率の調整）は説明
 
 ### 重みを直接追加学習する時の問題
 
-追加の画像で学習済みモデルの全ての `W` を学習し直す方法をフルファインチューニング（full fine-tuning）と呼びます。素直な方法ですが、画風を 1 つ足すたびに次の問題が出ます。
+追加の画像で学習済みモデルが持つ全ての `W` を学習し直す方法をフルファインチューニング（full fine-tuning）と呼びます。素直な方法ですが、画風を 1 つ足すたびに次の問題が出ます。
 
-- 出来上がるのはベースモデルと同じ大きさのファイルです。画風を 10 種類作ると、6.9 GB のファイルが 10 個できます。
+- 出来上がるのはベースモデルと同じ大きさのファイルです。例えば、画風を 10 種類作ると、6.9 GB のファイルが 10 個できます。
 - 学習中は、全てのパラメータについて勾配と最適化アルゴリズムの状態を保持します。広く使われる [Adam](https://arxiv.org/abs/1412.6980) は、パラメータ 1 個につき 2 個の値を持ちます。そのため、学習するパラメータが多いほど GPU のメモリが必要になります。
 - 学習後の `W` には、ベースモデルの値と画風の変化が混ざっています。画風だけを取り出したり、弱めたり、他の画風と組み合わせたりできません。
 
-必要なのは、ベースモデルの `W` は変えずに、変化の分だけを小さく持ち運ぶ方法です。差分の行列の形を制限して、これを実現したのが LoRA です。
+必要なのは、ベースモデルの `W` は変えずに、変化の分だけを小さく持ち運ぶ方法です。差分を表す行列の形を制限して、これを実現したのが LoRA です。
 
 ---
 
@@ -69,11 +69,11 @@ r : ランク。d や k よりずっと小さい値（例: 32）
 α : 差分の大きさを調整する定数（alpha）
 ```
 
-`B` は縦に長く、`A` は横に長い行列です。積 `BA` は `d × k` になり、`W` と同じ形の差分になります。冒頭の図の層（`d = k = 1280`、`r = 32`）では、`W` の 1,638,400 個に対して、`B` と `A` は合わせて `32 × (1280 + 1280) = 81,920` 個です。保存する量は `d × k` から `r × (d + k)` に減ります。
+`B` は縦に長く、`A` は横に長い行列です。積 `BA` は `d × k` になり、`W` と同じ形の差分になります。例えば、冒頭の図にある層（`d = k = 1280`、`r = 32`）では、`W` の 1,638,400 個に対して、`B` と `A` は合わせて `32 × (1280 + 1280) = 81,920` 個です。保存する量は `d × k` から `r × (d + k)` に減ります。
 
 #### ランクの意味
 
-行列のランクは、その行列が出力できる方向の数です。`A` は入力の `k` 次元のベクトルを `r` 次元に縮め、`B` はそれを `d` 次元に戻します。途中で `r` 次元を通るので、`BA` が作れる変化は `r` 種類の方向の組み合わせに限られます。
+行列のランクは、その行列の出力が持つ独立な方向の数です。`A` は入力の `k` 次元のベクトルを `r` 次元に縮め、`B` はそれを `d` 次元に広げます。途中で `r` 次元を通るので、`BA` が作れる変化は、最大 `r` 個の独立な方向を組み合わせたものに限られます。
 
 この制限で困らない理由について、論文は「追加学習で起きる重みの変化は、もともと低いランク（intrinsic rank）で表せる」という仮説を置いています。[GPT-3](https://arxiv.org/abs/2005.14165)（OpenAI の 1,750 億パラメータの言語モデル）で、注意機構のクエリと値の重み行列（`Wq` と `Wv`）の両方に LoRA を入れた実験では、`r` を 1 にしても `r = 64` とほぼ同じ精度が出たと報告しています。`Wq` だけに入れた場合は、`r` を大きくする必要がありました。
 
@@ -81,29 +81,29 @@ r : ランク。d や k よりずっと小さい値（例: 32）
 
 #### 学習の始まりと α
 
-論文では、`A` を乱数、`B` を 0 で初期化します。`BA` は 0 から始まるので、学習の開始時はベースモデルと同じ出力になります。画像生成の LoRA の学習によく使われる [sd-scripts](https://github.com/kohya-ss/sd-scripts) も、[networks/lora.py](https://github.com/kohya-ss/sd-scripts/blob/v0.12.3/networks/lora.py#L77) で `lora_up`（`B`）を 0 で初期化しています。
+論文では、`A` を乱数、`B` を 0 で初期化します。`BA` は 0 から始まるので、学習の開始時はベースモデルと同じ出力になります。画像生成で LoRA の学習によく使われる [sd-scripts](https://github.com/kohya-ss/sd-scripts) も、[networks/lora.py](https://github.com/kohya-ss/sd-scripts/blob/v0.12.3/networks/lora.py#L77) で `lora_up`（`B`）を 0 で初期化しています。
 
-`α / r` は、`r` を変えても学習率などを調整し直さずに済むようにする係数です。sd-scripts では `alpha` を学習時に指定し、`alpha / dim`（`dim` は `r`）を掛けます。
+`α / r` は、`r` を変えた時に学習率などを調整し直す手間を減らすための係数です。sd-scripts では `alpha` を学習時に指定し、`alpha / dim`（`dim` は `r`）を掛けます。
 
 #### 強さを掛けて足す
 
-画像を生成する時は、LoRA ファイルの `B` と `A` から差分を計算し、強さを掛けてベースモデルの `W` に足します。[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）では、[comfy/weight_adapter/lora.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/weight_adapter/lora.py#L283) の次の 1 行が、この加算をしています。
+画像を生成する時は、LoRA ファイルの `B` と `A` から差分を計算し、強さを掛けてベースモデルの `W` に足します。[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）では、[comfy/weight_adapter/lora.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/weight_adapter/lora.py#L283) にある次の 1 行が、この加算をしています。
 
 ```python
 weight += function(((strength * alpha) * lora_diff).type(weight.dtype))
 ```
 
-`lora_diff` は `B` と `A` の積、`alpha` はファイルの alpha を `r` で割った値、`strength` が画面で指定する強さです。強さ 0 なら `W` のまま、1.0 なら学習した差分がそのまま足されます。足し終えた後の `W'` は普通の重み行列なので、1 ステップあたりの計算量はベースモデルと変わりません。論文で「推論の遅延が増えない」とされているのは、この足し込みができるからです。
+`lora_diff` は `B` と `A` の積、`alpha` はファイルの alpha を `r` で割った値、`strength` が画面で指定する強さです。強さ 0 なら `W` のまま、1.0 なら `(α / r) · BA` がそのまま足されます。足し終えた後の `W'` は普通の重み行列なので、1 ステップあたりの計算量はベースモデルと変わりません。論文で「推論の遅延が増えない」とされているのは、この足し込みができるからです。
 
 ---
 
 ### 実験 1: LoRA ファイルの中身を数える
 
-LoRA とベースモデルは、どちらも [safetensors](https://github.com/huggingface/safetensors) 形式で配布されています。safetensors は、先頭 8 バイトにヘッダーの長さ（リトルエンディアンの符号なし 64 ビット整数）を置き、続けて JSON のヘッダー、その後にテンソルの中身を並べた形式です。ヘッダーには、テンソルごとの名前・型（`dtype`）・形（`shape`）・データの位置が入っています。`__metadata__` という特別なキーには、文字列のキーと値のペアを自由に入れられます。
+本記事の LoRA とベースモデルは、どちらも [safetensors](https://github.com/huggingface/safetensors) 形式のファイルです。safetensors は、先頭 8 バイトにヘッダーの長さ（リトルエンディアンの符号なし 64 ビット整数）を置き、続けて JSON のヘッダー、その後にテンソルの中身を並べた形式です。ヘッダーには、テンソルごとの名前・型（`dtype`）・形（`shape`）・データの位置が入っています。`__metadata__` という特別なキーには、文字列のキーと値のペアを自由に入れられます。
 
-そのため、ヘッダーだけを読めば、6.9 GB のファイルでも中身を読まずにパラメータ数を数えられます。スクリプト（[lab/count_params.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/count_params.py)）は、Python の標準ライブラリだけで、LoRA の対象の層・ランク・パラメータ数と、ベースモデルの部品ごとのパラメータ数を出します。
+そのため、ヘッダーだけを読めば、6.9 GB のファイルでもテンソルの中身を読まずにパラメータ数を数えられます。スクリプト（[lab/count_params.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/count_params.py)）は、Python の標準ライブラリだけで、LoRA が対象とする層・ランク・パラメータ数と、ベースモデルの部品ごとのパラメータ数を出します。
 
-以下は、ヘッダーを読む関数と、LoRA の層・ランク・パラメータ数を数える部分の抜粋です。ベースモデルを数える部分を含む全体は、抜粋の下に折りたたんでいます。sd-scripts の形式では、`B` が `lora_up.weight`、`A` が `lora_down.weight` という名前で保存されています。
+以下は、ヘッダーを読む関数と、LoRA の層・ランク・パラメータ数を数える部分の抜粋です。sd-scripts の形式では、`B` が `lora_up.weight`、`A` が `lora_down.weight` という名前で保存されています。
 
 ```python
 # lab/count_params.py から抜粋（全体は下の折りたたみ）
@@ -264,15 +264,17 @@ if __name__ == "__main__":
   W of targets    : 2,207,744,000 (same layers, full matrices)
 ```
 
-この LoRA は、UNet の 722 層に、全て同じランク 32 の `B` と `A` を持っています。text encoder の層は 1 つも含まれていません。2,166 個のテンソルは、722 層それぞれの `lora_up`・`lora_down`・`alpha` の 3 個です。`alpha` が 16 なので、差分に掛かる `α / r` は 0.5 になります。
+この LoRA は、UNet の 722 層に、全て同じランク 32 の `B` と `A` を持っています。text encoder の層は 1 つも含まれていません。2,166 個のテンソルは、722 層それぞれの `lora_up`・`lora_down`・`alpha` の 3 個です。`network_alpha` が 16 なので、差分に掛かる `α / r` は 0.5 になります。
 
 パラメータは 85,114,880 個で、BF16（1 個 2 バイト）なら 170,229,760 バイトです。ここに先頭の 8 バイト、ヘッダーの 339,480 バイト、`alpha` 722 個の 1,444 バイトを足すと、ファイルの大きさ 170,570,692 バイトと一致します。以下は、ベースモデルの部品と LoRA のパラメータ数を並べたグラフです。
 
 {{< figure src="images/lora_params.svg" alt="ベースモデルの UNet は 2,567.5 M、text encoder 2 つで 817.7 M、LoRA が差分を足す 722 層の W は合わせて 2,207.7 M。LoRA の B と A は 85.1 M で、UNet の 3.32%" caption="ベースモデルの部品と LoRA のパラメータ数" align="center" >}}
 
-LoRA が差分を足す 722 層（target layers）の `W` は、UNet のパラメータ（parameters）の 86% を占めます。つまり、この LoRA は UNet の大部分の層に差分を足していながら、その層の 3.9% の量で済んでいます。層の内訳は、UNet の中にある 70 個の [Transformer](https://arxiv.org/abs/1706.03762) ブロック（注意機構と全結合層を組み合わせた単位）ごとに、注意機構（attention）の行列 8 個と全結合の行列 2 個です。残りの 22 個は、Transformer ブロックを束ねる 11 個の単位が入口と出口に 1 個ずつ持つ行列です（数は [SDXL が公開する UNet の設定](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/unet/config.json)と一致します）。
+LoRA が差分を足す 722 層（target layers）の `W` は、UNet のパラメータ（parameters）の 86% を占めます。つまり、この LoRA は、パラメータ数で UNet の大部分を占める層に差分を足していながら、その層の `W` と比べて 3.9% の量で済んでいます。
 
-メタデータの `trained on` と `base SHA-256` は、sd-scripts が学習時に記録したベースモデルのファイル名と [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)（ファイルの中身から計算する[ハッシュ値](/notes/security/sha-256/)）です。ファイル名と、SHA-256 が配布ページの v17.0 の値と一致することから、学習に使ったのは WAI-illustrious-SDXL v17.0 だと分かります。差分は、このベースモデルとの差として学習された値です。
+層の内訳は、UNet の中にある 70 個の [Transformer](https://arxiv.org/abs/1706.03762) ブロック（注意機構と全結合層を組み合わせた単位）ごとに、注意機構（attention）の行列 8 個と全結合の行列 2 個です。残りの 22 個は、Transformer ブロックを束ねる 11 個の単位が入口と出口に 1 個ずつ持つ行列です（数は [SDXL が公開する UNet の設定](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/unet/config.json)と一致します）。
+
+出力の `trained on` と `base SHA-256` は、sd-scripts が学習時にメタデータに記録したベースモデルのファイル名と [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)（ファイルの中身から計算する[ハッシュ値](/notes/security/sha-256/)）です。ファイル名と、SHA-256 が配布ページの v17.0 の値と一致することから、学習に使ったのは WAI-illustrious-SDXL v17.0 だと分かります。差分は、このベースモデルとの差として学習された値です。
 
 ---
 
@@ -288,7 +290,7 @@ LoRA が差分を足す 722 層（target layers）の `W` は、UNet のパラ�
 | サンプラー | euler_ancestral（対照として euler） |
 | 解像度 | 1024 × 1024 |
 
-ワークフローは、ComfyUI の API 形式の JSON（[lab/workflow_api.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/workflow_api.json)）です。[`LoraLoader`](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/nodes.py#L709) がチェックポイントのモデルと text encoder に LoRA を重ね、`KSampler` が画像を生成します。以下は、強さを指定する `LoraLoader` のノードだけを抜き出したもので、9 ノードの全体は折りたたんでいます。
+ワークフローは、ComfyUI の API 形式の JSON（[lab/workflow_api.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/workflow_api.json)）です。[`LoraLoader`](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/nodes.py#L709) がチェックポイントのモデルと text encoder に LoRA を重ね、`KSampler` の出力を `VAEDecode` が画像に変換します。以下は、強さを指定する `LoraLoader` のノードです。
 
 ```json
   "2": {"class_type": "LoraLoader",
@@ -336,7 +338,7 @@ LoRA が差分を足す 722 層（target layers）の `W` は、UNet のパラ�
 
 <br>
 
-送信には [lab/run_sweep.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/run_sweep.py) を使いました。以下は、その `main()` から、強さを書き換えて `/prompt` に 5 本積む部分の抜粋です。`/history` で終わりを待って `/view` で画像を取り出す続きは、折りたたんでいます。`post_json()` と `get_json()` は `urllib.request` で JSON を送受信するだけの関数です。引数の処理、ComfyUI 側の保存ファイル名の設定、進み具合と所要時間の表示は省きました。
+送信には [lab/run_sweep.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/run_sweep.py) を使いました。以下は、その `main()` から、強さを書き換えた 5 件の依頼を `/prompt` に積む部分の抜粋です。`/history` で終わりを待って `/view` で画像を取り出す続きは、折りたたんでいます。`post_json()` と `get_json()` は `urllib.request` で JSON を送受信するだけの関数です。
 
 ```python
 # lab/run_sweep.py の main() から抜粋
@@ -409,13 +411,13 @@ ComfyUI の `LoraLoader` は、強さが 2 つとも 0 の時に LoRA を読ま�
 <figure style="margin:0;flex:0 1 136px;min-width:0"><img src="images/lora_euler_100.webp" alt="euler、強さ 1.0。黒い卓上ライトが消え、窓の光が入る昼の部屋。小さなフクロウの置物が 3 つ描かれる" width="512" height="512" loading="lazy" style="width:136px;max-width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">1.0</figcaption></figure>
 </div>
 
-euler でも、構図を保ったまま、強さを上げるほど部屋が明るくなり、置物と額が増えました。1.0 では黒い卓上ライトが消え、窓の光が入る昼の部屋になっています。
+euler でも、構図を保ったまま、強さ 0 と比べて部屋が明るくなり、置物と額が増えました。1.0 では黒い卓上ライトが消え、窓の光が入る昼の部屋になっています。
 
 この LoRA の学習画像は、ほとんどが人物のイラストです（メタデータのタグの集計による）。人物の無い題材でも、差分は部屋の明るさや小物の数まで変えました。差分が人物の描き方だけでなく、画面全体の描き方を変えていると考えられます。ここは推測で、層ごとの差分を調べたわけではありません。
 
 ### 画素の差で見る変化
 
-実験 2 の画像の変化を数値でも見るために、[lab/to_webp.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/to_webp.py) で、強さ 0 の画像との画素の差（RGB の値の差の絶対値の平均、0〜255）も数えました。`diff_from_prev` は 1 つ前の強さの画像との差、`brightness` は画像をグレースケールにした時の画素の平均（明るさ）です。to_webp.py の出力は、以下に折りたたんでいます。
+実験 2 の画像の変化を数値でも見るために、[lab/to_webp.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/to_webp.py) で、強さ 0 の画像との画素の差（RGB の値の差の絶対値の平均、0〜255）も数えました。`diff_from_prev` は 1 つ前の強さの画像との差、`brightness` は画像をグレースケールにした時の画素の平均（明るさ）です。
 
 <br>
 
@@ -443,11 +445,11 @@ weight=1.00  diff_from_0= 60.45  diff_from_prev= 28.11  brightness= 115.8
 
 {{< figure src="images/lora_pixel_change.svg" alt="強さ 0 の画像との画素の差。euler_ancestral は 0.25 で 53.8、1.0 で 87.9 まで増える。euler は 0.25 で 40.4、0.75 で 65.4、1.0 で 60.5。seed だけを変えた別の構図の絵どうしの差は 60.3〜79.0 で、灰色の帯で示す" caption="強さごとの、強さ 0 の画像との画素の差" align="center" >}}
 
-`W` に足す差分は強さ（strength）に比例しますが、画像の変化は比例しません。euler_ancestral では、0.25 で 1.0 の時の 6 割の差が出ています。euler では 0.75 の 65.4 が最大で、1.0 では少し下がりました。差分は数百の層に同時に足され、28 ステップの生成で繰り返し使われるので、小さな強さでも出力が大きく動くと考えられます。
+`W` に足す差分は強さ（strength）に比例しますが、画像の変化は比例しません。euler_ancestral では、強さ 0 で作った画像との差が、0.25 で既に 1.0 の時の 6 割に達しています。euler では 0.75 の 65.4 が最大で、1.0 では少し下がりました。差分は数百の層に同時に足され、28 ステップの生成で繰り返し使われるので、小さな強さでも出力が大きく動くと考えられます。
 
 <br>
 
-この差の大きさを読むには、比べる基準が必要です。そこで、LoRA を使わずに seed だけを変えた 5 枚を生成し、全てのペア（10 組）の差を数えました（[lab/seed_baseline.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/seed_baseline.py)）。生成部分は run_sweep.py と同じなので、差を数える部分だけを抜粋します。
+この差の大きさを読むには、比べる基準が必要です。そこで、LoRA を使わずに、euler_ancestral で seed だけを変えた 5 枚を生成し、全てのペア（10 組）の差を数えました（[lab/seed_baseline.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/seed_baseline.py)）。生成部分は run_sweep.py と同じなので、差を数える部分だけを抜粋します。
 
 ```python
 # lab/seed_baseline.py の main() から抜粋（paths は seed ごとの PNG のパス）
@@ -524,13 +526,13 @@ LoRA は「あるベースモデルからの差」なので、層の名前と形
 
 #### ランクで表せる変化には上限がある
 
-差分は `r` 種類の方向の組み合わせに限られます。画風や特定の小物のように、ベースモデルが描ける範囲の延長にある変化は表しやすい一方で、ベースモデルにほとんど無い知識を大量に足す追加学習では、ランクが足りなくなる場合があります。論文も、小さい `r` が全てのタスクやデータで通用するとは考えていない、と断っています。
+差分は、各層で最大 `r` 個の独立な方向を組み合わせたものに限られます。画風や特定の小物のように、ベースモデルが描ける範囲の延長にある変化は表しやすい一方で、ベースモデルにほとんど無い知識を大量に足す追加学習では、ランクが足りなくなる場合があります。論文も、小さい `r` が全てのタスクやデータで通用するとは考えていない、と断っています。
 
 #### 強さと組み合わせは画像で確かめる
 
 実験 2 の通り、強さと画像の変化は比例しません。学習時のベースモデルでも、0.25 で部屋の明るさが大きく変わり、頼んでいない置物が増えました。複数の LoRA を重ねる場合も、足し算は独立でも、それぞれの差分が画像に与える影響は独立とは限りません。強さの値は、使う題材とサンプラーで生成して決める必要があります。生成した画像を人が見る前に機械の検査で振り分ける方法は [Image Linting のノート](/notes/generative-ai/image-linting/)で説明しています。
 
-#### ライセンスはベースモデルから引き継ぐ
+#### ベースモデルのライセンスを確認する
 
 LoRA だけを配っても、使うにはベースモデルが必要です。そのため、まず学習に使ったベースモデルのライセンスを確認します。WAI-illustrious-SDXL の配布ページ（Civitai）は、ライセンスとして Illustrious License（[Fair AI Public License 1.0-SD](https://freedevproject.org/faipl-1.0-sd/)）を示し、生成した画像の商用利用も許可しています。
 

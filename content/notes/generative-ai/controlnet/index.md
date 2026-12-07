@@ -15,11 +15,11 @@ ControlNet は、学習済みの画像生成モデルに、骨格・深度マッ
 
 {{< figure src="images/controlnet_cover.webp" alt="左から、黒地に色付きの棒で描いた突きの骨格、その骨格から描いた絵（紺の上着の男性が脚を前後に開き、右手で棒を縦に握る）、同じ姿勢を付けた 3D モデルの深度マップ（棒が体の前後に水平に伸びる）、深度マップから描いた絵（同じ姿勢で、棒を前へ水平に突き出す）" caption="同じ姿勢の骨格（左 2 枚）と深度マップ（右 2 枚）から描いた突き" align="center" >}}
 
-骨格の画像には、関節の点しか描かれていません。棒の向き、体の厚み、腕が体の手前か奥かは骨格からは分からないので、モデルがプロンプトと学習した絵から補います。
+骨格の画像には、関節の点と、それを結ぶ色付きの棒しか描かれていません。手に持つ棒の向き、体の厚み、腕が体の手前か奥かは骨格からは分からないので、モデルがプロンプトと学習した絵から補います。
 
 <br>
 
-本記事では、画像生成を使い始めたエンジニアに向けて、ControlNet の仕組みと、条件に渡す画像の種類で、縛れるものがどう違うかを説明します。3D モデルに 3 つの姿勢を付けて骨格と深度マップを作り、同じプロンプトと seed で描いた絵ごとに、姿勢の検出器で関節の位置を数えて比べます。扱う疑問は次の通りです。
+本記事では、画像生成を使い始めたエンジニアに向けて、ControlNet の仕組みと、条件に渡す画像の種類で、縛れるものがどう違うかを説明します。3D モデルに 3 つの姿勢を付けて骨格と深度マップを作り、同じプロンプトと seed（生成に使う乱数の初期値）で描いた絵ごとに、姿勢の検出器で求めた関節と 3D モデルの関節とのずれを比べます。扱う疑問は次の通りです。
 
 - プロンプトだけでは、なぜ姿勢が決まらないのか。
 - ControlNet は、学習済みのモデルに何を足しているのか。
@@ -32,9 +32,9 @@ ControlNet を自分で学習する手順、複数の ControlNet を重ねる使
 
 ### 前提: プロンプトだけではポーズが決まらない理由
 
-SDXL 系の画像生成モデルは、ノイズだけの画像から少しずつノイズを取り除いて絵を作ります。取り除く段の進み方は、[Diffusion Model のノート](/notes/generative-ai/diffusion-model/)と [img2img Denoise のノート](/notes/generative-ai/img2img-denoise/)で説明しています。ノイズを取り除く本体は [U-Net](https://arxiv.org/abs/1505.04597) と呼ばれるネットワークで、プロンプトはその途中の cross-attention から入ります。プロンプトが入る経路は、[Attribute Binding のノート](/notes/generative-ai/attribute-binding/)で前提として書いています。
+SDXL 系の画像生成モデルは、ノイズだけの画像から少しずつノイズを取り除いて絵を作ります。取り除くステップの進み方は、[Diffusion Model のノート](/notes/generative-ai/diffusion-model/)と [img2img Denoise のノート](/notes/generative-ai/img2img-denoise/)で説明しています。ノイズを取り除く本体は [U-Net](https://arxiv.org/abs/1505.04597) と呼ばれるネットワークで、プロンプトはその途中の cross-attention から入ります。プロンプトが入る経路は、[Attribute Binding のノート](/notes/generative-ai/attribute-binding/)で前提として書いています。
 
-プロンプトから届くのは「何を描くか」の手掛かりで、画面のどの座標に何を置くかを指定する入力はありません。`raising staff overhead` と書いても、右腕を画面のどこまで上げるか、棒をどの角度に傾けるかは、学習した絵の中で多かった形にモデルが寄せます。
+プロンプトから届くのは「何を描くか」の手掛かりで、画面のどの座標に何を置くかを指定する入力はありません。例えば、`raising staff overhead` と書いても、右腕を画面のどこまで上げるか、棒をどの角度に傾けるかは、学習した絵の中で多かった形にモデルが寄せます。
 
 後の実験 1 でも、プロンプトに `lunging forward, thrusting staff forward with both hands` と書いた絵は、2 つの seed とも前屈みになり、棒の先を足元に向けた姿になりました。プロンプトが「突き」と伝えても、どの関節をどこに置くかは伝わっていません。
 
@@ -50,7 +50,7 @@ ControlNet は、学習済みモデルの重みを書き換えずに、条件の
 
 #### ゼロ畳み込み
 
-コピーと、元の U-Net との間には、重みとバイアスを 0 で初期化した 1×1 の畳み込みを挟みます。論文ではゼロ畳み込み（zero convolution）と呼んでいます。学習の始めは出力が全部 0 なので、ControlNet を付けても元のモデルと同じ絵が出ます。[lllyasviel/ControlNet](https://github.com/lllyasviel/ControlNet) の README にも、学習前のゼロ畳み込みは 0 を出力し、絵を歪めないという説明があります。
+コピーと、元の U-Net との間には、重みとバイアスを 0 で初期化した 1×1 の畳み込みを挟みます。論文ではゼロ畳み込み（zero convolution）と呼んでいます。学習の始めは出力が全部 0 なので、ControlNet を付けても元のモデルと同じ絵が出ます（[lllyasviel/ControlNet](https://github.com/lllyasviel/ControlNet) の README）。
 
 学習では、元のモデルを書き換えずに、コピーが条件の画像を扱えるように少しずつ学習します。論文の 3.3 節では、学習データにあるプロンプトの 50% を空にしています。プロンプトが無くても条件の画像だけから意味を読み取らせるためです。
 
@@ -76,9 +76,9 @@ ControlNet は、学習済みモデルの重みを書き換えずに、条件の
 
 [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）では、[`ControlNetApplyAdvanced`](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/nodes.py#L932-L980) ノードに `strength`（強さ）、`start_percent`、`end_percent` の 3 つの値を渡します。
 
-強さは、コピーの出力に掛ける倍率です。[comfy/controlnet.py の control_merge](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/controlnet.py#L190-L205) で、各段の出力に `x *= self.strength` を掛けてから元の U-Net に足します。
+強さは、コピーの出力に掛ける倍率です。[comfy/controlnet.py の control_merge](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/controlnet.py#L190-L205) で、各段の出力 `x` に `self.strength` を掛けてから元の U-Net に足します。
 
-`start_percent` と `end_percent` は、ノイズを取り除く段の列のどこで ControlNet を呼ぶかを決めます。以下は、v0.35.0 にある [get_control](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/controlnet.py#L253-L263) の先頭です。
+`start_percent` と `end_percent` は、ノイズを取り除くステップの列のどこで ControlNet を呼ぶかを決めます。以下は、v0.35.0 にある [get_control](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/controlnet.py#L253-L263) の先頭です。
 
 ```python
 def get_control(self, x_noisy, t, cond, batched_number, transformer_options):
@@ -94,9 +94,9 @@ def get_control(self, x_noisy, t, cond, batched_number, transformer_options):
                 return None
 ```
 
-`t[0]` は、そのステップで残っているノイズの大きさ（sigma）です。`timestep_range` は、[percent_to_sigma](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L211-L217) で `start_percent` と `end_percent` を sigma に変えた範囲で、範囲から外れたステップでは ControlNet を呼びません。
+`t[0]` は、そのステップで残っているノイズの大きさ（sigma）です。`timestep_range` は、[percent_to_sigma](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L211-L217) で `start_percent` と `end_percent` を sigma に変えた範囲です。範囲から外れたステップでは、コピーを計算せずに戻ります。
 
-`percent_to_sigma` は、学習で使った 1000 段のノイズを並べた列から、`(1 - percent) × 999` 段目の sigma を返します。scheduler が `normal` の時は、28 ステップの sigma もこの列を等間隔に選ぶので、`end_percent` はほぼステップ数の割合になります。[lab/control_steps.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/control_steps.py) で、28 ステップのうち何ステップで ControlNet を呼ぶかを数えました。
+`percent_to_sigma` は、学習で使った 1000 段階のノイズを並べた列から、`(1 - percent) × 999` 番目の sigma を返します。scheduler が `normal` の時は、28 ステップの sigma もこの列を等間隔に選ぶので、`end_percent` はほぼステップ数の割合になります。[lab/control_steps.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/control_steps.py) で、28 ステップのうち何ステップで ControlNet を呼ぶかを数えました。
 
 ```text
 $ python3 control_steps.py
@@ -145,7 +145,7 @@ end_percent  sigma_end  active_steps  (start_percent=0)
 | 骨格 | union の openpose、strength 1.0、end_percent 1.0 |
 | 深度マップ | union の depth、strength 0.7、end_percent 0.6 |
 
-強さと終了の位置は、骨格が最も強く効く設定にし、深度マップは弱めにしています。プロンプトの全体とネガティブプロンプトは [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/README.txt) にあります。以下は、送信に使った [lab/run_controlnet.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/run_controlnet.py) の、ControlNet をつなぐ部分の抜粋です。`wf` は txt2img のワークフロー（`KSampler` がノード 6）を表す dict です。
+強さと終了の位置は、骨格を強さ 1.0 で全 28 ステップ、深度マップを強さ 0.7 で前の 17 ステップにしています。プロンプトの全体とネガティブプロンプトは [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/README.txt) にあります。以下は、送信に使った [lab/run_controlnet.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/run_controlnet.py) の、ControlNet をつなぐ部分の抜粋です。`wf` は txt2img のワークフロー（`KSampler` がノード 6）を表す dict です。
 
 ```python
 # lab/run_controlnet.py の workflow() から抜粋
@@ -164,13 +164,13 @@ if control:
     wf["6"]["inputs"]["positive"], wf["6"]["inputs"]["negative"] = ["13", 0], ["13", 1]
 ```
 
-プロンプトと seed は同じで、変えたのは ControlNet の有無と条件の画像だけです。
+同じ姿勢の絵では、プロンプトと seed を揃えました。変えたのは ControlNet の有無、条件の画像、強さと終了の位置です。
 
 ---
 
 ### 実験 1: プロンプトだけ・骨格・深度マップで腕を上げる姿勢を描く
 
-この節と続く 2 つの節で、姿勢ごとに、渡した条件の画像と描いた絵を並べます。並べ方は 3 つの節で同じです。1 段目が条件の画像、2 段目が seed 20261111、3 段目が seed 20261112 で、左からプロンプトだけ・骨格・深度マップの順です。
+この節と続く 2 つの節で、姿勢ごとに、渡した条件の画像と描いた絵を並べます。並べ方は 3 つの節で同じです。1 段目が条件の画像、2 段目が seed 20261111（図の seed 1）、3 段目が seed 20261112（図の seed 2）で、2 段目と 3 段目は左からプロンプトだけ・骨格・深度マップの順です。
 
 <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0">
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/openpose_raise.webp" alt="黒地の骨格。右腕を真上に上げ、左手を腰に当てる" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">骨格</figcaption></figure>
@@ -210,7 +210,7 @@ if control:
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_20261112.webp" alt="深度マップ、seed 2。棒を前へ水平に突き出す" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">深度マップ・seed 2</figcaption></figure>
 </div>
 
-冒頭の図に載せた姿勢です。骨格を渡すと、脚の開きと上体の向きは 3D モデルに揃いました。しかし、棒は 2 つの seed とも縦に握られています。骨格には棒が描かれていないので、モデルは、`thrusting staff forward` というプロンプトと腕を前に伸ばした骨格の両方を満たす形として、「棒を立てて握る」絵を描きました。深度マップは、棒の外形も渡すので、前へ水平に突き出す形になります。
+冒頭の図に載せた姿勢です。骨格を渡すと、脚の開きと上体の向きは 3D モデルに揃いました。しかし、棒は 2 つの seed とも縦に握られています。骨格には手に持つ棒が描かれていないので、棒の向きはモデルが補います。深度マップは、棒の外形も渡すので、前へ水平に突き出す形になります。
 
 ### 実験 1 の続き: 振り返る姿勢では、骨格だと棒が足元へ向く
 
@@ -235,13 +235,13 @@ if control:
 
 ---
 
-### 関節の位置を数える
+### 関節の位置のずれを測る
 
-目で見た「揃った」を確認するために、[lab/pose_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/pose_metrics.py) で絵から姿勢を検出し、3D モデルの関節とのずれを数えました。検出には、[ONNX](https://onnx.ai/) 形式の姿勢推定モデルを動かす [rtmlib](https://github.com/Tau-J/rtmlib) 0.0.13 を使っています。人物の検出は、イラストなどの描かれた人物を含む [Human-Art](https://github.com/IDEA-Research/HumanArt) で学習した [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX)-x、関節の推定は [RTMPose](https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose)-x です。
+目で見た「揃った」を確認するために、[lab/pose_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/pose_metrics.py) で絵から姿勢を検出し、3D モデルの関節とのずれを測りました。検出には、[ONNX](https://onnx.ai/) 形式の姿勢推定モデルを動かす [rtmlib](https://github.com/Tau-J/rtmlib) 0.0.13 を使っています。人物の検出は、イラストなどの描かれた人物を含む [Human-Art](https://github.com/IDEA-Research/HumanArt) で学習した [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX)-x、関節の推定は [RTMPose](https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose)-x です。
 
-比べたのは肩・肘・手首・腰・膝・足首の 12 点です。ずれは、2 点の距離を 3D モデルの背丈（首から両足首の中点まで）で割った % で、左右の取り違えは問いません。棒の向きは、この 12 点には入っていません。
+比べたのは肩・肘・手首・腰・膝・足首の 12 点です。ずれは、絵で検出した関節と 3D モデルの同じ関節の距離を 3D モデルの背丈（首から両足首の中点まで）で割った % で、左右の取り違えは問いません。棒の向きは、この 12 点には入っていません。
 
-検出器自体も、横や後ろから見た腕を見落とします。そこで、3D モデルの深度マップそのものも同じ方法で数え、目安にしました。以下のグラフでは、破線がその値です。
+検出器自体も、横や後ろから見た腕を見落とします。そこで、3D モデルの深度マップそのものも同じ方法で測り、目安にしました。以下のグラフでは、破線がその値です。
 
 {{< figure src="images/controlnet_error.svg" alt="姿勢ごとの腕と脚の関節のずれについて、プロンプトだけ（灰）・骨格（青）・深度マップ（黄土）の棒で並べたグラフ。突きのプロンプトだけは腕 57%、脚 45% と大きい。突きを骨格で描いた絵の腕は 25% で、深度マップの 14% と 3D モデルそのものの 15% より大きい。脚は骨格も深度マップも 2〜8.4% に収まる" caption="条件ごとの関節のずれ（棒は 2 つの seed の平均、点は各 seed）" align="center" >}}
 
@@ -309,7 +309,7 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 
 ### 実験 2: 強さと終了の位置
 
-強さと `end_percent` で何が変わるかを見るために、突きの深度マップ（seed 20261111）で、片方ずつ値を変えました。1 段目は `end_percent` 0.6 のまま強さを 0.3〜1.0 に、2 段目は強さ 0.7 のまま `end_percent` を 0.2〜1.0 にしています。括弧の中は、ControlNet を呼ぶステップ数です。
+強さと `end_percent` で何が変わるかを見るために、突きの深度マップを渡し、seed 20261111 で、片方ずつ値を変えました。1 段目は `end_percent` 0.6 のまま強さを 0.3〜1.0 に、2 段目は強さ 0.7 のまま `end_percent` を 0.2〜1.0 にしています。括弧の中は、ControlNet を呼ぶステップ数です。
 
 <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0">
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s030_e060_20261111.webp" alt="strength 0.3。プロンプトだけの絵とほぼ同じで、前屈みになり棒を縦に突く" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.3</figcaption></figure>
@@ -329,7 +329,7 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 
 <br>
 
-`end_percent` は、0.2 でも 0.6 や 1.0 とほぼ同じ絵になりました。0.2 は 28 ステップのうち前の 6 ステップだけで、残りの 22 ステップは ControlNet を呼んでいません。姿勢と棒の向きは、最初の 6 ステップで決まったことになります。後のステップで ControlNet を外しても、形は崩れませんでした。
+`end_percent` は、0.2 でも 0.6 や 1.0 とほぼ同じ絵になりました。0.2 は 28 ステップのうち前の 6 ステップだけで、残りの 22 ステップは ControlNet を呼んでいません。後のステップで ControlNet を外しても、形は崩れませんでした。
 
 このため、形だけを縛りたい時は `end_percent` を下げ、後のステップをプロンプトとモデルに任せられます。ControlNet を呼ばないステップはコピーの計算が要りません。この実験で 1 枚にかかった時間は、0.2 と 0.4 で 29.92〜31.95 秒、1.0 で 36.45 秒でした。ただし、ComfyUI を他の作業と共有していたので、秒数は目安です。
 
@@ -337,7 +337,7 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 
 ### 実験 3: 骨格の太さ・専用モデル・エッジ
 
-実験 1 の骨格で棒が縦に立ったのは、骨格の描き方や union のモデルのせいかもしれません。そこで、突きの骨格を [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) が既定とする細さで描き直したもの、太い骨格を骨格の専用モデル xinsir/controlnet-openpose-sdxl-1.0（Apache License 2.0）に渡したものも描きました。既定の細さは、棒の太さが約 8 px、点の半径が 4 px です。どれも seed 20261111、強さ 1.0、`end_percent` 1.0 です。
+実験 1 の骨格で棒が縦に立ったのは、骨格の描き方や union のモデルのせいかもしれません。そこで、突きの骨格を [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) が既定とする細さで描き直し、union に渡しました。太い骨格を骨格の専用モデル xinsir/controlnet-openpose-sdxl-1.0（Apache License 2.0）に渡した絵も描きました。既定の細さは、棒の太さが約 8 px、点の半径が 4 px です。どれも seed 20261111、強さ 1.0、`end_percent` 1.0 です。
 
 <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0">
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/openpose_lunge_thin.webp" alt="黒地に細い棒で描いた突きの骨格" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">細い骨格</figcaption></figure>
@@ -346,7 +346,7 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_openposeded_20261111.webp" alt="太い骨格を専用モデルに渡した絵。前へ踏み込み、曲がった長い棒を縦に握る" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">太い骨格・専用</figcaption></figure>
 </div>
 
-細い骨格では、脚は開いたものの上体が後ろへ反り、腕のずれは 47.0% と太い骨格の 27.8% より大きくなりました。model card が太い線を勧める通りです。専用モデルは太い骨格の union とほぼ同じ姿勢（腕のずれ 31.6%）で、棒はやはり縦です。棒が立つのは、骨格に棒が無いからで、モデルの種類のせいではないと考えられます。
+細い骨格では、脚は開いたものの上体が後ろへ反り、腕のずれは 47.0% と太い骨格の 27.8% より大きくなりました。専用モデルは太い骨格の union とほぼ同じ姿勢（腕のずれ 31.6%）で、棒はやはり縦です。棒が立つのは、骨格に棒が無いからで、モデルの種類のせいではないと考えられます。
 
 <br>
 

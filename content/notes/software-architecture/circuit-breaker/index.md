@@ -15,7 +15,7 @@ crossTopics:
 
 Michael Nygard 氏の書籍『[Release It!](https://pragprog.com/titles/mnee2/release-it-second-edition/)』が安定性を保つパターンの 1 つとして取り上げ、Martin Fowler 氏の [CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html) も実装例付きで紹介しています。
 
-例えば、注文サービスが呼ぶ在庫サービスが 30 秒間だけレスポンスを返さなくなると、注文サービスのスレッドはレスポンス待ちで埋まり、在庫と関係の無い注文履歴の表示まで受け付けられなくなります。下流 1 つが黙るだけで、呼び出し側も止まるのです。ブレーカーは、この待ちを「すぐに返るエラー」に置き換えます。
+例えば、注文サービスが呼ぶ在庫サービスが 30 秒間だけレスポンスを返さなくなると、注文サービスのスレッドはレスポンス待ちで埋まり、在庫と関係の無い注文履歴の表示まで受け付けられなくなります。ブレーカーは、この待ちを「すぐに返るエラー」に置き換えます。
 
 ブレーカーは、Closed・Open・Half-Open の 3 つの状態を行き来します。以下は、状態ごとに下流へ届く呼び出しの量を弁の開き具合で表した図です。
 
@@ -62,7 +62,7 @@ stateDiagram-v2
 | レスポンスを返さず、2 秒の timeout で打ち切る | 2 秒 | 100（40 本で頭打ちになり、残りは拒否） |
 | レスポンスを返さず、timeout が無いまま 30 秒後に戻る | 最大 30 秒 | 最大 1,500（同上） |
 
-下流がすぐに失敗を返すなら、呼び出し側はほとんど困りません。危ないのは、下流が黙っている場合です。
+下流がすぐに失敗を返すなら、呼び出し側のスレッドはほとんど埋まりません。危ないのは、下流が黙っている場合です。
 
 スレッドが全て埋まると、在庫サービスを呼ばないリクエストも処理できなくなります。さらに上流のサービスも、注文サービスのレスポンスを待って同じように埋まります。障害が呼び出しの連鎖をこうしてさかのぼる現象は、カスケード障害（cascading failure）と呼ばれます。ブレーカーは、失敗が続いていると判断した時点で呼び出しを止め、待ち時間を 0 に近づけて連鎖を断ちます。
 
@@ -72,7 +72,7 @@ stateDiagram-v2
 
 Closed は通常の状態で、全ての呼び出しを下流に通し、成功と失敗を記録します。失敗の割合（または数）が閾値以上になると Open に移ります。ここで言う失敗には、例外やエラーレスポンスだけでなく、timeout で打ち切った呼び出しも入ります。
 
-Open の間は、下流を呼ばずにすぐエラーを返します。Java のライブラリ [Resilience4j](https://resilience4j.readme.io/docs/circuitbreaker) では `CallNotPermittedException`、.NET の [Polly](https://www.pollydocs.org/strategies/circuit-breaker.html) では `BrokenCircuitException` が返ります。待ち時間が過ぎると Half-Open に移ります。
+Open の間は、下流を呼ばずにすぐエラーを返します。Java のライブラリ [Resilience4j](https://resilience4j.readme.io/docs/circuitbreaker) では `CallNotPermittedException`、.NET の [Polly](https://www.pollydocs.org/strategies/circuit-breaker.html) では `BrokenCircuitException` が投げられます。待ち時間が過ぎると Half-Open に移ります。
 
 Half-Open では、決めた数の呼び出しだけを下流に通し、残りはすぐに失敗させます。全ての呼び出しを一度に戻さないのは、回復途中の下流に一度にリクエストが押し寄せると、もう一度落ちる場合があるからです（[Azure Architecture Center の Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)）。Closed に戻す条件は実装で異なります。
 
@@ -88,7 +88,7 @@ Half-Open では、決めた数の呼び出しだけを下流に通し、残り�
 ブレーカーの有無による違いは、Python の標準ライブラリだけで書いた 1 ミリ秒刻みのシミュレーションで確認します。ネットワークは使いません。設定は次の通りです。
 
 - 呼び出し側はスレッド 40 本を持ち、空きが無い時のリクエストはすぐに拒否する（503 を返す想定）
-- リクエスト A は下流を呼び、リクエスト B は下流を呼ばずに 5 ms で終わる。どちらも平均毎秒 50 件で、乱数の種を固定したポアソン到着
+- リクエスト A は下流を呼び、リクエスト B は下流を呼ばずに 5 ms で終わる。どちらも平均毎秒 50 件で、乱数のシードを固定したポアソン到着
 - 下流は通常 50 ms でレスポンスを返し、10 秒から 40 秒まではレスポンスを返さない。呼び出し側は 2 秒の timeout で打ち切る
 
 以下が、本記事で使うブレーカーの実装（[lab/breaker.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/circuit-breaker/lab/breaker.py)）です。直近 20 件の結果を持ち、10 件以上記録された後に失敗率が 50% 以上なら Open にします。Open の待ち時間は 5 秒、Half-Open で通すのは 3 件です。時刻は引数で受け取ります。
@@ -249,7 +249,7 @@ class CircuitBreaker:
 
 <br>
 
-ブレーカーなしとありを時間に沿って並べると、以下の図になります。上から、使用中のスレッド数、リクエスト B を処理できた割合、下流に届いた呼び出しの数で、灰色の区間が下流の黙っている 30 秒です。
+以下が、ブレーカーなしとありを時間に沿って並べた図です。上から、使用中のスレッド数、リクエスト B を処理できた割合、下流に届いた呼び出しの数で、灰色の区間が下流の黙っている 30 秒です。
 
 {{< figure src="images/outage_simulation.svg" alt="ブレーカーなしでは、下流が黙っている 30 秒間スレッド 40 本がほぼ埋まり続け、下流を呼ばないリクエスト B の処理できた割合は 0〜80% の間を上下する。ブレーカーありでは、最初の約 2 秒だけスレッドが埋まり、Open になった 12.28 秒以降は B を 100% 処理し、下流に届く呼び出しは Half-Open の試行だけになる。下流が 40 秒で回復した後、ブレーカーありは 45.5 秒まで呼び出しを止めたまま" caption="下流が黙る障害での、ブレーカーなしとあり" align="center" >}}
 
@@ -261,17 +261,15 @@ class CircuitBreaker:
 
 - 最初の timeout が返るまでの約 2 秒は、ブレーカーありでもスレッドが 40 本とも埋まり、リクエスト B を拒否した
 - リクエスト A は、下流が黙っている間はどちらでも成功しない。変わったのは、2 秒待って失敗するか、すぐに失敗するかだけ
-- 下流が 40 秒で回復した後も、45.5 秒まで呼び出しを止めた。38.4 秒の Half-Open で通した試しが回復後の 40.4 秒に timeout し、再び Open になったからで、止まる時間は Half-Open の位相で変わる。リクエスト A の成功数は、ブレーカーなしの 1,494 件に対して 1,239 件に減った
-
-ブレーカーは他の機能を守る仕組みで、リクエスト A を救う仕組みではありません。
+- 下流が 40 秒で回復した後も、45.5 秒まで Closed に戻らなかった。38.4 秒の Half-Open で通した試しが回復後の 40.4 秒に timeout し、再び Open になったからで、止まる時間は Half-Open の位相で変わる。リクエスト A の成功数は、ブレーカーなしの 1,494 件に対して 1,239 件に減った
 
 ---
 
 ### 失敗の数え方と閾値
 
-最も単純な数え方は、連続した失敗の数です。Fowler 氏の例では、失敗するたびにカウンタを 1 増やし、成功すると 0 に戻します。しかし、成功と失敗が交互に来る半分壊れた下流では、いつまでも Open になりません。
+最も単純な数え方は、連続した失敗の数です。Fowler 氏の例では、失敗するたびにカウンタを 1 増やし、成功すると 0 に戻します。しかし、成功と失敗が交互に来る下流では、いつまでも Open になりません。
 
-そこで多くのライブラリは、スライディングウィンドウ（直近の呼び出しだけを見る窓）の中の失敗率を見ます。窓には「直近 N 件」を見る件数の窓と、「直近 N 秒」を見る時間の窓があります。Resilience4j の主な設定は以下の通りです（2026 年 11 月時点の公式ドキュメント）。
+そこで多くのライブラリは、スライディングウィンドウ（直近の呼び出しだけを見る窓）の中の失敗率を見ます。窓には「直近 N 件」を見る件数の窓と、「直近 N 秒」を見る時間の窓があります。Resilience4j の主な設定は、2026 年 11 月時点の公式ドキュメントでは以下の通りです。
 
 | 観測値 | 設定名（既定値） |
 |---|---|
@@ -281,9 +279,9 @@ class CircuitBreaker:
 | 遅い呼び出し | `slowCallDurationThreshold`（60 秒）より遅い呼び出しの率が `slowCallRateThreshold`（100%）以上 |
 | Open の待ち時間 | `waitDurationInOpenState`（60 秒） |
 
-最小呼び出し数は、標本が少ない時の誤判定を防ぐ下限です。最小呼び出し数が 10 なら、9 件全てが失敗しても Open になりません。
+最小呼び出し数は、標本が少ない時の誤判定を防ぐ下限です。例えば、最小呼び出し数が 10 なら、9 件全てが失敗しても Open になりません。
 
-遅い呼び出しの率は、timeout より短いが遅いレスポンスを数えるための観測値です。例えば timeout が 2 秒で、下流が 1.9 秒で成功を返し続けると、失敗率は 0% のままスレッドが埋まります。`slowCallDurationThreshold` を 1 秒にしておけば、この状態を Open の理由にできます。
+遅い呼び出しの率は、timeout より短いが遅いレスポンスを数えるための観測値です。例えば、timeout が 2 秒で、下流が 1.9 秒で成功を返し続けると、失敗率は 0% のままスレッドが埋まります。`slowCallDurationThreshold` を 1 秒にしておけば、この状態を Open の理由にできます。
 
 閾値は、低すぎても高すぎても困ります。
 
@@ -307,15 +305,15 @@ Resilience4j を Java のフレームワーク [Spring Boot](https://spring.io/p
 
 {{< figure src="images/circuit-breaker_configs.svg" alt="6 つの構成の横棒グラフ。処理できたリクエスト B と下流に届いた呼び出しは、ブレーカーなしが 619 件と 600 件、ブレーカーが 1,499 件と 60 件、timeout 30 秒のブレーカーが 42 件と 40 件、試行 3 回でブレーカーなしが 205 件と 600 件、Retry(CircuitBreaker) が 1,492 件と 61 件、CircuitBreaker(Retry) が 1,275 件と 165 件" caption="6 つの構成で、停止中に処理できたリクエスト B と下流への呼び出し" align="center" >}}
 
-Retry を外側に置くと、ブレーカーは試行のたびに失敗を数えるので、ブレーカーだけの構成と同じ 12.28 秒で Open になりました。内側に置くと、1 件の失敗が記録されるまでに 2 秒 × 3 回かかり、Open になったのは 4 秒遅い 16.28 秒で、下流に届いた呼び出しは約 2.7 倍になりました。
+Retry を外側に置くと、ブレーカーは試行のたびに失敗を数えるので、ブレーカーだけの構成と同じ 12.28 秒で Open になりました。内側に置くと、1 件の失敗が記録されるまでに 2 秒 × 3 回かかり、Open になったのは 4 秒遅い 16.28 秒でした。下流に届いた呼び出しは、外側の 61 件に対して 165 件で、約 2.7 倍です。
 
-Retry だけでブレーカーの無い構成では、処理できたリクエスト B が 205 件で、ブレーカーなしの 619 件よりも減りました。
+Retry だけでブレーカーの無い構成では、処理できたリクエスト B が 205 件で、Retry もブレーカーも無い構成の 619 件よりも減りました。
 
 外側に置く場合も、Open で断られた呼び出しは、やり直してもすぐに失敗が返るだけなので、やり直しを止めます（[Azure の説明](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)）。
 
-この実験は単純化して、試行の間に待つ時間を 0 にし、断られた時点で打ち切っています。Resilience4j の Retry は既定で 500 ms 待ち、`CallNotPermittedException` もやり直すので、`ignoreExceptions` に入れて外します。
+この実験は単純化して、試行の間に待つ時間を 0 にし、断られた時点で打ち切っています。Resilience4j の Retry は既定で 500 ms 待ち、`CallNotPermittedException` もやり直すので、`ignoreExceptions` に入れてやり直しの対象から外します。
 
-呼び出しが何段も重なる構成では、各段の Retry が掛け算になります。5 段の各段で 3 回試すと、最下段の DB への負荷は `3^5 = 243` 倍です（[Amazon Builders' Library](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)）。
+呼び出しが何段も重なる構成では、各段の Retry が掛け算になります。例えば、5 段の各段で 3 回試すと、最下段の DB を呼ぶ回数は `3^5 = 243` 倍です（[Amazon Builders' Library](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)）。
 
 ブレーカーは、下流が処理できる速さに送る量を合わせる [Backpressure](/notes/distributed-systems/backpressure/) や、同時に実行する呼び出しの数に上限を置く [Bulkhead](/notes/software-architecture/bulkhead/) の代わりにはなりません。
 
@@ -335,7 +333,7 @@ Open の間に、エラーの代わりに既定値やキャッシュの値を返
 
 後で処理するなら、依頼を先に自分の DB に記録する [Transactional Outbox](/notes/distributed-systems/transactional-outbox/) の形が使えます。
 
-もう 1 つ注意が必要なのは、timeout で失敗と数えた呼び出しが、下流では処理されている場合があることです。決済 API が課金を記録した後にレスポンスが遅れれば、呼び出し側は失敗と数えますが、下流では課金が成立しています。これを「未決済」と確定させたり、別のリクエストとしてやり直したりすると、記録が食い違うか二重に課金します。
+もう 1 つ注意が必要なのは、timeout で失敗と数えた呼び出しが、下流では処理されている場合があることです。決済 API が課金を記録した後にレスポンスが遅れれば、呼び出し側は失敗と数えますが、下流では課金が成立しています。この決済を「未決済」と確定させたり、別のリクエストとしてやり直したりすると、記録が食い違うか二重に課金します。
 
 やり直す前に、[冪等キー](/notes/distributed-systems/idempotency/)で同じリクエストだと下流に伝えられるようにしておく必要があります。
 
@@ -345,11 +343,11 @@ Open の間に、エラーの代わりに既定値やキャッシュの値を返
 
 ブレーカーは、通常は呼び出し側のインスタンスごとに状態を持つので、流量の多いインスタンスは早く Open になり、少ないインスタンスは Closed のまま待ち続けます。
 
-下流の一部だけが壊れている場合も、判断が割れます。在庫サービスが 5 台で動き、1 台だけがレスポンスを返さなくなると、全体の失敗率は約 20% です。閾値が 50% なら Open にならず、5 件に 1 件が timeout まで待ちます。閾値を下げて Open にすると、正常な 4 台への呼び出しまで止めます。
+下流の一部だけが壊れている場合も、判断が割れます。例えば、在庫サービスが 5 台で動き、1 台だけがレスポンスを返さなくなると、全体の失敗率は約 20% です。閾値が 50% なら Open にならず、5 件に 1 件が timeout まで待ちます。閾値を下げて Open にすると、正常な 4 台への呼び出しまで止めます。
 
 この場合は、壊れた宛先だけを振り分けから外す仕組みと組み合わせます。サービスメッシュのプロキシとして使われる [Envoy](https://www.envoyproxy.io/) の [Outlier detection](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier) は、5xx が続くなど他と違う振る舞いをするホストを一定時間だけ外します。
 
-Envoy の [Circuit breaking](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking) は、名前は同じでも接続数や処理中のリクエスト数に置く上限で、本記事の状態遷移とは別の仕組みです。Envoy を [Sidecar](/notes/software-architecture/sidecar/) や [Ambassador](/notes/software-architecture/ambassador/) として置くと、アプリケーションのコードを変えずにこれらを足せます。
+Envoy の [Circuit breaking](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking) は、名前は同じでも接続数や処理中のリクエスト数に置く上限で、本記事の状態遷移とは別の仕組みです。Envoy を [Sidecar](/notes/software-architecture/sidecar/) や [Ambassador](/notes/software-architecture/ambassador/) として置くと、アプリケーションのコードを変えずに Outlier detection と Circuit breaking を足せます。
 
 ---
 
@@ -357,13 +355,13 @@ Envoy の [Circuit breaking](https://www.envoyproxy.io/docs/envoy/latest/intro/a
 
 - 下流が黙っても、呼び出し側のスレッドや接続を握り続けずに済み、下流を呼ばない機能を守れる
 - 障害中の下流に届く呼び出しが減り、下流の回復を邪魔しにくくなる
-- 状態の変化を記録すれば、どの下流がいつ使えなくなったかを監視できる
+- 状態の変化を記録すれば、どの下流への呼び出しをいつ止め、いつ再開したかを監視できる
 
 ---
 
 ### 欠点
 
-ブレーカーは、下流の障害を呼び出し側から隠さず、速い失敗に変えて返します。その代わりに、次の制約があります。
+ブレーカーには、次の制約があります。
 
 - 最初の timeout が返るまでは何も変わらず、その間は呼び出し側のスレッドが埋まる
 - 下流が回復しても、Open の待ち時間が明けるまでは呼び出しを止め続ける

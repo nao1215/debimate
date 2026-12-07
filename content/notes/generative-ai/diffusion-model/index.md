@@ -13,7 +13,7 @@ topics: ["Image Generation"]
 
 [DDPM の論文](https://arxiv.org/abs/2006.11239)（Denoising Diffusion Probabilistic Models、2020 年）がこの方法で高い品質の画像を示し、[SDXL](https://arxiv.org/abs/2307.01952)（Stable Diffusion XL）もこの仕組みで動いています。
 
-ノイズを取り除く 1 回の計算をステップと呼び、k ステップ目は k 回の計算を終えた後を指します。以下は、[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で 28 ステップの生成を途中で止めた時の状態（上段、図の `x_k`）と、予測した完成図（下段、図の `x0_hat`）を画像に戻して並べたものです。下段は、そこまでの最後のステップでモデルが出した予測から計算しています。
+ノイズを取り除く 1 回の計算をステップと呼び、k ステップ目は k 回の計算を終えた後を指します。以下は、[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で 28 ステップの生成を途中で止めた時の状態（上段、図の `x_k`）と、予測した完成図（下段、図の `x0_hat`）を画像に戻して並べたものです。下段は、k 回目の計算でモデルが出した予測から計算しています。この予測の入力は、k − 1 回の計算を終えた状態です。
 
 図の「潜在表現」と、画像に戻す VAE は次の節で説明します。0 ステップ目は、まだモデルを呼んでいないので予測がありません。実験の条件（チェックポイントやプロンプト）は、後の「ステップ数を変える」にまとめました。
 
@@ -40,13 +40,13 @@ SDXL で 1 枚を描く時に使う部品と、データの流れは次の通り
 
 {{< figure src="images/diffusion_pipeline.webp" alt="プロンプトはテキストエンコーダーで語ごとのベクトルになり、潜在空間で 28 回繰り返す UNet とサンプラーに渡る。繰り返しの入口は seed から作ったノイズで、出口の潜在表現は VAE のデコーダーで 1024 × 1024 の画像になる" caption="SDXL で 1 枚を描く時の部品の流れ" align="center" >}}
 
-SDXL は [Latent Diffusion Model](https://arxiv.org/abs/2112.10752)（LDM）の構成で、画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画像を縮めた潜在表現（latent）の上でノイズを取り除きます。1024 × 1024 の画像を縮めた潜在表現は、128 × 128 × 4 の数の配列です。
+SDXL は [Latent Diffusion Model](https://arxiv.org/abs/2112.10752)（LDM）の構成で、画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画像を縮めた潜在表現（latent）の上でノイズを取り除きます。1024 × 1024 の画像を縮めた潜在表現は、128 × 128 の各位置に 4 つの数を持つ配列です。
 
 テキストエンコーダー（text encoder）はプロンプトを語ごとのベクトルに変え、ノイズを予測する [UNet](https://arxiv.org/abs/1505.04597) が各ステップでそれを参照します。UNet の予測を使って、ノイズを少し引いた次の状態を計算する手順をサンプラーと呼びます。
 
 繰り返しの入口は seed（シード値）から作ったノイズで、出口では VAE のデコーダー（decoder）が潜在表現を画像に戻します。図の σ は、次の節で説明するノイズの大きさです。
 
-ComfyUI で読み込むチェックポイントのファイルには、UNet・テキストエンコーダー 2 つ・VAE の重みが全て入っています。
+本記事の実験で読み込んだチェックポイントのファイルには、UNet・テキストエンコーダー 2 つ・VAE の重みが全て入っています。
 
 ---
 
@@ -70,7 +70,7 @@ x = x_0 + σ × eps
 
 図の画像は、28 ステップで描き終えた潜在表現に σ を変えてノイズを足し、`1 / sqrt(1 + σ²)` を掛けてから VAE で画像に戻したものです。冒頭の図の上段も、同じく割った後の形で画像に戻しています。
 
-なお、生成は描く画像がまだ無い状態から始めるので、`x_0` を 0 として、seed から作ったノイズだけを置きます。その大きさは、ノイズを `sqrt(1 + σ²)` 倍（最大の σ 14.6146 なら約 14.65 倍）です。割った後のモデルへの入力が、ちょうど標準正規分布のノイズになります（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L39-L47)）。
+なお、生成は描く画像がまだ無い状態から始めるので、`x_0` を 0 として、seed から作ったノイズだけを置きます。ただし、ComfyUI はこのノイズを上の式の σ 倍ではなく、`sqrt(1 + σ²)` 倍（最大の σ 14.6146 なら約 14.65 倍）にします。割った後のモデルへの入力が、ちょうど標準正規分布のノイズになります（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L39-L47)）。
 
 <br>
 
@@ -95,7 +95,7 @@ x_t = sqrt(abar_t) × x_0 + sqrt(1 − abar_t) × eps
 
 ### モデルはノイズを予測する
 
-学習では、ランダムに選んだ段の σ で正解の画像にノイズ `eps` を足し、できた `x` から、足した `eps` を当てさせます（DDPM の論文の Algorithm 1）。予測と本当のノイズの[差の 2 乗](/ml/ml/loss-functions/)が小さくなるように[重みを更新する](/ml/ml/backpropagation/)ので、モデルの出力は「この中のノイズの推定値 `eps_hat`」になります。
+学習では、ランダムに選んだ段の σ で正解の画像にノイズ `eps` を足し、できた `x` を `sqrt(1 + σ²)` で割ってモデルに渡し、足した `eps` を当てさせます（DDPM の論文の Algorithm 1）。予測と本当のノイズの[差の 2 乗](/ml/ml/loss-functions/)が小さくなるように[重みを更新する](/ml/ml/backpropagation/)ので、モデルの出力は「この中のノイズの推定値 `eps_hat`」になります。
 
 ノイズの推定値が分かれば、`x = x_0 + σ × eps` を逆に解いて、完成図の推定値 `x0_hat = x − σ × eps_hat` も計算できます（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L35-L37)）。冒頭の図の下段は、この `x0_hat` です。
 
@@ -125,7 +125,7 @@ for i in trange(len(sigmas) - 1, disable=disable):
 
 {{< figure src="images/diffusion_euler_step.webp" alt="横軸は σ で、左の σ_i から右の 0 へ進む。縦軸は説明用の 1 次元の状態。今の状態 x から 1 回目の予測 x0_hat（σ 0 の位置の四角）へ点線を引き、その線の上を σ_{i+1} まで矢印で進んだ点が次の状態になる。次の状態から 2 回目の予測へ別の点線を引き、σ_{i+2} まで進む。予測は毎回変わるので、進む向きもステップごとに変わる" caption="euler の 1 ステップ：予測へ向かう直線の上を次の σ まで進む" align="center" >}}
 
-予測はステップごとに出し直すので、進む向きも毎回変わります。次の σ を 0 にすれば、1 回で `x0_hat` に飛ぶことになります。EDM の論文でも、σ を 0 まで 1 回で進めると、ノイズ除去の出力と一致すると述べられています。
+予測はステップごとに出し直すので、進む向きも毎回変わります。次の σ を 0 にすれば、更新後の `x` は `x0_hat` と一致します。EDM の論文でも、σ を 0 まで 1 回で進めると、ノイズ除去の出力と一致すると述べられています。
 
 <br>
 
@@ -160,9 +160,9 @@ wf["14"] = {"class_type": "LatentMultiply", "inputs": {"samples": ["13", 0], "mu
 
 ### σ の列とステップ数
 
-サンプラーが 1 ステップの計算の仕方を決めるのに対して、28 ステップで使う 29 個の σ の並び（末尾は 0）を決めるのがスケジューラーです。本記事の実験で使った `normal` は、学習で使う 1000 段の σ から、大きい側の端から小さい側の端まで、段の番号が等間隔になるように選んで並べます（端数の時は前後の段の間を補間します）（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L671-L693)）。段の番号と σ の関係は一様ではないので、σ は前半で大きく下がります。
+サンプラーが 1 ステップの計算の仕方を決めるのに対して、28 ステップで使う 29 個の σ の並び（末尾は 0）を決めるのがスケジューラーです。本記事の実験で使った `normal` は、学習で使う 1000 段の σ から、大きい側の端から小さい側の端まで、段の番号が等間隔になるように選んで並べます（端数の時は、前後にある段の log σ を補間します）（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L671-L693)）。段の番号と σ の関係は一様ではないので、σ は前半で大きく下がります。
 
-`karras` は、EDM の論文の式 (5) で、σ の小さい側にステップを多く配ります。そのぶん、前半は `normal` より大きい σ に留まります（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/k_diffusion/sampling.py#L23-L29)）。
+`karras` は、EDM の論文の式 (5) で、σ の小さい側にステップを多く配ります。そのぶん、1〜10 ステップ目は `normal` より大きい σ に留まります（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/k_diffusion/sampling.py#L23-L29)）。
 
 {{< figure src="images/diffusion_schedule.webp" alt="左は 28 ステップの σ を対数目盛で描いたもの（末尾の 0 は対数目盛に描けないので省いた）。normal と karras はどちらも 14.6 から始まり、ほぼ一定の割合で下がる。normal は最後の 1〜2 ステップで急に落ちる。karras は 11 ステップ目以降で normal より小さい。右は画像に掛かる係数で、0.07 から 1 に向かって上がり、karras は 15〜20 ステップ目で normal より早く 1 に近づく" caption="28 ステップの σ と、画像に掛かる係数" align="center" >}}
 
@@ -191,7 +191,7 @@ def karras(steps, rho=7.0):
     return np.append((hi + ramp * (lo - hi)) ** rho, 0.0)
 ```
 
-この値が ComfyUI 自身の `calculate_sigmas` と小数 4 桁まで一致することは、ComfyUI のコードを CPU で呼ぶ [lab/check_schedule_comfy.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/check_schedule_comfy.py) で確認しました。
+この 2 つの関数が返す σ の列が ComfyUI 自身の `calculate_sigmas` と小数 4 桁まで一致することは、ComfyUI のコードを CPU で呼ぶ [lab/check_schedule_comfy.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/check_schedule_comfy.py) で確認しました。
 
 </details>
 
@@ -213,7 +213,7 @@ def karras(steps, rho=7.0):
 
 <br>
 
-ステップ数は、この列の長さです。ステップ数を増やすと、同じ σ の範囲をより細かく刻みます。seed・プロンプト・サンプラー（euler）・スケジューラー（normal）を固定し、ステップ数だけを変えて生成しました。
+ステップ数は、この列で隣り合う σ の間を進む回数です。ステップ数を増やすと、同じ σ の範囲をより細かく刻みます。seed・プロンプト・サンプラー（euler）・スケジューラー（normal）を固定し、ステップ数だけを変えて生成しました。
 
 <div style="display:flex;justify-content:center;gap:8px;margin:1.5rem 0">
 <figure style="margin:0;flex:0 1 180px;min-width:0"><img src="images/steps_08.webp" alt="8 ステップ。灯台と雲と崖の配置は 28 ステップとほぼ同じ。崖の輪郭と波の形が少し違う" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">8 ステップ・8.5 秒</figcaption></figure>
@@ -231,7 +231,7 @@ def karras(steps, rho=7.0):
 <details>
 <summary>全ての依頼の実行時間（lab/output_runs.txt）</summary>
 
-実行時間は ComfyUI が記録した `execution_start` から `execution_success` までです。同じ ComfyUI に別の作業の依頼も入っていたので、右端に送る直前の GPU 使用率と load average を記録しました。
+実行時間は ComfyUI が記録した `execution_start` から `execution_success` までです。同じ ComfyUI に別の作業の依頼も入っていたので、表の右端には、依頼を送る直前の GPU 使用率と load average を記録しました。
 
 ```text
 $ python3 summarize.py
@@ -259,7 +259,7 @@ rerun       rerun_steps_28                    26.17  14, 6.73  identical_to_step
 
 #### サンプラーを変える
 
-サンプラーを変えると、予測から次の状態を作る計算が変わります。同じ 28 ステップでも、絵が変わりました。
+サンプラーを変えると、予測から次の状態を作る計算が変わります。同じ 28 ステップでも、絵が変わりました。右端はスケジューラーも変えています。
 
 <div style="display:flex;justify-content:center;gap:8px;margin:1.5rem 0">
 <figure style="margin:0;flex:0 1 200px;min-width:0"><img src="images/steps_28.webp" alt="euler と normal の 28 ステップ" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">euler・normal</figcaption></figure>
@@ -269,13 +269,13 @@ rerun       rerun_steps_28                    26.17  14, 6.73  identical_to_step
 
 `dpmpp_2m`（[DPM-Solver++](https://arxiv.org/abs/2211.01095) に基づくサンプラー）は、前のステップの予測も使って次の状態を計算します。ここでは `dpmpp_2m` とよく組み合わせる `karras` も同時に変えたので、2 つの効果は分けていません。それでも配置は euler とほぼ同じでした。出発点のノイズが同じで、どちらも途中でノイズを足さないためと考えられます。
 
-一方で、`euler_ancestral` は、各ステップで σ を少し下げすぎてから、新しいノイズを足して戻します（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/k_diffusion/sampling.py#L68-L75)）。途中で足すノイズの分だけ道筋が変わるので、seed が同じでも崖の形から別の絵になりました。
+一方で、`euler_ancestral` は、各ステップで次の σ より少し小さい σ まで進めてから、新しいノイズを足して次の σ に戻します（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/k_diffusion/sampling.py#L68-L75)）。途中で足すノイズの分だけ道筋が変わるので、seed が同じでも崖の形から別の絵になりました。
 
 ---
 
 ### 潜在表現と VAE
 
-ここまでの `x` は全て潜在表現です。SDXL の VAE のエンコーダーは、画像の縦横を 3 回半分にして 8 分の 1 にし、各位置を 4 つの数で表します。1024 × 1024 の画像の 3,145,728 個の値が、65,536 個になり、48 分の 1 です。UNet は全てのステップでこの小さな配列を扱うので、画素の上で同じ処理をするより計算が軽くなります。これが LDM の論文の狙いです。
+ここまでの `x` は全て潜在表現です。SDXL の VAE のエンコーダーは、画像の縦横を 3 回半分にして 8 分の 1 にし、各位置を 4 つの数で表します。1024 × 1024 の画像が RGB で持つ 3,145,728 個の値が、65,536 個になり、48 分の 1 です。UNet は全てのステップでこの小さな配列を扱うので、画素の上で同じ処理をするより計算が軽くなります。これが LDM の論文の狙いです。
 
 潜在表現は数の配列ですが、中身は小さな画像に近いものです。28 ステップで描き終えた潜在表現を ComfyUI の `SaveLatent` で保存し、ComfyUI がプレビューに使う一次式（[latent_formats.py の SDXL の latent_rgb_factors](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/latent_formats.py#L37-L48)）で 4 つの数を RGB に直しました（[lab/latent_preview.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/latent_preview.py)）。
 
@@ -298,13 +298,13 @@ shape [4, 128, 128] values 65536 vs pixels 3145728 ratio 48
 <figure style="margin:0;flex:0 1 256px;min-width:0"><img src="images/x_28.webp" alt="同じ潜在表現を VAE のデコーダーで戻した 1024 × 1024 の画像。灯台の窓や波の筋まで描かれる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">VAE のデコーダーで戻した画像</figcaption></figure>
 </div>
 
-4 つの数を足し引きしただけで、灯台・雲・崖の配置と色まで分かります。構図と色は拡散モデルが潜在空間で決めていて、VAE のデコーダーは 8 倍の解像度の細部を描き起こす役割と言えます。[LDM の論文](https://arxiv.org/abs/2112.10752)も、意味の情報は潜在表現に残し、知覚上の細部の圧縮を autoencoder に任せる分け方を取っています。
+4 つの数に係数を掛けて足しただけで、灯台・雲・崖の配置と色まで分かります。構図と色は拡散モデルが潜在空間で決めていて、VAE のデコーダーは 8 倍の解像度の細部を描き起こす役割と言えます。[LDM の論文](https://arxiv.org/abs/2112.10752)も、意味の情報は潜在表現に残し、知覚上の細部の圧縮を autoencoder に任せる分け方を取っています。
 
 ---
 
 ### プロンプトと CFG
 
-プロンプトは、ノイズの予測に条件として渡ります。SDXL は、[CLIP](https://arxiv.org/abs/2103.00020)（画像と文章を同じベクトルの空間に対応付けるよう学習したモデル）型のテキストエンコーダーを 2 つ（CLIP ViT-L と [OpenCLIP](https://github.com/mlfoundations/open_clip) の ViT-bigG）使い、語ごとのベクトルの列を作ります。UNet は各ステップで、画像の各位置からこの列を参照します（cross-attention）。流れの細部は [Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/#前提-プロンプトが-unet-に届くまで)で説明しています。
+プロンプトは、ノイズの予測に条件として渡ります。SDXL は、[CLIP](https://arxiv.org/abs/2103.00020)（画像と文章を同じベクトルの空間に対応付けるよう学習したモデル）型のテキストエンコーダーを 2 つ（CLIP ViT-L と [OpenCLIP](https://github.com/mlfoundations/open_clip) の ViT-bigG）使い、語ごとのベクトルの列を作ります。UNet は各ステップで、潜在表現の各位置からこの列を参照します（cross-attention）。流れの細部は [Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/#前提-プロンプトが-unet-に届くまで)で説明しています。
 
 プロンプトを条件にするだけでは、絵はプロンプトに強く従いません。そこで使うのが CFG（[Classifier-Free Guidance](https://arxiv.org/abs/2207.12598)）です。1 ステップごとに、プロンプトありとネガティブプロンプト（negative prompt）ありの 2 つの予測を計算し、その差を CFG の値の倍率で伸ばします（[samplers.py の 598 行目](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L598)）。論文ではネガティブプロンプトの代わりに条件なしの予測を使い、ComfyUI の CFG の値は論文の `1 + w` に当たります。
 

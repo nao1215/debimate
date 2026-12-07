@@ -85,12 +85,12 @@ class Svg:
 
 def concept_figure():
     """One transaction: borrow, use, repay. If repayment fails, everything is undone."""
-    f = Svg("1 つのトランザクションの中で、借りる・使う・手数料を付けて返す。返せなければトランザクション全体が失敗し、"
+    f = Svg("1 つのトランザクションの中で、借りる・使う・返す。返せなければ貸し出しが失敗し、"
             "借りる前の状態に戻る", 960, 430)
     f.box(30, 60, 900, 190, "#ffffff", SUB, sw=2.5, dash="10 7", rx=14)
     f.text(56, 96, "1 つのトランザクション", 22, SUB, anchor="start")
     steps = (("① 借りる", "担保は預けない"), ("② 使う", "交換・清算など"),
-             ("③ 返す", "借りた額 + 手数料"))
+             ("③ 返す", "借りた額（+ 手数料）"))
     for i, (title, note) in enumerate(steps):
         x = 70 + i * 290
         f.box(x, 120, 230, 100, PALE, ACCENT, sw=3)
@@ -102,42 +102,43 @@ def concept_figure():
     f.line(870, 226, 870, 300, GREEN, sw=3, arrow="sub")
     f.box(730, 306, 200, 64, GREEN_PALE, GREEN, sw=2.5)
     f.text(830, 346, "返せた：成立", 22)
-    f.text(830, 400, "貸し手は手数料を得る", 18, SUB)
+    f.text(830, 400, "貸した資産が戻る", 18, SUB)
     # failure: down and to the left
     f.line(680, 226, 680, 338, OCHRE, sw=3)
     f.line(680, 338, 600, 338, OCHRE, sw=3, arrow="ochre")
     f.circle(640, 338, 15, RED)
     f.text(640, 346, "×", 20, "#ffffff")
     f.box(30, 306, 560, 64, OCHRE_PALE, OCHRE, sw=2.5)
-    f.text(310, 344, "返せない：トランザクション全体が失敗し、①② も取り消される", 17)
-    f.text(310, 400, "借りる前の状態に戻る（トランザクションの gas 代だけは払う）", 18, SUB)
+    f.text(310, 344, "返せない：貸し出しが失敗し、①② も取り消される", 17)
+    f.text(310, 400, "借りる前の状態に戻る（トランザクションの gas 代は払う）", 18, SUB)
     f.save("flash_loan_concept.webp")
 
 
 def bzx_figure():
     """bZx, 2020-02-18: the sUSD price seen on the DEXes and the loan against it."""
     f = Svg("左は 1 つのトランザクションの中の攻撃者の ETH の出入りで、最後に 2,381 ETH が残る。"
-            "右は担保の本来の価値約 4,100 ETH と、借りた 6,799 ETH", 960, 440)
+            "右は担保の本来の価値約 4,100 ETH と、借りた 6,799 ETH", 960, 470)
     # left panel: the attacker's ETH within the transaction (waterfall)
-    f.text(230, 44, "攻撃者の ETH の出入り", 22)
+    f.text(242, 44, "攻撃者の ETH の出入り", 22)
     base = 360
     scale = 280 / 11000
-    steps = (("借りる", 7500), ("DEX", -900), ("Synthetix", -3517.86),
-             ("bZx から", 6799.27), ("返済", -7500))
+    steps = ((("flash loan",), 7500), (("DEX",), -900), (("Synthetix",), -3517.86),
+             (("担保付き", "借入"), 6799.27), (("flash loan", "返済"), -7500))
     level, x = 0.0, 24
-    for label, delta in steps:
+    for labels, delta in steps:
         top, bottom = level + max(delta, 0), level + min(delta, 0)
         fill, stroke = (PALE, ACCENT) if delta > 0 else (OCHRE_PALE, OCHRE)
         f.box(x, base - top * scale, 56, (top - bottom) * scale, fill, stroke, sw=2.5, rx=3)
         f.text(x + 28, base - top * scale - 8, f"{delta:+,.0f}", 15)
-        f.text(x + 28, base + 26, label, 14, SUB)
+        for i, label in enumerate(labels):
+            f.text(x + 28, base + 26 + i * 18, label, 14, SUB)
         level += delta
-        x += 72
+        x += 76
     f.box(x, base - level * scale, 56, level * scale, GREEN_PALE, GREEN, sw=2.5, rx=3)
     f.text(x + 28, base - level * scale - 8, f"{level:,.0f}", 15)
     f.text(x + 28, base + 26, "残り", 15, SUB)
-    f.line(16, base, 460, base, SUB, sw=2)
-    f.text(230, base + 64, "単位は ETH。+ が受け取り、− が支払い", 16, SUB)
+    f.line(16, base, 468, base, SUB, sw=2)
+    f.text(242, base + 88, "単位は ETH。+ が受け取り、− が支払い", 16, SUB)
     # right panel: collateral vs loan (in ETH)
     f.text(720, 44, "担保と借入（ETH 換算）", 22)
     scale2 = 260 / 7000
@@ -149,8 +150,8 @@ def bzx_figure():
     f.line(560, base, 880, base, SUB, sw=2)
     f.text(645, base + 32, "担保の本来の価値", 18, SUB)
     f.text(795, base + 32, "借りた ETH", 18, SUB)
-    f.text(720, base + 64, "約 110 万 sUSD ÷ 268.30 で換算", 18, SUB)
-    f.line(480, 70, 480, 400, FILL, sw=2)
+    f.text(720, base + 88, "約 110 万 sUSD ÷ 268.30 で換算", 18, SUB)
+    f.line(480, 70, 480, 430, FILL, sw=2)
     f.save("flash_loan_bzx.webp")
 
 

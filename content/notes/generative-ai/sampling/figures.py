@@ -39,7 +39,8 @@ def repeat_figure():
     """同じ問いを 30 回投げた結果。同じ出力は同じ色の点になる。"""
     text = (HERE / "lab" / "output_repeat.txt").read_text()
     blocks = re.findall(r"== (.+?): (\d+) 回 → (\d+) 種類\n((?:\s+\d+ 回 \[\w+\].*\n)+)", text)
-    labels = ["指定なし（モデルの既定）", "temperature 0", "temperature 0、8 並列", "temperature 0.6、seed 42"]
+    labels = ["指定なし（モデルの既定）", "temperature 0",
+              "temperature 0、8 件並行で送信\n（サーバーは 1 件ずつ処理）", "temperature 0.6、seed 42"]
     hashes = sorted({h for b in blocks for h in re.findall(r"\[(\w+)\]", b[3])})
     colors = {h: colorsys.hsv_to_rgb((i * 0.618) % 1, 0.55, 0.85) for i, h in enumerate(hashes)}
     colors.update({"bbdc1719": ACCENT, "8308da87": OCHRE})
@@ -52,8 +53,8 @@ def repeat_figure():
         ax.scatter(range(len(seq)), [y] * len(seq), s=150, c=[colors[h] for h in seq], edgecolors="#333", linewidths=0.6)
         ax.text(len(seq) + 0.6, y, f"{b[2]} 種類", va="center", fontsize=12, color=INK)
     ax.set_yticks(range(len(blocks)), labels[::-1], fontsize=11)
-    ax.set_xticks([0, 9, 19, 29], ["1", "10", "20", "30"], fontsize=10)
-    ax.set_xlabel("何回目の問い合わせか（同じ色は同じ出力）", fontsize=11)
+    ax.set_xticks([])
+    ax.set_xlabel("レスポンス 30 件（同じ色は全文が同じレスポンス）", fontsize=11)
     ax.set_xlim(-1, 33)
     ax.set_ylim(-0.6, len(blocks) - 0.4)
     _style(ax)
@@ -79,12 +80,15 @@ def nexttoken_figure():
         cum = np.cumsum(q)
         kept = int(np.sum(cum - q < 0.95))
         b.plot(np.arange(1, len(toks) + 1), cum, color=c, marker="o", lw=1.5, label=f"temperature {t}：{kept} 個が残る")
+        if t == 0.5:
+            b.annotate(f"3 個目まで {cum[2]:.3f}", xy=(3, cum[2]), xytext=(2.2, 0.855), fontsize=10, color=INK,
+                       arrowprops=dict(arrowstyle="-", color=SUB, lw=0.8))
     a.set_xticks(x, toks, fontsize=10, rotation=30, ha="right")
-    a.set_ylabel("選ばれる確率", fontsize=11)
+    a.set_ylabel("上位 10 個に限った確率（top-p 適用前）", fontsize=11)
     a.set_title("上位 10 個の中で計算し直した確率", fontsize=12, loc="left")
     a.legend(frameon=False, fontsize=10)
     b.axhline(0.95, color=RED, ls=":", lw=1.2)
-    b.text(1.0, 0.965, "top_p 0.95", ha="left", fontsize=10, color=RED)
+    b.text(1.0, 0.962, "top-p の\nしきい値 0.95", ha="left", va="bottom", fontsize=10, color=RED, linespacing=1.2)
     b.set_xticks(range(1, len(toks) + 1))
     b.set_xlabel("上位から何個目まで", fontsize=11)
     b.set_ylim(0.2, 1.05)
@@ -120,7 +124,8 @@ def cache_figure():
 def counts_figure():
     """説明用のロジットで 1 万回選んだ結果（lab/sampling.py と同じ乱数）。"""
     rng = np.random.default_rng(1)
-    conds = [("T=0.5", 0.5, 1.0), ("T=1.0", 1.0, 1.0), ("T=1.5", 1.5, 1.0), ("T=1.0, top_p=0.9", 1.0, 0.9)]
+    conds = [("T=0.5, top_p=1.0", 0.5, 1.0), ("T=1.0, top_p=1.0", 1.0, 1.0), ("T=1.5, top_p=1.0", 1.5, 1.0),
+             ("T=1.0, top_p=0.9", 1.0, 0.9)]
     shades = ["#2f5f86", "#4a7fa8", "#7ea6c6", "#b5cde0", "#d9d9d9", "#bdbdbd", RED]
     fig, ax = plt.subplots(figsize=(10, 3.2))
     for row, (label, t, tp) in enumerate(conds):
@@ -134,9 +139,10 @@ def counts_figure():
                 ax.text(left + n / 2, y, f"{n:,}", ha="center", va="center", fontsize=9,
                         color="#ffffff" if k < 2 else INK)
             left += n
-        ax.text(10_150, y, f"カレー {c[-1]} 回", va="center", fontsize=10, color=RED if c[-1] else SUB)
+        note = "" if c[-1] else ("（top-p で除外）" if pp[-1] == 0 else "（候補に残るが引かれず）")
+        ax.text(10_150, y, f"カレー {c[-1]} 回{note}", va="center", fontsize=10, color=RED if c[-1] else SUB)
     ax.set_yticks(range(len(conds)), [c[0] for c in conds][::-1], fontsize=11)
-    ax.set_xlim(0, 11_700)
+    ax.set_xlim(0, 14_200)
     ax.set_xticks([0, 5_000, 10_000], ["0", "5,000", "10,000"])
     ax.set_xlabel("1 万回のうち選ばれた回数", fontsize=11)
     ax.legend(frameon=False, fontsize=9, ncol=7, loc="upper center", bbox_to_anchor=(0.45, 1.22))
@@ -149,8 +155,8 @@ def order_figure():
     from matplotlib.patches import FancyBboxPatch
     steps = [("ロジット", "全語彙の\n十数万個"), ("top-k", "上位 k 個を\n残す"), ("temperature", "ロジットを\nT で割る"),
              ("softmax", "k 個の中で\n合計 1 にする"), ("top-p", "累積 p まで\n残す"), ("min-p", "1 位の割合で\n切る"),
-             ("1 つ選ぶ", "乱数で選ぶ\nseed で再現")]
-    fig, ax = plt.subplots(figsize=(13, 2.9))
+             ("1 つ選ぶ", "残った候補から\n乱数で選ぶ")]
+    fig, ax = plt.subplots(figsize=(13, 3.5))
     w, gap = 1.55, 0.35
     for k, (title, sub) in enumerate(steps):
         x = k * (w + gap)
@@ -161,12 +167,16 @@ def order_figure():
         if k < len(steps) - 1:
             ax.annotate("", xy=(x + w + gap - 0.03, 0.9), xytext=(x + w + 0.03, 0.9),
                         arrowprops=dict(arrowstyle="->", color=INK, lw=1.3))
-    ax.annotate("", xy=(6 * (w + gap) + w / 2, 1.5), xytext=(w / 2, 1.5),
-                arrowprops=dict(arrowstyle="->", color=RED, lw=1.3, ls="--", connectionstyle="arc3,rad=-0.12"))
-    ax.text(3 * (w + gap) + w / 2, 2.05, "temperature が 0 なら、ここを飛ばして最大の 1 つを選ぶ（greedy decoding）",
-            ha="center", fontsize=11, color=RED)
+    gx = 6 * (w + gap)
+    ax.add_patch(FancyBboxPatch((gx, 1.8), w, 1.1, boxstyle="round,pad=0.02,rounding_size=0.08",
+                                fc="#fbeeed", ec=RED, lw=1.4))
+    ax.text(gx + w / 2, 2.58, "greedy", ha="center", va="center", fontsize=12, color=INK)
+    ax.text(gx + w / 2, 2.15, "ロジットが\n最大の 1 つを選ぶ", ha="center", va="center", fontsize=9, color=SUB, linespacing=1.4)
+    ax.annotate("", xy=(gx - 0.03, 2.35), xytext=(w / 2, 1.5),
+                arrowprops=dict(arrowstyle="->", color=RED, lw=1.3, ls="--", connectionstyle="angle,angleA=90,angleB=0,rad=8"))
+    ax.text(3 * (w + gap) + w / 2, 2.47, "temperature が 0 なら、途中を飛ばす", ha="center", fontsize=11, color=RED)
     ax.set_xlim(-0.1, 7 * (w + gap))
-    ax.set_ylim(0.2, 2.3)
+    ax.set_ylim(0.2, 3.0)
     ax.axis("off")
     _save(fig, "sampling_order")
 

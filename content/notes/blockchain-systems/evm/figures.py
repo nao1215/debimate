@@ -90,19 +90,23 @@ class Svg:
 
 # 1. Cover: an EOA sends a transaction to a contract (code + storage); every node runs the same code.
 def overview():
-    s = Svg(960, 290, "EOA が署名したトランザクションがコントラクトに届き、コントラクトのコードが storage を書き換える。"
-                      "全てのノードが同じコードを EVM で実行し、同じ新しい状態になる。命令にはガスの値段が付く")
-    # EOA.
-    s.rect(30, 50, 230, 190, "#ffffff", SUB, 2.5, rx=12)
-    s.text(145, 100, "EOA", 30)
-    s.text(145, 140, "秘密鍵", 24, cls="sub")
-    s.text(145, 176, "残高", 24, cls="sub")
-    s.text(145, 210, "nonce", 24, cls="sub")
+    s = Svg(960, 290, "EOA の持ち主が秘密鍵で署名したトランザクションがコントラクトに届き、コントラクトのコードが storage を書き換える。"
+                      "秘密鍵は EOA の残高・nonce とは別に、持ち主が持つ")
+    # EOA: what the state records.
+    s.rect(30, 30, 230, 150, "#ffffff", SUB, 2.5, rx=12)
+    s.text(145, 78, "EOA", 30)
+    s.text(145, 118, "残高", 24, cls="sub")
+    s.text(145, 154, "nonce", 24, cls="sub")
+    # The private key stays with the owner, outside the account.
+    s.rect(30, 200, 230, 60, "#ffffff", SUB, 2, rx=10, dash="7 5")
+    s.text(145, 239, "持ち主の秘密鍵", 24)
+    s.path("M 262 230 L 300 230 L 300 126", SUB, 2.5)
+    s.text(314, 238, "署名", 22, "start", "sub")
     # Transaction.
     s.line(262, 120, 556, 120, SUB, 3.5)
-    s.text(409, 104, "トランザクション", 26)
-    s.text(409, 156, "宛先・額・入力", 24, cls="sub")
-    s.text(409, 190, "ガスの上限", 24, cls="sub")
+    s.text(430, 104, "トランザクション", 26)
+    s.text(430, 156, "宛先・額・入力", 24, cls="sub")
+    s.text(430, 190, "ガスの上限", 24, cls="sub")
     # Contract account: code and storage.
     s.rect(560, 30, 370, 230, "#ffffff", BLUE, 3, rx=12)
     s.text(745, 70, "コントラクト", 28)
@@ -119,9 +123,9 @@ def overview():
 
 # 1b. Every node runs the same transaction in its own EVM and reaches the same state.
 def nodes():
-    s = Svg(960, 300, "全てのノードが同じトランザクションを自分の EVM で実行し、同じ新しい状態になる。命令ごとにガスが掛かる")
+    s = Svg(960, 300, "ブロックを検証する各ノードが同じトランザクションを自分の EVM で実行し、同じ新しい状態になる")
     s.rect(30, 20, 900, 260, GRAY_PALE, SUB, 1.5, rx=12)
-    s.text(54, 60, "全ノードが自分の EVM で同じトランザクションを実行", 24, "start", "sub")
+    s.text(54, 60, "検証する各ノードが自分の EVM で同じトランザクションを実行", 24, "start", "sub")
     for i in range(3):
         y = 86 + i * 62
         s.rect(60, y, 150, 50, "#ffffff", SUB, 2, rx=6)
@@ -156,17 +160,21 @@ def gas_fee():
 
 # 1d. One specification, several implementations that must agree.
 def clients():
-    s = Svg(960, 330, "仕様は 1 つで、Go の geth、Rust の revm（Anvil が使う）など複数の実装が、同じブロックから同じ状態を計算する")
+    s = Svg(960, 350, "仕様は 1 つで、Go のノードの geth、Rust のライブラリの revm（Anvil が組み込む）など複数の実装が、同じブロックから同じ状態を計算する")
     s.rect(30, 110, 230, 90, BLUE_PALE, BLUE, 2.5, rx=8)
     s.text(145, 148, "仕様", 26)
     s.text(145, 182, "execution-specs", 22, cls="sub")
-    impls = [("geth（Go）", 40), ("revm（Rust）", 120), ("他の実装", 200)]
-    for name, y in impls:
-        s.rect(360, y, 250, 64, "#ffffff", SUB, 2, rx=8)
-        s.text(485, y + 41, name, 24)
-        s.line(262, 155, 356, y + 32, SUB, 2)
-        s.line(612, y + 32, 706, 155, SUB, 2)
-    s.text(485, 310, "Anvil は revm を使う", 20, cls="sub")
+    impls = [("geth", "Go のノード", 22), ("revm", "Rust のライブラリ", 116), ("他の実装", "", 210)]
+    for name, kind, y in impls:
+        s.rect(360, y, 250, 78, "#ffffff", SUB, 2, rx=8)
+        if kind:
+            s.text(485, y + 34, name, 24)
+            s.text(485, y + 64, kind, 20, cls="sub")
+        else:
+            s.text(485, y + 48, name, 24)
+        s.line(262, 155, 356, y + 39, SUB, 2)
+        s.line(612, y + 39, 706, 155, SUB, 2)
+    s.text(485, 330, "Anvil は revm を組み込んだ開発用のノード", 20, cls="sub")
     s.rect(710, 110, 220, 90, "#ffffff", GREEN, 3, rx=8)
     s.text(820, 148, "同じブロック", 24)
     s.text(820, 182, "→ 同じ状態", 24)
@@ -175,62 +183,67 @@ def clients():
 
 # 2. A transaction contains a message call, which contains the opcode loop.
 def pipeline():
-    s = Svg(960, 470, "トランザクションの処理の中にメッセージ呼び出しがあり、その中で命令を 1 つずつ実行するループが回る。"
-                      "CALL は同じループを持つ子のフレームを作る。前後にトランザクションの検査と精算がある")
-    s.rect(20, 20, 920, 430, GRAY_PALE, SUB, 2, rx=12)
-    s.text(44, 62, "トランザクションの処理（状態遷移）", 26, "start")
+    s = Svg(960, 500, "1. トランザクションの検査と精算の中に 2. メッセージ呼び出しがあり、その中で 3. 命令の実行ループが回る。"
+                      "CALL は同じループを持つ子のフレームを作る")
+    s.rect(20, 20, 920, 460, GRAY_PALE, SUB, 2, rx=12)
+    s.text(44, 62, "1. トランザクションの検査と精算（状態遷移）", 26, "start")
     # Before and after.
-    s.rect(44, 100, 170, 310, "#ffffff", SUB, rx=10)
+    s.rect(44, 100, 170, 340, "#ffffff", SUB, rx=10)
     s.text(129, 136, "検査", 22, cls="sub")
     for i, t in enumerate(["署名", "nonce", "intrinsic gas", "前払い"]):
-        s.text(129, 180 + i * 58, t, 24)
-    s.rect(746, 100, 170, 310, "#ffffff", SUB, rx=10)
+        s.text(129, 186 + i * 64, t, 24)
+    s.rect(746, 100, 170, 340, "#ffffff", SUB, rx=10)
     s.text(831, 136, "精算", 22, cls="sub")
     for i, t in enumerate(["払い戻し", "手数料", "レシート"]):
-        s.text(831, 180 + i * 72, t, 24)
-    s.line(214, 255, 252, 255)
-    s.line(708, 255, 742, 255)
+        s.text(831, 186 + i * 80, t, 24)
+    s.line(214, 270, 252, 270)
+    s.line(708, 270, 742, 270)
     # Message call with the interpreter loop.
-    s.rect(256, 100, 450, 310, BLUE_PALE, BLUE, 2.5, rx=12)
-    s.text(276, 140, "メッセージ呼び出し（フレーム）", 24, "start")
-    s.rect(280, 168, 400, 120, "#ffffff", BLUE, 2, rx=10)
+    s.rect(256, 100, 450, 340, BLUE_PALE, BLUE, 2.5, rx=12)
+    s.text(276, 140, "2. メッセージ呼び出し（フレーム）", 24, "start")
+    s.rect(280, 164, 400, 146, "#ffffff", BLUE, 2, rx=10)
+    s.text(300, 198, "3. 命令の実行ループ", 22, "start", "sub")
     for cx, t in ((335, "読む"), (480, "ガスを引く"), (625, "実行")):
-        s.text(cx, 222, t, 24)
-    s.line(382, 214, 408, 214)
-    s.line(553, 214, 580, 214)
-    s.path("M 625 236 C 625 276, 335 276, 335 240", SUB, 2)
-    s.text(480, 318, "STOP・RETURN・REVERT・エラーまで", 24, cls="sub")
-    s.rect(330, 340, 300, 54, "#ffffff", BLUE, 2, rx=8, dash="7 5")
-    s.text(480, 376, "CALL → 子のフレーム", 24)
+        s.text(cx, 244, t, 24)
+    s.line(382, 236, 408, 236)
+    s.line(553, 236, 580, 236)
+    s.path("M 625 258 C 625 298, 335 298, 335 262", SUB, 2)
+    s.text(480, 344, "STOP・RETURN・REVERT・エラーまで", 21, cls="sub")
+    s.rect(330, 366, 300, 54, "#ffffff", BLUE, 2, rx=8, dash="7 5")
+    s.text(480, 402, "CALL → 子のフレーム", 24)
     s.save("evm_pipeline.webp")
 
 
 # 3. Lifetimes of the data areas over one transaction.
 def lifetimes():
-    s = Svg(960, 520, "1 件のトランザクションの時間軸。stack と memory はフレームの間だけ、transient storage はトランザクションの終わりまで、"
-                      "storage は次のトランザクションにも残る")
+    s = Svg(960, 550, "1 件のトランザクションの時間軸。フレーム A は検査の後から精算の前まで動く。stack と memory はフレームの間だけ、"
+                      "transient storage はトランザクションの終わりまで、storage は次のトランザクションにも残る")
     x0, x1 = 300, 860
+    xa, xb = 370, 790  # frame A runs after the checks and before the settlement
     s.text(40, 52, "時間 →", 24, "start", "sub")
     s.line(x0, 70, 930, 70, SUB, 2)
-    s.line(x0, 60, x0, 480, SUB, 1.5, arrow=False, dash="5 5")
-    s.line(x1, 60, x1, 480, SUB, 1.5, arrow=False, dash="5 5")
+    for a, b, t in ((x0, xa, "検査"), (xb, x1, "精算")):
+        s.rect(a, 80, b - a, 430, GRAY_PALE, GRAY_PALE, 0, rx=0)
+        s.text((a + b) / 2, 110, t, 20, cls="sub")
+    s.line(x0, 60, x0, 510, SUB, 1.5, arrow=False, dash="5 5")
+    s.line(x1, 60, x1, 510, SUB, 1.5, arrow=False, dash="5 5")
     s.text(x0, 46, "トランザクションの開始", 24, cls="sub")
     s.text(x1 + 40, 46, "トランザクションの終わり", 20, "end", "sub")
     rows = [
-        ("フレーム A", x0, x1, GRAY_PALE, SUB),
-        ("フレーム B（CALL）", 470, 680, GRAY_PALE, SUB),
-        ("A の stack・memory", x0, x1, BLUE_PALE, BLUE),
+        ("フレーム A", xa, xb, "#ffffff", SUB),
+        ("フレーム B（CALL）", 470, 680, "#ffffff", SUB),
+        ("A の stack・memory", xa, xb, BLUE_PALE, BLUE),
         ("B の stack・memory", 470, 680, BLUE_PALE, BLUE),
-        ("transient storage", 380, x1, OCHRE_PALE, OCHRE),
+        ("transient storage", 400, x1, OCHRE_PALE, OCHRE),
         ("storage", 240, 940, GREEN_PALE, GREEN),
     ]
     for i, (label, a, b, face, edge) in enumerate(rows):
-        y = 100 + i * 64
+        y = 124 + i * 64
         s.text(30, y + 33, label, 24, "start")
         s.rect(a, y + 6, b - a, 38, face, edge, 2, rx=6)
-    s.text(392, 389, "TSTORE", 22, "start", "sub")
-    s.cross(x1, 389, 11)
-    s.text(924, 453, "次のトランザクション", 22, "end", "sub")
+    s.text(412, 413, "TSTORE", 22, "start", "sub")
+    s.cross(x1, 413, 11)
+    s.text(924, 477, "次のトランザクション", 22, "end", "sub")
     s.save("evm_lifetimes.webp")
 
 
@@ -301,7 +314,7 @@ def dispatcher():
     sel, arg = d["calldata"][:8], d["calldata"][8:]
     head = {pc: op for pc, op, _ in PROBE["trace_head"]}
     jump_pc = [pc for pc, op, _ in PROBE["trace_head"]][-1]
-    s = Svg(960, 560, f"set(42) の calldata は先頭 4 バイトの selector {sel} と 32 バイトの引数。"
+    s = Svg(960, 578, f"set(42) の calldata は先頭 4 バイトの selector {sel} と 32 バイトの引数。"
                       "CALLDATALOAD と SHR で selector を取り出し、EQ と JUMPI で関数ごとの位置に分岐する。一致しなければ REVERT")
     # calldata strip
     s.text(30, 44, "calldata（36 バイト）", 24, "start", "sub")
@@ -333,13 +346,13 @@ def dispatcher():
     s.line(574, 362, 606, 362)
     s.text(590, 394, "一致", 14, cls="sub")
     s.rect(610, 330, 320, 64, BLUE_PALE, BLUE, 2.5, rx=8)
-    s.text(770, 371, f"JUMPI → pc {jump_pc}", 24, cls="mono")
+    s.text(770, 371, f"JUMPI → PC {jump_pc}", 24, cls="mono")
     s.path("M 735 268 L 735 300 L 155 300 L 155 326", SUB, 2.5)
     s.text(30, 470, "どれとも不一致 → REVERT", 24, "start")
     s.line(770, 398, 770, 446)
-    s.rect(610, 450, 320, 90, "#ffffff", BLUE, 2, rx=8)
-    s.text(770, 486, "SSTORE, LOG2, STOP", 24, cls="mono")
-    s.text(770, 524, "set() の本体", 24, cls="sub")
+    s.rect(520, 450, 410, 90, "#ffffff", BLUE, 2, rx=8)
+    s.text(725, 486, "SSTORE, LOG2, STOP", 24, cls="mono")
+    s.text(725, 524, "引数を読んでから set() の本体", 24, cls="sub")
     s.text(30, 514, "EVM は set という", 24, "start", "sub")
     s.text(30, 548, "名前を見ない", 24, "start", "sub")
     assert head.get(26) == "CALLDATALOAD"
@@ -353,41 +366,43 @@ def log_figure():
                       f"bloom にはアドレスと topic だけが入る。この LOG2 は {d['log']} ガス")
     s.text(30, 50, f"set(42) の LOG2: {d['log']:,} ガス", 26, "start", weight="normal")
     s.text(30, 90, "= 375 + 2 × 375 + 8 × 32 バイト", 24, "start", "sub")
-    parts = [("address", "Dispatcher", BLUE_PALE, BLUE), ("topic0", "keccak(\"Changed(...)\")", BLUE_PALE, BLUE),
+    parts = [("address", "Dispatcher", BLUE_PALE, BLUE), ("topic0", "keccak256(\"Changed(address,uint256)\")", BLUE_PALE, BLUE),
              ("topic1", "sender（indexed）", BLUE_PALE, BLUE), ("data", "value = 42", OCHRE_PALE, OCHRE)]
     for i, (k, v, f, e) in enumerate(parts):
         y = 120 + i * 78
         s.rect(30, y, 560, 64, f, e, 2, rx=6)
         s.text(50, y + 42, k, 24, "start", weight="normal")
-        s.text(190, y + 42, v, 24, "start")
+        s.text(170, y + 42, v, 20 if k == "topic0" else 24, "start")
     s.rect(700, 140, 230, 200, GRAY_PALE, SUB, 2, rx=8)
     s.text(815, 220, "bloom", 26)
     s.text(815, 258, "2048 ビット", 24, cls="sub")
     for i in range(3):
         y = 152 + i * 78
         s.line(594, y, 696, 200 + i * 30, SUB, 2)
-    s.text(815, 400, "data は bloom に入らない", 24, cls="sub")
+    s.text(805, 400, "data は bloom に入らない", 22, cls="sub")
     s.save("evm_log.webp")
 
 
 # 10. Where a transaction can fail: rejected by the checks, or included with status 0.
 def failure_kinds():
     s = Svg(960, 400, "トランザクションの失敗は 2 種類ある。署名・nonce・前払いの検査で弾かれたトランザクションはブロックに入らない。"
-                      "コードの実行中に失敗したトランザクションはブロックに入り、status 0 になり、nonce が進み、手数料を払う")
+                      "最上位のフレームが失敗したトランザクションはブロックに入り、レシートの status が 0 になり、nonce が進み、手数料を払う")
     s.text(12, 92, "トランザクション", 15, "start")
     s.line(76, 104, 136, 104)
     s.rect(140, 60, 250, 90, GRAY_PALE, SUB, 2)
     s.text(265, 98, "検査", 26)
-    s.text(265, 132, "署名・nonce・前払い", 24, cls="sub")
+    s.text(265, 132, "署名・nonce・前払い", 21, cls="sub")
     s.line(390, 104, 436, 104)
     s.rect(440, 60, 250, 90, BLUE_PALE, BLUE, 2.5)
     s.text(565, 98, "コードの実行", 26)
-    s.text(565, 132, "EVM のフレーム", 24, cls="sub")
+    s.text(565, 132, "最上位のフレーム", 24, cls="sub")
     s.line(690, 104, 756, 104)
     s.rect(760, 40, 180, 340, "#ffffff", SUB, 2, rx=10)
-    s.text(850, 80, "ブロック", 26)
-    s.text(850, 124, "status 1", 24)
-    s.text(850, 156, "nonce + 1", 20, cls="sub")
+    s.text(850, 78, "ブロック", 26)
+    s.text(850, 104, "レシートの欄", 18, cls="sub")
+    s.text(850, 140, "status 1", 24)
+    s.text(850, 172, "nonce + 1", 20, cls="sub")
+    s.text(850, 200, "手数料を払う", 20, cls="sub")
     # Rejected by the outer checks.
     s.line(265, 150, 265, 212, SUB, 2.5, dash="6 5")
     s.cross(176, 246, 11)
@@ -401,8 +416,8 @@ def failure_kinds():
     s.text(565, 292, "状態を取り消す", 24, cls="sub")
     s.line(690, 265, 756, 265)
     s.text(850, 262, "status 0", 24)
-    s.text(850, 302, "nonce + 1", 24, cls="sub")
-    s.text(850, 338, "手数料は払う", 24, cls="sub")
+    s.text(850, 294, "nonce + 1", 20, cls="sub")
+    s.text(850, 322, "手数料を払う", 20, cls="sub")
     s.save("evm_failure_kinds.webp")
 
 
@@ -450,37 +465,41 @@ def data_areas():
     s.save("evm_data_areas.webp")
 
 
-# 13. The four ways a frame ends and what happens to the gas given to it.
+# 13. The four results of calling a child and what happens to the gas given to it.
 def frame_exit():
-    s = Svg(960, 560, "フレームの終わり方 4 通り。STOP・RETURN と REVERT は残りのガスを親に返し、例外は渡したガスを全て失い、"
-                      "子を始められない時はガスが親に残る。状態の変更を残すのは STOP・RETURN だけ")
-    s.text(30, 52, "終わり方", 24, "start", "sub")
-    s.text(440, 52, "子に渡したガス", 24, cls="sub")
-    s.text(700, 52, "状態", 24, cls="sub")
-    s.text(880, 52, "親へ", 24, cls="sub")
+    s = Svg(960, 580, "子を呼んだ結果 4 通り。STOP・RETURN と REVERT は残りのガスを親に返し、例外は渡したガスを全て失い、"
+                      "子を始められない時はガスが親に残る。状態の変更を残すのは STOP・RETURN だけ。"
+                      "親のスタックには成功なら 1、失敗なら 0 が積まれ、返すデータは returndata に入る")
+    s.text(30, 52, "結果", 24, "start", "sub")
+    s.text(370, 52, "子に渡したガス", 24, cls="sub")
+    s.text(585, 52, "状態", 24, cls="sub")
+    s.text(705, 52, "スタック", 24, cls="sub")
+    s.text(840, 52, "返すデータ", 24, cls="sub")
     rows = [
-        ("STOP / RETURN", "returned", "残す", "1 + データ"),
-        ("REVERT", "returned", "取り消す", "0 + データ"),
-        ("例外", "lost", "取り消す", "0"),
-        ("始められない", "stays", "実行しない", "0"),
+        ("STOP / RETURN", "returned", "残す", "1", "RETURN の値"),
+        ("REVERT", "returned", "取り消す", "0", "REVERT の値"),
+        ("例外", "lost", "取り消す", "0", "空"),
+        ("始められない", "stays", "実行しない", "0", "空"),
     ]
-    for i, (name, gas, state, ret) in enumerate(rows):
+    for i, (name, gas, state, flag, data) in enumerate(rows):
         y = 80 + i * 104
-        s.text(30, y + 42, name, 26, "start", "mono" if name.isupper() or "/" in name else "")
+        s.text(30, y + 42, name, 23, "start", "mono" if name.isupper() or "/" in name else "")
         if gas == "returned":
-            s.rect(290, y + 8, 180, 52, GRAY_PALE, SUB, 2, rx=4)
-            s.text(380, y + 42, "使った分", 24)
-            s.rect(470, y + 8, 120, 52, BLUE_PALE, BLUE, 2, rx=4)
-            s.text(530, y + 42, "返す", 24)
+            s.rect(250, y + 8, 150, 52, GRAY_PALE, SUB, 2, rx=4)
+            s.text(325, y + 42, "使った分", 24)
+            s.rect(400, y + 8, 90, 52, BLUE_PALE, BLUE, 2, rx=4)
+            s.text(445, y + 42, "返す", 24)
         elif gas == "lost":
-            s.rect(290, y + 8, 300, 52, OCHRE_PALE, OCHRE, 2.5, rx=4)
-            s.text(440, y + 42, "全て失う", 24)
+            s.rect(250, y + 8, 240, 52, OCHRE_PALE, OCHRE, 2.5, rx=4)
+            s.text(370, y + 42, "全て失う", 24)
         else:
-            s.rect(290, y + 8, 300, 52, "#ffffff", SUB, 2, rx=4, dash="7 5")
-            s.text(440, y + 42, "親に残る", 24, cls="sub")
-        s.text(700, y + 42, state, 26)
-        s.text(880, y + 42, ret, 26, cls="mono")
-    s.text(30, 530, "「残す」の変更も、親が後で失敗すれば取り消される", 24, "start", "sub")
+            s.rect(250, y + 8, 240, 52, "#ffffff", SUB, 2, rx=4, dash="7 5")
+            s.text(370, y + 42, "親に残る", 24, cls="sub")
+        s.text(585, y + 42, state, 24)
+        s.text(705, y + 42, flag, 26, cls="mono")
+        s.text(840, y + 42, data, 22)
+    s.text(30, 510, "STOP の返すデータは空。返すデータは親の returndata に入る", 22, "start", "sub")
+    s.text(30, 546, "「残す」の変更も、親が後で失敗すれば取り消される", 22, "start", "sub")
     s.save("evm_frame_exit.webp")
 
 
@@ -543,30 +562,31 @@ def call_split():
 
 # 16. Reentrancy: A's frame is paused while B calls A again.
 def reentrancy():
-    s = Svg(960, 430, "リエントランシーの時間軸。A が B を CALL すると A のフレームは途中で止まり、その間に B が A を呼び返す。"
-                      "2 回目の A は、1 回目の A がまだ更新していない storage を読む")
+    s = Svg(960, 480, "リエントランシーの時間軸。A が B を CALL すると A のフレームは途中で止まり、その間に B が A を呼び返す。"
+                      "2 回目の A は、1 回目の A がまだ 0 にしていない storage の預け金の記録を読む")
     s.text(200, 44, "時間 →", 24, "start", "sub")
     rows = [("A（1 回目）", 80), ("B", 190), ("A（2 回目）", 300)]
     for name, y in rows:
         s.text(30, y + 40, name, 26, "start")
     # A, 1st call: runs, pauses during the CALL, then finishes.
-    s.rect(180, 80, 250, 60, BLUE_PALE, BLUE, 2)
-    s.text(305, 120, "残高 10 を読む", 24)
-    s.rect(430, 80, 330, 60, OCHRE_PALE, OCHRE, 2)
-    s.text(595, 120, "10 を送る CALL の途中", 24)
-    s.rect(760, 80, 180, 60, BLUE_PALE, BLUE, 2)
-    s.text(850, 118, "残高に 0 を書く", 20)
+    s.rect(180, 80, 240, 60, BLUE_PALE, BLUE, 2)
+    s.text(300, 118, "預け金 10 を読む", 22)
+    s.rect(420, 80, 310, 60, OCHRE_PALE, OCHRE, 2)
+    s.text(575, 118, "10 を送る CALL の途中", 22)
+    s.rect(730, 80, 210, 60, BLUE_PALE, BLUE, 2)
+    s.text(835, 118, "預け金に 0 を書く", 20)
     # B, then A again.
-    s.rect(450, 190, 290, 60, GRAY_PALE, SUB, 2)
-    s.text(595, 230, "A を呼び返す", 24)
-    s.rect(470, 300, 260, 60, BLUE_PALE, BLUE, 2)
-    s.text(600, 340, "また 10 を読み、送る", 24)
-    s.cross(756, 330, 11)
-    s.line(440, 140, 456, 186)
-    s.line(500, 250, 516, 296)
-    s.line(700, 300, 716, 254)
-    s.line(735, 190, 751, 144)
-    s.text(30, 410, "×: 0 になる前の残高で 2 回目の送金が起きる（並列ではなく、フレームの入れ子）", 20, "start", "sub")
+    s.rect(440, 190, 280, 60, GRAY_PALE, SUB, 2)
+    s.text(580, 228, "A を呼び返す", 22)
+    s.rect(440, 300, 280, 60, BLUE_PALE, BLUE, 2)
+    s.text(580, 338, "また 10 を読み、送る", 22)
+    s.cross(746, 330, 11)
+    s.line(430, 140, 446, 186)
+    s.line(490, 250, 506, 296)
+    s.line(690, 300, 706, 254)
+    s.line(715, 190, 731, 144)
+    s.text(30, 410, "預け金: A の storage にある B の記録（ETH の残高ではない）", 20, "start", "sub")
+    s.text(30, 446, "×: 預け金が 0 になる前に 2 回目の送金が起きる（並列ではなく、フレームの入れ子）", 20, "start", "sub")
     s.save("evm_reentrancy.webp")
 
 
@@ -592,10 +612,10 @@ def charts():
 
     # Memory expansion: formula curve and measured points.
     fig, ax = plt.subplots(figsize=(8, 4.6))
-    xs = list(range(32, 131072 + 1, 512))
+    xs = list(range(32, 131072 + 1, 512)) + [131072]
     a = [(x + 31) // 32 for x in xs]
     ax.plot(xs, [3 * w for w in a], color=BLUE, lw=2, ls="--", label="直線の項 3a")
-    ax.plot(xs, [3 * w + w * w // 512 for w in a], color=OCHRE, lw=2.5, label="合計 3a + a²/512")
+    ax.plot(xs, [3 * w + w * w // 512 for w in a], color=OCHRE, lw=2.5, label="合計 3a + floor(a²/512)")
     m = PROBE["memory"]
     ax.scatter([p["size"] for p in m], [p["measured"] for p in m], s=70, color=INK, zorder=3, label="実測（Anvil、Osaka）")
     for p in m[2:]:

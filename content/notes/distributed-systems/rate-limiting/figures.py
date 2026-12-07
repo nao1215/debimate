@@ -70,7 +70,9 @@ def fig_boundary(res):
             colors.append(RED if (key == "fixed" and x == 60) else BLUE)
         ax.bar([x + 0.5 for x in xs], ys, width=0.8, color=colors, edgecolor="none")
         ax.axvline(60, color=SUB, lw=1, ls=(0, (4, 3)))
-        ax.text(59.9, 78, "ウィンドウの境目", color=SUB, fontsize=9, ha="right", va="top")
+        # スライディングログには枠が無いので、右の点線は左の境目と同じ時刻を示すだけ
+        mark = "ウィンドウの境目" if key == "fixed" else "左図の境目と同じ時刻"
+        ax.text(59.9, 78, mark, color=SUB, fontsize=9, ha="right", va="top")
         ax.set_title(title, fontsize=13, loc="left", color=INK)
         ax.set_xlim(56, 64)
         ax.set_ylim(0, 80)

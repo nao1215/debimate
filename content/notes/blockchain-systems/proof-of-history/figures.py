@@ -75,6 +75,11 @@ def concept_figure():
 
     step, left, n = 38, 60, 22  # 22 beads, 38px apart
     events = {6: "トランザクション A", 15: "トランザクション B"}
+    recorded = (0, 5, 11, 17, 21)  # values recorded at the cuts (the first one is the seed)
+
+    def frame(x, y):
+        p.append(f'<rect x="{x - 4}" y="{y - 4}" width="34" height="34" rx="4" '
+                 f'fill="none" stroke="{INK}" stroke-width="2"/>')
 
     # Top: generation on one core, left to right.
     text(left, 52, "生成：1 本の連鎖を順に計算", 28)
@@ -84,6 +89,8 @@ def concept_figure():
         if i:
             link(x - step + 26, x, y + 13)
         bead(x, y, event=i in events)
+        if i in recorded:
+            frame(x, y)
         if i in events:
             cx = x + 13
             p.append(f'<line x1="{cx}" y1="82" x2="{cx}" y2="{y - 4}" stroke="{OCHRE}" '
@@ -100,29 +107,31 @@ def concept_figure():
     p.append(f'<line x1="30" y1="232" x2="930" y2="232" stroke="{SUB}" stroke-width="1" '
              'stroke-dasharray="4 4"/>')
 
-    # Bottom: the same 22 beads cut into 4 lanes, each starting from a recorded hash.
+    # Bottom: the chain cut at the recorded values. Each lane starts from one recorded
+    # value and recomputes up to the next, so neighbouring lanes share that value.
     text(left, 280, "検証：区切りの値から並列に計算し直す", 28)
-    lanes = [(0, 5), (5, 11), (11, 17), (17, 22)]
+    lanes = list(zip(recorded, recorded[1:]))
     for k, (a, b) in enumerate(lanes):
         y = 312 + k * 52
-        for j, i in enumerate(range(a, b)):
+        for j, i in enumerate(range(a, b + 1)):
             x = left + j * step
             if j:
                 link(x - step + 26, x, y + 13)
             bead(x, y, event=i in events, check=False)
-        # Recorded start hash: a dark outline on the first bead of each lane.
-        p.append(f'<rect x="{left - 4}" y="{y - 4}" width="34" height="34" rx="4" '
-                 f'fill="none" stroke="{INK}" stroke-width="2"/>')
-        xe = left + (b - a - 1) * step + 26
+        frame(left, y)  # start of the lane
+        xe = left + (b - a) * step
+        frame(xe, y)  # value to compare with
+        xe += 26
         p.append(f'<polyline points="{xe + 14},{y + 14} {xe + 22},{y + 22} {xe + 36},{y + 4}" '
                  f'fill="none" stroke="{GREEN}" stroke-width="4"/>')
-    end_ver = left + 5 * step + 26
+    end_ver = left + 6 * step + 26
     p.append(f'<line x1="{left}" y1="526" x2="{end_ver}" y2="526" stroke="{INK}" stroke-width="2.5"/>')
     p.append(f'<polygon points="{end_ver + 14},526 {end_ver},518 {end_ver},534" fill="{INK}"/>')
     text(end_ver + 22, 534, "時間（同じ連鎖を短い時間で）", 24, cls="sub")
-    text(560, 380, "枠：計算を始める値", 24, cls="sub")
-    text(560, 412, "（前の区切りに記録）", 24, cls="sub")
-    text(560, 460, "黄土：混ぜたトランザクション", 24, cls="sub")
+    text(500, 352, "枠：区切りに記録した値", 24, cls="sub")
+    text(500, 388, "下段の各列は左の枠から計算し、", 24, cls="sub")
+    text(500, 424, "右の枠と一致すれば ✓", 24, cls="sub")
+    text(500, 472, "黄土：A・B を混ぜた後の値", 24, cls="sub")
     save_svg(p, "proof-of-history_concept.webp", w, h)
 
 
@@ -187,19 +196,21 @@ def _text(p, x, y, s, size=26, anchor="start", cls=""):
 
 def entry_figure():
     """The chain is cut into entries; a slot of the 400 ms era is 64 ticks of 62,500 hashes."""
-    w, h = 960, 500
+    w, h = 960, 564
     p = _svg_start("連鎖は entry に区切って記録し、トランザクションを含まない entry を tick と呼ぶ", w, h)
     _text(p, 40, 52, "連鎖を entry に区切って記録する", 28)
-    beads, step, left, y = 5, 36, 60, 150
-    gap = 26
-    kinds = ["tick", "tick", "tx", "tick"]
+    step, left, y = 34, 60, 150
+    gap = 40
+    # 1 tick = 5 hashes in this drawing. An entry with transactions counts toward the next
+    # tick, so the tick after it has 5 - 2 = 3 (Agave's verify_tick_hash_count).
+    kinds = [("tick", 5), ("tick", 5), ("tx", 2), ("tick", 3), ("tick", 5)]
     x = left
-    for e, kind in enumerate(kinds):
+    for e, (kind, beads) in enumerate(kinds):
         x_start = x
         for i in range(beads):
             last = i == beads - 1
             if x > left:
-                p.append(f'<line x1="{x - step + 26 if i else x - gap - 10}" y1="{y + 13}" '
+                p.append(f'<line x1="{x - step + 26 if i else x - gap - step + 26}" y1="{y + 13}" '
                          f'x2="{x}" y2="{y + 13}" stroke="{SUB}" stroke-width="2"/>')
             fill, stroke = (OCHRE_PALE, OCHRE) if (last and kind == "tx") else (BLUE_PALE, BLUE)
             p.append(f'<rect x="{x}" y="{y}" width="26" height="26" rx="3" fill="{fill}" '
@@ -213,9 +224,13 @@ def entry_figure():
         by = y + 48
         p.append(f'<polyline points="{x_start},{by - 8} {x_start},{by} {x_end},{by} {x_end},{by - 8}" '
                  f'fill="none" stroke="{SUB}" stroke-width="2"/>')
-        name = "トランザクションを含む entry" if kind == "tx" else "tick"
-        _text(p, (x_start + x_end) / 2, by + 30, name, 22, "middle")
-        _text(p, (x_start + x_end) / 2, by + 58, "num_hashes = 5", 20, "middle", cls="sub")
+        cx_label = (x_start + x_end) / 2
+        if kind == "tx":
+            _text(p, cx_label, by + 30, "トランザクション", 18, "middle")
+            _text(p, cx_label, by + 54, "を含む entry", 18, "middle")
+        else:
+            _text(p, cx_label, by + 30, "tick", 22, "middle")
+        _text(p, cx_label, by + 84, str(beads), 22, "middle", cls="sub")
         if kind == "tx":
             cx = x_end - 13
             p.append(f'<line x1="{cx}" y1="92" x2="{cx}" y2="{y - 6}" stroke="{OCHRE}" stroke-width="3"/>')
@@ -223,18 +238,19 @@ def entry_figure():
             _text(p, cx, 84, "トランザクションを混ぜる", 22, "middle")
         x += gap
     # legend
-    _text(p, 40, 304, "枠：entry に記録する区切りの値（hash）", 22, cls="sub")
-    _text(p, 40, 336, "num_hashes：前の区切りからの回数（図は説明用に 5 回で描いている）", 22, cls="sub")
+    _text(p, 40, 326, "下の数字：num_hashes（前の区切りからの回数。説明用に 1 tick = 5 回で描いている）", 20, cls="sub")
+    _text(p, 40, 356, "枠：entry に記録する区切りの値（hash）", 20, cls="sub")
+    _text(p, 40, 386, "tick の間隔は、間のトランザクションを含む entry の回数も足して 5 回（2 + 3）", 20, cls="sub")
     # slot bar: 64 ticks
-    p.append(f'<line x1="30" y1="356" x2="930" y2="356" stroke="{SUB}" stroke-width="1" '
+    p.append(f'<line x1="30" y1="410" x2="930" y2="410" stroke="{SUB}" stroke-width="1" '
              'stroke-dasharray="4 4"/>')
-    _text(p, 40, 396, "400ms の時期の 1 スロット = 64 tick", 26)
-    bx, bw, bh, byy = 40, 880, 30, 418
+    _text(p, 40, 452, "400ms の時期の 1 スロット = 64 tick", 26)
+    bx, bw, bh, byy = 40, 880, 30, 474
     for i in range(64):
         cw = bw / 64
         p.append(f'<rect x="{bx + i * cw:.1f}" y="{byy}" width="{cw - 2:.1f}" height="{bh}" '
                  f'fill="{BLUE_PALE}" stroke="{BLUE}" stroke-width="1"/>')
-    _text(p, 40, 484, "1 tick = 62,500 回。64 × 62,500 = 400 万回で、毎秒 1,000 万回なら 400ms", 22, cls="sub")
+    _text(p, 40, 540, "1 tick = 62,500 回。64 × 62,500 = 400 万回で、毎秒 1,000 万回なら 400ms", 22, cls="sub")
     save_svg(p, "proof-of-history_entry.webp", w, h)
 
 
@@ -305,7 +321,7 @@ def redo_figure():
     _text(p, left, 262, "A と B を入れ替えて作り直す", 26)
     bar(320, [(100, "B"), (400, "A"), (700, "C")], True)
     _text(p, (x(700) + left + width) / 2, 348, "値が全て変わる：entry 100 から末尾まで", 22, "middle")
-    _text(p, left, 436, "entry 0〜99 はそのまま使える", 20, cls="sub")
+    _text(p, left, 436, "entry 0〜99 と、entry 100 で B を混ぜる直前まではそのまま使える", 20, cls="sub")
     # The range that is not enough on its own.
     yb = 384
     p.append(f'<path d="M{x(100)},{yb - 8} V{yb} H{x(400)} V{yb - 8}" fill="none" stroke="{SUB}" '
@@ -317,38 +333,40 @@ def redo_figure():
 
 def tower_figure():
     """Votes stacked in the tower before and after vote 7 (example of the Tower BFT document)."""
-    w, h = 960, 450
-    p = _svg_start("新しい投票を積むと、下の投票の lockout が 2 倍になる", w, h)
+    w, h = 960, 490
+    p = _svg_start("あるバリデータの塔で、投票 7 を積むと下の 4 票の lockout が 2 倍になる例", w, h)
     before = [("投票 6（スロット 10）", 2), ("投票 5（スロット 9）", 4), ("投票 2（スロット 2）", 8),
               ("投票 1（スロット 1）", 16)]
     after = [("投票 7（スロット 11）", 2)] + [(n, l * 2) for n, l in before]
 
     def stack(x, title, rows, new_top=False):
-        _text(p, x + 170, 50, title, 26, "middle")
-        bw, bh, gap = 340, 52, 10
+        bw, bh, gap = 390, 52, 10
+        _text(p, x + bw / 2, 50, title, 26, "middle")
         top = 80 + (5 - len(rows)) * (bh + gap)
         for i, (name, lock) in enumerate(rows):
             y = top + i * (bh + gap)
             fill, stroke = (OCHRE_PALE, OCHRE) if (new_top and i == 0) else (BLUE_PALE, BLUE)
             p.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="4" fill="{fill}" '
                      f'stroke="{stroke}" stroke-width="2.5"/>')
-            _text(p, x + 16, y + 34, name, 22)
-            _text(p, x + bw - 16, y + 34, f"lockout {lock}", 22, "end")
+            _text(p, x + 20, y + 34, name, 22)
+            _text(p, x + bw - 20, y + 34, f"lockout {lock}", 22, "end")
         return top
 
-    stack(60, "投票 7 を積む前", before)
-    stack(560, "投票 7 を積んだ後", after, new_top=True)
+    stack(40, "投票 7 を積む前", before)
+    stack(530, "投票 7 を積んだ後", after, new_top=True)
     # arrow between the stacks
-    p.append(f'<line x1="420" y1="260" x2="530" y2="260" stroke="{INK}" stroke-width="2.5"/>')
-    p.append('<polygon points="544,260 530,252 530,268" fill="#1f1f1f"/>')
-    _text(p, 480, 420, "下の投票ほど lockout（別の列へ移れないスロット数）が長い。1 票積むごとに 2 倍", 22,
+    p.append(f'<line x1="446" y1="260" x2="504" y2="260" stroke="{INK}" stroke-width="2.5"/>')
+    p.append('<polygon points="518,260 504,252 504,268" fill="#1f1f1f"/>')
+    _text(p, 480, 420, "1 台のバリデータの塔。下の投票ほど lockout（別の列へ移れないスロット数）が長い", 22,
+          "middle", cls="sub")
+    _text(p, 480, 456, "この例では、投票 7 を積むと下の 4 票の lockout がそれぞれ 2 倍になる", 22,
           "middle", cls="sub")
     save_svg(p, "proof-of-history_tower.webp", w, h)
 
 
 def lockout_figure():
     """Lockout 2^n and the speed-up 2^n / n needed to overturn it, on a log axis."""
-    p = _svg_start("積まれた票の数ごとの lockout と、それを覆すのに要る計算の速さ")
+    p = _svg_start("積まれた票の数ごとの lockout と、2^n スロット分の tick を n スロットで計算するのに必要な速さの倍率")
     x0, x1, y0, y1 = 150, 900, 470, 50  # plot area: n = 0..20, log2 value = 0..20
     def X(n):
         return x0 + (x1 - x0) * n / 20
@@ -366,7 +384,7 @@ def lockout_figure():
     import math
     series = [
         (OCHRE, lambda n: float(n), "lockout（スロット）= 2^n"),
-        (BLUE, lambda n: n - math.log2(n), "覆すのに要る速さ（倍）= 2^n / n"),
+        (BLUE, lambda n: n - math.log2(n), "必要な速さの倍率 = 2^n / n"),
     ]
     for color, f, _ in series:
         pts = " ".join(f"{X(n):.1f},{Y(f(n)):.1f}" for n in range(1, 21))

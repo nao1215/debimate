@@ -20,7 +20,7 @@ WHERE p.deleted_at IS NULL
 GROUP BY p.id, p.name;
 ```
 
-答えは 2 行で、レンズが結果から消えます。次の図は、PostgreSQL 17.11 での結果と、条件を `ON` に移した場合の結果を並べたものです。
+答えは 2 行で、レンズが結果から消えます。次の図は、PostgreSQL 17.11 での結果と、予約側の条件を `ON` に移した場合の結果を並べたものです。
 
 {{< figure src="images/soft-delete_join.webp" alt="上の段は WHERE r.deleted_at IS NULL に書いた場合。結合した直後はカメラ（予約 NULL、取り消し NULL）、三脚（予約 10）、レンズ（予約 11、取り消し済み）の 3 行で、WHERE を通ると結果はカメラ 0 と三脚 1 の 2 行になり、レンズの行が赤い破線で消える。予約が 1 件も無いカメラは残る。下の段は ON の中に書いた場合で、レンズは予約 NULL で結合され、結果はカメラ 0・三脚 1・レンズ 0 の 3 行になる" caption="取り消した予約の条件を WHERE に書くか ON に書くかで、結果の行数が変わる" align="center" >}}
 
@@ -59,9 +59,9 @@ SQL は、論理的には `FROM` と `JOIN` で表を結合した後に、`WHERE
  レンズ |             11 | t
 ```
 
-カメラは予約が無いので、`r.deleted_at` には結合が埋めた `NULL` が入ります。`r.deleted_at IS NULL` は、この `NULL` と「取り消していない予約」の `NULL` を区別できず、カメラを通します。
+カメラは予約が無いので、`r.deleted_at` には結合が埋めた `NULL` が入ります。`r.deleted_at IS NULL` は、この `NULL` と「取り消していない予約」の `NULL` を区別できず、カメラを通します。`count(r.id)` は `NULL` を数えないので、カメラは 0 件です。
 
-レンズは、取り消した予約と結合しているので結果から外されます。取り消した予約を結合の相手から外したかったのに、商品ごと消したわけです。結合が作る `NULL` と表に保存された `NULL` の違いは、[NULL](../sql-null/#outer-join-が作り出す-null) のノートでも扱っています。
+レンズは、取り消した予約と結合しているので結果から外されます。取り消した予約を結合の相手から外したかったのに、商品ごと結果から消したわけです。結合が作る `NULL` と表に保存された `NULL` の違いは、[NULL](../sql-null/#outer-join-が作り出す-null) のノートでも扱っています。
 
 意図どおりにするには、予約の条件を `ON` に書きます。`ON` の条件は結合の相手を選ぶ段階で使われるので、取り消した予約は結合の前に外れ、レンズは予約の無い商品として残ります。
 
@@ -97,7 +97,7 @@ CREATE VIEW active_reservations AS
 
 PostgreSQL の[行セキュリティポリシー](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)で、条件を DB に持たせる手もあります。それでも、管理画面のような例外の経路をどう通すかは設計が必要です。
 
-Rails の gem である [discard](https://github.com/jhawthorn/discard) や Laravel の [SoftDeletes](https://laravel.com/docs/12.x/eloquent#soft-deleting) のように、表とプログラムのオブジェクトを対応付ける ORM（Object-Relational Mapping）の部品として、論理削除を用意しているものも多くあります。SoftDeletes は全ての問い合わせに条件を自動で足し、discard は既定では足しません。
+Rails の gem である [discard](https://github.com/jhawthorn/discard) や Laravel の [SoftDeletes](https://laravel.com/docs/12.x/eloquent#soft-deleting) のように、表とプログラムのオブジェクトを対応付ける ORM（Object-Relational Mapping）の部品として、論理削除を用意しているものも多くあります。SoftDeletes は組み込んだモデルの問い合わせに条件を自動で足し、discard は既定では足しません。
 
 ORM が条件を自動で足すほど、DB を直接読む運用者はかえって条件を忘れやすくなります。Stripe や Heroku で論理削除を使ってきた Brandur Leach 氏が、「[Soft Deletion Probably Isn't Worth It](https://brandur.org/soft-deletion)」で挙げている問題の 1 つです。
 
@@ -119,19 +119,19 @@ ERROR:  duplicate key value violates unique constraint "m1_email_key"
 
 {{< figure src="images/soft-delete_unique.webp" alt="4 列の比較。UNIQUE (email) は退会した a と再登録の a が衝突して再登録できず、有効な b どうしも衝突して重複を止める。UNIQUE (email, deleted_at) は (a@, 日時) と (a@, NULL) が別の値なので再登録でき、(b@, NULL) どうしも別の値として通るので重複が通る。部分インデックス WHERE deleted_at IS NULL は退会した a がインデックスに入らないので再登録でき、有効な b どうしは衝突する。UNIQUE NULLS NOT DISTINCT (email, deleted_at) は再登録でき、(b@, NULL) どうしが衝突して重複を止める" caption="一意制約の書き方ごとに、インデックスに入る値と衝突する値" align="center" >}}
 
-有効な会員だけに一意性を掛けたい時の書き方は、PostgreSQL では 2 つあります。1 つは、インデックスに載せるレコードを条件で選ぶ[部分インデックス](https://www.postgresql.org/docs/current/indexes-partial.html)で、退会済みのレコードはインデックスに入りません。
+再登録を通し、有効な会員どうしの重複を止める書き方は、PostgreSQL では 2 つあります。1 つは、インデックスに載せるレコードを条件で選ぶ[部分インデックス](https://www.postgresql.org/docs/current/indexes-partial.html)で、退会済みのレコードはインデックスに入りません。
 
 ```sql
 CREATE UNIQUE INDEX members_email_active ON members (email) WHERE deleted_at IS NULL;
 ```
 
-もう 1 つは PostgreSQL 15 で入った `NULLS NOT DISTINCT` で、`NULL` どうしを等しいと見なします。この書き方では、退会済みのレコードも `(email, deleted_at)` の値としてインデックスに入るので、同じアドレスを同じ時刻に 2 回退会させると衝突します。
+もう 1 つは PostgreSQL 15 で入った `NULLS NOT DISTINCT` で、`NULL` どうしを等しいと見なします。この書き方では、退会済みのレコードも `(email, deleted_at)` の値としてインデックスに入るので、同じアドレスで退会と再登録を繰り返し、2 回の退会日時が同じになると衝突します。
 
 部分インデックスの作り方と、`NULL` が一意制約に空ける穴は、[UNIQUE 制約](../unique-constraint/)のノートで扱っています。
 
 <br>
 
-部分インデックスは PostgreSQL や [SQLite](https://www.sqlite.org/partialindex.html) にありますが、MySQL には `WHERE` 付きのインデックスがありません。MySQL 8.4 でも `UNIQUE (email, deleted_at)` は有効な会員どうしの重複を通しました。代わりに、8.0.13 から使える [functional key parts](https://dev.mysql.com/doc/refman/8.4/en/create-index.html#create-index-functional-key-parts) で、退会済みなら `NULL` を返す式に一意のインデックスを張ります。一意性の検査は `NULL` を対象にしないので、退会済みのレコードだけが外れます。
+部分インデックスは PostgreSQL や [SQLite](https://www.sqlite.org/partialindex.html) にありますが、MySQL には `WHERE` 付きのインデックスがありません。MySQL 8.4 でも `UNIQUE (email, deleted_at)` は有効な会員どうしの重複を通しました。代わりに、8.0.13 から使える [functional key parts](https://dev.mysql.com/doc/refman/8.4/en/create-index.html#create-index-functional-key-parts) で、退会済みなら `NULL` を返す式に一意のインデックスを張ります。一意性の検査は `NULL` を対象にしないので、退会済みのレコードだけが重複の検査から外れます。
 
 ```sql
 CREATE TABLE members (
@@ -233,7 +233,7 @@ CREATE TABLE orders3 (
 
 {{< figure src="images/soft-delete_places.webp" alt="4 つの枠。論理削除は members に佐藤（deleted_at = 日時）と鈴木（deleted_at = NULL）が並び、読む SQL が全部条件を書く。削除したレコードの表は members に鈴木だけが残り、佐藤は deleted_record に JSON で移る。状態のカラムと履歴は members に佐藤（status = 退会済み）が残り、member_status_changes に「有効 → 退会済み」が追記される。匿名化は members に退会者 1（email = NULL）が残り、個人データだけ消えて注文は辿れる" caption="退会した会員のレコードが、設計ごとに残る場所" align="center" >}}
 
-図の 1 つ目が、本記事で見てきた論理削除です。それぞれの設計で、ここまでの問題がどう変わるかを並べると次の通りです。アーカイブは、論理削除や状態のカラムで残したレコードを後から別の表へ移す手順なので、図には描かず表の最後に置きました。以降の節で、削除したレコードの表と状態のカラムを見た後、アーカイブと匿名化に進みます。
+それぞれの設計で、ここまでの問題がどう変わるかを並べると次の通りです。アーカイブは、論理削除や状態のカラムで残したレコードを後から別の表へ移す手順なので、図には描かず表の最後に置きました。
 
 | 設計 | 読む SQL の条件 | 一意制約・外部キー | 戻し方 |
 |---|---|---|---|
@@ -245,7 +245,7 @@ CREATE TABLE orders3 (
 
 匿名化しても、退会者 1 のレコードは `members` に残ります。会員一覧や会員数の集計で退会者を外す条件は別に必要なので、匿名化は状態のカラムや論理削除と組み合わせて使います。
 
-[LSM-Tree](../lsm-tree/) の tombstone のように、DB が内部で削除を印として書く仕組みもあります。tombstone はストレージの実装に属し、アプリケーションが読む SQL には現れないので、上の表には入れていません。
+[LSM-Tree](../lsm-tree/) の tombstone のように、DB が内部で削除を印として書く仕組みもあります。tombstone はストレージの実装に属し、アプリケーションが読む SQL には現れません。
 
 ---
 
@@ -311,7 +311,7 @@ stateDiagram-v2
     一時停止 --> 強制退会: 規約違反の確定
 ```
 
-論理削除では、図で別々の状態として並ぶ退会済み・強制退会・失効が、「`deleted_at` に日時がある」という 1 つの値にまとめられます。これでは、再入会を許すか、返金するかを状態ごとに決められません。状態をカラムに持てば、値の集合は `CHECK` 制約で縛れます。
+論理削除では、図で別々の状態として並ぶ退会済み・強制退会・失効が、「`deleted_at` に日時がある」という 1 つの条件にまとめられます。これでは、再入会を許すか、返金するかを状態ごとに決められません。状態をカラムに持てば、値の集合は `CHECK` 制約で縛れます。
 
 ```sql
 CREATE TABLE members (
@@ -393,7 +393,7 @@ B が読んだ状態: 退会済み
 B は 退会済み からの遷移を拒否した
 ```
 
-分離レベルを REPEATABLE READ 以上にした場合は、B は直列化の失敗で中止され、アプリケーションがやり直します。どちらの手当ても、状態のカラムを使う時に限らず、遷移を判断してから書く処理に必要です。
+分離レベルを REPEATABLE READ 以上にした場合は、B は直列化の失敗で中止され、アプリケーションがやり直します。どちらかの手当てが、状態のカラムを使う時に限らず、遷移を判断してから書く処理に必要です。
 
 ---
 
@@ -403,7 +403,7 @@ B は 退会済み からの遷移を拒否した
 
 先の削除したレコードの表も別の表へ移しますが、`DELETE` のたびにトリガーが 1 件ずつ JSON で残すので、現行の表には最初から削除済みのレコードがありません。アーカイブは、保持期間が過ぎた後に、論理削除や状態のカラムで現行の表に残したレコードをまとめて、元と同じ形の表へ移します。
 
-手順は、複写を確認してから元の表で `DELETE` する順です。退会から 1 年を保持期間にするなら、次のように移します。
+手順は、複写してから元の表で `DELETE` する順です。退会から 1 年を保持期間にするなら、次のように移します。
 
 ```sql
 BEGIN;
@@ -413,7 +413,7 @@ DELETE FROM members WHERE deleted_at < now() - interval '1 year';
 COMMIT;
 ```
 
-保持期間を置けば、その間は条件が必要ですが、条件で外すレコードは保持期間の分だけに減ります。退会と同時に移せば、現行の表から条件を外せます。
+保持期間を置けば、その間は条件が必要ですが、条件で外すレコードは保持期間内に退会した分だけに減ります。退会と同時に移せば、現行の表から条件を外せます。
 
 <br>
 
@@ -421,7 +421,7 @@ COMMIT;
 
 - 会員と一緒に注文もアーカイブの表へ移す
 - 注文に必要な会員の値を注文の表へ複写し、外部キーを外す
-- `id` だけの表を置き、現行・アーカイブの両方からそこを参照する
+- `id` だけの表に注文の外部キーを張り、現行・アーカイブの両方からもそこを参照する
 
 注文の外部キーを `members_archive` に張り替える手は使えません。注文の表には有効な会員の注文と退会者の注文が混在し、1 つの外部キーは 1 つの表しか参照できないからです。
 
@@ -431,7 +431,7 @@ COMMIT;
 
 ### 個人データの消去を求められた時
 
-EU の GDPR（一般データ保護規則）の[第 17 条](https://gdpr-info.eu/art-17-gdpr/)は、本人が個人データの消去を求める権利を定めています。消去の権利（right to erasure）と呼ばれ、第 1 項に求められる場合の (a) から (f) が並び、第 3 項に法的義務の遵守や法的請求への対応のような例外があります。求めが第 1 項に当たれば、データを持つ事業者は不当な遅滞なく（without undue delay）消去します。
+EU の GDPR（一般データ保護規則）の[第 17 条](https://gdpr-info.eu/art-17-gdpr/)は、本人が個人データの消去を求める権利を定めています。消去の権利（right to erasure）と呼ばれ、第 1 項に求められる場合の (a) から (f) が並び、第 3 項に法的義務の遵守や法的請求への対応のような例外があります。求めが第 1 項に当たり、第 3 項の例外に当たらなければ、データを持つ事業者は不当な遅滞なく（without undue delay）消去します。
 
 消去の対象はレコードではなく、個人データです。論理削除は画面から見えなくするだけで、データは表に残るので、この要求には応えられません。選べるのは次の 2 つです。
 
@@ -448,7 +448,7 @@ GDPR の[前文第 26 項](https://gdpr-info.eu/recitals/no-26/)では、追加�
 
 論理削除で済むのは、状態が有効と無効の 2 つしかなく、読む経路が 1 つのアプリケーションに閉じていて、条件の抜けを検査できる時です。短い期間だけ戻せればよい場合や、設定値・タグのように状態の遷移を持たないデータも当たります。
 
-既に `deleted_at` がある表では、まず冒頭の図で上の段に示したのと同じ SQL を探します。`LEFT JOIN` した表の `deleted_at` を `WHERE` で絞っている SQL は、相手のレコードが全て消された行を結果から外しています。
+既に `deleted_at` がある表では、まず冒頭の図で上の段に示したのと同じ SQL を探します。`LEFT JOIN` した表の `deleted_at` を `WHERE` で絞っている SQL は、相手のレコードが全て論理削除された行を結果から外しています。
 
 次に、一意制約が退会済みに掛かっていないか、`(email, deleted_at)` の 2 列で張って有効どうしの重複を通していないかを見ます。外部キーが退会済みへの参照を通すことも前提にしておきます。
 
