@@ -2,7 +2,7 @@
 <header class="page-header">
   {{ partial "breadcrumbs.html" . }}
   <div class="section-help-wrap">
-  <h1>{{ .Title }}{{ with .OutputFormats.Get "rss" }} <a class="weeknotes-rss" href="{{ .RelPermalink }}" aria-label="Weeknotes RSS">RSS</a>{{ end }}</h1>
+  <h1>{{ .Title }}{{ with .OutputFormats.Get "rss" }} {{ $label := printf "%sの RSS" $.Title }}{{ if findRE `[A-Za-z0-9]$` $.Title }}{{ $label = printf "%s の RSS" $.Title }}{{ end }}<a class="weeknotes-rss" href="{{ .RelPermalink }}" title="{{ $label }}" aria-label="{{ $label }}">{{ partial "svg.html" (dict "name" "rss") }}</a>{{ end }}</h1>
   {{ partial "section_help.html" (dict "id" "page-help" "title" .Title "help" (partial "section_help_text.html" .)) }}
   </div>
 </header>

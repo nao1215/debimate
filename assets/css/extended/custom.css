@@ -844,8 +844,21 @@ body.home .post-entry .entry-header h2 {
 }
 
 .weeknotes-rss {
-  margin-left: 0.5rem;
-  font-size: 0.85rem;
+  display: inline-flex;
+  width: 23px;
+  height: 23px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  color: var(--secondary);
+}
+
+.weeknotes-rss:hover {
+  color: var(--primary);
+}
+
+.weeknotes-rss svg {
+  width: 100%;
+  height: 100%;
 }
 
 .weeknotes-index-year {
