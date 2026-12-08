@@ -68,12 +68,12 @@ def pipeline_figure():
     box(30, 40, 230, 90, NEUTRAL, SUB, [("プロンプト", ""), ("lighthouse, ocean...", "sub")])
     arrow(262, 85, 318, 85)
     box(320, 40, 300, 90, OCHRE_F, OCHRE, [("テキストエンコーダー", ""), ("CLIP ViT-L と bigG", "sub")])
-    arrow(470, 132, 470, 218)
-    p.append(f'<text x="484" y="182" font-size="21" class="sub">語ごとのベクトル</text>')
+    arrow(350, 132, 350, 273)
+    p.append(f'<text x="364" y="182" font-size="21" class="sub">語ごとのベクトル</text>')
 
     # 中段: 潜在空間での繰り返し（青）
     p.append(f'<rect x="150" y="220" width="640" height="200" rx="14" fill="none" stroke="{BLUE}" stroke-width="2.5"/>')
-    p.append(f'<text x="170" y="252" font-size="22" class="sub">潜在表現 128 × 128 × 4 の上で 28 回</text>')
+    p.append(f'<text x="770" y="252" text-anchor="end" font-size="22" class="sub">潜在表現 128 × 128 × 4 の上で 28 回</text>')
     box(190, 275, 260, 110, BLUE_F, BLUE, [("UNet", ""), ("ノイズを予測", "sub")])
     box(500, 275, 260, 110, BLUE_F, BLUE, [("サンプラー", ""), ("次の σ まで引く", "sub")])
     arrow(452, 315, 498, 315)
@@ -92,7 +92,7 @@ def pipeline_figure():
 
 
 def schedule_figure():
-    """normal と karras の 28 ステップの σ、右に画像に掛かる係数 1/sqrt(1+σ²)。"""
+    """normal と karras の 28 ステップの σ、右に潜在表現に掛かる係数 1/sqrt(1+σ²)。"""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -109,7 +109,7 @@ def schedule_figure():
         a2.plot(ks, [1 / (1 + x * x) ** 0.5 for x in sig], color=color, marker=mark, ms=4, lw=2, label=name)
     a1.set_title("σ（ノイズの大きさ、対数目盛）", color=INK, fontsize=14)
     a1.set_yscale("log")
-    a2.set_title("画像に掛かる係数 1/sqrt(1+σ²)", color=INK, fontsize=14)
+    a2.set_title("潜在表現に掛かる係数 1/sqrt(1+σ²)", color=INK, fontsize=14)
     for a in (a1, a2):
         a.set_xlabel("ステップ k（28 ステップ）")
         a.grid(color="#dddddd", lw=0.8)
@@ -125,7 +125,7 @@ def schedule_figure():
 
 
 def noise_mix_figure():
-    """σ を横軸に、画像とノイズに掛かる係数。上に、その σ でノイズを足した画像を並べる。"""
+    """σ を横軸に、潜在表現とノイズに掛かる係数。上に、その σ でノイズを足した画像を並べる。"""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -143,7 +143,7 @@ def noise_mix_figure():
                           left=0.08, right=0.98, top=0.93, bottom=0.11)
     ax = fig.add_subplot(gs[1, :])
     xs = [0.02 * (1000 ** (i / 400)) for i in range(401)]
-    ax.plot(xs, [1 / (1 + x * x) ** 0.5 for x in xs], color=OCHRE, lw=2.5, label="画像に掛かる係数 1 / sqrt(1 + σ²)")
+    ax.plot(xs, [1 / (1 + x * x) ** 0.5 for x in xs], color=OCHRE, lw=2.5, label="潜在表現に掛かる係数 1 / sqrt(1 + σ²)")
     ax.plot(xs, [x / (1 + x * x) ** 0.5 for x in xs], color=BLUE, lw=2.5, ls="--", label="ノイズに掛かる係数 σ / sqrt(1 + σ²)")
     ax.set_xscale("log")
     ax.set_xlim(0.02, 20)

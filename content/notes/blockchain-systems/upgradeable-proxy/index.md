@@ -11,13 +11,13 @@ topics: ["Smart Contract"]
 
 アップグレード可能なプロキシ（upgradeable proxy）は、[スマートコントラクト](../smart-contract/)（チェーン上で動くプログラム）について、アドレスとデータを変えずに処理だけを後から差し替えるための構成です。
 
-Ethereum では、一度置いたコントラクトのコードを書き換えられません。そこで、利用者が呼ぶ入口のコントラクト（プロキシ）と、処理のコードを持つ別のコントラクト（実装）に分け、プロキシが保存している「実装のアドレス」だけを書き換えます。
+Ethereum では、一度置いたコントラクトのコードを書き換えられません。例えば、利用者が呼ぶ入口のコントラクト（プロキシ）と、処理のコードを持つ別のコントラクト（実装）に分け、プロキシが保存している「実装のアドレス」だけを書き換えます。
 
 Web の開発に置き換えると、URL を固定したリバースプロキシの裏で、アプリケーションサーバーを新しいバージョンに入れ替える運用に近い形です。ただし、データの置き場所が異なります。コントラクトは、次のトランザクションにも残る値を storage という自分専用のストレージに持ちます。Web ではデータは DB（データベース）にありますが、プロキシの構成ではデータもプロキシの storage にあり、実装はコードだけを貸します。
 
 この構成は、複数人の承認で送金する [Safe](../safe-multisig/) や、コントラクトで作るアカウント（[スマートアカウント](../erc-4337/)）でも使われています。以下は、プロキシと 2 つの実装の関係を示した図です。
 
-{{< figure src="images/upgradeable-proxy_concept.webp" alt="左の利用者は、中央のプロキシだけを呼ぶ。プロキシの中に owner（所有者）、balance（残高）、…、実装のアドレスの欄が縦に並ぶ。実装のアドレスの欄から、右下の実装 V2 へ青い矢印（DELEGATECALL で V2 のコードを借りる）が伸び、右上の差し替え前の実装 V1 へは点線だけが残る" caption="データはプロキシに残し、実装のアドレスだけを差し替える" align="center" >}}
+{{< figure src="images/upgradeable-proxy_concept.webp" alt="左の利用者は、中央のプロキシだけを呼ぶ。プロキシの中に owner（所有者）、balance（アプリが記録する残高）、…、実装のアドレス（現在は V2）の欄が縦に並ぶ。実装のアドレスの欄から、右下の実装 V2 へ青い矢印（DELEGATECALL で V2 のコードを借りる）が伸び、右上の差し替え前の実装 V1 へは点線だけが残る" caption="データはプロキシに残し、実装のアドレスだけを差し替える" align="center" >}}
 
 上記の図のように、利用者が呼ぶのは常にプロキシです。差し替えで変わるのは、黄土色の欄にある実装のアドレスだけです。
 
@@ -38,7 +38,7 @@ Web の開発に置き換えると、URL を固定したリバースプロキシ
 
 Ethereum には、コントラクトのアドレスに置いたコードを後から書き換える命令がありません。以前は同じアドレスにコードを置き直す抜け道がありましたが、2024 年 3 月の仕様の更新で塞がれました（経緯は [Metamorphic Contract](../metamorphic-contract/) と [Ethereum Hard Forks](../ethereum-hard-forks/#selfdestruct-の意味) で説明しています）。
 
-不具合を直すために、新しいアドレスへ移る方法もあります。しかし、残高や設定は古いアドレスの storage にあり、他のコントラクトや取引所も古いアドレスを登録しています。移行には、データの移し替えと、すべての参照先の変更が必要です。
+不具合を直すために、新しいアドレスへ移る方法もあります。しかし、アプリが記録する残高や設定は古いアドレスの storage にあり、他のコントラクトや取引所も古いアドレスを登録しています。移行には、データの移し替えと、すべての参照先の変更が必要です。
 
 そこで、アドレスとデータを持つプロキシと、コードを持つ実装に分けます。入口を固定したまま裏を入れ替える考え方は、Web のシステムを段階的に置き換える [Strangler Fig](../../software-architecture/strangler-fig/) に近いものです。
 
@@ -54,7 +54,7 @@ Ethereum には、コントラクトのアドレスに置いたコードを後�
 
 上記の図の右側では、B の `increment()` が動いたのに、増えたのは A の `count` です。A は B のコードを借りて、自分のデータに適用したことになります。また、`DELEGATECALL` の実行中の `msg.sender`（今の処理を呼んだアカウント）は、A を呼んだアカウントのままです。そのため、実装の中の「呼んだ人は所有者か」という検査は、プロキシを呼んだ利用者に対して働きます。
 
-プロキシは、この図の A の役です。プロキシに定義の無い関数が呼ばれると、コントラクトの言語 [Solidity](https://www.soliditylang.org/) の [`fallback` 関数](https://docs.soliditylang.org/en/v0.8.28/contracts.html#fallback-function)が受け取り、同じ入力のまま実装へ `DELEGATECALL` します。以下は、後述の実験で使った最も単純なプロキシです。
+プロキシは、この図の A の役です。プロキシに定義のない関数が呼ばれると、コントラクトの言語 [Solidity](https://www.soliditylang.org/) の [`fallback` 関数](https://docs.soliditylang.org/en/v0.8.28/contracts.html#fallback-function)が受け取り、同じ入力のまま実装へ `DELEGATECALL` します。以下は、後述の実験で使った最も単純なプロキシです。
 
 ```solidity
 contract NaiveProxy is Delegate { // Delegate は DELEGATECALL して結果を返す部品（Study.sol）
@@ -92,7 +92,7 @@ slot 0 before increment(): 0x0000000000000000000000005fbdb2315678afecb367f032d93
 slot 0 after  increment(): 0x0000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa4
 ```
 
-末尾が `aa3` から `aa4` に増えたアドレスには、コードがありません。コードの無いアドレスへの `DELEGATECALL` は失敗せず、何も返さずに成功します。以後、プロキシ経由で `count` を読む `count()` は成功しますが、返り値は空の `0x` で、数値は返りません。プロキシはエラーを出さないまま使えなくなり、呼び出し側が数値として読もうとして初めて失敗します。
+末尾が `aa3` から `aa4` に増えたアドレスには、コードがありません。このアドレスへの `DELEGATECALL` は失敗せず、何も返さずに成功します。以後、プロキシ経由で `count` を読む `count()` は成功しますが、返り値は空の `0x` で、数値は返りません。プロキシはエラーを出さないまま使えなくなり、呼び出し側が数値として読もうとして初めて失敗します。
 
 ちなみに、Safe は現在の [v1.5.0](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/common/Singleton.sol) でも実装のアドレスを slot 0 に置いています。実装側の先頭に同じ変数を宣言させ、両者の意味を揃えることで衝突を避けています（[Safe Multisig](../safe-multisig/)）。
 
@@ -100,7 +100,7 @@ slot 0 after  increment(): 0x0000000000000000000000005fbdb2315678afecb367f032d93
 
 2 つ目は、実装を更新した時に変数の並びがずれる衝突です。例えば、V1 が `owner`、`balance` の順に宣言し、V2 で先頭に `fee` を足すと、V2 は slot 0 を `fee`、slot 1 を `owner` と読みます。以下は、後述の実験で、先頭に `fee` を足した V2（VaultV2Bad）に差し替えた直後の値です。この実験のプロキシは、実装のアドレスを slot 0〜2 から遠く離れた slot に置いています。
 
-{{< figure src="images/upgradeable-proxy_layout.webp" alt="中央がプロキシの storage の slot 0・1・2 で、値は 0x7099…79c8、0x…64、0。左の V1 の読み方では、それぞれ owner = 0x7099…79c8、balance = 100、未使用。右の V2Bad の読み方では、fee = 6.43 × 10^47、owner = 0x…0064、balance = 0。下に「差し替えで変わるのはコードだけで、slot の値はそのまま」" caption="同じ slot の値を V1 と V2Bad が別の変数として読む" align="center" >}}
+{{< figure src="images/upgradeable-proxy_layout.webp" alt="中央がプロキシの storage の slot 0・1・2 で、値は 0x7099…79c8、0x…64、0。左の V1 の読み方では、それぞれ owner = 0x7099…79c8、balance = 100、未使用。右の V2Bad の読み方では、fee ≈ 6.43 × 10^47、owner = 0x…0064、balance = 0。下に「実装を差し替えても、slot 0〜2 の値はそのまま」" caption="同じ slot の値を V1 と V2Bad が別の変数として読む" align="center" >}}
 
 上記の図の中央にあるプロキシの slot 0〜2 の値は、差し替えの前後で同じです。変わったのは、実装がそれぞれの slot に付ける意味だけです。データはプロキシに残ったまま、新しい実装の並びで読まれます。図の `fee` の値は、slot 0 のアドレスを 1 つの整数として読んだものです。
 
@@ -112,15 +112,15 @@ Solidity の部品を集めたライブラリ [OpenZeppelin Contracts](https://g
 
 ### 衝突を避ける置き場所
 
-1 つ目の衝突は、プロキシが使う値と実装の変数が離れていれば起きません。実装の変数は 0 の近くに並ぶので、プロキシの値は遠い slot に置けば避けられます。2 つ目の衝突は、継承でも起きます。継承で親の変数が増えて子の変数がずれる場合は、変数のまとまりごとに名前で決めた場所に置けば避けられます。
+1 つ目の衝突は、プロキシが使う値と実装の変数が離れていれば起きません。先ほどの例では実装の変数は slot 0〜2 に並ぶので、プロキシの値は遠い slot に置けば避けられます。2 つ目の衝突は、継承でも起きます。継承で親の変数が増えて子の変数がずれる場合は、変数のまとまりごとに名前で決めた場所に置けば避けられます。
 
 Ethereum には、こうした置き場所を決めた規格があります。Ethereum の仕様の改善案は EIP（Ethereum Improvement Proposal）と呼ばれ、そのうちコントラクトやウォレットが従うアプリケーション層の規格を ERC（Ethereum Request for Comments）と呼びます（[EVM Opcode History の EIP と ERC](../evm-opcode-history/#eip-と-erc)）。
 
 以下は、置き場所を決めた 2 つの ERC が使う slot の位置を示した図です。
 
-{{< figure src="images/upgradeable-proxy_slot_map.webp" alt="横長の帯が 0 から 2^256 − 1 までの slot の空間。左端の 0 のすぐ近くに「宣言の順に並ぶ変数 slot 0, 1, 2 …」。帯の 2 割ほどの位置に「ERC-1967：実装のアドレス 0x3608…2bbc」、7 割ほどの位置に「ERC-7201：名前空間の起点 0xae0e…0700」。その下に「中のメンバーは起点から宣言の順に並ぶ（起点に owner、次の slot に balance）」。最下部に「ハッシュから決めた番号は、0 の近くの変数と重ならない」" caption="Solidity の変数と、2 つの規格が使う slot の位置" align="center" >}}
+{{< figure src="images/upgradeable-proxy_slot_map.webp" alt="横長の帯が 0 から 2^256 − 1 までの slot の空間。左端の 0 のすぐ近くに「この例で宣言順に並ぶ変数 slot 0, 1, 2 …」。帯の 2 割ほどの位置に「ERC-1967：実装のアドレスを置く slot 0x3608…2bbc」、7 割ほどの位置に「ERC-7201：debimate.vault の起点 0xae0e…0700」。その下に「中のメンバーは起点から宣言の順に並ぶ（起点に owner、次の slot に balance）」。最下部に「この例では、ハッシュから決めた番号は slot 0〜2 と重ならない」" caption="Solidity の変数と、2 つの規格が使う slot の位置" align="center" >}}
 
-上記の図の帯は、slot の番号の全体です。Solidity が宣言の順に並べる変数は、左端の 0 の近くに集まります。2 つの規格は、文字列のハッシュから番号を決めるので、その範囲から遠く離れます。[ERC-7201](https://eips.ethereum.org/EIPS/eip-7201) の名前空間の中では、構造体のメンバーが起点から宣言の順に並びます。図の起点の値と owner・balance は、後述の実験で使う名前空間 `debimate.vault` のものです。
+上記の図の帯は、slot の番号の全体です。Solidity が宣言の順に並べる変数は、左端の 0 の近くに集まります。2 つの規格が文字列のハッシュから決めた番号は、この図ではどちらも slot 0〜2 から遠く離れています。[ERC-7201](https://eips.ethereum.org/EIPS/eip-7201) の名前空間の中では、構造体のメンバーが起点から宣言の順に並びます。図の起点の値と owner・balance は、後述の実験で使う名前空間 `debimate.vault` のものです。
 
 #### ERC-1967：プロキシの値の置き場所
 
@@ -209,9 +209,9 @@ OpenZeppelin Contracts 5.x の[文書](https://docs.openzeppelin.com/contracts/5
 
 問題は、所有者を初期化関数で設定する実装では、実装自身の storage で所有者が未設定のまま残る点です。以下は、3 つの操作で、実装とプロキシのどちらの storage に何が書かれるかを並べた図です。① は constructor で `value = 42` とした先ほどの例で、② と ③ は所有者（owner）を初期化関数で設定する実装の例です。
 
-{{< figure src="images/upgradeable-proxy_initializer.webp" alt="3 行 2 列の図。列は実装の storage とプロキシの storage。① 実装をデプロイ（constructor が動く）では、実装に constructor の値が入り、プロキシは空のまま。② プロキシ経由で initialize(alice) では、実装は変わらず、プロキシは owner = alice。③ 第三者が実装を直接 initialize(mallory) では、実装が赤い owner = mallory になり、プロキシは owner = alice のまま。下に「実装の storage は普段使われないが、初期化しないと誰でも所有者になれる」" caption="constructor と initialize が、それぞれどの storage に書くか" align="center" >}}
+{{< figure src="images/upgradeable-proxy_initializer.webp" alt="3 行 2 列の図。列は実装の storage とプロキシの storage。① 実装をデプロイ（constructor が動く）では、実装は value = 42、プロキシは value = 0。② 別の例：プロキシ経由で initialize(alice) では、実装の owner は未設定のまま、プロキシは owner = alice。③ 第三者が実装を直接 initialize(mallory) では、実装が赤い owner = mallory になり、プロキシは owner = alice のまま。下に「実装の storage は普段使われないが、③ では第三者が実装の所有者になる」" caption="constructor と initialize が、それぞれどの storage に書くか" align="center" >}}
 
-上記の図の ③ のように、実装の初期化関数を第三者が直接呼ぶと、その人が実装の所有者になります。実装の storage は普段使われないので無害に見えます。しかし、所有者の権限で実装のコードを消せる場合、その実装を借りているすべてのプロキシが止まります。初期化を忘れるのではなく、更新の時の初期化で渡す値を誤った事故には、bridge の [Nomad](../bridge-incidents/#nomad) があります。
+上記の図の ③ のように、実装の初期化関数を第三者が直接呼ぶと、その人が実装の所有者になります。実装の storage は普段使われないので無害に見えます。しかし、所有者の権限で実装のコードを消せる場合、その実装に任せていた処理は、どのプロキシでも動かなくなります。初期化を忘れるのではなく、更新の時の初期化で渡す値を誤った事故には、bridge の [Nomad](../bridge-incidents/#nomad) があります。
 
 以下の 2 件は、`SELFDESTRUCT`（コントラクトのコードを消す命令）がまだコードを消せた、2024 年 3 月より前の規則の下で起きた事故と、報告された脆弱性です。
 
@@ -231,23 +231,23 @@ OpenZeppelin Contracts 5.x の[文書](https://docs.openzeppelin.com/contracts/5
 
 [事後報告](https://forum.openzeppelin.com/t/uupsupgradeable-vulnerability-post-mortem/15680)によると、攻撃の手順は次の通りです。攻撃者は、初期化されていない実装を初期化して、差し替えの権限を持つ管理者（図の ③ と同じく、多くの実装では所有者）になります。
 
-次に、`SELFDESTRUCT` を実行するだけのコントラクトを新しい実装に指定して、実装の `upgradeToAndCall`（差し替えと同時に新しい実装の関数を呼ぶ関数）を直接呼びます。新しい実装は `DELEGATECALL` で呼ばれるので、`SELFDESTRUCT` は呼び出し元である実装自身のコンテキストで動き、実装のコードが消えます。以下は、この手順を時間の順に並べた図です。
+次に、`SELFDESTRUCT` を含むコントラクトを新しい実装に指定して、実装の `upgradeToAndCall`（差し替えと同時に新しい実装の関数を呼ぶ関数）を直接呼びます。新しい実装は `DELEGATECALL` で呼ばれるので、`SELFDESTRUCT` は呼び出し元である実装自身のコンテキストで動き、更新が成功すると元の実装からコードが消えます。以下は、この手順を時間の順に並べた図です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
     participant A as 攻撃者
-    participant I as 実装（UUPS）
-    participant D as 消すだけのコントラクト
+    participant I as プロキシが参照する実装（UUPS）
+    participant D as 新しい実装
     participant P as プロキシ
     A->>I: initialize を直接呼び、差し替えの権限を得る
     A->>I: upgradeToAndCall(D, 呼び出し) を直接呼ぶ
     I->>D: DELEGATECALL
-    D-->>I: SELFDESTRUCT が実装のコンテキストで動き、実装のコードが消える
+    D-->>I: 元の実装で SELFDESTRUCT が動く（更新成功時にコードが消える）
     P->>I: 以後の DELEGATECALL は空のコードに届く
 ```
 
-上記の図で実装が消すだけのコントラクトを `DELEGATECALL` で呼ぶ矢印が、[DELEGATECALL の節](#delegatecall-でコードを借りる)の図の右側（借りたコードは呼び出し元のデータとコンテキストで動く）と同じ形です。UUPS では差し替えの関数も実装にあるので、プロキシは直せなくなります。OpenZeppelin は、資金を失ったプロジェクトは把握していないとしています。
+上記の図で元の実装が新しい実装を `DELEGATECALL` で呼ぶ矢印が、[DELEGATECALL の節](#delegatecall-でコードを借りる)の図の右側（借りたコードは呼び出し元のデータとコンテキストで動く）と同じ形です。UUPS では差し替えの関数も実装にあるので、プロキシは直せなくなります。OpenZeppelin は、資金を失ったプロジェクトは把握していないとしています。
 
 対策は 2 つあります。4.3.2 から、差し替えの関数はプロキシ経由の呼び出しだけを受け付けます（`onlyProxy`）。また、[OpenZeppelin のガイド](https://docs.openzeppelin.com/upgrades-plugins/writing-upgradeable)では、実装の constructor で `_disableInitializers()` を呼び、実装の初期化を塞ぐよう勧められています。
 
@@ -631,7 +631,7 @@ constructor で `_disableInitializers()` を呼んだ `BoxLocked` は `initializ
 
 - 利用者や他のコントラクトが登録したアドレスを変えずに、不具合を直せる
 - 残高などのデータを移し替えずに、処理だけを更新できる
-- ERC-1967 の slot を読めば、ツールや利用者が今の実装を確認できる（Transparent 型のように管理者の slot を使う型では管理者も）
+- 実装のアドレスを ERC-1967 の slot に置くプロキシでは、その値からツールや利用者が今の実装を確認できる（Transparent 型のように管理者の slot を使う型では管理者も）
 - ERC-7201 で、継承の順や親の変数の追加に左右されない配置にできる（名前空間の中のメンバーは末尾に足す）
 
 ### 欠点
@@ -640,7 +640,7 @@ constructor で `_disableInitializers()` を呼んだ `BoxLocked` は `initializ
 
 - 管理者の鍵や承認の仕組みが破られると、資産を扱うコードごと差し替えられる
 - storage の並びを壊す更新でも、コンパイラは誤りを報告しない
-- 実装の初期化を忘れると、第三者が実装の所有者になれる
+- 実装の初期化を誰でも直接呼べる状態で残すと、第三者が実装の所有者になれる
 - 実装に渡す呼び出しごとに `DELEGATECALL` が 1 段増え、その分だけ gas（手数料の元になる実行の計算量）を多く使う
 - 利用者は、今のコードだけでなく、将来差し替えられる範囲まで信頼する必要がある
 

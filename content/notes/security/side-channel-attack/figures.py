@@ -80,7 +80,7 @@ for key, color, style, marker, label in [
     ("mean", COLOR_GRAY, ":", "^", "Mean"),
     ("median", COLOR_GRAY, "-.", "v", "Median"),
     ("p10", COLOR_BLUE, "-", "o", "10th percentile"),
-    ("p10+delay", COLOR_RED, "--", "s", "10th percentile, server adds 0-100 us random delay"),
+    ("p10+delay", COLOR_RED, "--", "s", "10th percentile, server adds 0-100 µs random delay"),
 ]:
     plt.plot(counts, [row[key] for _, row in rows], linestyle=style, marker=marker,
              color=color, label=label)

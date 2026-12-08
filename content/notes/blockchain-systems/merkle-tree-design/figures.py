@@ -87,7 +87,7 @@ def tree(f, cx, leaves, dup):
 
 def concept_figure():
     f = Svg(960, 540, "末尾を複製する規則では [A, B, C] と [A, B, C, C] が同じ木になる")
-    f.text(480, 56, "Bitcoin の規則: 奇数なら末尾を複製する", 28, weight="normal")
+    f.text(480, 56, "Bitcoin の規則: 段のノード数が 3 以上の奇数なら末尾を複製する", 28, weight="normal")
     f.text(240, 118, "葉 [A, B, C]", 26, SUB)
     f.text(720, 118, "葉 [A, B, C, C]", 26, SUB)
     tree(f, 240, "ABCC", 3)

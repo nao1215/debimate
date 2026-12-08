@@ -33,9 +33,9 @@ plt.rcParams.update({
 CASES = [
     "all up, serial",
     "all up, parallel",
-    "payment hangs, serial",
-    "shipping hangs, serial",
-    "shipping hangs,\nshipping queued",
+    "payment delayed, serial",
+    "shipping delayed, serial",
+    "shipping delayed,\nshipping queued",
 ]
 TIMEOUT_MS = 500
 FAIL_RATE = 0.01
@@ -62,7 +62,7 @@ def chain_figure():
                   fontsize=10, zorder=3,
                   bbox={"fc": "#ffffff", "ec": "none", "pad": 1})
     left.axvline(TIMEOUT_MS, color=SUB, lw=1.2, ls="--", zorder=0)
-    left.text(TIMEOUT_MS, len(rows) - 0.45, "timeout 0.5 s", ha="center",
+    left.text(TIMEOUT_MS, len(rows) - 0.45, "per-call timeout 0.5 s", ha="center",
               color=SUB, fontsize=10, bbox={"fc": "#ffffff", "ec": "none", "pad": 1})
     left.set_yticks(list(y), CASES, fontsize=10)
     left.set_xlim(0, 950)
@@ -212,7 +212,7 @@ def expand_contract_figure():
         f.line(a + 150, 160, b - 158, 160, SUB, sw=3)
         f.parts.append(
             f'<path d="M{b - 158},152 L{b - 146},160 L{b - 158},168 z" fill="{SUB}"/>')
-    f.text(480, 508, "どの時点でも、全員が読める項目がレスポンスに残っている", 24, SUB)
+    f.text(480, 508, "どの時点でも、各利用者が読む項目はレスポンスに残っている", 24, SUB)
     f.save(HERE / "images" / "distributed-monolith_expand_contract.svg")
 
 

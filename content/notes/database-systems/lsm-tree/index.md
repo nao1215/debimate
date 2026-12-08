@@ -14,7 +14,7 @@ LSM-Tree（Log-Structured Merge-Tree）は、更新をメモリに貯めてか�
 
 キーと値を保存する組み込みの KVS（Key-Value Store）である [RocksDB](https://rocksdb.org/) や [LevelDB](https://github.com/google/leveldb)、分散 DB（データベース）の [Apache Cassandra](https://cassandra.apache.org/) が、この考え方でデータを保存しています。
 
-上書きしない設計なので、直感に反する現象が起きます。例えば、本記事の実験では、1 万件のキーを削除すると、ディスク上に保存している件数が約 1 万件増えました。書き込みが速いはずの DB が、ある時点から書き込みを絞り、最後には止めることもあります。どちらも、コンパクションの作業を後回しにしていることから起きます。
+上書きしない設計なので、直感に反する現象が起きます。例えば、本記事の実験では、1 万件のキーに削除を指示すると、保存している件数が約 1 万件増えました。書き込みが速いはずの DB が、ある時点から書き込みを絞り、最後には止めることもあります。どちらも、コンパクションの作業を後回しにしていることから起きます。
 
 [B-Tree](/notes/database-systems/b-tree/) との違いは、更新したキーをどこに書くかです。以下は、同じキーを更新する時の 2 つの書き方です。
 
@@ -27,7 +27,7 @@ flowchart LR
     end
     subgraph BT["B-Tree：ページを上書きする"]
         direction TB
-        B1["key=42 を更新"] --> B2["key 42 を含む<br/>ページを読む"] --> B3["同じページに<br/>書き戻す"]
+        B1["key=42 を更新"] --> B2["key=42 を含む<br/>ページを探す"] --> B3["そのページを<br/>書き換える"]
     end
     LSM ~~~ BT
 ```
@@ -50,7 +50,7 @@ LSM-Tree は更新のたびにディスク上で書く位置を探さず、ど�
 
 ### LSM-Tree が必要な理由
 
-B-Tree の更新は、ディスク上の決まった位置にあるページを読み、書き換えて戻す処理です。キーがランダムに届くと、書き換えるページもランダムな位置に散らばります。HDD ではヘッドの移動が、SSD でも小さな書き換えが積み重なります。
+B-Tree の更新は、該当するキーを含むページを探し、そのページを書き換える処理です。キーがランダムに届くと、書き換えるページもランダムな位置に散らばります。HDD ではヘッドの移動が、SSD でも小さな書き換えが積み重なります。
 
 LSM-Tree を示した [O'Neil 氏らの論文（1996 年）](https://www.cs.umb.edu/~poneil/lsmtree.pdf)は、取引の履歴表のように挿入が絶えず続く表を題材にしています。論文の見積もりでは、こうした表に B-Tree の索引をリアルタイムに保つと、取引 1 件あたりの I/O コストが実質的に 2 倍になります。
 
@@ -68,15 +68,15 @@ LSM-Tree の書き込みは、ログへの追記とメモリ上の表への挿�
 
 ディスクに書き出すファイルは、キーの順に並び、書いた後は変更しない SSTable です。SSTable という名前は Google の分散ストレージである [Bigtable の論文](https://research.google/pubs/pub27898/)で使われ、Sorted String Table の略として広く呼ばれます。更新を受け取ってから SSTable になるまでの流れは以下の通りです。
 
-{{< note-steps border="slate" divider="slate" caption="SSTable は一度書いたら変更しません。新しいバージョンは、常に新しい SSTable として足されます。" >}}
+{{< note-steps border="slate" divider="slate" caption="SSTable は一度書いたら変更しません。更新は flush の時にまとめて新しい SSTable に書きます。" >}}
 - title: WAL に追記
   body: 停止後に Memtable を作り直せるよう、更新をログの末尾に足します。
 - title: Memtable に挿入
-  body: キーの順に並ぶメモリ上の表に入れます。同じキーは上書きします。
+  body: キーの順に並ぶメモリ上の表に入れます。後述の Python 実装では、同じキーは上書きします。
 - title: 読み取り専用に切り替え
   body: 満杯になった Memtable を immutable（変更不可）にし、新しい Memtable で受け付けを続けます。
 - title: SSTable に flush
-  body: immutable Memtable をキーの順に書き出し、最上段のレベル（L0）に置きます。flush が済んだ分の WAL は不要になります。
+  body: immutable Memtable をキーの順に書き出し、この例では最上段のレベル（L0）に置きます。flush が済んだ更新は、復旧時に WAL から読み直す必要がなくなります。
 {{< /note-steps >}}
 
 満杯の目安は、LevelDB では[ログが約 4MB に達した時](https://github.com/google/leveldb/blob/main/doc/impl.md)、RocksDB では `write_buffer_size`（[options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h) で既定 64MB）に達した時に切り替えます。flush は裏のスレッドで実行するので、通常は書き込みの応答を待たせません。
@@ -85,21 +85,24 @@ LSM-Tree の書き込みは、ログへの追記とメモリ上の表への挿�
 
 ### 読み取りの経路
 
-LSM-Tree では、同じキーのバージョンがいくつもの場所にあるので、Memtable、新しい SSTable、古い SSTable の順に探します。最初に見つかったバージョンが最新で、それより古い SSTable は読みません。
+LSM-Tree では、同じキーのバージョンがいくつもの場所にあるので、更新中の Memtable、flush 待ちの Memtable、SSTable の順に探します。この例では flush 待ちの Memtable は新しい順に、SSTable は L0 から順に各レベルを調べます。各レベルでも新しいバージョンから先に探すので、最初に見つかった値か削除の印で探索を終えます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b"}}}%%
 flowchart LR
-    M["Memtable"] -->|無い| F["新しい SSTable の<br/>Bloom filter"]
-    F -->|"有るかも"| S["SSTable を<br/>二分探索"]
-    F -->|"確実に無い"| N["次に新しい<br/>SSTable へ"]
-    S -->|"無い"| N
-    N --> F
-    S -->|有る| R["値を返す"]
-    N -->|"もう無い"| E["無いと返す"]
+    M["更新中、次に flush 待ちの<br/>Memtable を探す"] -->|"見つからない"| N{"候補の SSTable は<br/>残っているか"}
+    N -->|"ある"| F["次の SSTable の<br/>Bloom filter"]
+    F -->|"有るかも"| S["SSTable 内を探す<br/>（実験では二分探索）"]
+    F -->|"確実にない"| N
+    S -->|"見つからない"| N
+    M -->|"見つかった"| V{"削除の印か"}
+    S -->|"見つかった"| V
+    V -->|"いいえ"| R["値を返す"]
+    V -->|"はい"| E["ないと返す"]
+    N -->|"ない"| E
 ```
 
-上記の図で、SSTable を開く前に確認している Bloom filter は、「このキーは確実に無い」か「有るかもしれない」かを答える小さなビット列です。SSTable ごとに 1 つ持たせ、「確実に無い」なら、その SSTable は中を読まずに飛ばします。
+上記の図で、SSTable の中を探す前に確認している Bloom filter は、「このキーは確実にない」か「有るかもしれない」かを答える小さなビット列です。SSTable ごとに 1 つ持たせ、「確実にない」なら、その SSTable は中を読まずに飛ばします。
 
 [RocksDB の Bloom filter](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter) では、キー 1 件あたり約 10 bit で、SSTable に無いキーを問い合わせた時に誤って「有るかもしれない」と答える割合（偽陽性率）が約 1% です。
 
@@ -126,11 +129,11 @@ LevelDB の実装メモには、[コンパクションは上書きされた値�
 - size-tiered: 大きさが近い sorted run が一定数揃ったら、まとめて 1 本にする。[Cassandra の size-tiered（STCS）](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/stcs.html) は既定で 4 本
 - leveled: レベルごとに上限の大きさを決め、L1 以降の各レベルを重なりの無い 1 本の sorted run に保つ。上限を超えたら、溢れた分を次のレベルの重なる範囲と併合する
 
-2 つのやり方で、ディスク上の並びは以下のようになります。横軸はキーの範囲で、1 行が 1 本の sorted run です。
+2 つのやり方で、ディスク上の並びは以下のようになります。横軸はキーの範囲で、1 区画が SSTable、1 行が 1 本の sorted run です。
 
 {{< figure src="images/lsm-tree_compaction_shapes.svg" alt="size-tiered と leveled のディスク上の並び。size-tiered は全てのキー範囲に掛かる sorted run が tier ごとに複数本並ぶ。leveled は L0 だけが範囲の重なるファイルを持ち、L1 と L2 はそれぞれ範囲で分割された 1 本の sorted run になる" caption="size-tiered と leveled のディスク上の sorted run" align="center" >}}
 
-size-tiered は、同じキーのバージョンが複数の sorted run に散らばったまま残ります。読む時に確認する本数が多く、容量も多く使います。leveled は L1 以降の各レベルでキーが 1 回しか現れないので、読む本数と容量は抑えられます。しかし、上のレベルから 1 本降ろすたびに次のレベルの重なる部分を書き直すため、同じデータを何度も書きます。
+size-tiered は、同じキーのバージョンが複数の sorted run に散らばったまま残ります。読む時に確認する本数が多く、容量も多く使います。leveled は L1 以降の各レベルで、1 つのキーを探す SSTable が最大 1 本なので、読む本数と容量は抑えられます。しかし、上のレベルから 1 本降ろすたびに次のレベルの重なる部分を書き直すため、同じデータを何度も書きます。
 
 [LevelDB](https://github.com/google/leveldb/blob/main/doc/impl.md) は leveled で、L1 の上限を 10MB、L2 を 100MB と 10 倍ずつ大きくします。RocksDB は [Compaction の wiki](https://github.com/facebook/rocksdb/wiki/Compaction) で、size-tiered に当たる方式を Universal と呼びます。既定の Level は、小さいレベル（L0）を tiered、大きいレベルを leveled にした混合の方式です。
 
@@ -227,7 +230,7 @@ class LSM:
 
 `none` はコンパクションを一切実行しない設定で、コンパクションが追い付かない状態の極端な例です。負荷は 3 つとも同じで、2 万種類のキーにランダムに 10 万回 `put` した後、半分の 1 万キーを `delete` します。最後に、ランダムなキーを 2 万回 `get` します。
 
-このコードでは、量をバイトではなく件数で数え、WAL への追記は含めません。各操作の WAL への追記を 1 件と数えれば、書き込みの増幅は 1 増えます。また、レベルを丸ごと書き直しており、レベル内から一部のファイルだけを選んで併合する LevelDB や RocksDB より単純です。
+このコードでは SSTable をメモリ上に置き、量をバイトではなく件数で数え、WAL への追記は含めません。各操作の WAL への追記を 1 件と数えれば、書き込みの増幅は 1 増えます。また、レベルを丸ごと書き直しており、レベル内から一部のファイルだけを選んで併合する LevelDB や RocksDB より単純です。
 
 ```sh
 $ python3 lab/lsm.py
@@ -241,14 +244,15 @@ none     0.97   17.05 1.10        4.88      10.77  107 107000  9932  9932
 
 | 列 | 意味 |
 |---|---|
-| write | ディスクに書いた件数 ÷ ユーザーが書いた件数（Write Amplification） |
-| visited / read | `get` 1 回で確認した SSTable / Bloom filter を通過して読んだ SSTable（Read Amplification） |
+| write | SSTable に書いた件数 ÷ ユーザーが書いた件数（Write Amplification） |
+| visited | `get` 1 回で Bloom filter を確認した SSTable の平均本数 |
+| read | `get` 1 回で Bloom filter を通過して中を読んだ SSTable の平均本数 |
 | space(load) / space(end) | 保存件数 ÷ 生きているキーの数（Space Amplification）。左は `put` の終わり、右は `delete` の終わり |
 | full | 残っていた Memtable を flush し、全ての SSTable を 1 本に併合した後の件数 |
 
 以下の図で、容量の増幅は `delete` を終えた時の値です。
 
-{{< figure src="images/lsm-tree_amplification.svg" alt="3 つの横棒グラフ。書き込みの増幅は leveled 3.70、size-tiered 2.64、コンパクションなし 0.97。get 1 回で確認する SSTable は 4.05、4.96、17.05 本。削除後の容量の増幅は 3.05、5.27、10.77" caption="コンパクションのやり方ごとの 3 つの増幅" align="center" >}}
+{{< figure src="images/lsm-tree_amplification.svg" alt="3 つの横棒グラフ。書き込みの増幅は leveled 3.70、size-tiered 2.64、コンパクションなし 0.97。get 1 回で確認する SSTable は 4.05、4.96、17.05 本。削除後の容量の増幅は 3.05、5.27、10.77" caption="件数で比べた書き込みと容量の増幅、get 1 回で確認した SSTable の本数" align="center" >}}
 
 書き込みの増幅は leveled が最も大きく、容量の増幅は size-tiered が leveled の約 1.7 倍です。[Compaction の wiki](https://github.com/facebook/rocksdb/wiki/Compaction) にも、書き込みの増幅は通常 leveled の方が tiered より悪いとあります。
 
@@ -256,9 +260,9 @@ none     0.97   17.05 1.10        4.88      10.77  107 107000  9932  9932
 
 Bloom filter を通すと、中まで読む SSTable は 3 つとも 1 本前後です。しかし `none` は `get` 1 回ごとに平均 17 本の Bloom filter を確認し、偽陽性の分だけ無駄な読み出しも増えています。
 
-下記の図は、保存している件数（entries on disk、実線）と生きているキーの数（Live keys、破線）の推移です。
+下記の図は、保存している件数（entries in SSTables、実線）と生きているキーの数（Live keys、破線）の推移です。
 
-{{< figure src="images/lsm-tree_space_timeline.svg" alt="操作回数に対する、ディスク上の件数と生きているキーの数。10 万回目から削除を始めると、生きているキーは 2 万から 1 万に減るが、ディスク上の件数は leveled で約 2 万から 3 万に、size-tiered で約 4.2 万から 5.2 万に増える" caption="保存している件数と、生きているキーの数の推移" align="center" >}}
+{{< figure src="images/lsm-tree_space_timeline.svg" alt="操作回数に対する、SSTable に残る件数と生きているキーの数。10 万回の put の後で削除を始めると、生きているキーは 2 万から 1 万に減るが、SSTable に残る件数は leveled で約 2 万から 3 万に、size-tiered で約 4.2 万から 5.2 万に増える" caption="保存している件数と、生きているキーの数の推移" align="center" >}}
 
 上記の図の右端では、生きているキーが 1 万件に減ったのに、leveled の保存件数は約 3 万件まで増えています。最下段に削除前の約 2 万件（うち約 1 万件は削除済みキーの古い値）が残り、その上に約 1 万件の tombstone が積まれたからです。
 
@@ -270,7 +274,7 @@ Bloom filter を通すと、中まで読む SSTable は 3 つとも 1 本前後�
 
 コンパクションは flush と同じく裏のスレッドで動きます。書き込みの量がコンパクションの処理能力を上回ると、コンパクションされない SSTable が L0 に溜まっていきます。L0 の SSTable は互いにキーの範囲が重なり得るので、読む時は 1 本ずつ確認するしかありません。下記の図は、コンパクションを止めた `none`（図の No compaction）と、他の 2 つのやり方で SSTable の本数がどう推移したかを示します。
 
-{{< figure src="images/lsm-tree_runs_timeline.svg" alt="操作回数に対する SSTable の本数。コンパクションを行わないと flush のたびに 1 本ずつ増え、11 万回の操作で 107 本になる。leveled と size-tiered は 10 本未満で上下を繰り返す" caption="コンパクションのやり方ごとの SSTable の本数" align="center" >}}
+{{< figure src="images/lsm-tree_runs_timeline.svg" alt="put と delete の回数に対する、全レベルを合わせた SSTable の本数。コンパクションを行わないと flush のたびに 1 本ずつ増え、11 万回の操作で 107 本になる。leveled と size-tiered は 10 本未満で上下を繰り返す" caption="コンパクションのやり方ごとの SSTable の本数" align="center" >}}
 
 `none` の本数は flush の回数に比例して増えます。前節の通り、`get` 1 回で確認する SSTable は leveled と size-tiered が 4〜5 本、`none` が 17 本で、容量の増幅は 10 倍を超えました。このまま書き込みを受け付け続けると、読み取りは遅くなり続け、ディスクも溢れます。
 

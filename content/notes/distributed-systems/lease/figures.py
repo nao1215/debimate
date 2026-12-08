@@ -66,7 +66,7 @@ def concept_figure():
     p.append(f'<line x1="{tx(10)}" y1="{ya - 6}" x2="{tx(10)}" y2="{ya + 120}" '
              f'stroke="{SUB}" stroke-width="2" stroke-dasharray="6 5"/>')
     rect(tx(3), ya + 64, tx(15) - tx(3), 50, FILL, SUB, 1.5)
-    text((tx(3) + tx(15)) / 2, ya + 98, "GC で停止（期限切れに気付かない）", 24, cls="sub")
+    text((tx(3) + tx(15)) / 2, ya + 98, "メモリ回収で停止（失効に気付かない）", 24, cls="sub")
 
     # Storage: the latest token it has accepted.
     ys = 262
@@ -85,10 +85,10 @@ def concept_figure():
     text((tx(12) + tx(20)) / 2, yb + 34, "lease（token 34）", 24)
 
     # Writes.
-    arrow(tx(1.5), ya + 52, ys - 4, ACCENT, "a-accent")
-    text(tx(1.5) + 12, ys - 18, "33 受理", 24, "start")
-    arrow(tx(13.5), yb - 2, ys + 80, OCHRE, "a-ochre")
-    text(tx(13.5) - 12, yb - 24, "34 受理", 24, "end")
+    arrow(tx(2), ya + 52, ys - 4, ACCENT, "a-accent")
+    text(tx(2) + 12, ys - 18, "33 受理", 24, "start")
+    arrow(tx(14), yb - 2, ys + 80, OCHRE, "a-ochre")
+    text(tx(14) - 12, yb - 24, "34 受理", 24, "end")
     xr = tx(16.5)
     p.append(f'<line x1="{xr}" y1="{ya + 116}" x2="{xr}" y2="{ys - 30}" stroke="{RED}" '
              'stroke-width="5"/>')
@@ -137,13 +137,13 @@ def margin_figure():
     # The blank between the Holder letting go and the next grant.
     rect(X(9), 60, X(12) - X(9), 300, FILL, rx=0)
     text((X(9) + X(12)) / 2, 400, "空白", 26)
-    text((X(9) + X(12)) / 2, 432, "誰も持たない", 24, color=SUB)
+    text((X(9) + X(12)) / 2, 432, "次に貸すまで", 24, color=SUB)
 
     # Grantor: counts from the reply (t = 1), lends again only after a margin.
     yg = 100
     text(30, yg + 34, "Grantor", 28, "start")
     rect(X(1), yg, X(11) - X(1), 50, OCHRE_PALE, OCHRE, 2.5)
-    text((X(1) + X(11)) / 2, yg + 34, "レスポンスから数えて貸す", 24)
+    text((X(1) + X(11)) / 2, yg + 34, "レスポンス送信から数える", 24)
     text(X(11), yg + 84, "期限", 24, color=SUB)
     rect(X(11), yg, X(12) - X(11), 50, "#ffffff", OCHRE, 2.5, "7 5")
     text(X(12), yg - 14, "次に貸す", 24, color=SUB)
@@ -151,8 +151,8 @@ def margin_figure():
     # Holder: counts from the request (t = 0), lets go a margin earlier.
     yh = 250
     text(30, yh + 34, "Holder", 28, "start")
-    rect(X(0), yh, X(9) - X(0), 50, PALE, ACCENT, 2.5)
-    text((X(0) + X(9)) / 2, yh + 34, "リクエストから数えて使う", 24)
+    rect(X(2), yh, X(9) - X(2), 50, PALE, ACCENT, 2.5)
+    text((X(2) + X(9)) / 2, yh + 34, "取得成功の応答を受けて使う", 24)
     text(X(10), yh + 84, "期限", 24, color=SUB)
     rect(X(9), yh, X(10) - X(9), 50, "#ffffff", ACCENT, 2.5, "7 5")
     text(X(9), yh - 14, "手放す", 24, color=SUB)
@@ -160,7 +160,10 @@ def margin_figure():
     # Request and reply.
     p.append(f'<line x1="{X(0)}" y1="{yh}" x2="{X(1)}" y2="{yg + 56}" stroke="{SUB}" '
              f'stroke-width="3" marker-end="url(#m-sub)"/>')
-    text(X(0), yh + 82, "リクエスト", 24, color=SUB)
+    p.append(f'<line x1="{X(1)}" y1="{yg + 56}" x2="{X(2)}" y2="{yh - 4}" stroke="{SUB}" '
+             f'stroke-width="3" marker-end="url(#m-sub)"/>')
+    text(X(0), yh + 66, "リクエスト送信", 24, color=SUB)
+    text(X(0), yh + 98, "期限を数え始める", 24, color=SUB)
 
     # Legend for the dashed part.
     rect(220, 470, 44, 30, "#ffffff", SUB, 2.5, "7 5", rx=4)

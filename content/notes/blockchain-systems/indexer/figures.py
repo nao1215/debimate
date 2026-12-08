@@ -104,7 +104,7 @@ def overview_figure():
     c.box(532, 60, 250, 300, "#ffffff")
     c.text(548, 74, "DB の表（transfers）", size=15)
     c.text(548, 98, "Transfer ログ 1 件が 1 行", size=12, color=SUB)
-    rows = [("block", "from", "to", "量")] + [("1", "-", "alice", "1000"), ("2", "alice", "bob", "100"),
+    rows = [("block", "from", "to", "量")] + [("1", "address(0)", "alice", "1000"), ("2", "alice", "bob", "100"),
                                                ("3", "alice", "carol", "50"), ("4", "bob", "carol", "30")]
     for i, r in enumerate(rows):
         y = 130 + i * 34
@@ -154,7 +154,7 @@ def logs_figure():
         else:
             c.text(x + 28, 206, "[]", size=13, mono=True, color=RED)
             c.text(x + 52, 204, "空", size=13, color=RED)
-    c.text(20, 284, f"Transfer のログを集めると {RES['log_count']} 件。右の 1 ETH は、成功していてもその中に現れない", size=14)
+    c.text(20, 284, f"block 0〜4 で Transfer のログを集めると {RES['log_count']} 件。右の 1 ETH は、成功していてもその中に現れない", size=14)
     save_webp(c.final(), "logs_vs_eth.webp")
 
 
@@ -240,7 +240,7 @@ def depth_figure():
             ("rindexer（Polygon）", 400)]
     W, H = 860, 520
     c = Canvas(W, H)
-    c.text(20, 14, "reorg で戻せる深さ（OSS は既定の値）と、Polygon で起きた reorg", size=18)
+    c.text(20, 14, "reorg で戻せる深さ（各製品は図に記した条件での既定値）と、Polygon で起きた reorg", size=18)
     x0, x1, vmax = 230, 830, 420
     sx = lambda v: x0 + (x1 - x0) * v / vmax
     xp = sx(157)
@@ -253,15 +253,16 @@ def depth_figure():
         label = f"約 {v} ブロック" if name.startswith("Rivet") else f"{v} ブロック"
         if sx(v) - x0 < 120:
             c.text(sx(v) + 8, y + 4, str(v), size=15, color=RED if short else INK)
-        elif v <= 200:
+        elif not short and v <= 200:
             c.text(sx(v) + 8, y + 4, label, size=15, color=INK)
         else:
-            c.text(sx(v) - 10, y + 4, label, size=15, color=RED if short else INK, anchor="ra")
+            c.text(sx(v) - 10, y + 4, label, size=15, color=INK, anchor="ra")
     y = 64 + len(rows) * step_y
     c.text(20, y + 4, "上限なし", size=16)
     c.box(x0, y, x1 - x0 - 10, 30, GREEN_PALE, GREEN, 1, 4)
     c.d.polygon([((x1 - 10) * S, (y - 4) * S), ((x1 + 6) * S, (y + 15) * S), ((x1 - 10) * S, (y + 34) * S)], fill=rgb(GREEN))
-    c.text(x0 + 12, y + 5, "electrs・Blockstream electrs・Blockscout・Graph Node（全履歴）", size=14)
+    c.text(x0 + 12, y + 5, "electrs・Blockstream electrs", size=14)
+    c.text(xp + 10, y + 5, "Blockscout・Graph Node（全履歴）", size=14)
     c.line([(xp, 42), (xp, y + 44)], RED, 2)
     c.text(xp + 6, 40, "157（Polygon の reorg）", size=15, color=RED)
     for v in (0, 100, 200, 300, 400):
@@ -275,19 +276,19 @@ def types_figure():
     # 実測（.note-review/work/indexer/results-all.md）の振る舞いを模式的に描く。数値の軸は持たない
     W, H = 940, 700
     c = Canvas(W, H)
-    c.text(20, 14, "戻せる深さを超えた reorg の後、取り込んだ番号と表の値がどう動くか（模式図）", size=17)
+    c.text(20, 14, "深い reorg の後、取り込んだ番号と表の値がどう動くか（模式図）", size=17)
     panels = [
         ("上限が無く正しく戻す", "electrs・Blockstream electrs・Blockscout・Graph Node（全履歴）",
-         "same", [(0.0, 0.08, False), (0.08, 1.0, True)], "表を戻す間だけずれる", "不要"),
+         "same", "表を戻す間だけずれる", "不要"),
         ("落ちる", "Fulcrum・Substreams",
-         "dead", [(0.0, 0.32, None), (0.32, 1.0, "down")], "帯は Fulcrum。Substreams の表は古い値で DB に残る", "プロセスの終了（終了コード 0 の例あり）"),
+         "dead", "帯は Fulcrum。Substreams の表は古い値で DB に残る", "プロセスの終了（終了コード 0 の例あり）"),
         ("止まるが、正常と答える", "Ponder・SQD・Shovel・Blockbook・Graph Node（刈り込み）",
-         "flat", [(0.0, 1.0, False)], "ヘルスチェックは正常のまま", "取り込んだ番号とノードの最新の差"),
+         "flat", "ヘルスチェックや同期の指標は正常のまま", "取り込んだ番号とノードの最新の差"),
         ("ずれたまま進み、正常と答える", "rindexer・Envio HyperIndex",
-         "track", [(0.0, 1.0, False)], "ヘルスチェックは正常のまま", "古いブロックのハッシュの照合"),
+         "track", "ヘルスチェックは正常のまま", "古いブロックのハッシュの照合"),
     ]
     pw, ph = 440, 316
-    for i, (title, names, mode, spans, health, clue) in enumerate(panels):
+    for i, (title, names, mode, health, clue) in enumerate(panels):
         px = 20 + (i % 2) * (pw + 20)
         py = 52 + (i // 2) * (ph + 14)
         c.box(px, py, pw, ph, "#ffffff", LINE, 1, 8)
@@ -307,16 +308,20 @@ def types_figure():
         if mode in ("same", "track"):
             off = 6
             if mode == "same":
+                spans = [(gx0, xr, True), (xr, xr + 22, False), (xr + 22, gx1, True)]
                 pts = [(gx0, node(gx0) + off), (xr, node(xr) + off), (xr + 8, node(xr) + 18), (xr + 22, node(xr + 22) + off), (gx1, node(gx1) + off)]
             else:
+                spans = [(gx0, xr, True), (xr, gx1, False)]
                 pts = [(gx0, node(gx0) + off), (xr, node(xr) + off), (xr + 8, node(xr) + 18), (xr + 22, node(xr + 22) + off), (gx1, node(gx1) + off)]
             c.line(pts, INK, 2)
         elif mode == "flat":
+            spans = [(gx0, xr, True), (xr, gx1, False)]
             c.line([(gx0, node(gx0) + 6), (xr, node(xr) + 6), (gx1, node(xr) + 6)], INK, 2)
             c.d.line([(gx1 - 6) * S, (node(gx1) + 4) * S, (gx1 - 6) * S, (node(xr) + 2) * S], fill=rgb(RED), width=2 * S)
             c.text(gx1 - 12, (node(gx1) + node(xr)) / 2 - 2, "差が開く", size=11, color=RED, anchor="ra")
         elif mode == "dead":
             xd = xr + 60
+            spans = [(gx0, xd, True), (xd, gx1, "down")]
             c.line([(gx0, node(gx0) + 6), (xd, node(xd) + 6)], INK, 2)
             yd = node(xd) + 6
             c.line([(xd - 7, yd - 7), (xd + 7, yd + 7)], RED, 3)
@@ -326,12 +331,8 @@ def types_figure():
         # 表の値の帯
         by = py + 206
         c.text(px + 16, by + 2, "表", size=12, color=SUB)
-        bx0, bx1 = gx0, gx1
-        for t0, t1, ok in spans:
-            a, b = bx0 + (bx1 - bx0) * t0, bx0 + (bx1 - bx0) * t1
-            if ok is None:
-                fill, edge = GREEN_PALE, GREEN
-            elif ok == "down":
+        for a, b, ok in spans:
+            if ok == "down":
                 fill, edge = FILL, GHOST
             else:
                 fill, edge = (GREEN_PALE, GREEN) if ok else (RED_PALE, RED)

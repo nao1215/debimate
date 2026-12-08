@@ -80,13 +80,13 @@ def gauge(s, x, y, w, share, label, h=34):
 
 def concept_figure():
     """PoW branches and reorganizes; CometBFT commits with > 2/3 or waits at the next height."""
-    s = Svg(960, 540, "PoW は分岐して長い方に揃うが、CometBFT は 2/3 を超える票で確定し、"
+    s = Svg(960, 540, "PoW は分岐して累積計算量が多い方に揃うが、CometBFT は 2/3 を超える票で確定し、"
                       "届かなければ分岐せずに次の高さで待つ")
     s.line(480, 40, 480, 500, stroke="#d9d9d9", sw=2)
 
     # Left: PoW. A branch grows, the shorter tip is abandoned.
     s.text(240, 70, "PoW", 32)
-    s.text(240, 108, "分岐し、長い方に揃う", 24, cls="sub")
+    s.text(240, 108, "分岐し、累積計算量が多い方に揃う", 24, cls="sub")
     y, size = 300, 64
     xs = [40, 130, 220, 310]
     for i, x in enumerate(xs):
@@ -136,13 +136,13 @@ def round_figure():
     arrive, prevote/precommit wait timeouts never start and the step simply waits
     (enterPrevoteWait / enterPrecommitWait in consensus/state.go need HasTwoThirdsAny).
     """
-    s = Svg(1120, 405, "1 つのラウンドは提案・prevote・precommit と進む。票が 2/3 分揃って"
-                       "も確定しなければ次のラウンドへ、票が 2/3 分届かなければその段階で待つ")
+    s = Svg(1120, 405, "最初のラウンドは提案・prevote・precommit と進む。precommit の合計が 2/3 を超えて"
+                       "も確定しなければ次のラウンドへ、届いた票が 2/3 以下なら待ち時間は始まらない")
     boxes = [
         ("propose（提案）", "提案者がブロック B を", "全員に送る"),
-        ("prevote（1 段目）", "B を検証して支持する", "検証できなければ nil"),
-        ("precommit（2 段目）", "prevote B が 2/3 超なら B", "揃わなければ nil"),
-        ("確定", "precommit B が 2/3 超", "なら次の高さへ"),
+        ("prevote（1 段目）", "初回は B を検証して支持", "検証できなければ nil"),
+        ("precommit（2 段目）", "prevote B が 2/3 超で B を", "検証できたら B、他は nil"),
+        ("確定", "precommit B が 2/3 超", "B 本体が揃えば次の高さへ"),
     ]
     w, h, y, gap, x0 = 245, 130, 110, 36, 16
     for i, (head, l1, l2) in enumerate(boxes):
@@ -165,7 +165,7 @@ def round_figure():
                    f'fill="{OCHRE}"/>')
     mid = x0 + 1.5 * (w + gap) + w / 2
     s.text(mid, 32, "投票先を問わず、届いた票の合計が 2/3 以下", 22)
-    s.text(mid, 60, "→ その段階で待ち続ける（ラウンドも進まない）", 22, cls="sub")
+    s.text(mid, 60, "→ そのラウンドの票だけでは待ち時間は始まらない", 22, cls="sub")
     # bottom: votes arrived but no block got 2/3 of precommits -> next round, new proposer
     bx = x0 + 2 * (w + gap) + w / 2
     ax = x0 + w / 2
@@ -173,8 +173,8 @@ def round_figure():
     s.p.append(f'<polyline points="{bx},{yb} {bx},{yb + 70} {ax},{yb + 70} {ax},{yb + 12}" '
                f'fill="none" stroke="{BLUE}" stroke-width="3" stroke-dasharray="8 6"/>')
     s.p.append(f'<polygon points="{ax - 8},{yb + 14} {ax},{yb + 1} {ax + 8},{yb + 14}" fill="{BLUE}"/>')
-    s.text((ax + bx) / 2, yb + 108, "票は 2/3 を超えて届いたが、同じブロックへの precommit が 2/3 に届かない", 21)
-    s.text((ax + bx) / 2, yb + 140, "→ 待ち時間の後、同じ高さの次のラウンドへ（提案者が替わる）", 21, cls="sub")
+    s.text((ax + bx) / 2, yb + 108, "precommit は合計で 2/3 超、どのブロックへの precommit も 2/3 以下", 21)
+    s.text((ax + bx) / 2, yb + 140, "→ 待ち時間の後、同じ高さの次のラウンドへ（提案者を選び直す）", 21, cls="sub")
     s.save("cometbft_round.webp")
 
 
@@ -214,7 +214,7 @@ def lock_figure():
 
 def stall_figure():
     """What the running nodes see while 2 of 4 are stopped, and during the 2|2 partition."""
-    s = Svg(960, 460, "2 台を止めても、2 台ずつに分断しても、どの側も prevote が 2/3 に届かない")
+    s = Svg(960, 460, "2 台を止めても、2 台ずつに分断しても、どのグループも prevote が 2/3 に届かない")
     s.line(480, 30, 480, 380, stroke="#d9d9d9", sw=2)
 
     def node(x, y, name, alive):
@@ -238,16 +238,16 @@ def stall_figure():
     s.text(720, 228, "通信を切る", 20, cls="sub")
     gauge(s, 510, 290, 190, 0.5, "20 / 40")
     gauge(s, 740, 290, 190, 0.5, "20 / 40")
-    s.text(240, 360, "node0・node1 に届いた prevote", 18, cls="sub")
-    s.text(605, 360, "node0・node1 側", 18, cls="sub")
-    s.text(835, 360, "node2・node3 側", 18, cls="sub")
-    s.text(480, 430, "どの側も 2/3 に届かず、同じ高さで待ち続ける", 22, cls="sub")
+    s.text(240, 360, "node0 に届いた prevote", 18, cls="sub")
+    s.text(605, 360, "node0 で計測", 18, cls="sub")
+    s.text(835, 360, "node2 で計測", 18, cls="sub")
+    s.text(480, 430, "どのグループも 2/3 に届かず、同じ高さで待ち続ける", 22, cls="sub")
     s.save("cometbft_stall.webp")
 
 
 def halt_figure():
     """Share of voting power that cannot vote, against the 1/3 line (run 1 of lab/run.py)."""
-    s = Svg(960, 540, "票が届かない重みが 1/3 未満なら確定が進み、1/3 以上なら全体が止まる")
+    s = Svg(960, 540, "そのノードに票が届かない重みが 1/3 以上なら、確定に必要な票が届かない")
     x0, x1 = 40, 920
 
     def X(v):
@@ -256,8 +256,8 @@ def halt_figure():
     s.text(x0 - 20, 60, "各ノードに票が届かない重みの割合", 26, anchor="start", cls="sub")
     s.rect(X(0), 110, X(1 / 3) - X(0), 120, BLUE_PALE, BLUE, rx=0)
     s.rect(X(1 / 3), 110, X(1) - X(1 / 3), 120, OCHRE_PALE, OCHRE, rx=0)
-    s.text((X(0) + X(1 / 3)) / 2, 182, "確定が進む", 28)
-    s.text((X(1 / 3) + X(1)) / 2, 182, "全体が止まり、分岐しない", 28)
+    s.text((X(0) + X(1 / 3)) / 2, 182, "確定できる", 28)
+    s.text((X(1 / 3) + X(1)) / 2, 182, "票が足りず確定できない", 28)
     s.line(X(1 / 3), 96, X(1 / 3), 290, stroke=INK, sw=3)
     s.text(X(1 / 3), 86, "1/3", 26)
     s.line(X(0), 270, X(1), 270, stroke=SUB, sw=2.5)
@@ -278,7 +278,7 @@ def halt_figure():
         s.text(tx if anchor == "middle" else x0 - 20, 350, lab, 26, anchor=anchor)
         s.text(tx if anchor == "middle" else x0 - 20, 390, blocks, 24, anchor=anchor, cls="sub")
     s.line(X(0.5) + 14, 278, X(0.75) - 70, 322, stroke=SUB, sw=2, dash="6 5")
-    s.text(480, 470, "確定したブロックの数は、実験 1 回目の各区間", 24, cls="sub")
+    s.text(480, 470, "個数は、実験 1 回目の各区間で観測した高さの増分", 24, cls="sub")
     s.save("cometbft_halt.webp")
 
 

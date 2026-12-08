@@ -90,7 +90,7 @@ def concept_figure():
     s.text(660, 172, "Deployer・nonce 1", 16, cls="sub")
     s.box(740, 90, 190, 100, INK, "#ffffff", sw=2.5)
     s.text(835, 132, "0xCB8956e6…", 20, cls="mono")
-    s.text(835, 166, "置き場所", 18, cls="sub")
+    s.text(835, 166, "実験での作成先", 18, cls="sub")
     # destroy and recreate loop under the Deployer
     s.box(290, 290, 170, 100, RED, "#fbe3e3")
     s.lines(375, 340, ["3. Deployer を消す", "nonce も消える"], 18)
@@ -109,18 +109,19 @@ def concept_figure():
     s.line(835, 374, 835, 396, SUB, 2, arrow="arrs")
     s.box(740, 400, 190, 60, OCHRE, OCHRE_PALE)
     s.text(835, 438, "5. V2 を置く", 20)
-    s.text(30, 510, "2024 年 3 月の Cancun 以降は、手順 3 でアカウントが消えず、手順 4 が失敗する", 18, "start", "sub")
+    s.text(30, 489, "2024 年 3 月の Cancun 以降は、作成とは別のトランザクションで手順 3 を実行しても", 18, "start", "sub")
+    s.text(30, 515, "V1 と Deployer は消えず、手順 4 で Deployer を作り直せない", 18, "start", "sub")
     s.save("metamorphic-contract_concept.webp")
 
 
 def redeploy_figure():
     """What sits at the first target address after each step, Shanghai vs Cancun."""
     s = Svg("Shanghai では同じアドレスに V2 が置かれ、Cancun 以降は V1 が残る")
-    cols = [(230, "1〜2 作る"), (480, "3 消す"), (730, "4〜5 作り直す")]
+    cols = [(230, "1〜2 作成後"), (480, "3 削除を試した後"), (730, "4〜5 再作成を試した後")]
     cw, ch = 200, 110
     for x, label in cols:
         s.text(x + cw / 2, 50, label, 22, cls="sub")
-    s.text(30, 92, "0xCB8956e6… にあるコード", 22, "start", "sub")
+    s.text(30, 92, "0xCB8956e6… にあるコード（作成と削除は別のトランザクション）", 22, "start", "sub")
     rows = [
         (120, "Shanghai", [("V1", "version() = 1", BLUE_PALE, BLUE, False),
                             ("空", "0 バイト", "#ffffff", SUB, True),
@@ -138,8 +139,8 @@ def redeploy_figure():
             if i < 2:
                 s.line(x + cw + 6, top + ch / 2, cols[i + 1][0] - 8, top + ch / 2)
     s.cross(632, 452, 12)
-    s.text(930, 461, "Deployer を作り直せない", 22, "end", "sub")
-    s.text(930, 500, "V2 は 0x673a327D… へ", 22, "end", "sub")
+    s.text(930, 461, "Deployer の再作成は失敗", 22, "end", "sub")
+    s.text(930, 500, "V2 は 0x673a327D… に作成", 22, "end", "sub")
     s.save("metamorphic-contract_redeploy.webp")
 
 

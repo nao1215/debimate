@@ -155,8 +155,8 @@ def rpc_down_figure():
 
     W, H = 980, 470
     c = Canvas(W, H)
-    c.text(20, 14, "RPC を 5 分止めた OpenZeppelin Monitor（既定の設定）", size=17)
-    c.text(20, 40, "プロセスは動き続け、遅れの指標は 0 のまま。戻った後、止まっていた間の送金の通知は送られなかった", size=13, color=SUB)
+    c.text(20, 14, "RPC を 5 分止めた OpenZeppelin Monitor（10 秒ごとに実行、承認数 1、遡る上限は既定値）", size=17)
+    c.text(20, 40, "プロセスは動き続け、遅れの指標は 0 のまま。復旧後も 330 件の送金のうち 295 件は通知されなかった", size=13, color=SUB)
 
     x0, x1, tmax = 90, 940, 345.0
     X = lambda t: x0 + (x1 - x0) * t / tmax
@@ -164,7 +164,7 @@ def rpc_down_figure():
     y0, y1, vmax = 90, 300, 320.0
     Y = lambda v: y1 - (y1 - y0) * v / vmax
     c.rect(X(down0), y0, X(down1) - X(down0), y1 - y0, "#f6f6f6")
-    c.text(X(down0) + 8, y0 + 6, "RPC が応答しない 5 分", size=12, color=SUB)
+    c.text(X(down0) + 8, y0 + 6, "RPC がエラーを返す 5 分", size=12, color=SUB)
     for v in (0, 100, 200, 300):
         c.line([(x0, Y(v)), (x1, Y(v))], "#ececec", 1)
         c.text(x0 - 10, Y(v), str(v), size=11, color=SUB, anchor="rm")
@@ -178,8 +178,8 @@ def rpc_down_figure():
         c.d.ellipse([(x - 3.5) * S, (y - 3.5) * S, (x + 3.5) * S, (y + 3.5) * S], fill=rgb(BLUE))
     peak = max(samples, key=lambda s: s["head"] - s["checkpoint"])
     c.text(X(peak["t"]) - 10, Y(peak["head"] - peak["checkpoint"]) - 10,
-           f"実際の遅れ（最新の番号 − チェックポイント）最大 {peak['head'] - peak['checkpoint']}", size=12, color=RED, anchor="rb")
-    c.text(X(150), Y(0) - 12, "block_checkpoint_lag の値（10 秒ごとに取得）: 0 のまま", size=12, color=BLUE, anchor="lb")
+           f"外で計算した差（ノードの最新番号 − チェックポイント）最大 {peak['head'] - peak['checkpoint']}", size=12, color=RED, anchor="rb")
+    c.text(X(150), Y(0) - 12, "保存時の block_checkpoint_lag（10 秒ごとに取得）: 0 のまま", size=12, color=BLUE, anchor="lb")
 
     # 下: 送金ごとの通知
     yb = 350
@@ -199,7 +199,7 @@ def rpc_down_figure():
     c.text(x0 + 18, H - 31, f"届いた {len(delivered)} 件", size=12)
     c.rect(x0 + 130, H - 30, 12, 12, RED)
     c.text(x0 + 148, H - 31, f"届かなかった {lost} 件", size=12)
-    c.text(x1, H - 31, "Anvil で 1 秒に 1 ブロック、各ブロックに通知の対象の送金を 1 件", size=11, color=SUB, anchor="ra")
+    c.text(x1, H - 31, "実験用ノード Anvil で 1 秒に 1 ブロック、各ブロックに通知の対象の送金を 1 件", size=11, color=SUB, anchor="ra")
     save_webp(c.final(), "rpc_down.webp")
 
 
@@ -223,11 +223,11 @@ def loop_figure():
     c.text(bx + 130, 128 + 3 * 40 + 15, "まだ置き換わる", size=11, color=AMBER, anchor="lm")
     c.text(bx + 130, 128 + 3 * 40 + 31, "かもしれない", size=11, color=AMBER, anchor="lm")
     c.text(bx, 330, "承認数 2: 103 までを処理する", size=11, color=SUB)
-    c.badge(232, 300, 3)
+    c.badge(176, 223, 3)
 
     # 監視ツール
     c.box(300, 60, 430, 300, "#ffffff", SUB)
-    c.text(316, 72, "監視ツール（一定の間隔で繰り返す）", size=15)
+    c.text(316, 72, "監視ツール（ポーリングの例）", size=15)
     steps = [
         ("新しいブロックとログを取得", "前回の続きから、承認数だけ手前まで"),
         ("条件に合うものを選ぶ", "例: Transfer で受け手が bob"),
@@ -265,7 +265,7 @@ def loop_figure():
         (2, "監視が止まり、後で再起動する"),
         (3, "処理したブロックが reorg で置き換わる"),
         (4, "通知先がエラーを返す"),
-        (5, "RPC がしばらく応答しない"),
+        (5, "RPC からデータを取得できない"),
     ]
     for i, (n, s) in enumerate(notes):
         x = 32 + (i % 3) * 320
@@ -283,9 +283,9 @@ def setup_figure():
     c.text(20, 14, "実験の作り: 監視ツールと Anvil の間に、失敗を混ぜる中継を置く", size=17)
     boxes = [
         (20, "Anvil", ["ローカルのノード", "1 秒に 1 ブロック"]),
-        (270, "faultproxy.py", ["JSON-RPC の中継", "指定したブロックや全部を", "エラーにする"]),
+        (270, "JSON-RPC の中継", ["OZ Monitor は faultproxy_oz.py", "指定したブロックや全部を", "エラーにする"]),
         (520, "監視ツール", ["OZ Monitor・rindexer・", "Silverback を 1 つずつ"]),
-        (770, "sink.py", ["webhook の受け口", "受けた時刻と本文を記録", "500 を返すこともできる"]),
+        (770, "sink_ctl.py", ["webhook の受け口", "受けた時刻と本文を記録", "500 を返すこともできる"]),
     ]
     for x, t, lines in boxes:
         c.box(x, 70, 190, 120, PALE if t != "監視ツール" else "#ffffff", LINE if t != "監視ツール" else SUB)
@@ -297,7 +297,7 @@ def setup_figure():
     c.arrow(710, 130, 770, 130)
     c.box(20, 222, 940, 60, FILL, None)
     c.text(36, 232, "各ブロックに alice → bob の送金を 1 件入れ、量はそのブロックの番号にする", size=13)
-    c.text(36, 254, "受け口に届いた量を数えれば、どのブロックの通知が届き、どれが消えたかが分かる", size=12, color=SUB)
+    c.text(36, 254, "受け口が HTTP 200 を返した通知の送金量をブロック番号と照らせば、どのブロックの通知が届き、どれが消えたかが分かる", size=12, color=SUB)
     save_webp(c.final(), "setup.webp")
 
 
@@ -320,7 +320,7 @@ def one_block_figure():
     c.text(20, 14, "1 ブロックだけ、取得がエラーを返し続けた時", size=17)
     c.text(20, 40, "40 件の送金のうち 14 件目のブロックで失敗させた。マスは送金 1 件、緑が届いた通知、薄い赤は届かなかった送金", size=13, color=SUB)
     rows = [
-        ("黙って飛ばす", "OpenZeppelin Monitor v1.7.0", OZ["S1a_logs"]["expected"],
+        ("1 件飛ばす", "OpenZeppelin Monitor v1.7.0", OZ["S1a_logs"]["expected"],
          oz_ok(OZ["S1a_logs"]),
          "その 1 件だけ消え、続きは届く。ERROR が 1 行出るが、ブロックの番号は書かれない"),
         ("止まって待つ", "rindexer 1.0.0", RI["S1-a"]["expected"], {d["amount"] for d in RI["S1-a"]["delivered"]},
@@ -451,7 +451,7 @@ def reorg_frames():
     for title, blocks, notified, cp, show5, dur in stages:
         c = Canvas(W, H)
         c.text(20, 14, "深さ 3 の reorg と承認数（OpenZeppelin Monitor v1.7.0 の実測）", size=17)
-        c.text(20, 40, "1 段階を 3〜4 秒で表示", size=12, color=SUB)
+        c.text(20, 40, "1 段階を 3〜4 秒で表示。矢印の左はブロック番号、右は置き換え後の送金量", size=12, color=SUB)
         c.text(20, 72, title, size=14)
         chain(c, 40, 112, blocks)
         cx = 40 + (cp - 21) * 112 + 48
@@ -539,9 +539,9 @@ def sink_figure():
     for t in (0, 20, 40, 60, 80):
         c.text(X(t), 480, f"{t} 秒", size=11, color=SUB, anchor="ma")
     c.rect(x0, H - 22, 12, 12, GREEN)
-    c.text(x0 + 18, H - 23, "届いた", size=12)
+    c.text(x0 + 18, H - 23, "200 あり", size=12)
     c.rect(x0 + 90, H - 22, 12, 12, RED)
-    c.text(x0 + 108, H - 23, "届かなかった", size=12)
+    c.text(x0 + 108, H - 23, "200 なし", size=12)
     save_webp(c.final(), "sink.webp")
 
 

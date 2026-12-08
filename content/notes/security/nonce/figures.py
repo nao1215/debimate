@@ -111,7 +111,7 @@ def concept_figure():
 
     # Row 3: the next reservation (200) is saved before use; 61..199 are skipped.
     f.text(X0, 384, "使う前に先の番号を保存する", 24, weight="normal", anchor="start")
-    f.text(x(200), 384, "保存値 200", 24, SUB)
+    f.text(x(200), 384, "再開位置 200", 24, SUB)
     f.box(X0, 402, X1 - X0, 84, "#ffffff", SUB, sw=2.5, rx=4)
     seg(f, 0, 60, 404, 40, PALE, ACCENT, "再起動前")
     seg(f, 60, 200, 404, 40, FILL, SUB, "予約したが使わずに捨てる", SUB, dash="8 6")
@@ -162,17 +162,17 @@ def counter_restart_figure():
         ax.plot(*zip(*pts), color=RED, lw=2.4, ls=ls,
                 label=f"カウンタ、{m:,} 本使うごとに保存")
     ax.plot(xs, [x * (x - 1) / 2 / 2**96 for x in xs], color=ACCENT, lw=2.4,
-            label="96 bit の乱数の nonce（期待値）")
+            label="96 bit の乱数（値が一致する組数の期待値）")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(xs[0], xs[-1])
     ax.set_ylim(1e-24, 1e8)
     ax.set_yticks([1e-20, 1e-15, 1e-10, 1e-5, 1, 1e5])
     ax.set_xlabel("1 つの鍵で送った通数（平均 1 万通に 1 回落ちる）")
-    ax.set_ylabel("鍵と nonce のペアを再利用した数")
-    ax.text(1.2e3, 3e-4, "予約を先に保存するカウンタ：全ての点で 0",
-            color=SUB, fontsize=10)
-    ax.legend(loc="center right", frameon=False, fontsize=10,
+    ax.set_ylabel("再発行の回数／値が一致する組数の期待値")
+    ax.text(1.2e3, 3e-4, "予約を先に保存するカウンタ：全ての点で 0 回（対数軸には表示できない）",
+            color=SUB, fontsize=10, bbox=dict(facecolor="white", edgecolor="none", pad=1))
+    ax.legend(loc="center right", facecolor="white", framealpha=1, edgecolor="none", fontsize=10,
               bbox_to_anchor=(1.0, 0.42))
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(alpha=0.3, lw=0.6)
@@ -197,7 +197,7 @@ def layout_figure():
     f.text(x0, 60, "RFC 5116 の推奨形", 26, anchor="start")
     f.text(x0 + 12 * w, 60, "1 マス = 1 octet", 24, SUB, anchor="end")
     octets(f, x0, 84, 8, w, PALE, ACCENT, "Fixed field", "送信者ごとに違う")
-    octets(f, x0 + 8 * w, 84, 4, w, OCHRE_PALE, OCHRE, "Counter", "1 ずつ進む")
+    octets(f, x0 + 8 * w, 84, 4, w, OCHRE_PALE, OCHRE, "Counter field", "1 ずつ進む")
 
     f.text(x0, 290, "TLS 1.3 のレコードごとの nonce", 26, anchor="start")
     octets(f, x0, 312, 4, w, FILL, SUB, "0 で埋める")
@@ -230,8 +230,8 @@ def birthday_figure():
     ax.axvline(32, color=OCHRE, lw=1.8, ls="--")
     p32 = -math.expm1(-(2**32) * (2**32 - 1) / 2 / 2**96)
     ax.plot([32], [p32], "o", color=OCHRE, ms=7)
-    ax.text(32.6, p32 * 3, "NIST の上限：鍵あたり 2^32 回\nどれか 2 本が重なる確率：約 2^-33",
-            color=INK, fontsize=10, va="bottom")
+    ax.text(32.6, p32 / 3, "GCM の乱数 IV に対する NIST の上限：\n同じ鍵を使う全送信者で計 2^32 回\nどれか 2 本が重なる確率：約 2^-33",
+            color=INK, fontsize=10, va="top", bbox=dict(facecolor="white", edgecolor="none", pad=1))
     ax.set_xlim(20, 56)
     ax.set_ylim(1e-18, 2)
     ax.set_xticks(range(20, 57, 4))

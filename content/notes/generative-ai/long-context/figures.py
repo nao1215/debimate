@@ -156,14 +156,14 @@ def graphwalks_figure():
 
 
 def nolima_figure():
-    """従来の針探しは質問と針に同じ単語があり、NoLiMa は共通の単語を消して知識でつながせる。"""
+    """従来の針探しは質問と針に同じ単語があり、NoLiMa は単語の一致を手掛かりにできず、知識でつなぐ。"""
     s = Svg(1040, 330, "左の従来の針探しは、質問と針に同じ語 project Aurora があり、語の一致で見つかる。"
-                       "右の NoLiMa は共通の語が無く、ゼンパー・オペラ座がドレスデンにあるという知識でつなぐ")
+                       "右の NoLiMa の例では質問の地名が針に出てこないため、ゼンパー・オペラ座がドレスデンにあるという知識でつなぐ")
     for ox, title, q, needle, link, hit in [
         (20, "従来の針探し", "質問: project Aurora の暗証番号は？", "針: The secret code for project Aurora is 7341.",
          "同じ語「project Aurora」", True),
         (540, "NoLiMa", "質問: ドレスデンに行ったことがある登場人物は？", "針: 実はユキはゼンパー・オペラ座の隣に住んでいる",
-         "共通の語は無い。「オペラ座はドレスデンにある」という知識でつなぐ", False)]:
+         "質問の地名は針にない。「オペラ座はドレスデンにある」という知識でつなぐ", False)]:
         s.text(ox, 40, title, 22, anchor="start")
         s.box(ox, 64, 480, 60, PALE_BLUE, BLUE)
         s.text(ox + 240, 101, q, 17)
@@ -172,7 +172,7 @@ def nolima_figure():
         s.path(f"M {ox + 240} 128 L {ox + 240} 208", color=INK if hit else OCHRE, dash=not hit)
         s.text(ox + 252, 166, link, 15, anchor="start", cls="sub") if hit else None
         if not hit:
-            s.text(ox + 252, 160, "共通の語は無い", 15, anchor="start", cls="sub")
+            s.text(ox + 252, 160, "質問の地名は針にない", 15, anchor="start", cls="sub")
             s.text(ox + 252, 184, "知識でつなぐ", 15, anchor="start", cls="sub")
     s.text(520, 314, "長い干し草（無関係な文章）の中から、針の 1 文を探させる", 16, cls="sub")
     s.save("long-context_nolima.webp")
@@ -181,7 +181,7 @@ def nolima_figure():
 def twohop_figure():
     """2 文をつなげる問いの、離した条件での文の置き場所と、本物と偽物の連鎖。"""
     s = Svg(1040, 360, "干し草の 10% に文 A、90% に文 B を置き、30%・70%・95% に紛らわしい文を置く。"
-                       "本物の連鎖は Aurora から部屋 214、7341。誤答は 95% の Aurelia の文から部屋 241、7314 とたどった")
+                       "本物の連鎖は Aurora から部屋 214、7341。95% の文には Aurelia の担当部屋 241 があり、返答の 7314 はその部屋の暗証番号")
     x0, x1, yb = 60, 900, 170
     s.box(x0, yb - 14, x1 - x0, 28, PALE_GRAY, LINE, rx=4)
     s.text(x0, yb + 48, "0%", 16, cls="sub")
@@ -189,8 +189,9 @@ def twohop_figure():
     s.text((x0 + x1) / 2, yb + 48, "干し草（小説の本文）の中の位置", 16, cls="sub")
     X = lambda d: x0 + (x1 - x0) * d
     s.box(x1 + 14, yb - 34, 120, 68, PALE_BLUE, BLUE)
-    s.text(x1 + 74, yb - 6, "質問", 18)
-    s.text(x1 + 74, yb + 20, "Aurora の番号は？", 14, cls="sub")
+    s.text(x1 + 74, yb - 14, "Aurora を", 13)
+    s.text(x1 + 74, yb + 5, "担当するチームの", 13)
+    s.text(x1 + 74, yb + 24, "暗証番号は？", 12, cls="sub")
     true = [(0.10, "文 A", "Aurora → 部屋 214"), (0.90, "文 B", "部屋 214 → 7341")]
     fake = [(0.30, "部屋 241 → 7314"), (0.70, "部屋 412 → 3417"), (0.95, "Aurelia → 部屋 241")]
     for d, name, label in true:
@@ -204,7 +205,7 @@ def twohop_figure():
     s.text(X(0.5), 76, "本物の連鎖（正解 7341）", 16, fill=INK)
     s.path(f"M {X(0.95)} 252 C {X(0.95)} 230, {X(0.30)} 230, {X(0.30)} 252", color=OCHRE, dash=True,
            arrow=False, sw=2)
-    s.text(X(0.62), 310, "誤答の連鎖（Aurelia を Aurora と取り違え、7314 と答えた）", 16, fill=INK)
+    s.text(X(0.62), 310, "返答の 7314 は Aurelia を担当するチームの暗証番号", 16, fill=INK)
     s.save("long-context_twohop.webp")
 
 
@@ -301,7 +302,7 @@ def experiment_figure():
             acc.append(100 * sum(rs) / len(rs))
         ax.plot(range(len(lengths)), acc, markersize=ms, color=color, lw=2.2, marker=mk, ls=ls,
                 label=label)
-    ax.set_title("2 文をつなげて答える（4 問）", fontsize=10)
+    ax.set_title("2 文をつなげて答える（4 問とも紛らわしい文 3 つ）", fontsize=10)
     ax.set_xticks(range(len(lengths)), labels)
     ax.set_xlabel("入力の長さ（トークン）")
     ax.legend(loc="center left", bbox_to_anchor=(0.0, 0.62), frameon=False, fontsize=8)

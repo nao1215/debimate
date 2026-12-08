@@ -280,7 +280,7 @@ def similar_figure():
     pairs = [(PAIRS[0][0], r["F"], r["L"])] + PAIRS[1:]
     W, H = 1000, 80 + 128 * len(pairs)
     c = Canvas(W, H)
-    c.text(24, 16, "本物の送金先（上）と偽アドレス（下）。緑は同じ文字。小文字で表示し、0x を除いて数える", size=16)
+    c.text(24, 16, "本物の送金先（上）と偽アドレス（下）。緑は両端から連続して一致する桁。小文字で表示し、0x を除いて数える", size=16)
     cw = 19
     x0 = 180
     for i, (title, real, fake) in enumerate(pairs):

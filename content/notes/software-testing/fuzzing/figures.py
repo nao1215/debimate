@@ -101,13 +101,13 @@ def retain_figure():
     m = re.findall(r"rows=(\d+) input=([\d.]+) KB heap=([\d.]+) GB ratio=(\d+)", before)[-1]
     rows, kb, gb, ratio = int(m[0]), float(m[1]), float(m[2]), int(m[3])
     s = Svg(760, 400)
-    s.text(24, 34, "jsonize の表の読み取り（修正前）が保持したメモリ", 17, INK, "start")
+    s.text(24, 34, "修正前の jsonize で表を読んだ直後のヒープ使用量", 17, INK, "start")
     s.text(24, 58, f"256 列の見出しの下に x だけの行を {rows:,} 行。面積が大きさに比例", 13, SUB, "start")
     big = 300
     small = big / ratio ** 0.5
     bx, by = 400, 80
     s.box(bx, by, big, big, RED_PALE, RED, rx=2)
-    s.text(bx + big / 2, by + big / 2 - 6, f"保持したメモリ {gb:.2f} GB", 17, INK)
+    s.text(bx + big / 2, by + big / 2 - 6, f"ヒープ使用量 {gb:.2f} GB", 17, INK)
     s.text(bx + big / 2, by + big / 2 + 20, f"入力の約 {ratio:,} 倍", 15, RED)
     sx, sy = 330, by + big - small
     s.box(sx, sy, max(small, 2), max(small, 2), INK, INK, rx=0, width=0.5)
@@ -138,7 +138,7 @@ def loop_figure():
     s.text(830, y + h + 70, "通らない: 捨てる", 13.5, SUB)
     s.arrow(545, y + h + 2, 545, y + h + 46)
     s.box(330, y + h + 50, 430, 66, RED_PALE, RED)
-    s.text(545, y + h + 76, "検査に失敗（panic・t.Fatal・10 秒を超える）", 14, INK)
+    s.text(545, y + h + 76, "Go での失敗（panic・t.Fatal・時間切れ）", 14, INK)
     s.text(545, y + h + 98, "入力を testdata/fuzz/ に保存して止まる", 13, RED, mono=False)
     s.save("loop.webp")
 
@@ -193,7 +193,7 @@ def row_figure():
         s.box(x0 + i * cw, 80, cw, 26, RED_PALE if i == 0 else PALE, "#b9c9d3", rx=0, width=0.3)
     s.text(x0, 128, 'c0: "x"', 13, RED, "start", mono=True)
     s.text(x0 + 255 * cw + cw, 128, "c1 〜 c255: null", 13, SUB, "end", mono=True)
-    s.text(316, 168, "1 行 2 バイトの入力が、1 行約 29 KB のメモリになる", 13.5, INK, "start")
+    s.text(316, 168, "ヒープ使用量を行数で割ると 1 行当たり約 29 KB", 13.5, INK, "start")
     s.save("row.webp")
 
 
@@ -216,11 +216,11 @@ def parquet_figure():
     s.box(x0, yb, 400, 86, FILL)
     s.text(x0 + 16, yb + 26, "修正前", 14, INK, "start")
     s.text(x0 + 16, yb + 50, "中のページの見出しが宣言する大きさを", 12.5, SUB, "start")
-    s.text(x0 + 16, yb + 70, f"先に確保してから読み、ファイルの終わりで失敗。{kib[0] / 1024:.1f} MiB", 12.5, RED, "start")
+    s.text(x0 + 16, yb + 70, f"先に確保してから読み、ファイルの終わりで失敗。累計 {kib[0] / 1024:.1f} MiB", 12.5, RED, "start")
     s.box(x0 + 430, yb, 400, 86, FILL)
     s.text(x0 + 446, yb + 26, "修正後", 14, INK, "start")
     s.text(x0 + 446, yb + 50, "読む前に、チャンクとページの宣言が収まるかを見て", 12.5, SUB, "start")
-    s.text(x0 + 446, yb + 70, f"拒否する。{kib[1]:.1f} KiB", 12.5, INK, "start")
+    s.text(x0 + 446, yb + 70, f"拒否する。累計 {kib[1]:.1f} KiB", 12.5, INK, "start")
     s.save("parquet.webp")
 
 
@@ -322,7 +322,7 @@ def steps_animation(run=5):
                     tx(x + w0 / 2, top + 6, f"{calls:,} 回目", 11.5, SUB, "ma")
             else:
                 rect(x, top, x + w0, base + 20, "#ffffff", "#d0d0d0")
-        msg = "FUZZ に届いて panic" if len(reached) == 4 else "先頭の一致が増えた入力。次の変異はここから始まる"
+        msg = "FUZZ に届いて panic" if len(reached) == 4 else "先頭で FUZZ と一致したバイト数が初めて増えた時に 1 段上がる"
         tx(22, 362, msg, 12.5, RED if len(reached) == 4 else SUB)
         tx(22, 384, f"この記録の 5 回では、FUZZ まで {lo:,}〜{hi:,} 回", 12.5, SUB)
 

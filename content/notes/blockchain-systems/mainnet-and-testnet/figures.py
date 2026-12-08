@@ -79,8 +79,9 @@ def concept_figure():
                          f'y2="{y + size / 2}" stroke="{line}" stroke-width="2"/>')
             x += size + gap
         mark = first_new
+        dash = ' stroke-dasharray="6 4"' if fork is not None else ""
         p.append(f'<line x1="{mark - gap / 2}" y1="{y - 12}" x2="{mark - gap / 2}" y2="{y + size + 12}" '
-                 f'stroke="{INK}" stroke-width="2" stroke-dasharray="6 4"/>')
+                 f'stroke="{INK}" stroke-width="2"{dash}/>')
         if fork:
             text(mark - gap / 2, y + size + 44, "新しい規則", 24, anchor="middle")
         else:
@@ -120,8 +121,8 @@ def btc_networks_figure():
             ("testnet4", "1c163f28", "48333"), ("signet", "0a03cf40", "38333"),
             ("regtest", "fabfb5da", "18444")]
     top, row, bh = 80, 90, 72
-    cols = {"magic bytes": (175, 160), "ポート": (350, 110), "アドレス（古い形式）": (480, 170),
-            "アドレス（bc1 の形式）": (670, 265)}
+    cols = {"magic bytes": (175, 160), "ポート": (350, 110), "アドレス（P2PKH）": (480, 170),
+            "アドレス（Bech32）": (670, 265)}
     for name, (x, cw) in cols.items():
         text(x + cw / 2, 52, name, 21, cls="sub")
     for i, (name, magic, port) in enumerate(nets):
@@ -136,11 +137,11 @@ def btc_networks_figure():
         hh = (last - first) * row + bh
         box(x, y, cw, hh, OCHRE_PALE if shared else GRAY_PALE, OCHRE if shared else SUB, label)
 
-    span("アドレス（古い形式）", 0, 0, "1BgGZ…", False)
-    span("アドレス（古い形式）", 1, 4, "mrCDr…", True)
-    span("アドレス（bc1 の形式）", 0, 0, "bc1qw508…", False)
-    span("アドレス（bc1 の形式）", 1, 3, "tb1qw508…", True)
-    span("アドレス（bc1 の形式）", 4, 4, "bcrt1qw508…", False)
+    span("アドレス（P2PKH）", 0, 0, "1BgGZ…", False)
+    span("アドレス（P2PKH）", 1, 4, "mrCDr…", True)
+    span("アドレス（Bech32）", 0, 0, "bc1qw508…", False)
+    span("アドレス（Bech32）", 1, 3, "tb1qw508…", True)
+    span("アドレス（Bech32）", 4, 4, "bcrt1qw508…", False)
     p.append("</svg>")
     save_webp(p, w, h, "mainnet-and-testnet_btc_networks.webp")
 
@@ -171,7 +172,7 @@ def ids_figure():
     w, h = 960, 430
     p = svg_head(w, h, "chain ID は署名したトランザクションの中に、network ID はノード同士が接続時に送る Status の中にある")
     # Left: a signed transaction.
-    put(p, 240, 44, "署名済みのトランザクション（EIP-1559）", 20)
+    put(p, 240, 44, "署名済みのトランザクション（EIP-1559、抜粋）", 20)
     box(p, 40, 64, 380, 290, GRAY_PALE, SUB)
     fields = ["chainId", "nonce", "宛先・金額", "手数料・gas", "data"]
     for i, f in enumerate(fields):
@@ -183,8 +184,8 @@ def ids_figure():
     put(p, 372, 186, "署名の", 20, cls="sub")
     put(p, 372, 212, "対象", 20, cls="sub")
     box(p, 64, 304, 334, 36, BLUE_PALE, BLUE)
-    put(p, 231, 330, "署名（v, r, s）", 21)
-    put(p, 240, 396, "書き換えると、送り主が別のアドレスになる", 19, cls="sub")
+    put(p, 231, 330, "署名（yParity, r, s）", 21)
+    put(p, 240, 396, "署名後に chainId を書き換えると、送り主が変わる", 19, cls="sub")
     # Right: two nodes exchanging Status.
     put(p, 715, 44, "ノード同士の接続（Status メッセージ）", 24)
     for x in (520, 820):
@@ -207,7 +208,7 @@ def ids_figure():
 def bech32_figure():
     """The same key in three networks: HRP and checksum change, the data part stays."""
     w, h = 960, 380
-    p = svg_head(w, h, "bc1 の形式のアドレスは、HRP と末尾の検査用の 6 文字だけがネットワークで変わる")
+    p = svg_head(w, h, "Bech32 アドレスは、HRP と末尾の検査用の 6 文字だけがネットワークで変わる")
     rows = [("メインネット", "bc", "v8f3t4"), ("テストネット", "tb", "xpjzsx"), ("regtest", "bcrt", "ygt080")]
     data = "qw508d6qejxtdg4y5r3zarvary0c5xw7k"
     fs, cw = 22, 13.3  # monospace font size and its character width
@@ -218,7 +219,7 @@ def bech32_figure():
     for sw, _, _ in spans:
         xs.append(x)
         x += sw + 6
-    heads = ["HRP", "区切り", "公開鍵から作る部分（同じ）", "検査用"]
+    heads = ["HRP", "区切り", "バージョン（q）と公開鍵のハッシュ", "検査用"]
     for i, (sw, _, _) in enumerate(spans):
         put(p, xs[i] + sw / 2, 52 if i != 1 else 84, heads[i], 19, cls="sub")
     for r, (name, hrp, chk) in enumerate(rows):

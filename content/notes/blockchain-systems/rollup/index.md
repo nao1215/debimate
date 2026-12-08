@@ -13,17 +13,17 @@ topics: ["Scaling"]
 
 [Rollup](https://ethereum.org/developers/docs/scaling/#rollups) は、この制約を緩める仕組みです。トランザクションは Ethereum の外にある別のチェーンで実行し、Ethereum には実行の結果と、結果を確認するのに必要なデータだけを書き込みます。Ethereum 本体を Layer 1（L1）、外のチェーンを Layer 2（L2）と呼びます。
 
-ここで扱う L2 では、シーケンサー（sequencer）と呼ばれるサーバーが利用者のトランザクションを受け取って順に実行し、多数のトランザクションが 1 つの batch（まとめ）として L1 に提出されます。
+ここで扱う L2 では、シーケンサー（sequencer）と呼ばれるサーバーが利用者のトランザクションを受け取り、順に実行します。実行した多数のトランザクションは、1 つの batch（まとめ）として L1 に提出されます。
 
 例えば、Alice が L1 と L2 の間で資産を移す L1 上のプログラム（bridge）を通じて、1 ETH（Ethereum の通貨）を L2 の 1 つである [OP Mainnet](https://docs.optimism.io/) に預け、L2 上で Bob に 0.3 ETH を送ったとします。L2 の送金は数秒で残高に反映され、手数料も L1 より安くなります。
 
 しかし、Bob が受け取った ETH を Ethereum に戻す時は、[OP Mainnet の出金手順](https://docs.optimism.io/op-stack/bridging/withdrawal-flow)に従い、L1 で出金を証明してから 7 日間待ちます。L2 では数秒で済んだ送金が、L1 に戻す時は 1 週間以上かかります。以下は、L2 で実行した多数のトランザクションのうち、L1 に何が届くかを示した図です。
 
-{{< figure src="images/rollup_concept.webp" alt="上の L2 では、利用者の多数のトランザクションをシーケンサーが順に実行し、1 つの batch に詰める。L2 から下の L1 に伸びる矢印は、rollup のコントラクトに state root が届くことを示す。batch から伸びる矢印はトランザクションデータの公開を示す。左の黄土色の箱からは、異議が出た時の申し立て、または validity proof がコントラクトに届く" caption="L1 に記録する state root と、L1 に公開するトランザクションデータ" align="center" >}}
+{{< figure src="images/rollup_concept.webp" alt="上の L2 では、利用者の多数のトランザクションをシーケンサーが順に実行し、1 つの batch に詰める。L2 から下の L1 に伸びる矢印は、rollup のコントラクトに state root が届くことを示す。batch から伸びる矢印はトランザクションデータの公開を示す。左の黄土色の箱からコントラクトに向かう矢印は、異議（出た場合）または validity proof を示す" caption="L1 に記録する state root と、L1 に公開するトランザクションデータ" align="center" >}}
 
 L1 に届くのは、L2 の残高などを短い値に要約した state root（状態の要約）と、batch に入れたトランザクションのデータです。state root は L1 上のプログラム（rollup のコントラクト）に記録され、トランザクションデータは L1 で公開されます。
 
-L1 は state root を提出する者を無条件には信用しません。誰かが異議（challenge）を出せる期間を待って異議が無ければ受け入れるか、計算が正しいことの証明（validity proof）を検証してから受け入れます。OP Mainnet は前者の方式で、出金には L2 の状態に関する主張が認められることに加え、L1 でその出金を証明してから少なくとも 7 日間待つ必要があります。
+L1 は state root を提出する者を無条件には信用しません。誰かが異議（challenge）を出せる期間を待って異議が無ければ受け入れるか、計算が正しいことの証明（validity proof）を検証してから受け入れます。OP Mainnet は前者の方式です。L1 が L2 の状態を受け入れても、出金するには、L1 でその出金を証明してから少なくとも 7 日間待つ必要があります。
 
 <br>
 
@@ -131,7 +131,7 @@ L1 のコントラクトは、batch に含まれる全ての計算を再実行�
 
 <br>
 
-この方式では、通常の batch は validity proof を伴わずに先へ進められますが、L1 に戻す出金には待機期間があります。2026 年 11 月時点の公式ドキュメントでは、OP Mainnet で出金を証明してからの待機期間は最低 7 日、[Arbitrum One](https://docs.arbitrum.io/arbitrum-bridge/troubleshooting) で提出された状態に異議を出せる期間は L1 の 45818 ブロック（1 ブロック 12 秒として約 6.4 日）で、どちらも約 1 週間です。
+この方式では、通常の batch は証明を伴わずに先へ進められますが、L1 に戻す出金には待機期間があります。2026 年 11 月時点の公式ドキュメントでは、OP Mainnet で出金を証明してからの待機期間は最低 7 日、[Arbitrum One](https://docs.arbitrum.io/arbitrum-bridge/troubleshooting) で提出された状態に異議を出せる期間は L1 の 45818 ブロック（1 ブロック 12 秒として約 6.4 日）で、どちらも約 1 週間です。
 
 なお、OP Mainnet でも、2024 年 6 月までは fault proof が無く、許可された 1 つのアカウントだけが output root を提出していました。
 

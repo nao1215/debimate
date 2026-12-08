@@ -159,8 +159,7 @@ def cover_figure():
     end = table_svg(s, 30, 74, qrows, 400, f"testing/quick: {len(qrows)} 行",
                     f"{q['case']} 個目の入力で破れた表を、そのまま報告する")
     table_svg(s, 520, 74, rrows, 400, f"rapid: {len(rrows)} 行",
-              f"{r['case']} 個目の入力で破れ、破れたまま縮めた表")
-    s.arrow(450, 180, 505, 180)
+              f"{int(r['case']) + 1} 個目の入力で破れ、破れたまま縮めた表")
     s.text(520, 210, "赤い行: 値が異なるのに 1 行にまとめられた 2 行", 13, RED, "start")
     s.text(520, 236, "他の行は、プロパティが破れたことに関係しない", 13, SUB, "start")
     s.h = max(end + 20, 300)
@@ -251,7 +250,7 @@ def float_figure():
     ints = list(range(base - 1, base + 5))
     s = Svg(960, 300)
     s.text(30, 36, "修正後の鍵は整数を float64 にしてから文字列にする", 19, INK, "start")
-    s.text(30, 62, "float64 が正確に表せる整数は 2^53 まで。超えると 2 つおきになり、間の整数は両隣のうち 4 の倍数の方へ丸まる", 14, SUB, "start")
+    s.text(30, 62, "2^53 のすぐ上では、float64 で表せる整数は 2 刻み。間の整数は両隣のうち 4 の倍数の方へ丸まる", 14, SUB, "start")
     x0, dx, y_int, y_f = 90, 138, 130, 230
     s.text(30, y_int + 5, "int64", 14, INK, "start")
     s.text(30, y_f + 5, "float64", 14, INK, "start")

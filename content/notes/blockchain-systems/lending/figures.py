@@ -88,7 +88,7 @@ class Svg:
 
 def concept_figure():
     """10 ETH of collateral, 12,000 USDC of debt, and the ETH price falling."""
-    f = Svg("担保 10 ETH と借入 12,000 USDC。ETH の価格が下がり、担保の 80% の線が借入を下回ると清算される")
+    f = Svg("担保 10 ETH と借入 12,000 USDC。ETH の価格が下がり、担保の 80% の線が借入を下回ると清算の対象になる")
     base, scale = 400, 300 / 20000  # px per USDC
     debt = 12000
     for i, (price, hf) in enumerate(((2000, "1.33"), (1600, "1.07"), (1400, "0.93"))):
@@ -103,7 +103,8 @@ def concept_figure():
         if i == 2:
             f.circle(cx + 62, base - debt * scale - 2, 18, RED)
             f.text(cx + 62, base - debt * scale + 7, "×", 26, "#ffffff")
-        f.text(cx, base + 44, f"HF {hf}", 26, RED if i == 2 else INK)
+        label = f"HF {hf}（清算可能）" if i == 2 else f"HF {hf}"
+        f.text(cx, base + 44, label, 26, RED if i == 2 else INK)
     f.box(150, 478, 28, 22, PALE, ACCENT, sw=2.5, rx=3)
     f.text(186, 498, "担保の価値", 22, SUB, anchor="start")
     f.box(370, 478, 28, 22, OCHRE_PALE, OCHRE, sw=2.5, rx=3)
@@ -141,13 +142,13 @@ def liquidation_call_figure():
     position(185, eth0, debt0, hf0, "清算の前")
     position(775, eth1, debt1, hf1, "清算の後")
     # the liquidator in the middle
-    f.text(470, 176, f"← {repay:,} USDC を返済", 20)
+    f.text(470, 176, f"← プールに {repay:,} USDC を返済", 20)
     f.line(400, 212, 322, 212, OCHRE, sw=4, arrow="ochre")
     f.box(405, 190, 150, 84, FILL, SUB, sw=2.5)
     f.text(480, 228, "清算者", 24)
     f.text(480, 258, "（誰でもよい）", 18, SUB)
     f.line(322, 254, 398, 254, ACCENT, sw=4, arrow="accent")
-    f.text(470, 302, f"→ {seize:.2f} ETH（{repay * bonus:,.0f} ドル分）", 20)
+    f.text(486, 302, f"→ 担保から {seize:.2f} ETH（{repay * bonus:,.0f} ドル分）", 20)
     f.text(470, 332, "を受け取る。差の 300 ドル分がボーナス", 17, SUB)
     f.box(150, 452, 28, 22, PALE, ACCENT, sw=2.5, rx=3)
     f.text(186, 470, "担保の価値", 20, SUB, anchor="start")
@@ -240,9 +241,9 @@ def liquidation_figure():
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
     smooth = [(int(p), float(b), float(c)) for s, p, _, b, c in rows if s == "smooth"]
     ax.plot([r[0] for r in smooth], [r[1] for r in smooth], color=SUB, lw=1.8,
-            label="B（担保の 60% を借入）、10 ずつ下がる")
+            label="B（担保の 60% を借入）、10 ずつ下がる各段の処理後")
     ax.plot([r[0] for r in smooth], [r[2] for r in smooth], color=ACCENT, lw=2.4,
-            label="C（担保の 75% を借入）、10 ずつ下がる")
+            label="C（担保の 75% を借入）、10 ずつ下がる各段の処理後")
     # gap: the price jumps 1,950 -> 1,300. Mark C's HF just before it is liquidated
     # (10 ETH * 1300 * 0.8 / 15000); after the call C has no debt left.
     hf_c = 10 * 1300 * 0.8 / 15000
@@ -259,7 +260,7 @@ def liquidation_figure():
     ax.set_xlim(2010, 1190)
     ax.set_ylim(0.55, 1.42)  # noqa
     ax.set_xlabel("ETH の価格 [USDC]（右ほど安い）")
-    ax.set_ylabel("清算の後の HF")
+    ax.set_ylabel("HF")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, loc="upper right", fontsize=9.5)
     fig.tight_layout()

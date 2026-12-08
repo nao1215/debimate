@@ -17,11 +17,11 @@ Polygon 向けのエクスプローラーである Polygonscan は止まりま�
 
 インデクサーの多くは、reorg で戻せる深さに上限を持っています。以下は、Rivet と、後で取り上げる OSS が既定で戻せる深さに、157 ブロックの線を重ねた図です。
 
-OSS には、EVM と呼ぶ Ethereum の仕組みを使うチェーン向けに表を作る道具と、Bitcoin のウォレットやエクスプローラーが使うサーバーがあり、どちらも同じ基準で並べました。Ponder の 90 ブロックは、180 秒という時間の上限を当時のブロック間隔で換算した値です。
+OSS には、EVM と呼ぶ Ethereum の仕組みを使うチェーン向けに表を作る道具と、Bitcoin のウォレットやエクスプローラーが使うサーバーがあり、図に記した条件で戻せるブロック数を並べました。Ponder の 90 ブロックは、180 秒という時間の上限を当時のブロック間隔で換算した値です。
 
-{{< figure src="images/depth.webp" alt="横棒グラフ。Shovel v1.6 は 10 ブロック、Ponder 90 ブロック（180 秒を 2 秒間隔で換算）、Fulcrum 100 ブロック、Rivet 約 125 ブロック（報道）、Envio HyperIndex 199 ブロック、Substreams 200 ブロック（RPC から取得する時）、Blockbook 300 ブロック（Bitcoin）、rindexer 400 ブロック（Polygon）。最下段は上限なしの緑の矢印で、electrs、Blockstream electrs、Blockscout、Graph Node（全履歴）。157 の位置に Polygon の reorg を示す赤い縦線があり、線に届かない 4 本が赤く表示" caption="reorg で戻せる深さ（OSS は既定の値、Rivet は報道の値）と、Polygon で起きた 157 ブロックの reorg" align="center" >}}
+{{< figure src="images/depth.webp" alt="横棒グラフ。Shovel v1.6 は 10 ブロック、Ponder 90 ブロック（180 秒を 2 秒間隔で換算）、Fulcrum 100 ブロック、Rivet 約 125 ブロック（報道）、Envio HyperIndex 199 ブロック、Substreams 200 ブロック（RPC から取得する時）、Blockbook 300 ブロック（Bitcoin）、rindexer 400 ブロック（Polygon）。最下段は上限なしの緑の矢印で、electrs、Blockstream electrs、Blockscout、Graph Node（全履歴）。157 の位置に Polygon の reorg を示す赤い縦線があり、線に届かない 4 本が赤く表示" caption="reorg で戻せる深さ（各製品は図に記した条件での既定値、Rivet は報道の値）と、Polygon で起きた 157 ブロックの reorg" align="center" >}}
 
-では、上限を超えた時に何が起きるのか。図の 11 個に SQD を加えた 12 個の OSS に、ローカルのチェーンで上限を超える reorg を当てました。reorg の検出は有効にし、戻せる深さは既定のままです。既定値の無い SQD だけは 10 にし、Graph Node は刈り込みを設定せず、履歴を全部残す形にしました。プロセスが終了して止まったのは 2 個だけで、4 個は上限が無く、正しく戻しました。
+では、上限を超えた時に何が起きるのか。図の 11 個に SQD を加えた 12 個の製品に、ローカルのチェーンで深い reorg（上限があればそれを超える深さ）を当てました。reorg の検出は有効にし、戻せる深さは既定のままです。既定値の無い SQD だけは 10 にし、Graph Node は刈り込みを設定せず、履歴を全部残す形にしました。プロセスが終了して止まったのは 2 個だけで、4 個は上限が無く、正しく戻しました。
 
 残る 6 個は、表がノードと食い違ったまま、ヘルスチェックや同期の指標に正常と答え続けました。ヘルスチェックは、動いているかを外から確認するための HTTP のレスポンスです。6 個のうち 2 個は、食い違いを残したまま新しいブロックを取り込み続けたので、取り込みの遅れを見る監視でも気付けません。
 
@@ -46,12 +46,12 @@ Ethereum で送られるものは 2 種類あります。ETH は Ethereum 自体
 
 Ethereum のノードは、[JSON-RPC](https://ethereum.org/developers/docs/apis/json-rpc/) という形式で問い合わせを受けます。メソッド名と引数を JSON で送り、結果を JSON で受け取る形式です。チェーンが今持つ残高やコントラクトの値をまとめて、状態と呼びます。主なメソッドは、ブロック・トランザクション・今の状態のどれかについて、番号・ハッシュ・アドレスで指して取得するものです。
 
-| 問い | 使うメソッド | ノードだけで答えられるか |
+| 問い | 使うメソッド | 標準のメソッドで直接取得できるか |
 |---|---|---|
 | block 3 の中身 | `eth_getBlockByNumber` | 答えられる |
 | alice が今持つトークンの数 | `eth_call` で `balanceOf` を呼ぶ | 答えられる |
 | bob が関わったトークンの送金 | `eth_getLogs` で topic を絞る | 範囲を区切れば答えられる |
-| carol が受け取った ETH | 標準のメソッドには無い | 答えられない |
+| carol が受け取った ETH の全履歴 | アドレスで全履歴を返す標準のメソッドはない | 答えられない |
 
 2 行目の `balanceOf` は ERC-20 のトークンが持つ残高を返す関数で、`eth_call` はコントラクトの関数を読み取りだけで呼ぶメソッドです。
 
@@ -79,7 +79,7 @@ receipt = rpc('eth_getTransactionReceipt', eth_tx)
 
 `transfer_tx` はトークンの `transfer` を呼ぶトランザクションを組む補助の関数で、`evm_mine` は Anvil にブロックを 1 つ作らせるメソッドです。トランザクションの結果をまとめたレシートを比べたのが、以下の図です。
 
-{{< figure src="images/logs_vs_eth.webp" alt="左はトークンの送金 Token.transfer(carol, 50) で、status 0x1（成功）、logs に Transfer(alice, carol, 50) がある。右は ETH の送金 to: carol, value: 1 ETH で、status 0x1（成功）だが logs は空。下に、Transfer のログを集めると 4 件で、右の 1 ETH は成功していてもその中に現れない" caption="block 3 に入った 2 つの送金と、レシートのログ" align="center" >}}
+{{< figure src="images/logs_vs_eth.webp" alt="左はトークンの送金 Token.transfer(carol, 50) で、status 0x1（成功）、logs に Transfer(alice, carol, 50) がある。右は ETH の送金 to: carol, value: 1 ETH で、status 0x1（成功）だが logs は空。下に、block 0〜4 で Transfer のログを集めると 4 件で、右の 1 ETH は成功していてもその中に現れない" caption="block 3 に入った 2 つの送金と、レシートのログ" align="center" >}}
 
 図の下にある 4 件は、block 1〜4 で送ったトークンに当たります。block 1 でトークンを作って alice に 1,000 を渡した分も、Transfer のログとして数えています。1 ETH の送金は、4 件に入りません。
 
@@ -96,7 +96,7 @@ receipt = rpc('eth_getTransactionReceipt', eth_tx)
 
 <br>
 
-ETH の送金でも Transfer と同じ形のログを出す改善提案 [EIP-7708](https://eips.ethereum.org/EIPS/eip-7708) があり、テストネットの Sepolia では 2026 年 10 月 6 日から有効です。メインネットの日付は未定で、試した結果は [EIP-7708 のノート](../eip-7708/)にあります。有効になる前のブロックは今のままなので、過去の ETH を追うには trace が必要です。
+ETH の送金でも Transfer と同じ形のログを出す改善提案 [EIP-7708](https://eips.ethereum.org/EIPS/eip-7708) があり、テストネットの Sepolia では 2026 年 10 月 6 日から有効です。メインネットの日付は未定で、試した結果は [EIP-7708 のノート](../eip-7708/)にあります。有効化前のブロックは変わらず、ETH の内部送金を追うには trace が必要です。
 
 ---
 
@@ -226,7 +226,7 @@ Ethereum では、`eth_getBlockByNumber` などで番号の代わりに `"finali
 
 | 取り込む範囲 | 表の遅れ | reorg への備え | 向くチェーン |
 |---|---|---|---|
-| `finalized` まで | 13〜19 分ほど | 不要 | `finalized` がある |
+| `finalized` まで | Ethereum で順調な時は 13〜19 分ほど | 不要 | `finalized` がある |
 | 最新まで | ほぼ無し | `finalized` より後を戻す | `finalized` がある |
 | 最新まで | ほぼ無し | 決めた深さまで戻す | 覆らない時点が無い |
 
@@ -267,7 +267,7 @@ Ponder は、ポーリングの間隔ごとにノードへ最新ブロックを�
 
 {{< figure src="images/ponder.webp" alt="2 段の時間の帯。上段はウィンドウの内側（3 ブロック、36 秒分を置き換え）で、横軸は 0〜6 秒。reorg から 0.65 秒は赤（表がずれている）、その後は緑（表がノードと一致）。下段はウィンドウの外側（30 ブロック、360 秒分を置き換え）で、横軸は 0〜72 秒。reorg と次のブロックの後、72 秒まで赤のまま。下に、プロセスは動き /ready は 200 を返し続け、/status の取り込み済みのブロックは 51 で止まり、ノードの最新は 63 まで進んだと書かれている" caption="Ponder 0.18.9 に、reorg のウィンドウを挟んだ 2 つの置き換えを当てた結果（上下で横軸の範囲が違う）" align="center" >}}
 
-ウィンドウの内側では、最新の番号が変わらない置き換えにも 0.65 秒で気付き、表を巻き戻しました。既定の 1 秒間隔なら 1 秒前後かかる見込みです。「番号が変わらない置き換え」の節で、自作のインデクサーが次のブロックまで気付けなかった場面です。Ponder は、聞いた最新ブロックのハッシュが記録と違うのに番号が増えていなければ reorg とみなし、親のハッシュを辿り、2 つの枝が分かれる直前のブロック（共通の祖先）まで巻き戻します。
+ウィンドウの内側では、最新の番号が変わらない置き換えでも表を巻き戻し、0.65 秒後にノードとの一致を確認できました。既定の 1 秒間隔なら 1 秒前後かかる見込みです。「番号が変わらない置き換え」の節で、自作のインデクサーが次のブロックまで気付けなかった場面です。Ponder は、聞いた最新ブロックのハッシュが記録と違うのに番号が増えていなければ reorg とみなし、親のハッシュを辿り、2 つの枝が分かれる直前のブロック（共通の祖先）まで巻き戻します。
 
 ウィンドウの外側では、次のブロックが来た所で、ログに「Encountered unrecoverable reorg」（戻せない reorg に出会った）と出て、取り込みは止まりました。ただし、プロセスは落ちず、Ponder が出す GraphQL の API は reorg より前に作った表を返し続けました。ログの重さも ERROR ではなく WARN です。以下は、reorg の約 12 秒後から 60 秒間、5 秒ごとに見た最後の行です。
 
@@ -293,21 +293,21 @@ after outside {'t': 60.2, 'alive': True, 'ready': 200, 'status_block': 51, 'node
 
 実験は Ponder と同じ手順です。EVM（Ethereum Virtual Machine）でコントラクトを動かすチェーン、つまり EVM チェーン向けのものは Anvil に、Bitcoin 向けのものは [Bitcoin Core](https://bitcoincore.org/) を外部とつながない試験用のモード regtest で動かしたノードにつなぎました。既定で戻せる深さより浅い reorg と、深い reorg を順に当て、表とノードの値、ヘルスチェックのレスポンスを比べています。
 
-バージョンは 2026 年 11 月 21 日時点で取得できた最新のもので、一覧は lab に置きました。浅い reorg は、後の節で見る reorg の検出が動く設定なら、12 個すべてが 0.1〜5 秒で表をノードの値に戻しました。数え始めは、reorg の時点か、その次に届いたブロックの時点です。違いが出たのは上限を超えた時で、下の 2 つの表では最後の列に示しました。
+バージョンは 2026 年 11 月 21 日時点で取得できた最新のもので、一覧は lab に置きました。浅い reorg は、後の節で見る reorg の検出が動く設定なら、12 個すべてが 0.1〜5 秒で表をノードの値に戻しました。数え始めは、reorg の時点か、その次に届いたブロックの時点です。違いが出たのは深い reorg を当てた時で、下の 2 つの表では最後の列に示しました。
 
 #### 利用者が変換を書くもの
 
 いずれも、EVM チェーンを主に扱います。保存先は PostgreSQL が中心で、問い合わせは GraphQL か SQL です。
 
-| 名前 | 利用者が書くもの | 既定で戻せる深さ | 上限を超えた時 |
+| 名前 | 利用者が書くもの | 既定で戻せる深さ | 深い reorg を当てた時 |
 |---|---|---|---|
-| [Graph Node](https://github.com/graphprotocol/graph-node) | AssemblyScript | 上限なし | 正しく戻す |
-| [Ponder](https://github.com/ponder-sh/ponder) | TypeScript | 180 秒 | 止まる |
+| [Graph Node](https://github.com/graphprotocol/graph-node) | AssemblyScript | 全履歴を残す時は上限なし | 正しく戻す |
+| [Ponder](https://github.com/ponder-sh/ponder) | TypeScript | 180 秒 | 取り込みが止まる |
 | [Envio HyperIndex](https://github.com/enviodev/hyperindex) | TypeScript など | 199 ブロック | ずれたまま進む |
-| [SQD squid-sdk](https://github.com/subsquid/squid-sdk) | TypeScript | 利用者が決める | 止まる |
-| [Substreams](https://github.com/streamingfast/substreams) | Rust | 200 ブロック | 落ちる |
-| [rindexer](https://github.com/joshstevens19/rindexer) | YAML、必要なら Rust | Polygon は 400 ブロック | ずれたまま進む |
-| [Shovel](https://github.com/indexsupply/shovel) | JSON の設定 | 10 ブロック | 止まる |
+| [SQD squid-sdk](https://github.com/subsquid/squid-sdk) | TypeScript | 利用者が決める | 取り込みが止まる |
+| [Substreams](https://github.com/streamingfast/substreams) | Rust | RPC から取得する時は 200 ブロック | プロセスが落ちる |
+| [rindexer](https://github.com/joshstevens19/rindexer) | YAML、必要なら Rust | Polygon は 400 ブロック、実験の Anvil は 128 ブロック | ずれたまま進む |
+| [Shovel](https://github.com/indexsupply/shovel) | JSON の設定 | 10 ブロック | 取り込みが止まる |
 
 表を作らず、ブロックやログをファイルに書き出すだけの道具もあります。[cryo](https://github.com/paradigmxyz/cryo) と [Ethereum ETL](https://github.com/blockchain-etl/ethereum-etl) で、どちらも reorg への備えは、最新のブロックから決めた数だけ離れて書き出すことです。この数は既定で 0 です。
 
@@ -319,25 +319,25 @@ after outside {'t': 60.2, 'alive': True, 'ready': 200, 'status_block': 51, 'node
 
 表の Electrum は、Bitcoin のウォレット [Electrum](https://electrum.org/) がアドレスの履歴を問い合わせる時のプロトコルで、そのサーバーとして動くのが electrs・Blockstream electrs・Fulcrum の 3 つです。Blockbook は、ハードウェアウォレットの [Trezor](https://trezor.io/) が使うサーバーです。
 
-| 名前 | 用途 | 対象 | 既定で戻せる深さ | 上限を超えた時 |
+| 名前 | 用途 | 対象 | 既定で戻せる深さ | 深い reorg を当てた時 |
 |---|---|---|---|---|
 | [Blockscout](https://github.com/blockscout/blockscout) | エクスプローラー | EVM チェーン | 上限なし | 正しく戻す |
-| [Blockbook](https://github.com/trezor/blockbook) | Trezor のウォレット | Bitcoin 系・EVM 系 | 300 ブロック | 止まる |
+| [Blockbook](https://github.com/trezor/blockbook) | Trezor のウォレット | Bitcoin 系・EVM 系 | Bitcoin は 300 ブロック | 取り込みが止まる |
 | [electrs](https://github.com/romanz/electrs) | 個人用 Electrum | Bitcoin | 上限なし | 正しく戻す |
-| [Blockstream electrs](https://github.com/Blockstream/electrs) | エクスプローラー | Bitcoin | 上限なし | 正しく戻す |
-| [Fulcrum](https://github.com/cculianu/Fulcrum) | Electrum サーバー | Bitcoin 系 | 100 ブロック | 落ちる |
+| [Blockstream electrs](https://github.com/Blockstream/electrs) | エクスプローラー | Bitcoin | 上限なし | 残高・履歴は戻す（前方一致検索には古いアドレスが残る） |
+| [Fulcrum](https://github.com/cculianu/Fulcrum) | Electrum サーバー | Bitcoin 系 | 100 ブロック | プロセスが落ちる |
 
 Blockscout も、2026 年 4 月 22 日に GPL-3.0 から独自のライセンスへ変わりました。README には、今も「open-source alternative」という言葉が残っています。自分で立てる前に、[LICENSE](https://github.com/blockscout/blockscout/blob/master/LICENSE) で使い方が許されているかを確認する必要があります。
 
 ---
 
-### 上限を超えた時の 4 つの型
+### 深い reorg を受けた時の 4 つの型 {#上限を超えた時の-4-つの型}
 
 2 つの表で最後の列に並ぶ振る舞いは、4 つの型に分かれます。どれも reorg の検出が動いている時の話で、検出そのものが動かない設定は次の節で扱います。以下は、型ごとに、reorg の後でノードが返す最新の番号、インデクサーが取り込んだ番号、表の値がどう動いたかを描いた模式図です。
 
-{{< figure src="images/types.webp" alt="2 行 2 列の模式図。各枠に、灰色の線（ノードの最新の番号）、黒い線（インデクサーが取り込んだ番号）、その下に表の値の帯がある。左上の上限が無く正しく戻す型（electrs、Blockstream electrs、Blockscout、Graph Node の全履歴）は、reorg で黒い線が一瞬下がってすぐ戻り、帯は短い赤の後に緑。右上の落ちる型（Fulcrum、Substreams）は、黒い線が途中の×で終わり、帯は緑の後に灰色のレスポンスなしで、これは Fulcrum の場合（Substreams の表は古い値のまま DB に残る）。左下の止まるが正常と答える型（Ponder、SQD、Shovel、Blockbook、刈り込んだ Graph Node）は、黒い線が reorg の所から水平になり、灰色の線との差が開く。帯は赤のまま。右下のずれたまま進み正常と答える型（rindexer、Envio HyperIndex）は、黒い線が灰色の線に沿って進み続けるが、帯は赤のまま。下の 2 つはヘルスチェックが正常のままで、気付く手がかりは、左下が取り込んだ番号とノードの最新の差、右下が古いブロックのハッシュの照合" caption="上限を超えた reorg を受けた後の 4 つの型（実測した振る舞いの模式図）" align="center" >}}
+{{< figure src="images/types.webp" alt="2 行 2 列の模式図。各枠に、灰色の線（ノードの最新の番号）、黒い線（インデクサーが取り込んだ番号）、その下に表の値の帯がある。左上の上限が無く正しく戻す型（electrs、Blockstream electrs、Blockscout、Graph Node の全履歴）は、reorg で黒い線が一瞬下がってすぐ戻り、帯は reorg で緑から赤になり、巻き戻し後に緑。右上の落ちる型（Fulcrum、Substreams）は、黒い線が途中の×で終わり、帯は緑の後に灰色のレスポンスなしで、これは Fulcrum の場合（Substreams の表は古い値のまま DB に残る）。左下の止まるが正常と答える型（Ponder、SQD、Shovel、Blockbook、刈り込んだ Graph Node）は、黒い線が reorg の所から水平になり、灰色の線との差が開く。帯は reorg から赤のまま。右下のずれたまま進み正常と答える型（rindexer、Envio HyperIndex）は、黒い線が灰色の線に沿って進み続けるが、帯は reorg から赤のまま。下の 2 つはヘルスチェックや同期の指標が正常を示したままで、気付く手がかりは、左下が取り込んだ番号とノードの最新の差、右下が古いブロックのハッシュの照合" caption="深い reorg を受けた後の 4 つの型（実測した振る舞いの模式図）" align="center" >}}
 
-下の 2 つは、どちらもヘルスチェックが正常のままです。違うのは取り込んだ番号で、止まる型ではノードの最新から離れていき、ずれたまま進む型では追いつき続けます。右下の型は、左上の型と番号の動きが同じで、表の値をノードと比べない限り区別できません。
+下の 2 つは、どちらもヘルスチェックや同期の指標が正常を示したままです。違うのは取り込んだ番号で、止まる型ではノードの最新から離れていき、ずれたまま進む型では追いつき続けます。右下の型は、左上の型と番号の動きが同じで、表の残高をノードと比べると違いが分かります。
 
 #### 上限が無く正しく戻す
 
@@ -434,11 +434,11 @@ Shovel は、Transfer のログだけを表に入れる設定だと、ブロッ�
 
 ### 使う前・作る前に確認すること
 
-インデクサーを選ぶ時も作る時も、最初に答えたい問いを並べ、ログだけで足りるかを確認します。ETH の送金や、コントラクトが中から送った ETH まで扱うなら、trace を返せるノードと、その分のコストが必要です。
+インデクサーを選ぶ時も作る時も、最初に答えたい問いを並べ、ログだけで足りるかを確認します。EIP-7708 が有効になる前にコントラクトが中から送った ETH まで扱うなら、trace を返せるノードと、その分のコストが必要です。
 
 次に、表がどこまで遅れて良いかを決めます。決め方は、[Materialized View の古い結果の許容範囲](../../database-systems/materialized-view/#古い結果の許容範囲)と同じく、その値を見て何を決めるかで変わります。`finalized` まで待てるなら、reorg の巻き戻しは不要です。最新に近い値を見せたいなら、ハッシュでの確認と増減の記録が必要です。
 
-OSS を選ぶなら、文書に書かれた深さを信じる前に、ローカルで上限を超える reorg を 1 回当てます。Anvil なら、本記事の実験と同じく、次の 1 行で直近のブロックを置き換えられます。
+OSS を選ぶなら、文書に書かれた深さを信じる前に、ローカルで上限を超える reorg を 1 回当てます。Anvil なら、次の 1 行で、Ponder の実験で使った 15 ブロック分の上限を超える直近 30 ブロックを置き換えられます。
 
 ```python
 # 直近 30 ブロックを、alice→dave 50 を含むブロックと空のブロックに置き換える
@@ -453,7 +453,7 @@ rpc('anvil_reorg', 30, [[transfer_tx(token, alice, dave, 50), 0]])
 
 1 つ目は、インデクサーが取り込んだ最新の番号が、ノードに直接聞いた最新の番号からどれだけ遅れているかです。止まる型は、これで気付けます。インデクサーが出す遅れの指標は、止まると 0 のまま凍ることがあり、監視ツールで同じことが起きる様子を [On-chain Monitoring](../onchain-monitoring/) で実測しました。
 
-2 つ目は、戻せる深さより古いブロックの照合です。表の行にブロックのハッシュを持たせておき、ときどき古い行を選んで、同じ番号でノードが返すハッシュと比べます。ずれたまま進む型は、この照合でしか気付けません。残高がずれた時に、reorg が原因かどうかを切り分ける手がかりにもなります。
+2 つ目は、戻せる深さより古いブロックの照合です。表の行にブロックのハッシュを持たせておき、ときどき古い行を選んで、同じ番号でノードが返すハッシュと比べます。ずれたまま進む型でも、置き換わった区間の古い行ならハッシュの違いで気付けます。残高がずれた時に、reorg が原因かどうかを切り分ける手がかりにもなります。
 
 <br>
 

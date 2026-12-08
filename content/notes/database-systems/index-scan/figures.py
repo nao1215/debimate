@@ -36,12 +36,13 @@ def load():
 def selectivity_figure():
     rows = load()
     series = [
-        (("orders_random", "seq"), SUB, "--", "^", "Seq scan"),
+        (("orders_sorted", "seq"), SUB, ":", "+", "Seq scan, rows in key order"),
+        (("orders_random", "seq"), SUB, "--", "^", "Seq scan, rows scattered"),
         (("orders_sorted", "index"), ACCENT, "-", "s", "Index scan, rows in key order"),
         (("orders_random", "index"), RED, "-", "o", "Index scan, rows scattered"),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.0))
-    for col, (ax, ylabel) in enumerate(zip(axes, ("Pages touched", "Time (ms, warm cache)"))):
+    for col, (ax, ylabel) in enumerate(zip(axes, ("Page accesses", "Execution time (ms, warm cache)"))):
         for key, color, ls, mk, label in series:
             xs = [r[0] for r in rows[key]]
             ys = [r[1 + col] for r in rows[key]]
@@ -54,8 +55,9 @@ def selectivity_figure():
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks([10, 1_000, 100_000], ["10", "1k", "100k"])
     axes[1].set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
-    axes[0].legend(loc="upper left", frameon=False, fontsize=10)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=10)
+    fig.tight_layout(rect=(0, 0.16, 1, 1))
     fig.savefig(HERE / "images" / "index-scan_selectivity.svg", metadata={"Date": None})
     plt.close(fig)
 
@@ -67,13 +69,13 @@ PALE, FILL, OCHRE, OCHRE_PALE = "#eaf1f5", "#f2f2f2", "#d4a24c", "#f8eed8"
 def pages_figure():
     """Pages touched by the same 100-row Index Scan (Buffers: shared read=4 / 103).
 
-    One square is one page. The numbers are the EXPLAIN output in the note body.
+    One square counts one index or heap page access in the EXPLAIN output.
     Hand-written SVG (stdlib only).
     """
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" '
         'viewBox="0 0 960 540" role="img"><title>同じ 100 件を返す Index Scan が触った'
-        'ページの枚数</title>',
+        'ページの延べ枚数</title>',
         f'<style>text{{font-family:{FONT};fill:{INK}}}</style>',
         '<rect width="960" height="540" fill="#ffffff"/>',
     ]
@@ -97,8 +99,8 @@ def pages_figure():
         parts.append(f'<rect x="{x0}" y="64" width="420" height="376" rx="12" '
                      f'fill="#ffffff" stroke="#d6d6d6" stroke-width="2"/>')
         grid(x0 + 23, 84, n, fill, stroke)
-        text(x0 + 210, 480, f"{n} 枚", 28)
-    text(480, 524, "1 マスが 1 ページ。どちらも返したのは同じ 100 件", 24, SUB)
+        text(x0 + 210, 480, f"延べ {n} 枚", 28)
+    text(480, 524, "索引か表のページに 1 回触れると 1 マス。どちらも返したのは同じ 100 件", 24, SUB)
     parts.append("</svg>")
     (HERE / "images" / "index-scan_pages.svg").write_text("\n".join(parts) + "\n", encoding="utf-8")
 

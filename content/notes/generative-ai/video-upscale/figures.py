@@ -99,8 +99,8 @@ def metrics_figure():
     inputs = [("clean", "ノイズ無し", GRAY), ("noisy", "ノイズ有り", OCHRE),
               ("denoised", "除去後", BLUE)]
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4))
-    panels = [("flicker", "静止した画素の変化（輝度）", m["gt_flicker"]),
-              ("excess", "動きで説明できない変化（輝度）", 0.0)]
+    panels = [("flicker", "正解で輝度差が小さい画素の変化（輝度）", m["gt_flicker"]),
+              ("excess", "正解との輝度変化のずれ（全画素）", 0.0)]
     for ax, (key, title, ref) in zip(axes, panels):
         for j, (inp, label, color) in enumerate(inputs):
             xs = [i + (j - 1) * 0.26 for i in range(len(methods))]
@@ -111,8 +111,7 @@ def metrics_figure():
             for b, (_, v) in zip(bars, pairs):
                 ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.1f}", ha="center", fontsize=7)
         if ref:
-            ax.axhline(ref, color=SUB, lw=1, ls="--")
-            ax.text(3.45, ref + 0.04, "正解", ha="right", fontsize=8, color=SUB)
+            ax.axhline(ref, color=SUB, lw=1, ls="--", label=f"正解 {ref:.2f}")
         ax.set_title(title, fontsize=10)
         ax.set_xticks(range(len(methods)), [label for _, label in methods])
         ax.spines[["top", "right"]].set_visible(False)
@@ -169,7 +168,7 @@ def vsr_figure():
         text(x + 64, 210, "拡大", 16, anchor="start", cls="sub")
         box(x, 282, 110, 56, pale_gray, line)
         text(x + 55, 316, f"出力 {n}", 18)
-    text(255, 404, "フレームどうしの線が無い。隣で何を描いたかを知らない", 16, cls="sub")
+    text(255, 404, "フレームどうしの線がない。隣のフレームは入力に使わない", 16, cls="sub")
     # 右: 双方向に伝える
     ox = 540
     text(ox, 40, "動画用の超解像（BasicVSR）", 22, anchor="start")

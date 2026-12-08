@@ -21,7 +21,7 @@ EntryPoint は、トランザクションに含まれる全ての UserOperation 
 
 ここで、[トランザクションの手数料](../gas-eip-1559/)を先に払うのは、UserOperation の送り主ではなく Bundler です。Ethereum では、途中で失敗して取り消されたトランザクションでも、使った分の手数料はトランザクションを送った側が払います。
 
-EntryPoint は、全件の検証が通り、実行が終わると、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を指定先（図では Bundler）へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前にローカルで検証をシミュレーションします。
+EntryPoint は、全件の検証が通り、実行が終わると、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を Bundler が指定した宛先へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前にローカルで検証をシミュレーションします。
 
 {{< figure src="images/erc-7562_flow.webp" alt="左の灰色の箱は送り主の UserOperation。中央の破線の枠は Bundler がローカルで行うシミュレーションで、青い箱が 3 つ並ぶ。1 つ目は受け取った時に 1 件だけ検証して規則に合うかを見る。2 つ目はバンドルの前に 1 件ずつ検証して状態の変化を見る。3 つ目は送る直前にバンドル全体を検証して組み合わせを見る。枠の下に、ERC-7562 は検証で使える命令と slot を制限するとある。右の黄土色の箱はチェーンの EntryPoint で、検証から実行へ進む。下に、ここで検証が失敗すると手数料は Bundler が払うとある" caption="Bundler が 1 件の UserOperation を送るまでの 3 回の検証" align="center" >}}
 
@@ -65,11 +65,11 @@ sequenceDiagram
     U->>B: UserOperation
     B->>B: 時刻 t でシミュレーション（成功）
     B->>E: handleOps（Bundler の EOA が送る）
-    E->>E: 時刻 t+46 秒（期限）で検証に失敗（status 0）
+    E->>E: 時刻 t+46 秒で期限に達し、検証に失敗
     Note over B,E: 手数料は Bundler の EOA が払う<br/>送り主の負担は 0
 ```
 
-アカウントの検証が revert（処理を取り消して失敗）した時に EntryPoint が返すエラーは `AA23` です。送り主の deposit から Bundler が手数料を受け取れるのは、全件の検証と実行が終わった後です。検証は、Web のアプリで言えば認可に当たり、通るまではアカウントの資金を使って良いと言えないからです。検証で revert したトランザクションは、Bundler が手数料を払っただけで終わります。
+アカウントの検証が revert（処理を取り消して失敗）した時に EntryPoint が返すエラーは `AA23` です。送り主の deposit から手数料を受け取る処理は、検証を通った後にしか動きません。検証は、Web のアプリで言えば認可に当たり、通るまではアカウントの資金を使って良いと言えないからです。検証で revert したトランザクションは、Bundler が手数料を払っただけで終わります。
 
 <br>
 
@@ -155,9 +155,9 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 例えば、[Solidity](https://soliditylang.org/) の `mapping(address => uint256) balanceOf` は、`balanceOf[A]` を `keccak(A || p)` の slot に置きます（p は mapping 自体の slot 番号）。そのため、残高をこの mapping で持つ [ERC-20](../erc-20/) のトークンでは、自分の残高はアカウントに関連する storage です。n の幅があるので、mapping の値が複数の slot を占める構造体でも含まれます。
 
-{{< figure src="images/erc-7562_associated.webp" alt="トークンのコントラクトの storage の表。A・B は 32 バイトにそろえたアドレス、mapping balanceOf の slot 番号を p とする。slot の番号 keccak(A || p) の値は balanceOf[A] で、A に関連する slot として青く塗られている。keccak(B || p) の値は balanceOf[B]、p 以外の固定の番号の値は totalSupply などで、どちらも A には関連しない（灰色）。下に、作成済みの A は、主体でないトークンコントラクトにある A に関連する slot を読めるとある" caption="トークンの storage で A に関連する slot" align="center" >}}
+{{< figure src="images/erc-7562_associated.webp" alt="トークンのコントラクトの storage の表。A・B は 32 バイトにそろえたアドレス、mapping balanceOf の slot 番号を p とする。slot の番号 keccak(A || p) の値は balanceOf[A] で、A に関連する slot として青く塗られている。keccak(B || p) の値は balanceOf[B]、p 以外の固定の番号の値は totalSupply などで、どちらも A には関連しない（灰色）。下に、このトークンコントラクトは UserOperation の主体に含まれず、作成済みのアカウント A は自分の残高の slot を読めるとある" caption="トークンの storage で A に関連する slot" align="center" >}}
 
-作成済みのアカウントが検証で触れるのは、自分の storage と、主体でない他のコントラクトにある関連する slot です（STO-010・STO-021）。次の節で扱う stake をした主体には、もう少し広い範囲が認められます。`TLOAD`・`TSTORE` で扱う一時的な storage（[EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)）も、同じ規則で判定します（OP-070）。
+作成済みのアカウントは、検証で自分の storage を読み書きできます。他のコントラクトがその UserOperation の[主体](#stake-と-reputation)に含まれない場合は、そのコントラクト内で自分に関連する slot も読み書きできます（STO-010・STO-021）。次の節で扱う stake をした主体には、もう少し広い範囲が認められます。`TLOAD`・`TSTORE` で扱う一時的な storage（[EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)）も、同じ規則で判定します（OP-070）。
 
 <br>
 

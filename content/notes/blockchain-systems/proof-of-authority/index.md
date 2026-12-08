@@ -17,7 +17,7 @@ Proof of Authority（PoA）は、あらかじめ許可した署名者（authorit
 
 {{< figure src="images/proof-of-authority_concept.webp" alt="左の枠に許可された署名者 A・B・C・D が並び、D には停止を表す赤い×が付いている。枠の外の E が署名したブロックは受け入れられない。右では A・B・C が順番どおりに担当し、D の番だった 4 つ目は A が代わる。Clique では A が署名し、QBFT では A が提案して 3 人が投票する" caption="署名者 4 人で 1 人が止まった時のブロックの並び（本記事で扱う Clique と QBFT の例）" align="center" >}}
 
-図の順番は A→B→C→D です。D が止まると、D の番のブロックは別の署名者（図では A）が代わりに作り、チェーンは進み続けます。代わりの決め方は方式ごとに違います。本記事で扱う Clique では動いている別の署名者が乱数で決まる短い時間だけ待ってから作り、QBFT では決めた時間だけ待って次の署名者が提案し、4 人中 3 人の票で確定します。各ノードは、一覧に加わる前の E が署名したブロックを受け入れません。
+図では A→B→C→D の順で担当が回ります。D が止まると、D の番のブロックは別の署名者（図では A）が代わりに作り、チェーンは進み続けます。代わりの決め方は方式ごとに違います。本記事で扱う Clique では動いている別の署名者が乱数で決まる短い時間だけ待ってから作り、QBFT では決めた時間だけ待って次の署名者が提案し、4 人中 3 人の票で確定します。各ノードは、一覧に加わる前の E が署名したブロックを受け入れません。
 
 PoA が使われるのは、参加する組織が互いに分かっている私設のチェーン、試験用の通貨で動く[テストネット](../mainnet-and-testnet/)、別のチェーンと資産をやり取りするサイドチェーンなどです。こうした場面では、ネットワークを作る人が、署名者の選び方と、何人止まると何が起きるかを決める必要があります。
 
@@ -115,7 +115,7 @@ sequenceDiagram
     Note over B: prepare が quorum に揃い、B が commit を送る
     C-->>B: commit
     D-->>B: commit
-    Note over B,D: B は自分と C・D の計 3 個（quorum）の commit で、A の commit を待たずに進む
+    Note over B,D: B 自身を含めて commit が 3 個（quorum）揃った時点で、A の commit を待たずに進む
     Note over B,D: B は 3 個の commit を commit seal としてブロックに付け、自分のチェーンに入れる
 ```
 
@@ -223,7 +223,7 @@ node3 が round 4 に入った時、他の 2 台も round 4 でしたが、round
 
 倍々の待ち時間を round 0 から積むと、round 4 に入るまでが 4+8+16+32 = 60 秒、round 5 までが 124 秒です。再実行の node3 は、起動から 124.0 秒後に round 5 に入っています。以下は、この計算値と、最初の 4 回の実測を重ねた図です。
 
-{{< figure src="images/proof-of-authority_round_wait.webp" alt="横軸は round（1 から 5。最初の試みは round 0）、縦軸は経過秒数。計算値の棒は round 0 から待ち時間を積んだ 4・12・28・60・124 秒。round 4 の棒の横に 64.7 秒と 65.1 秒、round 5 の棒の横に 128.8 秒と 130.0 秒の実測の点がある。点の round は node3 の再起動後に記録した区間最大値で、秒数はブロック番号の増加を最初に観測するまでの時間" caption="QBFT の round の待ち時間の合計（計算値）と、復帰までの実測" align="center" >}}
+{{< figure src="images/proof-of-authority_round_wait.webp" alt="横軸は round（1 から 5。最初の試みは round 0）、縦軸は経過秒数。計算値の棒は round 0 から待ち時間を積んだ 4・12・28・60・124 秒。round 4 の棒の横に 64.7 秒と 65.1 秒、round 5 の棒の横に 128.8 秒と 130.0 秒の実測の点がある。実測点の横軸は node3 を再起動した区間で最も大きかった round、縦軸はブロック番号が増えたのを初めて観測するまでの秒数" caption="QBFT の round の待ち時間の合計（計算値）と、復帰までの実測" align="center" >}}
 
 実測は計算値の数秒後に並びます。実測には、コンテナが起動してからノードが動き出すまでの時間も入ります。ログで round の推移を追えたのは再実行の 1 回だけで、図の 4 回のログは残していません。
 
@@ -313,7 +313,7 @@ for k in range(1, 5):
 
 以下は、N ごとに進み続けるのに必要な台数をグラフにしたものです。数値の全体は [limits_output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/limits_output.txt) にあります。
 
-{{< figure src="images/proof-of-authority_limits.webp" alt="横軸は署名者・検証者の数 N（1 から 10）、縦軸は同じチェーンを伸ばすのに必要な最少台数。Clique の棒は ⌊N/2⌋+1 で 1・2・2・3・3・4・4・5・5・6、QBFT の棒は ⌈2N/3⌉ で 1・2・2・3・4・4・5・6・6・7。N が 5 と 7 以上では QBFT の方が多い" caption="同じチェーンを伸ばすのに必要な台数（Clique は 100 ブロック作れた最少台数、QBFT は quorum）" align="center" >}}
+{{< figure src="images/proof-of-authority_limits.webp" alt="横軸は署名者・検証者の数 N（1 から 10）、縦軸は同じチェーンを伸ばすのに必要な最少台数。Clique の棒は ⌊N/2⌋+1 で 1・2・2・3・3・4・4・5・5・6、QBFT の棒は ⌈2N/3⌉ で 1・2・2・3・4・4・5・6・6・7。N が 5 と 7 以上では QBFT の方が多い" caption="N ごとに、Clique と QBFT が進み続けるのに必要な台数" align="center" >}}
 
 N=5 では、Clique は 3 台で進めますが、QBFT は 4 台が必要です。動き続ける条件だけを見ると Clique の方が緩くなります。Clique はブロックごとに投票を集めず、その代わりに確定も約束しません。
 

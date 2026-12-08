@@ -12,7 +12,7 @@ B-Tree は、1 つのノードに数百件のキーを並べることで、木�
 
 1 つのノードから伸びる枝の本数を分岐数（fanout）と呼びます。分岐数を増やすと、キーが 1 億件あっても根から葉まで数段しか降りずに済みます。
 
-{{< figure src="images/b-tree_levels_by_fanout.svg" alt="索引のキー件数と、根から葉までの段数の関係。キー 1 億件を収める最小段数は、分岐数 2 の二分探索木で 27 段。葉 1 枚に分岐数と同じ件数を入れられる場合、分岐数 100 なら 4 段、分岐数 500 なら 3 段で収まる" caption="分岐数ごとの、キー件数と根から葉までの段数（概算。二分探索木は 1 ノードにキー 1 個、分岐数 100・500 の木では葉 1 枚にそれぞれ最大 100・500 件）" align="center" >}}
+{{< figure src="images/b-tree_levels_by_fanout.svg" alt="索引のキー件数と、根から葉までの段数の関係。キー 1 億件を収める最小段数は、分岐数 2 の二分探索木で 27 段。葉 1 枚に分岐数と同じ件数を入れられる場合、分岐数 100 なら 4 段、分岐数 500 なら 3 段で収まる" caption="分岐数ごとの、キー件数と根から葉までの段数（概算）" align="center" >}}
 
 上記の図の縦軸（Levels from root to leaf）は、根から葉まで通過するノードの個数です。凡例の Fanout は分岐数です。
 
@@ -85,11 +85,11 @@ DB がストレージとやり取りする単位はページなので、1 バイ
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    subgraph BST["二分探索木（分岐数 2）：1 ページにキー 1 個"]
+    subgraph BST["二分探索木：1 ページにキー 1 個"]
         direction TB
         B1["ページ 1<br/>比較 1 回"] --> B2["ページ 2<br/>比較 1 回"] --> B3["…"] --> B4["ページ 27<br/>比較 1 回"]
     end
-    subgraph BT["B-Tree（分岐数 500）：1 ページにキー数百件"]
+    subgraph BT["B-Tree：1 ページにキー数百件"]
         direction TB
         T1["ページ 1<br/>数百本から 1 本を選ぶ"] --> T2["ページ 2<br/>数百本から 1 本を選ぶ"] --> T3["ページ 3<br/>葉"]
     end
@@ -118,7 +118,7 @@ B-Tree の一番上にあるノードを根ノードと呼びます。子を持�
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     subgraph UP["上の段：区切りキーとポインタ（道案内）"]
-        R["根（内部ノード）"]
+        R["根"]
         I1["内部"]
         I2["内部"]
     end
@@ -149,7 +149,7 @@ flowchart TB
 
 探索は根から始まり、探すキーがどの区間に入るかを段ごとに 1 回ずつ判定しながら葉まで降ります。降りている間に木が書き換わらない限り、経路は 1 本に定まります。
 
-例えば、キー 42 が 1 件だけある索引で、そのキーを探す経路は次の図のようになります。区切りキーが 150, 220 の内部ノードより下は省いています。
+例えば、キー 42 を探す経路は次の図のようになります。区切りキーが 150, 220 の内部ノードより下は省いています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%

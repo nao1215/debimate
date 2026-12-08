@@ -11,13 +11,13 @@ topics: ["Smart Contract"]
 
 [ERC-721](https://eips.ethereum.org/EIPS/eip-721) は、[Ethereum](https://ethereum.org/) 上で 1 つずつ区別できるトークンを扱うための規格です。このトークンは NFT（Non-Fungible Token、代替できないトークン）と呼ばれ、ゲームのアイテム、会員証、作品の所有証明などに使われます。
 
-ここでのトークンは、[スマートコントラクト](../smart-contract/)（チェーン上に置かれ、トランザクションで呼び出されるプログラム。以下、コントラクト）が記録する「誰が何を持っているか」の表です。チェーンは、トランザクションをまとめたブロックを順につないだ記録で、参加するノードが同じ内容を持ちます。コントラクトの記録も、その一部として全員に共有されます。
+ここでのトークンは、[スマートコントラクト](../smart-contract/)（チェーン上に置かれ、トランザクションで呼び出されるプログラム。以下、コントラクト）が記録する「誰が何を持っているか」という表の 1 行に対応します。チェーンは、トランザクションをまとめたブロックを順につないだ記録で、参加するノードが同じ内容を持ちます。コントラクトの記録も、その一部として全員に共有されます。
 
 ERC は、Ethereum の改善提案 [EIP](https://eips.ethereum.org/EIPS/eip-1)（Ethereum Improvement Proposal）のうち、コントラクトのインターフェース（関数の名前や引数）などアプリケーション層の規格に付く分類で、721 は提案の番号です。[ERC-20](../erc-20/) がアドレス（アカウントの宛先）ごとの数量を記録するのに対して、ERC-721 は `tokenId` という番号ごとに所有者を記録します。
 
 画面に表示される NFT には、画像や名前が付いています。しかし、ERC-721 のコントラクトが持っているのは、番号と所有者の対応と、任意の拡張を実装していれば、説明の置き場所を指す [URI](https://www.rfc-editor.org/rfc/rfc3986)（Uniform Resource Identifier）を返す関数です。以下は、NFT コントラクトが記録するものと、画像や説明の置き場所を分けた図です。
 
-{{< figure src="images/erc-721_concept.webp" alt="左の青い枠が NFT コントラクト（チェーン上）で、tokenId #1〜#4 と所有者 alice・bob・carol・bob の対応表と、tokenURI(2) が返す文字列 https://…/2.json がある。その文字列から、右の黄土色の点線の枠（チェーンの外のサーバー）にある 2.json に矢印が伸び、2.json の image から画像に矢印が伸びている" caption="チェーン上の所有の記録と、チェーンの外にある JSON と画像" align="center" >}}
+{{< figure src="images/erc-721_concept.webp" alt="左の青い枠が NFT コントラクト（チェーン上）で、tokenId #1〜#4 と所有者 alice・bob・carol・bob の対応表と、tokenURI(2) が返す文字列 https://…/2.json がある。その文字列から、右の黄土色の点線の枠（チェーンの外のサーバー）にある 2.json に矢印が伸び、2.json の image から画像に矢印が伸びている" caption="チェーンに記録した所有者と、チェーンの外にある JSON と画像（説明用の例）" align="center" >}}
 
 上記の図で、右側はチェーンの外にあります。チェーン上で所有の記録が変わらなくても、サーバーの JSON や画像は書き換えられることがあり、消えることもあります。
 
@@ -66,17 +66,17 @@ ERC-721 で NFT を移す関数は、`transferFrom` と、引数の数が違う 
 
 #### 受け取れない宛先
 
-Ethereum のアカウントには、秘密鍵でトランザクションに署名する EOA（Externally Owned Account）と、コードを持つコントラクトの 2 種類があります（[Ethereum Account Model](../ethereum-account-model/#eoa-とコントラクトアカウント)）。委任（後述）を設定していない EOA はコードの長さが 0 で、コントラクトは 1 バイト以上のコードを持ちます。
+Ethereum のアカウントには、秘密鍵でトランザクションに署名する EOA（Externally Owned Account）と、コードを持つコントラクトの 2 種類があります（[Ethereum Account Model](../ethereum-account-model/#eoa-とコントラクトアカウント)）。委任（後述）を設定していない EOA はコードの長さが 0 で、後半の実験に使うコントラクトは 1 バイト以上のコードを持ちます。
 
-NFT を動かせるのは、所有者か許可を受けた相手が `msg.sender`（その関数の呼び出し元）として呼んだ時だけです。所有者がコントラクトになると、そのコントラクトのコードが `transferFrom` や `approve` を呼ばない限り、誰も動かせません。以下は、NFT を扱うコードを持たないコントラクト（後半の実験で使う `Counter`）に #1 を送った後の図です。
+NFT を動かせるのは、所有者か許可を受けた相手が `msg.sender`（その関数の呼び出し元）として呼んだ時だけです。所有者が誰にも許可を出していないコントラクトになると、そのコントラクトのコードが `transferFrom` や `approve` を呼ばない限り、誰も動かせません。以下は、NFT を扱うコードを持たないコントラクト（後半の実験で使う `Counter`）に #1 を送った後の図です。
 
-{{< figure src="images/erc-721_stuck.webp" alt="左上に EOA の alice、右上にコードが increment() だけのコントラクト Counter、下に #1 の所有者が Counter になった NFT コントラクトがある。alice から NFT コントラクトへの transferFrom(Counter, alice, 1) の矢印には赤い × が付き、呼び出し元が所有者でないので拒否と書かれている。Counter から NFT コントラクトへの点線には、呼び出すコードが無いと書かれている" caption="コントラクトが所有者になった NFT は、そのコードが呼ばない限り動かない" align="center" >}}
+{{< figure src="images/erc-721_stuck.webp" alt="左上に EOA の alice、右上に状態を変える関数が increment() だけのコントラクト Counter、下に #1 の所有者が Counter になった NFT コントラクトがある。alice から NFT コントラクトへの transferFrom(Counter, alice, 1) の矢印には赤い × が付き、呼び出した alice は所有者でも承認先でもないと書かれている。Counter から NFT コントラクトへの点線には、呼び出すコードがないと書かれている" caption="Counter が所有する #1 を alice が取り戻せない理由" align="center" >}}
 
 元の所有者である alice が秘密鍵を持っていても、呼び出し元は alice のアドレスです。`Counter` のアドレスとして呼び出す方法は無いので、#1 は取り戻せません。
 
 #### safeTransferFrom による受け手の確認
 
-`safeTransferFrom` は、この事故を防ぐための関数です。移転の後で宛先が持つコードの長さを見て、0 より大きければ宛先の `onERC721Received` を呼びます。宛先が決められた値 `0x150b7a02` を返さなければ、トランザクション全体を revert（取り消して状態を元に戻すこと。[Ethereum Transaction](../ethereum-transaction/#実行が止まった時に消費する-gas) を参照）します。
+`safeTransferFrom` は、宛先が NFT の受け取りに応じるかを確認する関数です。移転の後で宛先が持つコードの長さを見て、0 より大きければ宛先の `onERC721Received` を呼びます。宛先が決められた値 `0x150b7a02` を返さなければ、この移転を revert（取り消して状態を元に戻すこと。[Ethereum Transaction](../ethereum-transaction/#実行が止まった時に消費する-gas) を参照）します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -84,18 +84,18 @@ sequenceDiagram
     participant A as 所有者
     participant N as NFT コントラクト
     participant R as 宛先
-    A->>N: safeTransferFrom(所有者, R, 2)
-    N->>N: 所有者を R に書き換え
-    alt 宛先のコードの長さが 0（EOA）
-        Note over A,N: 確認を飛ばして移転が確定
-    else 宛先がコントラクト
+    A->>N: safeTransferFrom(所有者, 宛先, 2)
+    N->>N: 所有者を宛先に書き換え
+    alt 宛先のコード長が 0
+        Note over A,N: 確認を飛ばして呼び出しが成功
+    else 宛先のコード長が 0 より大きい
         N->>R: onERC721Received(...)
         alt 0x150b7a02 を返す
             R-->>N: 0x150b7a02
-            Note over A,N: 移転が確定
-        else 関数が無い・別の値・revert
+            Note over A,N: 呼び出しが成功
+        else 値を返さない・別の値・revert
             R-->>N: 失敗
-            Note over A,N: トランザクション全体を revert<br/>所有者は元のまま
+            Note over A,N: この移転を revert<br/>所有者は元のまま
         end
     end
 ```
@@ -119,7 +119,7 @@ function safeTransferFrom(address from, address to, uint256 tokenId, bytes memor
 }
 ```
 
-`onERC721Received` が確認するのは、宛先が「受け取る」と答えたことだけです。受け取った NFT を後で送り出す関数を宛先が持っているかは、宛先のコードを読まないと分かりません。また、移転の途中で宛先のコードを実行させるので、宛先が同じコントラクトの関数を呼び直す[リエントランシー](../reentrancy/)の入口にもなります。
+NFT コントラクトが `onERC721Received` の戻り値で確認するのは、宛先が「受け取る」と答えたことだけです。受け取った NFT を後で送り出す関数を宛先が持っているかは、宛先のコードを読まないと分かりません。また、移転の途中で宛先のコードを実行させるので、宛先が同じコントラクトの関数を呼び直す[リエントランシー](../reentrancy/)の入口にもなります。
 
 コードの長さで判定することには、EOA 宛てでも失敗する場面があります。これは実験の後の「委任した EOA 宛ての失敗」で扱います。
 
@@ -134,7 +134,7 @@ ERC-721 の承認には、範囲の違う 2 つの関数があります。ERC-20
 
 以下は、後半の実験と同じ状況で、2 つの承認が覆う範囲を比べた図です。
 
-{{< figure src="images/erc-721_approval.webp" alt="上段は approve(carol, 3) で、alice の NFT #2・#3・#4 のうち #3 だけが青く囲まれ、carol は #3 だけを動かせる。下段は setApprovalForAll(bob, true) で、alice の #2・#4 と、後で受け取る点線の #5 がまとめて黄土色の枠に入り、bob は全部を動かせ、取り消すまで続く" caption="approve と setApprovalForAll が覆う範囲" align="center" >}}
+{{< figure src="images/erc-721_approval.webp" alt="上段は approve(carol, 3) で、alice の NFT #2・#3・#4 のうち #3 だけが青く囲まれ、carol は #3 だけを動かせる。下段は carol が #3 を移した後の setApprovalForAll(bob, true) で、alice の #2・#4 と、後で受け取る点線の #5 がまとめて黄土色の枠に入り、bob は全部を動かせ、取り消すまで続く" caption="approve と setApprovalForAll が覆う範囲" align="center" >}}
 
 下段に #3 が無いのは、実験では先に carol が #3 を移したためです。
 
@@ -180,7 +180,7 @@ ERC-721 の承認には、範囲の違う 2 つの関数があります。ERC-20
 
 以下は、2 つの規格で `Transfer` のログが持つ欄を並べた図です。
 
-{{< figure src="images/erc-721_log.webp" alt="上に topics（検索用の欄）とデータ欄の見出しがあり、topic0 から topic3 とデータ欄の列が並ぶ。ERC-20 の行は topic0 が 0xddf252ad…、topic1 が from、topic2 が to、topic3 がなし、データ欄が数量。ERC-721 の行は topic0 が同じ 0xddf252ad…、from、to、topic3 が tokenId、データ欄が空（0x）。2 つの topic0 は同じ色で、イベントの名前と引数の型のハッシュという同じ値だと示している" caption="ERC-20 と ERC-721 の Transfer のログの欄" align="center" >}}
+{{< figure src="images/erc-721_log.webp" alt="上に topics（検索用の欄）とデータ欄の見出しがあり、topic0 から topic3 とデータ欄の列が並ぶ。ERC-20 の行は topic0 が 0xddf252ad…、topic1 が from、topic2 が to、topic3 がなし、データ欄が数量。ERC-721 の行は topic0 が同じ 0xddf252ad…、from、to、topic3 が tokenId、データ欄が空（0x）。2 つの topic0 は同じ色で、イベントの名前と引数の型のハッシュという同じ値だと示している" caption="ERC-20 と ERC-721 で Transfer ログに並ぶ欄" align="center" >}}
 
 ログを集める側は、topic0 だけでは 2 つの規格を区別できません。topics の数やデータ欄の中身で見分けるか、次の節で説明する方法でコントラクトに問い合わせます。
 
@@ -235,11 +235,11 @@ IPFS の場合は、[IPFS の NFT データのベストプラクティス](https
 
 アカウントは Anvil が既定で用意するテスト用アカウントのうち先頭の 4 つ（alice・bob・carol・keeper）で、公開のネットワークには繋ぎません。メタデータの JSON は、同じ PC の 127.0.0.1 で動かす HTTP サーバーから返します。以下は、実験の登場人物を並べた図です。
 
-{{< figure src="images/erc-721_lab.webp" alt="青い枠のローカルのチェーン（Anvil）の中に、上段に EOA の alice（発行者・最初の所有者）、bob（全部の許可を受ける）、carol（1 つの許可を受ける）、keeper（withdraw を呼べる）、下段に StudyNFT（学習用の ERC-721）と、宛先のコントラクトの Counter（NFT を扱うコードが無い）と StudyReceiver（受け取り・withdraw）が並ぶ。StudyNFT から枠の外の 127.0.0.1 の HTTP サーバー（JSON）に、tokenURI の指す先として矢印が伸びる" caption="実験のアカウントとコントラクト" align="center" >}}
+{{< figure src="images/erc-721_lab.webp" alt="青い枠のローカルのチェーン（Anvil）の中に、上段に EOA の alice（発行者・最初の所有者）、bob（全部の許可を受ける）、carol（1 つの許可を受ける）、keeper（withdraw を呼べる）、下段に StudyNFT（学習用の ERC-721）と、宛先のコントラクトの Counter（NFT を扱うコードがない）と StudyReceiver（受け取った NFT を withdraw で送る）が並ぶ。StudyNFT から枠の外の 127.0.0.1 の HTTP サーバー（JSON）に、tokenURI の指す先として矢印が伸びる" caption="実験のアカウントとコントラクト" align="center" >}}
 
 `StudyNFT` は ERC-721 と Metadata 拡張を最小限で実装した学習用のコードで、監査を受けていません。`mint` と `setBaseURI` は、サンプルが独自に持つ管理用の関数です。
 
-宛先には、[Smart Contract](../smart-contract/) のノートで使った `Counter` から `increment` だけを残したもの（NFT を扱うコードが無い）と、`onERC721Received` と送り出す関数 `withdraw` を持つ `StudyReceiver` を置きました。`StudyReceiver` をデプロイした keeper だけが `withdraw` を呼べます。本番で使う場合は、[OpenZeppelin Contracts の ERC721](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/token/ERC721/ERC721.sol)（MIT ライセンス）のような実装を確認してください。
+宛先には、[Smart Contract](../smart-contract/) のノートで使った `Counter` から状態を変える関数として `increment` だけを残したもの（NFT を扱うコードがない）と、`onERC721Received` と送り出す関数 `withdraw` を持つ `StudyReceiver` を置きました。`StudyReceiver` をデプロイした keeper だけが `withdraw` を呼べます。本番で使う場合は、[OpenZeppelin Contracts の ERC721](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/token/ERC721/ERC721.sol)（MIT ライセンス）のような実装を確認してください。
 
 <br>
 
@@ -756,7 +756,7 @@ StudyReceiver.withdraw #2 -> alice | keeper | status=1 | Transfer(StudyReceiver-
 
 2 では、`Counter` 宛ての `safeTransferFrom` が `receiver rejected` で失敗し、`StudyReceiver` 宛ては成功しました。同じ `Counter` 宛てでも `transferFrom` は成功し、#1 の所有者は `Counter` になります。
 
-その後、元の所有者である alice が取り戻そうとしても、呼び出し元が所有者ではないので失敗しました（移転の節で示した図の状態です）。alice が自分に `approve` することもできません。`Counter` のコードは NFT の関数を呼ばないので、#1 はこのチェーンが続く限り `Counter` のものです。`StudyReceiver` の #2 は、keeper が `withdraw` を呼んで alice に戻せました。
+その後、元の所有者である alice が取り戻そうとしても、呼び出し元が所有者でも許可を受けた相手でもないので失敗しました（移転の節で示した図の状態です）。alice が自分に `approve` することもできません。`Counter` のコードは NFT の関数を呼ばないので、#1 はこのチェーンが続く限り `Counter` のものです。`StudyReceiver` の #2 は、keeper が `withdraw` を呼んで alice に戻せました。
 
 ```text
 == 3. approve vs setApprovalForAll
@@ -785,9 +785,9 @@ after setBaseURI | block=25 owner=bob | http://127.0.0.1:WEB/v2/2.json -> {'name
 server deletes v2/2.json | block=25 owner=bob | http://127.0.0.1:WEB/v2/2.json -> HTTP 404
 ```
 
-4 では、bob が持つ #2 について、サーバーが返す JSON の中身が 2 回変わりました。最初の base URI は `…/v1/` で、`setBaseURI` で `…/v2/` に替えています。以下の図は、所有者とブロック番号、サーバーが返した JSON を段階ごとに並べたものです。
+4 では、bob が持つ #2 について、サーバーが返す JSON の中身が 2 回変わりました。最初の base URI は `…/v1/` で、`setBaseURI` で `…/v2/` に替えています。以下の図は、所有者とブロック番号、JSON の取得結果を段階ごとに並べたものです。
 
-{{< figure src="images/erc-721_metadata.webp" alt="4 つの段階が横に並ぶ。上の青い帯のチェーン上の ownerOf(2) は、どの段階も bob。ブロック番号は最初とサーバーで書き換えた後が 24、setBaseURI(v2) とサーバーで削除した後が 25。段階の間にはトランザクションなし、トランザクション 1 件・イベントなし、トランザクションなしと書かれている。下の黄土色の点線の枠のサーバーが返す JSON は、v1/2.json の image が blue.svg、red.svg、v2/2.json の image が green.svg と変わり、最後は赤い枠の HTTP 404" caption="所有者が bob のまま、tokenId #2 の JSON が変わる様子" align="center" >}}
+{{< figure src="images/erc-721_metadata.webp" alt="4 つの段階が横に並ぶ。上の青い帯のチェーン上の ownerOf(2) は、どの段階も bob。ブロック番号は最初とサーバーで書き換えた後が 24、setBaseURI(v2) とサーバーで削除した後が 25。段階の間にはトランザクションなし、トランザクション 1 件・イベントなし、トランザクションなしと書かれている。黄土色の点線で囲んだ下段は JSON の取得結果で、v1/2.json の image が blue.svg、red.svg、v2/2.json の image が green.svg と変わり、最後は赤い枠の HTTP 404" caption="所有者が bob のまま、tokenId #2 の JSON が変わる様子" align="center" >}}
 
 この実験の Anvil は、トランザクションを 1 件受け取るたびにブロックを 1 つ作ります。1 回目はサーバー上でファイルを書き換えたもので、ブロック番号は 24 のままです。つまり、トランザクションは 1 つも発生していません。2 回目は `setBaseURI` のトランザクションで、ブロックは進みましたが、本サンプルは ERC-4906 のイベントを出さないので、出力は `no event` です。最後にファイルを消すと、`ownerOf(2)` は bob のまま、JSON は 404 になりました。
 
@@ -795,7 +795,7 @@ server deletes v2/2.json | block=25 owner=bob | http://127.0.0.1:WEB/v2/2.json -
 
 ### 委任した EOA 宛ての失敗
 
-`safeTransferFrom` は、宛先が持つコードの長さが 0 なら EOA とみなして確認を飛ばします。2025 年に Ethereum が規則を更新した（[Pectra](https://ethereum.org/roadmap/pectra/)。規則の切り替え方は [Ethereum Hard Forks](../ethereum-hard-forks/) を参照）ことで、コードの長さが 0 でない EOA ができるようになりました。
+`safeTransferFrom` は、宛先が持つコードの長さが 0 なら確認を飛ばします。2025 年に Ethereum が規則を更新した（[Pectra](https://ethereum.org/roadmap/pectra/)。規則の切り替え方は [Ethereum Hard Forks](../ethereum-hard-forks/) を参照）ことで、コードの長さが 0 でない EOA ができるようになりました。
 
 この更新で入った [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) は、呼び出された EOA の処理を指定したコントラクトのコードに任せる（委任する）仕組みです。委任を設定した EOA は、委任先のアドレスを指す 23 バイトのコード（`0xef0100` の後に委任先のアドレス 20 バイト）を持ちます。そのため `safeTransferFrom` は委任先のコードで `onERC721Received` を呼び、委任先がこの関数を実装していなければ、EOA 宛ての送付でも失敗します。
 

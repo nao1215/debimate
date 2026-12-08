@@ -15,7 +15,7 @@ GUI が数分間固まると、OS やデスクトップ環境が不安定だと�
 
 この状態を短くするために、カーネルより早い段階でプロセスを終了させる [earlyoom](https://github.com/rfjakob/earlyoom) というデーモンがあります。以下は、earlyoom を入れていない PC で空きメモリが減っていく時の経過を描いた模式図です。実測ではありません。
 
-{{< figure src="images/oom_timeline.svg" alt="横軸は時間。左軸は空きメモリ（MemAvailable）で、実線は下がり続ける。この例では 20% を切った頃から、右軸で応答の遅さを表す破線が上がり始める。破線の縦線では空きメモリと空きスワップがともに 10% 以下で、earlyoom を入れていればプロセスに終了を求める SIGTERM を送る。応答が大きく悪化してから、右端でカーネルの OOM killer が動くまでの網掛けが、GUI が固まって見える区間" caption="earlyoom を入れていない PC で空きメモリが減っていく時の経過（模式図）" align="center" >}}
+{{< figure src="images/oom_timeline.svg" alt="横軸は時間。左軸は空きメモリで、実線は下がり続ける。この例では 20% を切った頃から、右軸で応答の遅さを表す破線が上がり始める。破線の縦線では空きメモリと空きスワップがともに 10% 以下で、earlyoom を入れていればプロセスに終了を求める SIGTERM を送る。応答が大きく悪化してから、右端でカーネルの OOM killer が動くまでの網掛けが、GUI が固まって見える区間" caption="earlyoom を入れていない PC で空きメモリが減っていく時の経過（模式図）" align="center" >}}
 
 上記の図を見て分かる通り、カーネルの OOM killer が動くのは、メモリを空ける手段が尽きた最後の時点です。網掛けの区間では、プロセスは生きていますが、GUI は固まって見えます。earlyoom は空きメモリと空きスワップの割合を見て、それより前の時点で介入します。
 
@@ -50,7 +50,7 @@ Linux では、プロセスが確保したメモリにすぐ物理メモリが�
 
 ### 終了させるプロセスの選び方
 
-OOM killer は、終了候補の中から点数の高いプロセスを選んで終了させます（`oom_score` はプロセスごとの調整後の点数）。点数は主に使っているメモリの量で決まり、`oom_score_adj`（-1000〜1000）を足して調整できます。`oom_score_adj` を -1000 にしたプロセスは、カーネルの OOM killer の対象外です（[カーネルの文書](https://docs.kernel.org/filesystems/proc.html#chapter-3-per-process-parameters)）。
+OOM killer は、終了候補の中から点数の高いプロセスを選んで終了させます。点数は主に使っているメモリの量で決まり、`oom_score_adj`（-1000〜1000）を足して調整できます。`oom_score` は調整後の点数です。`oom_score_adj` を -1000 にしたプロセスは、カーネルの OOM killer の対象外です（[カーネルの文書](https://docs.kernel.org/filesystems/proc.html#chapter-3-per-process-parameters)）。
 
 以下は、著者の環境で、シェル自身（`$$` はシェルのプロセス ID）の点数を読んだ結果です。
 
@@ -73,7 +73,7 @@ $ cat /proc/$$/oom_score_adj
 
 著者の PC（RAM 128GB のうち 64GB をシステム、残りを GPU 用に割り当て）では、月に一回程度 GUI が固まっていました。最初は [Ubuntu](https://ubuntu.com/) 26.04 が不安定だと疑っていましたが、調べるとメモリ不足が原因でした（[weeknotes 2026/09/07 週](/weeknotes/2026-09-07/)）。
 
-原因の一つは、自作のコマンドである [jsonize](https://github.com/nao1215/jsonize) の [Fuzzing](https://go.dev/doc/security/fuzz/)（自動で作った入力を大量に与えて、クラッシュする入力を探すテスト）でした。jsonize の aligned テーブルのパーサーは、列数に 256 の上限がある一方で行数には上限がなく、仕様上、入力の約 13,000 倍のメモリを保持する作りでした。
+原因の一つは、自作のコマンドである [jsonize](https://github.com/nao1215/jsonize) の [Fuzzing](https://go.dev/doc/security/fuzz/)（自動で作った入力を大量に与えて、クラッシュする入力を探すテスト）でした。jsonize の aligned テーブルのパーサーは、列数に 256 の上限がある一方で行数には上限がなく、入力の約 13,000 倍のメモリを保持する作りでした。
 
 Fuzzing が作る 1MB 程度の入力でも、確保するメモリは十数 GB に達します。Go の Fuzzing は複数のワーカーで並列に動くので、合計はさらに増えます。64GB のメモリがあっても、入力の大きさに比例してメモリを使う処理が 1 つあれば足りなくなります。メモリの使い過ぎを fuzz テストの失敗として見つける方法は、[Fuzzing のノート](/notes/software-testing/fuzzing/)で扱っています。
 
@@ -126,7 +126,7 @@ print("finished without OOM", flush=True)
 sys.exit(0)
 ```
 
-[systemd-run](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html) は、コマンドを一時的な cgroup の中で動かします。`MemoryMax=200M` で cgroup のメモリ上限を 200 MiB にし、`MemorySwapMax=0` でスワップへの退避を禁じています。実行環境は Linux 7.0.0、systemd 259、Python 3.14.4 です。
+[systemd-run](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html) は、コマンドを一時的な cgroup の中で動かします。`MemoryMax=200M` でメモリの上限を 200 MiB にし、`MemorySwapMax=0` でスワップへの退避を禁じています。実行環境は Linux 7.0.0、systemd 259、Python 3.14.4 です。
 
 ```console
 $ systemd-run --user --scope -p MemoryMax=200M -p MemorySwapMax=0 python3 lab/eat_memory.py
@@ -145,6 +145,6 @@ oom-kill:constraint=CONSTRAINT_MEMCG,...,task=python3,pid=818544,uid=1000
 Memory cgroup out of memory: Killed process 818544 (python3) total-vm:221812kB, anon-rss:204308kB, ...
 ```
 
-`constraint=CONSTRAINT_MEMCG` は、システム全体ではなく cgroup（memcg）の上限で OOM killer が動いたことを示します。`Killed process 818544 (python3)` は、その cgroup で終了させたプロセスの PID と名前を示します。この間、PC で動く他のプロセスと GUI は普段通りに動いていました。ログの全体は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/computer-systems/oom-killer/lab/output.txt) にあります。
+`constraint=CONSTRAINT_MEMCG` は、システム全体ではなく cgroup（memcg）の上限で OOM killer が動いたことを示します。`Killed process 818544 (python3)` は、プロセス ID が 818544 の python3 を終了させたという記録です。この間、PC で動く他のプロセスと GUI は普段通りに動いていました。ログの全体は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/computer-systems/oom-killer/lab/output.txt) にあります。
 
 Fuzzing のようにメモリの使い方を見積もれない処理も、同じように `systemd-run` で上限を付けて動かせば、その上限に達した時の終了候補を cgroup 内のプロセスに限れます。受け取った画像のデコードも、小さなファイルが巨大な画素配列になることがあり、[Decompression Bomb](/notes/image-processing/decompression-bomb/) のノートで、cgroup の上限とアドレス空間の上限で止まり方を比べています。

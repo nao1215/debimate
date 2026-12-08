@@ -15,11 +15,11 @@ Differential Testing（差分テスト）は、同じ仕事をする 2 つ以上
 
 著者の Ubuntu 26.04 には両方が入っていて、`ls` は uutils、`gnuls` は GNU です。シェルスクリプトから見ると、ある日を境に同じ名前で呼ぶコマンドの中身が入れ替わったことになります。
 
-著者はこの 2 つに、同じ 32 ケースの呼び出しを渡して比べました。26 ケースは出力も終了コードも一致し、5 ケースで違いました。残りの 1 ケースは、エラーの文面だけの差です。違った 5 ケースのうち 4 ケースは、書き込み先のディスクが一杯の時の振る舞いです。`/dev/full` は、書き込むと必ず「空き容量が無い」エラーを返す特殊なファイルで、ディスクが一杯の状況を再現できます。
+著者はこの 2 つに、同じ 32 ケースの呼び出しを渡して比べました。GNU 9.7 と uutils 0.8.0 は、26 ケースで出力も終了コードも一致し、5 ケースではエラーの文面以外にも差がありました。残りの 1 ケースは、エラーの文面だけの差です。違った 5 ケースのうち 4 ケースは、書き込み先のディスクが一杯の時の振る舞いです。`/dev/full` は、書き込むと必ず「空き容量がない」エラーを返す特殊なファイルで、ディスクが一杯の状況を再現できます。
 
-{{< figure src="images/full_disk.webp" alt="ディスクが一杯の時の ls > list.txt。GNU 9.7 は書き込みが失敗すると stderr に ls: write error: No space left を出し、終了コード 2 で終わるので、スクリプトは失敗に気付いて止まる。uutils 0.8.0 は書き込みが失敗しても stderr に何も出さず、終了コード 0 で終わるので、スクリプトは成功とみなして欠けた list.txt を使う" caption="ディスクが一杯の時、uutils 0.8.0 の ls は失敗を報告しない" align="center" >}}
+{{< figure src="images/full_disk.webp" alt="/dev/full への書き込みで測った ls の結果と、ls > list.txt で同じ失敗が起きた場合の例。GNU 9.7 は書き込みが失敗すると stderr に ls: write error: No space left を出し、終了コード 2 で終わる。終了コードを調べて失敗時に止まるスクリプトなら、ここで止まる。uutils 0.8.0 は書き込みが失敗しても stderr に何も出さず、終了コード 0 で終わるので、同じスクリプトは成功とみなして欠けた list.txt を使う" caption="ディスクが一杯の時、uutils 0.8.0 の ls は失敗を報告しない" align="center" >}}
 
-uutils 0.8.0 の `ls` は、書き込みに失敗しても何も表示せずに 0 で終わりました。`ls > list.txt` を実行したスクリプトは、ディスクが一杯でも成功したと判断して、中身の欠けたファイルを次の処理に渡します。残りの差は後の節で扱います。
+uutils 0.8.0 の `ls` は、書き込みに失敗しても何も表示せずに 0 で終わりました。`ls > list.txt` の終了コードで成否を判断するスクリプトなら、ディスクが一杯でも成功したと判断して、中身の欠けたファイルを次の処理に渡します。残りの差は後の節で扱います。
 
 どちらの実装にも「ディスクが一杯の時の正解」は書いてありません。2 つを並べて比べたことで、片方だけが失敗を報告していないと分かります。
 
@@ -38,11 +38,11 @@ uutils 0.8.0 の `ls` は、書き込みに失敗しても何も表示せずに 
 
 [Metamorphic Testing のノート](/notes/software-testing/metamorphic-testing/)では、入力ごとの正解（期待値）を書けない処理を扱いました。出力が正しいかを判定する手段をテストオラクルと呼び、正解を書けない問題はテストオラクル問題と呼ばれます。
 
-Metamorphic Testing は、1 つの実装に入力を変えて 2 回渡し、2 つの出力が満たすはずの関係を検証する方法でした。例えば「2 つのファイルを 1 回で `wc` に渡した結果は、1 ファイルずつ渡してつないだ結果と等しい」という関係です。Differential Testing は、入力を 1 つに固定し、実装の方を 2 つにします。
+Metamorphic Testing は、1 つの実装に入力を変えて 2 回渡し、2 つの出力が満たすはずの関係を検証する方法でした。例えば「2 つのファイルを 1 回で `jz run wc` に渡して得るファイル別の結果は、1 ファイルずつ渡してつないだ結果と等しい」という関係です。Differential Testing は、入力を 1 つに固定し、実装の方を 2 つにします。
 
-{{< figure src="images/concept.webp" alt="左は Metamorphic Testing。入力 x と変えた入力 x′ を 1 つの実装 P に渡し、P(x) と P(x′) が関係を満たすかを見る。右は Differential Testing。1 つの入力 x を実装 A と実装 B に渡し、A(x) と B(x) が一致するかを見る" caption="Metamorphic Testing は入力を 2 つにし、Differential Testing は実装を 2 つにする" align="center" >}}
+{{< figure src="images/concept.webp" alt="左は Metamorphic Testing。入力 x と変えた入力 x′ を 1 つの実装 P に渡し、P(x) と P(x′) が関係を満たすかを見る。右は Differential Testing。1 つの入力 x を実装 A と実装 B に渡し、A(x) と B(x) で比較する項目が一致するかを見る" caption="Metamorphic Testing は入力を 2 つにし、Differential Testing は実装を 2 つにする" align="center" >}}
 
-Differential Testing で確認する関係は常に「一致する」なので、処理ごとに関係を考える必要がありません。その代わり、同じ仕事をする別の実装が必要です。
+どの項目を比べ、何を一致とみなすかは処理ごとに決めますが、Differential Testing で確認する関係は常に「一致する」です。その代わり、同じ仕事をする別の実装が必要です。
 
 この手法で有名な成果に、C コンパイラのテストがあります。[Csmith](https://github.com/csmith-project/csmith) は、ランダムな C のプログラムを生成し、複数のコンパイラでビルドして実行し、出力が一致するかを比べるツールです。[開発者の論文](https://www-old.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf)によると、3 年間で GCC や LLVM などに 325 件を超える未知のバグを報告しました。
 
@@ -168,13 +168,13 @@ uufuzz は、stderr を比べる前に両方の stderr から `sort:` のよう�
 
 実験 1 で出た差を 1 つずつ判断した結果が、以下の表です。`ls -l` の 1 列目の末尾の `+` は、ACL などのアクセス制御があるファイルに付く印です。[ACL](/notes/security/capability-based-security/)（Access Control List）は、ファイルに利用者ごとの権限を付ける仕組みです。
 
-| 差 | 確認した文書の定め | 判断 |
+| 差 | 判断の根拠 | 判断 |
 |---|---|---|
 | `ls -l` の `+` | [GNU のマニュアル](https://www.gnu.org/software/coreutils/manual/html_node/What-information-is-listed.html): ACL などがある時に付ける | uutils の誤り |
 | `/dev/full` への `ls`・`printf` が 0 | [POSIX の printf](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html) と [ls](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ls.html): エラーは 0 より大きい値 | uutils の誤り |
 | `/dev/full` への `sort` が 1 | [POSIX の sort](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html): エラーは 1 より大きい値 | uutils の誤り |
-| `/dev/full` への `md5sum` の異常終了 | 書き込みの失敗での異常終了を認める文書は無い | uutils の誤り |
-| エラーの文面 | 文面を定めた文書は無い | ノイズ |
+| `/dev/full` への `md5sum` の異常終了 | GNU はエラーを表示して 1、uutils 0.8.0 は panic | GNU との互換性では uutils の誤り |
+| エラーの文面 | 今回の比較では stderr の有無を見る | ノイズ |
 
 #### ls -l の +
 
@@ -182,7 +182,7 @@ uufuzz は、stderr を比べる前に両方の stderr から `sort:` のよう�
 
 uutils 0.8.0 の [has_acl 関数](https://github.com/uutils/coreutils/blob/0.8.0/src/uucore/src/lib/features/fsxattr.rs)は、拡張属性が 1 つでもあれば ACL があるとみなすので、`+` を付けました。
 
-{{< figure src="images/acl.webp" alt="拡張属性 user.note = 1 だけを付けた attr.txt の ls -l。GNU 9.7 は ACL などのアクセス制御があるかを見て、無いので -rw-rw-r-- を出す。uutils 0.8.0 の has_acl は拡張属性が 1 つでもあるかを見て、あるので -rw-rw-r--+ を出す" caption="uutils 0.8.0 は、拡張属性があるだけで + を付ける" align="center" >}}
+{{< figure src="images/acl.webp" alt="拡張属性 user.note = 1 だけを付けた attr.txt の ls -l。GNU 9.7 は ACL などのアクセス制御があるかを見て、ないので -rw-rw-r-- を出す。uutils 0.8.0 の has_acl は拡張属性が 1 つでもあるかを見て、あるので -rw-rw-r--+ を出す" caption="uutils 0.8.0 は、拡張属性があるだけで + を付ける" align="center" >}}
 
 `ls -l` の 1 列目を正規表現で読んでいるスクリプトは、末尾の `+` で一致しなくなることがあります。
 
@@ -210,7 +210,7 @@ uutils 0.8.0 の [has_acl 関数](https://github.com/uutils/coreutils/blob/0.8.0
 
 `md5sum` は panic せずにエラーを表示して 1 を返すようになり、残った差は stderr の文面だけです。`ls` もエラーを表示するようになりましたが、終了コードは GNU の 2 に対して 1 です。
 
-POSIX の ls は「0 より大きい値」としか定めていないので、この差は仕様の範囲内です。比較の規則に「終了コードは 0 かそれ以外かだけを比べる」を足すかは、次に決めることになります。
+POSIX の ls は「0 より大きい値」としか定めていないので、この差は仕様の範囲内です。「終了コードは 0 かそれ以外かだけを比べる」と、`ls` の差は消えますが、`sort` で書き込みに失敗した時の 1 と 2 も同じ扱いになります。
 
 更新は利用者の知らない間にも入ります。比べるスクリプトを残しておけば、変わった振る舞いを 1 回の実行で一覧にできます。
 
@@ -250,13 +250,13 @@ for o, n in zip(ours, native):
     k, other = classify(a - b, missing)
 ```
 
-上記は抜粋で、`missing` は `ip -j` にだけある値、`classify` は jz にだけある値を分類する関数です。集計と表示の部分は略しました。`ours` は `jz run ip -br link` の JSON、`native` は `ip -j -br link` の JSON です。`ip` の表と JSON は同じ順でインターフェースを並べるので、行の位置で対にできます。jz にだけある値は、jz が作った値か、誤って読んだ値の候補です。以下は、jz の修正前のバージョンと v0.9.1 で、veth の 1 行を比べた結果です。
+上記は抜粋で、`missing` は `ip -j` にだけある値、`classify` は jz にだけある値を分類する関数です。集計と表示の部分は略しました。`ours` は `jz run ip -br link` の JSON、`native` は `ip -j -br link` の JSON です。スクリプトは両方の行数が等しいことを確かめ、`ip` の表と JSON にインターフェースが同じ順で並ぶと仮定して、行の位置で対にしています。jz にだけある値は、jz が作った値か、誤って読んだ値の候補です。以下は、jz の修正前のバージョンと v0.9.1 で、veth の 1 行を比べた結果です。
 
-{{< figure src="images/native_json.webp" alt="上は修正前の jz。interface の値 veth3a8eedd@if2 が赤く、jz にだけある値。ip -j の ifname の veth3a8eedd と link_index の 2 も赤い枠で、ip -j にだけある値。state の UP、lladdr の MAC、flags の 4 個は ip -j の値と実線でつながる。下は修正後の v0.9.1。interface の veth3a8eedd は ifname と実線で、peer の if2 は link_index の 2 と点線でつながり、if2 と 2 は表現の違いと書かれている" caption="docker の veth の 1 行。修正前の jz は名前に相手の番号を含めていた" align="center" >}}
+{{< figure src="images/native_json.webp" alt="上は修正前の jz。interface の値 veth3a8eedd@if2 が赤く、jz にだけある値。ip -j の ifname の veth3a8eedd と link_index の 2 も赤い枠で、ip -j にだけある値。state の UP、lladdr の MAC、flags に入る 4 つのフラグは ip -j の値と実線でつながる。下は修正後の v0.9.1。interface の veth3a8eedd は ifname と実線で、peer の if2 は link_index の 2 と点線でつながり、if2 と 2 は表現の違いと書かれている。線はこの行で意味が対応する値を結んでいる" caption="docker の veth の 1 行。修正前の jz は名前に相手の番号を含めていた" align="center" >}}
 
 修正前の jz は、`veth3a8eedd@if2` 全体をインターフェース名にしていました。`@` の後ろは veth の相手を表す番号で、`ip -j` では `link_index` という別の値です。この値をインターフェース名として次のコマンドに渡すと、`ip link show dev veth3a8eedd@if2` は `Device "veth3a8eedd@if2" does not exist.` で失敗します。
 
-`classify` は、jz にだけある値のうち、表現が違うだけと分かっている 2 種類を先に分けて数えます。1 つは「アドレスと長さ」で、jz の `127.0.0.1/8` に対して `ip -j` は `127.0.0.1` と `8` に分けています。もう 1 つは「ifN と N」で、jz の `if2` に対して `ip -j` は `2` です。
+`classify` は、jz にだけある値のうち、同じ行で `ip -j` にだけある値と照らして、表現の違いと考えられる 2 種類を先に分けて数えます。1 つは「アドレスと長さ」で、jz の `127.0.0.1/8` に対して `ip -j` は `127.0.0.1` と `8` に分けています。もう 1 つは「ifN と N」で、jz の `if2` に対して `ip -j` は `2` です。
 
 ```python
 def classify(extra, missing):
@@ -313,7 +313,7 @@ ip -br addr: 11 行、43 値、jz にだけある値 21（アドレスと長さ 
 
 この機能を検証する時、比較の相手の候補は 2 つあります。filesql が内部で使う SQLite と、filesql が書き方を受け付けると約束した PostgreSQL です。2 つの結果が同じなら迷いませんが、違う時はどちらかに合わせる必要があります。
 
-以下は、同じ SQL を SQLite と PostgreSQL に渡す [exp3_group_by.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/differential-testing/lab/exp3_group_by.sh) です。テーブル `g` には `(1,10)`、`(2,10)`、`(3,20)` の 3 行があり、どちらの SQL も、GROUP BY に無く集約もしていない列 `a` を SELECT しています。SQLite は Python の `sqlite3` で、PostgreSQL は docker のコンテナで動かします。
+以下は、同じ SQL を SQLite と PostgreSQL に渡す [exp3_group_by.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/differential-testing/lab/exp3_group_by.sh) です。テーブル `g` には `(1,10)`、`(2,10)`、`(3,20)` の 3 行があり、どちらの SQL も、グループ化にも集約にも使っていない列 `a` を SELECT しています。SQLite は Python の `sqlite3` で、PostgreSQL は docker のコンテナで動かします。
 
 ```bash
 #!/usr/bin/env bash
@@ -372,7 +372,7 @@ ERROR:  column "g.a" must appear in the GROUP BY clause or be used in an aggrega
 ERROR:  column "g.a" must appear in the GROUP BY clause or be used in an aggregate function
 ```
 
-{{< figure src="images/sql.webp" alt="SELECT a, b FROM g GROUP BY b を 2 つの相手に渡す図。上は filesql が内部で使う SQLite で、(1, 10) と (3, 20) を返し、a はグループのどれか 1 行の値。下は filesql が約束した相手の PostgreSQL で、a は GROUP BY に無く集約もしていないので拒否する。下に、修正前の filesql は SQLite の答えを返していたが、約束した PostgreSQL に合わせて拒否するように直したと書かれている" caption="filesql にとって比較の相手の候補は 2 つあり、結果が違った" align="center" >}}
+{{< figure src="images/sql.webp" alt="SELECT a, b FROM g GROUP BY b ORDER BY b を 2 つの相手に渡す図。上は filesql が内部で使う SQLite で、(1, 10) と (3, 20) を返し、a はグループのどれか 1 行の値。下は filesql が約束した相手の PostgreSQL で、a は GROUP BY になく集約もしていないので拒否する。下に Issue #1095 の修正として、修正前の filesql は SQLite の答えを返していたが、約束した PostgreSQL に合わせて拒否するように直したと書かれている" caption="filesql にとって比較の相手の候補は 2 つあり、結果が違った" align="center" >}}
 
 SQLite は答え、PostgreSQL は拒否しました。SQLite の答えは誤りではありません。[SQLite の文書](https://www.sqlite.org/lang_select.html#bare_columns_in_an_aggregate_query)は、このような列を bare column と呼び、グループのどれか 1 行の値を返すと定めています。`b = 10` のグループでは、`a` が 1 になるか 2 になるかは決まっていません。
 
@@ -380,7 +380,7 @@ SQLite は答え、PostgreSQL は拒否しました。SQLite の答えは誤り�
 
 修正前の filesql は、PostgreSQL の書き方の SQL を SQLite に渡し、SQLite の答えをそのまま返していました。
 
-しかし、filesql は PostgreSQL の書き方を受け付けると約束しているので、比べる相手は PostgreSQL です。PostgreSQL の書き方で書かれた SQL に、決まっていない行を返すのは約束に反します。そこで、[filesql の Issue #1095](https://github.com/nao1215/filesql/issues/1095) で、変換の時点でこの SQL を拒否するように直しました。
+しかし、filesql は PostgreSQL の書き方を受け付けると約束しているので、比べる相手は PostgreSQL です。PostgreSQL が拒否する SQL に、filesql が SQLite の行を返すのは約束に反します。そこで、[filesql の Issue #1095](https://github.com/nao1215/filesql/issues/1095) で、変換の時点でこの SQL を拒否するように直しました。
 
 比較の相手が 2 つあって結果が違う時は、どちらに合わせると約束したかで正しさが決まります。約束していない相手との差は、記録はしても直す理由にはなりません。
 

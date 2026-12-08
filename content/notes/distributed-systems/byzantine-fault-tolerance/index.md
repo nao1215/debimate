@@ -194,9 +194,9 @@ n=4 quorum=3 faulty=backup  cases=27 split= 0 nobody_prepared= 0
 
 `split` は正直なノード同士が別の値で prepared になった件数、`nobody_prepared` は 1 台も prepared にならなかった件数です。前半では、quorum を n−f 台とした場合に、試した 5 組で反例が出るのは n=3f の 3 台と 6 台だけで、3f+1 の 4 台と 7 台では重なりに正直なノードが必ず残ります。後半では、3 台のまま quorum を 3 台に上げた場合も試しています。結果を整理すると、以下の通りです。
 
-{{< figure src="images/bft_one_round.svg" alt="縦に 3 台・2 票、3 台・3 票、4 台・3 票で判断する構成、横に故障した primary と backup が並ぶ。split と nobody_prepared は、3 台・2 票では primary が 9 通り中 2 件と 1 件、backup が 0 件と 0 件。3 台・3 票では primary が 9 通り中 0 件と 7 件、backup が 0 件と 4 件。4 台・3 票では primary が 27 通り中 0 件と 13 件、backup が 0 件と 0 件" caption="構成と嘘つきの位置ごとに、1 ラウンドの全通りをまとめた結果" align="center" >}}
+{{< figure src="images/bft_one_round.svg" alt="判断が割れたのは、3 台・2 票で primary が故障した 9 通りのうち 2 通りだけ。誰も prepared にならなかったのは、3 台・2 票では primary の故障時に 9 通り中 1 通り。3 台・3 票では primary の故障時に 9 通り中 7 通り、backup の故障時に 9 通り中 4 通り。4 台・3 票では primary の故障時に 27 通り中 13 通り。3 台・2 票と 4 台・3 票では、backup が故障しても全通りで少なくとも 1 台が prepared になった" caption="構成と嘘つきの位置ごとに、1 ラウンドの全通りをまとめた結果" align="center" >}}
 
-つまり 3 台では、2 票で判断すると割れる場合があり、quorum を 3 票に上げると割れない代わりに嘘つきが黙るだけで止まります。PBFT では、4 台で primary が嘘をついて誰も prepared にならない 13 通りのような場合や、prepared が一部のノードに留まって確定まで進まない場合は、後述の View Change で primary を交代させて進めます。
+つまり 3 台では、2 票で判断すると割れる場合があり、quorum を 3 票に上げると割れない代わりに嘘つきが黙るだけで止まります。4 台で primary が故障した実験では、13 通りで誰も prepared になりませんでした。PBFT では、この場合も、prepared が一部のノードに留まって確定まで進まない場合も、後述の View Change で primary を交代させます。
 
 ---
 
@@ -278,7 +278,7 @@ sequenceDiagram
     Note over R1,R3: タイマー切れ
     R2->>R1: VIEW-CHANGE view 1<br/>prepared の証明があれば添付
     R3->>R1: VIEW-CHANGE view 1<br/>prepared の証明があれば添付
-    Note over R1: 自分を含む 2f+1 台<br/>R1、R2、R3 から 1 通ずつ
+    Note over R1: 自分の分と合わせて<br/>2f+1 = 3 通
     R1->>R2: NEW-VIEW<br/>集めた VIEW-CHANGE + pre-prepare
     R1->>R3: NEW-VIEW<br/>集めた VIEW-CHANGE + pre-prepare
     Note over R1,R3: 引き継いだ番号から<br/>prepare を再開

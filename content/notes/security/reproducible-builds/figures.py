@@ -3,7 +3,7 @@
 concept_figure() draws a hand-written SVG (stdlib only). The columns are the
 stages 0-5 of lab/build.sh, the rows are the differences between builder A and
 B that lab/output.txt shows for stage 0. An ochre cell is a difference that is
-still left at that stage. The bottom row is the sha256 comparison of
+still left at that stage. The bottom row compares the 16-character SHA-256 prefixes in
 lab/output.txt: DIFFERENT for stages 0-4, same for stage 5.
 
 Run: python3 content/notes/security/reproducible-builds/figures.py
@@ -22,8 +22,8 @@ FONT = "'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif"
 
 # (label, the stage that fixes it) in the order build.sh fixes them.
 FACTORS = [
-    ("gzip の時刻", 1),   # gzip -n
-    ("更新時刻", 2),      # --mtime=@SOURCE_DATE_EPOCH
+    ("gzip に記録する\nproject.tar の時刻", 1),  # gzip -n
+    ("tar に記録する\n各ファイルの時刻", 2),     # --mtime=@SOURCE_DATE_EPOCH
     ("並び順", 3),        # --sort=name
     ("所有者", 4),        # --owner=0 --group=0 --numeric-owner
     ("権限", 5),          # --mode=a=rX,u+w
@@ -54,7 +54,7 @@ class Svg:
 
 
 def load_results():
-    """Return {stage: True if A and B gave the same sha256} from lab/output.txt."""
+    """Read whether the SHA-256 prefixes match at each stage in lab/output.txt."""
     text = (HERE / "lab" / "output.txt").read_text(encoding="utf-8")
     rows = re.findall(r"^stage (\d)\s+A=(\w+)\s+B=(\w+)\s+(\w+)$", text, re.M)
     assert len(rows) == 6, rows
@@ -63,7 +63,7 @@ def load_results():
 
 def concept_figure():
     same = load_results()
-    f = Svg(960, 540, "段階ごとに残る差の要因と、A と B のハッシュ")
+    f = Svg(960, 540, "段階ごとに残る差の要因と、A と B で比べたハッシュの先頭 16 文字")
     left, cw, gap = 190, 116, 8          # first column x, column width, gap
     top, rh = 110, 56                    # first factor row y, row height
     cx = [left + i * (cw + gap) + cw / 2 for i in range(6)]
@@ -74,7 +74,12 @@ def concept_figure():
 
     for r, (label, fixed_at) in enumerate(FACTORS):
         y = top + r * rh
-        f.text(left - 18, y + rh / 2 + 8, label, 24, anchor="end")
+        if "\n" in label:
+            first, second = label.split("\n")
+            f.text(left - 18, y + 23, first, 20, anchor="end")
+            f.text(left - 18, y + 47, second, 20, anchor="end")
+        else:
+            f.text(left - 18, y + rh / 2 + 8, label, 24, anchor="end")
         for i, x in enumerate(cx):
             left_over = i < fixed_at
             if left_over:
@@ -82,9 +87,10 @@ def concept_figure():
             else:
                 f.box(x - cw / 2, y + 4, cw, rh - 8, FILL)
 
-    # Bottom row: does the sha256 of A equal that of B?
+    # Bottom row: compare the prefixes printed by run.sh.
     y = top + len(FACTORS) * rh + 22
-    f.text(left - 18, y + 44, "ハッシュ", 24, anchor="end")
+    f.text(left - 18, y + 29, "ハッシュ", 24, anchor="end")
+    f.text(left - 18, y + 56, "先頭 16 文字", 22, anchor="end")
     for i, x in enumerate(cx):
         ok = same[i]
         f.box(x - cw / 2, y, cw, 68, GREEN_PALE if ok else "#ffffff",

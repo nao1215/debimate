@@ -68,14 +68,14 @@ def herd_figure(data):
         ax.axhline(50, color=GREEN, lw=1.2)
         ax.axhline(100, color=SUB, lw=1.0, ls="--")
         ax.set_xlim(0, 25)
-        ax.set_ylim(0, 1100)
+        ax.set_ylim(0, 1500)
         ax.set_title(title, loc="left", fontsize=11)
         ax.set_ylabel("100 ms あたりの到着数")
         fin = d["finish"][0]
         note = "120 s までに終わらない" if fin >= 120 else f"{fin:.1f} s で全員が成功\n（5 s 以降は数件ずつの裾）"
         ax.text(21.8, 820, note, ha="right", color=SUB, fontsize=10)
     axes[0].text(13.2, 560, "× サーバーが過負荷で落ちた時刻", color=SUB, fontsize=9)
-    axes[1].text(5.2, 160, "緑の線: 容量（50 件）  破線: 落ちる閾値（100 件）",
+    axes[1].text(5.2, 160, "緑の線: 容量（50 件）  破線: 落ちる閾値（直近 100 ms に 100 件）",
                  color=SUB, fontsize=9)
     axes[1].set_xlabel("経過時間（s）。黄土の帯はサーバーが止まっている間")
     fig.tight_layout()
@@ -99,7 +99,7 @@ def waits_figure():
         ax.set_title(title, loc="left", fontsize=11)
         ax.set_xlabel("何回目の失敗の後か")
         ax.set_xticks(n)
-    axes[0].set_ylabel("次の送信までの待ち時間（s）")
+    axes[0].set_ylabel("式で決めた待ち時間（s）")
     axes[0].text(8.3, 10.6, "破線: ジッターなしの指数バックオフ", ha="right",
                  color=SUB, fontsize=9)
     axes[0].set_ylim(0, 11.5)
@@ -164,9 +164,9 @@ def budget_figure(data):
         ax.set_ylabel("1 秒あたりの到着数")
     axes[0].text(27.5, 700, "停止が終わった後も\n過負荷で落ち続ける", ha="center",
                  color="#ffffff", fontsize=10)
-    axes[0].text(39.5, 1380, "黄土の線: 新しいリクエスト  緑: 容量  破線: 落ちる閾値",
+    axes[0].text(39.5, 1380, "黄土の線: 新しいリクエスト  緑: 容量  破線: 直近 100 ms の閾値を毎秒に換算",
                  ha="right", color=SUB, fontsize=9)
-    axes[1].text(39.5, 1150, "黒の線: 新しいリクエスト  緑: 容量  破線: 落ちる閾値",
+    axes[1].text(39.5, 1150, "黒の線: 新しいリクエスト  緑: 容量  破線: 直近 100 ms の閾値を毎秒に換算",
                  ha="right", color=SUB, fontsize=9)
     axes[1].set_xlabel("経過時間（s）。黄土の帯は下流が止まっていた 5〜15 s")
     fig.tight_layout()
@@ -192,9 +192,9 @@ def spread_figure():
         fin = r["finish"]
         note = "120 s までに終わらない" if fin is None else f"{fin:.1f} s で全員が成功"
         ax.text(24.5, 900, note, ha="right", color=SUB, fontsize=10)
-    axes[0].text(24.5, 560, "最初の送信の幅（約 0.9 s）が\n毎回そのまま戻ってくる",
+    axes[0].text(24.5, 560, "約 0.9 s に散らした初回の送信時刻の差は\n再試行するクライアント同士で変わらない",
                  ha="right", color=SUB, fontsize=9)
-    axes[1].text(24.5, 560, "緑の線: 容量（50 件）  破線: 落ちる閾値（100 件）\n× サーバーが過負荷で落ちた時刻",
+    axes[1].text(24.5, 560, "緑の線: 容量（50 件）  破線: 落ちる閾値（直近 100 ms に 100 件）\n× サーバーが過負荷で落ちた時刻",
                  ha="right", color=SUB, fontsize=9)
     axes[1].set_xlabel("経過時間（s）。黄土の帯はサーバーが止まっている間")
     fig.tight_layout()
@@ -227,7 +227,7 @@ def tokens_figure():
     ax.axhspan(0, 5, color="#f2f2f2", lw=0)
     ax.step(ts, vs, where="post", color=BLUE, lw=1.8)
     ax.axhline(5, color=SUB, lw=1.0, ls="--")
-    ax.text(5.4, 4.4, "5 以下（maxTokens / 2）の間は再試行しない", color=SUB, fontsize=9, va="top")
+    ax.text(5.4, 4.4, "5 以下（maxTokens / 2）の間は再試行を予約しない", color=SUB, fontsize=9, va="top")
     ax.text(15.4, 9.2, "成功のたびに 0.1 ずつ戻る", color=SUB, fontsize=9)
     ax.text(5.4, 2.0, "失敗のたびに 1 減る（4〜5 s の下り）", color=SUB, fontsize=9)
     ax.set_xlim(0, 25)

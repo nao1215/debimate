@@ -1,6 +1,6 @@
 """ControlNet のノートの図を作る。
 
-- controlnet_concept.svg: SDXL の U-Net と、学習するコピー・ゼロ畳み込みのつながり（Python 標準ライブラリで SVG を手書き）
+- controlnet_concept.svg: Stable Diffusion の U-Net と、学習するコピー・ゼロ畳み込みのつながり（Python 標準ライブラリで SVG を手書き）
 - controlnet_error.svg: 条件ごとの関節のずれ（lab/pose_metrics.json を読む。Python 標準ライブラリで SVG を手書き）
 
     python3 figures.py
@@ -57,15 +57,16 @@ def concept_figure():
         o.append(line(a + bw, top_c, b, top_c, arrow=True))
     o.append(line(dec_x[0] + bw, top_c, 875, top_c, arrow=True))
     o.append(text(910, top_c, "出力", 22, SUB))
-    o.append(text(60, top_c - 18, "ノイズを", 22, SUB))
-    o.append(text(60, top_c + 14, "含む潜在表現", 22, SUB))
+    o.append(text(75, top_c - 18, "ノイズを", 20, SUB))
+    o.append(text(75, top_c + 20, "含む潜在表現", 20, SUB))
     o.append(line(105, top_c, enc_x[0], top_c, arrow=True))
     for i, h in enumerate(heights):  # skip connection
         x1, x2, y = enc_x[i] + bw / 2, dec_x[i] + bw / 2, top_c - h / 2
         yy = 40 + i * 18
         o.append(f'<path d="M{x1},{y} L{x1},{yy} L{x2},{yy} L{x2},{y - 4}" fill="none" stroke="{SUB}" '
                  f'stroke-width="2" marker-end="url(#arrow)"/>')
-    o.append(text(260, 258, "SDXL の U-Net（固定）", 24, INK))
+    o.append(text(480, 20, "skip connection", 18, SUB))
+    o.append(text(260, 258, "Stable Diffusion の U-Net（固定）", 24, INK))
     # 下段: 学習するコピー（黄土）。右から左へ: 縮める段 1, 2, 3, 中央
     copy_x, copy_h = dec_x + [mid_x], heights + [mid_h]
     for x, h in zip(copy_x, copy_h):
@@ -77,6 +78,9 @@ def concept_figure():
     o.append(text(900, bot_c - 18, "条件の", 20, INK))
     o.append(text(900, bot_c + 14, "画像", 20, INK))
     o.append(line(860, bot_c, dec_x[0] + bw, bot_c, color=BLUE, arrow=True))
+    o.append(text(888, 248, "ノイズを", 20, SUB))
+    o.append(text(888, 275, "含む潜在表現", 20, SUB))
+    o.append(line(878, 294, dec_x[0] + bw, bot_c - 48, arrow=True))
     # ゼロ畳み込みを通して、真上の段（広げる段・中央）に足す
     for x, h in zip(copy_x, copy_h):
         cx = x + bw / 2
@@ -97,8 +101,8 @@ def error_figure():
     棒は seed 2 本の平均、点は各 seed。破線は 3D モデルの深度マップそのものを検出した時のずれ（検出器の目安）。"""
     m = json.loads((LAB / "pose_metrics.json").read_text())
     poses = [("raise", "腕を上げる"), ("lunge", "突き"), ("lookback", "振り返る")]
-    conds = [("text", "プロンプトだけ", "#bdbdbd", NEUTRAL), ("openpose", "骨格", BLUE, BLUE_F),
-             ("depth", "深度マップ", OCHRE, OCHRE_F)]
+    conds = [("text", "プロンプトだけ", "#bdbdbd", NEUTRAL), ("openpose", "骨格から描いた絵", BLUE, BLUE_F),
+             ("depth", "深度マップから描いた絵", OCHRE, OCHRE_F)]
     seeds = ["20261111", "20261112"]
     W, H = 960, 540
     x0, y0, ph, top = 70, 440, 350, 70.0  # 縦軸 0〜top %
@@ -136,13 +140,13 @@ def error_figure():
                     o.append(f'<circle cx="{bx + (bw - 6) / 2}" cy="{yv(v)}" r="4" fill="{INK}"/>')
     o.append(line(x0, y0, W - 20, y0, color=SUB, sw=1.5))
     # 凡例
-    lx = 330
+    lx = 40
     for _, name, stroke, fill in conds:
         o.append(rect(lx, 18, 22, 22, stroke, fill, rx=2, sw=2))
         o.append(text(lx + 30, 30, name, 20, INK, "start"))
         lx += 30 + 20 * len(name) + 30
     o.append(line(lx, 29, lx + 30, 29, color=INK, sw=1.5, dash="5 4"))
-    o.append(text(lx + 38, 30, "3D モデルそのもの", 20, INK, "start"))
+    o.append(text(lx + 38, 30, "入力の深度マップ", 20, INK, "start"))
     o.append("</svg>")
     (IMAGES / "controlnet_error.svg").write_text("\n".join(o) + "\n")
 

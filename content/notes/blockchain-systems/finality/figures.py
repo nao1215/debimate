@@ -115,7 +115,7 @@ def success_rate_figure() -> None:
     plt.axhline(0.001, color=SUB, linestyle="--", linewidth=1)
     plt.text(0.3, 0.0013, "0.1%", color=SUB, fontsize=9)
     plt.xlabel("トランザクションの後ろに積まれたブロック数 z")
-    plt.ylabel("攻撃の成功確率（追い付く確率）")
+    plt.ylabel("攻撃者が追い付く確率")
     plt.ylim(1e-8, 2)
     plt.legend(title="攻撃者のハッシュ\n計算能力の割合 q", loc="upper left", bbox_to_anchor=(1.02, 1))
     buf = io.BytesIO()
@@ -199,17 +199,17 @@ def votes_figure() -> None:
 
 # --- 図4: 矛盾する 2 つの checkpoint への 2/3 は必ず 1/3 以上重なる ---
 def overlap_figure() -> None:
-    s = Svg("矛盾する 2 つの checkpoint に 2/3 ずつ投票が集まると、1/3 以上のバリデータが両方に投票している")
+    s = Svg("同じ epoch の異なる checkpoint に 2/3 ずつ投票が集まると、投票の重みの 1/3 以上が重なる")
     x0, x1 = 120, 840  # 預け入れ全体の 0 と 1
     third = (x1 - x0) / 3
-    s.text(480, 56, "バリデータが預けた ether の全体", 26, cls="sub")
+    s.text(480, 56, "投票の重みの合計（両側で同じ重みを使う）", 26, cls="sub")
     s.raw(f'<rect x="{x0}" y="76" width="{x1 - x0}" height="16" fill="{GRAY_PALE}" stroke="{SUB}" stroke-width="1.5"/>')
     for x in (x0 + third, x0 + 2 * third):
         s.line(x, 104, x, 330, arrow=False, dash=True)
     s.box(x0, 120, 2 * third, 70, BLUE, BLUE_PALE, rx=6)
-    s.text(x0 + third, 165, "checkpoint A を確定させた 2/3 の投票", 24)
+    s.text(x0 + third, 165, "checkpoint A への 2/3 の投票", 24)
     s.box(x0 + third, 220, 2 * third, 70, OCHRE, OCHRE_PALE, rx=6)
-    s.text(x0 + 2 * third, 265, "A と矛盾する B に至る列の 2/3 の投票", 24)
+    s.text(x0 + 2 * third, 265, "同じ epoch の B への 2/3 の投票", 24)
     s.raw(f'<path d="M{x0 + third},345 V360 H{x0 + 2 * third} V345" fill="none" stroke="{SUB}" stroke-width="2"/>')
     s.text(480, 400, "少なくとも 1/3 は両方に投票している", 26)
     s.box(480 - 190, 420, 380, 56, RED, RED_PALE, sw=2, rx=6)
@@ -268,7 +268,7 @@ def wait_figure() -> None:
     rows = [
         ("Bitcoin 承認数 3", 20, 20, BLUE, "平均 約 20 分"),
         ("Bitcoin 承認数 6", 50, 50, BLUE, "平均 約 50 分"),
-        ("Ethereum finalized", 12.8, 19.2, GREEN, "約 13〜19 分"),
+        ("Ethereum finalized", 12.8, 19.0, GREEN, "約 13〜19 分"),
     ]
     for i, (label, lo, hi, color, note) in enumerate(rows):
         ax.barh(i, lo, color=color, alpha=0.35 if hi > lo else 0.75, height=0.5)

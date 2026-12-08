@@ -21,9 +21,9 @@ approval_figure(): approve covers one tokenId, setApprovalForAll covers every
 NFT of the owner in the contract, including one received later (token #5 of
 the lab).
 
-metadata_figure(): experiment 4 of lab/run.py. The JSON of token #2 changes
-three times while ownerOf(2) stays bob: a server-side edit (block 24, no
-transaction), setBaseURI (block 25, no event), and a deletion (HTTP 404).
+metadata_figure(): experiment 4 of lab/run.py. The JSON returned for token #2 changes
+twice while ownerOf(2) stays bob: a server-side edit (block 24, no
+transaction) and setBaseURI (block 25, no event). Deletion returns HTTP 404.
 Values are copied from lab/output/summary.txt.
 
 Run: python3 content/notes/blockchain-systems/erc-721/figures.py  -> images/*.webp
@@ -169,10 +169,11 @@ def lab_figure():
     f.text(200, 304, "学習用の ERC-721", 20, SUB)
     f.box(380, 222, 260, 110, GRAY_PALE, SUB, sw=2.5, rx=10)
     f.text(510, 266, "Counter", 24)
-    f.text(510, 304, "NFT を扱うコードが無い", 20, SUB)
+    f.text(510, 304, "NFT を扱うコードがない", 20, SUB)
     f.box(660, 222, 250, 110, "#ffffff", SUB, sw=2.5, rx=10)
     f.text(785, 266, "StudyReceiver", 24)
-    f.text(785, 304, "受け取り・withdraw", 20, SUB)
+    f.text(785, 293, "受け取った NFT を", 16, SUB)
+    f.text(785, 315, "withdraw で送る", 16, SUB)
     f.text(645, 360, "宛先のコントラクト", 20, SUB)
     f.box(260, 410, 440, 70, OCHRE_PALE, OCHRE, sw=3, dash="12 8", rx=12)
     f.text(480, 453, "127.0.0.1 の HTTP サーバー（JSON）", 22)
@@ -182,25 +183,25 @@ def lab_figure():
 
 
 def stuck_figure():
-    f = Svg(960, 470, "コントラクトが所有者になった NFT は、そのコードが呼ばない限り誰も動かせない")
+    f = Svg(960, 470, "Counter が所有する #1 を alice が取り戻せない理由")
     RED = "#c0392b"
     f.box(25, 30, 300, 120, "#ffffff", INK, sw=2.5, rx=10)
     f.text(175, 80, "alice", 26)
     f.text(175, 120, "EOA・秘密鍵でトランザクションを送る", 16, SUB)
     f.box(635, 30, 300, 120, GRAY_PALE, SUB, sw=2.5, rx=10)
     f.text(785, 80, "Counter（コントラクト）", 22)
-    f.text(785, 120, "コード: increment() だけ", 21, SUB)
+    f.text(785, 120, "状態を変えるのは increment() だけ", 17, SUB)
     f.box(290, 300, 380, 140, BLUE_PALE, BLUE, sw=3, rx=14)
     f.text(480, 345, "NFT コントラクト", 24, SUB)
     f.text(480, 400, "#1 の所有者 = Counter", 26)
     f.arrow(175, 152, 380, 294)
     f.text(480, 200, "transferFrom(Counter, alice, 1)", 21)
-    f.text(480, 236, "呼び出し元が所有者でないので拒否", 21, RED)
+    f.text(480, 236, "呼び出した alice は所有者でも承認先でもない", 17, RED)
     f.parts.append(f'<circle cx="262" cy="212" r="20" fill="#ffffff" stroke="{RED}" stroke-width="3"/>')
     f.text(262, 221, "×", 26, RED)
     f.parts.append(f'<line x1="785" y1="152" x2="580" y2="294" stroke="{SUB}" stroke-width="3" '
                    'stroke-dasharray="10 8"/>')
-    f.text(712, 262, "呼び出すコードが無い", 21, SUB, anchor="start")
+    f.text(712, 262, "呼び出すコードがない", 21, SUB, anchor="start")
     f.save("erc-721_stuck.webp")
 
 
@@ -227,7 +228,7 @@ def approval_figure():
                    'stroke-width="1.5" stroke-dasharray="4 4"/>')
 
     # Row 2: setApprovalForAll covers every NFT of alice in this contract.
-    f.text(30, 212, "setApprovalForAll(bob, true)", 26, anchor="start", weight="normal")
+    f.text(30, 212, "setApprovalForAll(bob, true)（carol が #3 を移した後）", 26, anchor="start", weight="normal")
     f.box(225, 232, 380, 120, OCHRE_PALE, OCHRE, sw=3.5, rx=14)
     f.text(30, 300, "alice の NFT", 24, SUB, anchor="start")
     tile(245, 254, "#2", "held")
@@ -240,7 +241,7 @@ def approval_figure():
 
 
 def metadata_figure():
-    f = Svg(960, 540, "所有者が bob のまま、tokenId #2 の JSON は 3 回変わる")
+    f = Svg(960, 540, "所有者が bob のまま、tokenId #2 の JSON が 2 回変わり、最後は HTTP 404")
     RED, RED_PALE = "#e15759", "#fbe3e3"
     stages = [
         ("最初", "24", "v1/2.json", "blue.svg", "ok"),
@@ -252,7 +253,7 @@ def metadata_figure():
     f.box(25, 70, 910, 120, BLUE_PALE, BLUE, sw=3, rx=14)
     f.text(45, 108, "チェーン上の ownerOf(2)", 24, SUB, anchor="start")
     f.box(25, 250, 910, 270, OCHRE_PALE, OCHRE, sw=3, dash="12 8", rx=14)
-    f.text(45, 288, "サーバーが返す JSON", 24, SUB, anchor="start")
+    f.text(45, 288, "JSON の取得結果", 24, SUB, anchor="start")
     for i, (label, block, path, image, state) in enumerate(stages):
         cx = 140 + i * 227
         f.text(cx, 45, label, 24)

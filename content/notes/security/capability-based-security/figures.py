@@ -62,7 +62,7 @@ def column(col, title, subtitle, boxes, labels):
 def acl_vs_capability():
     parts = [f'<rect width="{W}" height="{H}" fill="#ffffff"/>']
     parts += column(
-        0, "ACL 型", "誰が頼んだかで判断する",
+        0, "ACL 型", "open() の呼び出し元で判断する",
         [dict(title="利用者", sub="BILL には書けない"),
          dict(title="コンパイラ", sub="SYSX に書ける"),
          dict(title="OS", sub="主体の名前で ACL を引く", fill=FILL),
@@ -73,9 +73,9 @@ def acl_vs_capability():
     parts += column(
         1, "capability 型", "何を持っているかで判断する",
         [dict(title="利用者", sub="自分で debug.txt を開く"),
-         dict(title="コンパイラ", sub="STAT の fd は自前"),
+         dict(title="コンパイラ", sub="統計用の STAT は自分で開く"),
          dict(title="OS", sub="fd が指す先に書く", fill=FILL),
-         dict(title="debug.txt", sub="BILL の fd は誰も渡さない", stroke=ACCENT)],
+         dict(title="debug.txt", sub="利用者は BILL を開けない", stroke=ACCENT)],
         [dict(label="fd を渡す"), dict(label="write(fd)"), dict(label="書き込み", color=ACCENT)],
     )
     body = "\n  ".join(parts)
@@ -85,8 +85,8 @@ def acl_vs_capability():
 
 PALE = "#eaf1f5"
 OCHRE, OCHRE_PALE = "#d4a24c", "#f8eed8"
-SUBJECTS = ["alice", "コンパイラ"]
-OBJECTS = ["debug.txt", "STAT", "BILL"]
+SUBJECTS = ["利用者 alice", "コンパイラ"]
+OBJECTS = ["debug.txt", "統計 STAT", "BILL"]
 CELLS = [["読み書き", "なし", "なし"],
          ["なし", "書き込み", "書き込み"]]
 
@@ -132,7 +132,7 @@ def concept_figure():
     parts.append(t(bx + cw / 2, bottom + 104, "列 = ACL", size=28, weight="normal"))
     parts.append(t(bx + cw / 2, bottom + 142, "対象が持つ", size=24, color=SUB))
     lx = right + 64
-    parts.append(t(lx, ry + 38, "行 = capability", size=28, anchor="start", weight="normal"))
+    parts.append(t(lx, ry + 38, "行 = C-list", size=28, anchor="start", weight="normal"))
     parts.append(t(lx, ry + 74, "主体が持つ", size=24, color=SUB, anchor="start"))
 
     body = "\n  ".join(parts)

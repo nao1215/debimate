@@ -65,7 +65,7 @@ London 以前のトランザクションは、1 gas あたりの額（gasPrice�
 
 2 つ目は、上限が固定されていて、混んだブロックのトランザクションが次へ回されても、空いたブロックの余りを使う仕組みがないことです。3 つ目は、払う額を自分で入札するので見積もりが難しく、払いすぎが頻繁に起きることです。4 つ目は本記事では扱いません。
 
-{{< figure src="images/gas-eip-1559_auction.webp" alt="左は London 以前で、高さの違う 5 本の青い棒がそれぞれの入札額で、全額がマイナーへ渡る。右は EIP-1559 で、5 本とも同じ高さの黄土色の base fee の上に、高さの違う小さな青い priority fee（tip）が乗る。点線の枠は単価の上限で、色が付いていない部分は払わない" caption="London 以前と EIP-1559 の、1 gas あたりの支払い" align="center" >}}
+{{< figure src="images/gas-eip-1559_auction.webp" alt="左は London 以前で、高さの違う 5 本の青い棒がそれぞれの入札額で、全額がマイナーへ渡る。右は EIP-1559 で、5 本とも同じ高さの黄土色の base fee の上に、高さの違う小さな青い tip が乗る。点線の枠は単価の上限で、色が付いていない部分は払わない" caption="London 以前と EIP-1559 の、1 gas あたりの支払い" align="center" >}}
 
 上記の図で右側が EIP-1559 です。同じブロックのトランザクションは全員が同じ base fee を払い、上乗せの priority fee（tip）だけがトランザクションごとに違います。送り主が書くのは、1 gas あたりの額の上限（maxFeePerGas）と、上乗せの上限（maxPriorityFeePerGas）です。点線の枠のうち、base fee と tip を超える部分は払いません。
 
@@ -81,7 +81,7 @@ EIP-1559 のトランザクションが 1 gas あたりに払う額は、ブロ�
 
 {{< figure src="images/gas-eip-1559_split.webp" alt="横の破線が base fee 4.11 gwei。左の maxFeePerGas 10 gwei のトランザクションは、黄土色の base fee の上に青い tip 1.00 が乗り、単価は 5.11 gwei/gas で、点線の枠の残りは払わない。中央の 5 gwei のトランザクションは tip が 0.89 に減り、単価は 5.00 gwei/gas。右の 2 gwei のトランザクションは点線の枠が base fee に届かず、ブロックに入れられない。右に、tip はブロックの提案者へ、base fee は焼却（誰にも渡らない）の 2 つの箱。下に、ブロックに入る場合の tip = min(maxPriorityFeePerGas 1 gwei, maxFeePerGas − base fee)" caption="base fee と priority fee（tip）の分け方と行き先" align="center" >}}
 
-単価の上限に余裕がないと、実際の tip は maxPriorityFeePerGas より小さくなります。
+単価の上限に余裕がないと、tip は maxPriorityFeePerGas より小さくなります。
 
 base fee の分は誰にも渡らず焼却され、priority fee の分だけがブロックの提案者に渡ります。EIP の本文では受け取る側が miner（マイナー）と書かれていますが、2022 年 9 月に [Proof of Stake](../proof-of-stake/) へ移ってからは、ブロックを提案するバリデータが指定したアドレスに渡ります。base fee を提案者に渡さない理由は、本文に次のように書かれています。
 
@@ -173,7 +173,7 @@ def mine_with(filler, to, n_transfers, tip=2 * GWEI, max_fee=1000 * GWEI):
 
 手順は次の通りです。まず、target ちょうど（25 件）のブロックを 3 つ作ります。次に、Alice が単価の上限 2 gwei、Carol が 5 gwei で、どちらも tip の上限 1 gwei の送金を 1 件ずつ送ります。その後、混雑を作る役のアカウントが tip 2 gwei の送金を 50 件ずつ送り、満杯のブロックを 12 個作ります。base fee が 2 gwei を超えた直後には、Bob が Alice と同じ上限 2 gwei の送金を送ります。最後に、混雑役が送るのを止めてブロックを 12 個作ります。
 
-{{< figure src="images/gas-eip-1559_measured.webp" alt="上段は横軸がブロック番号、縦軸が base fee（gwei）のグラフ。2 番からは黒い実測の点が青い式の線と重なる。target の 3 ブロックは 1 gwei のまま、満杯の 12 ブロックが続いた次の 16 番で 4.11 gwei まで上がり、混雑が止むと下がって 27 番で 0.95 gwei。2 gwei と 5 gwei に Alice と Carol の上限の破線。16 番で Carol が入り、赤い×は上限 2 gwei の Alice の送金が Anvil の mempool から消えたことを示す。下段は使用率の棒で、3 ブロックが 50%、12 ブロックが 100%、16 番が 2%、その後は 0%" caption="Anvil で実測した base fee と、EIP-1559 の式で計算した値" align="center" >}}
+{{< figure src="images/gas-eip-1559_measured.webp" alt="上段は横軸がブロック番号、縦軸が base fee（gwei）のグラフ。2 番からは黒い実測の点が青い式の線と重なる。target の 3 ブロックは 1 gwei のまま、満杯の 12 ブロックが続いた次の 16 番で 4.11 gwei まで上がり、混雑が止むと下がって 27 番で 0.95 gwei。2 gwei と 5 gwei に Alice と Carol の上限の破線。16 番で Carol が入り、赤い×は Alice の送金が Anvil の mempool から消えたことを示す。下段は使用率の棒で、3 ブロックが 50%、12 ブロックが 100%、16 番が 2%、その後は 0%" caption="Anvil で実測した base fee と、EIP-1559 の式で計算した値" align="center" >}}
 
 ブロック 2 から 27 までの base fee は、全て式で計算した値と 1 wei も違いませんでした。満杯のブロックが 12 個続くと、次のブロック 16 では base fee が 1 gwei から 4.11 gwei（約 1.125 の 12 乗倍）まで上がっています。
 
@@ -225,9 +225,9 @@ Alice のトランザクションが消えたのは、Anvil の実装による�
 
 ブロックが満杯の間、Alice のトランザクションは、受け付けた後に base fee が上限を超え、ブロックの gas が足りずに飛ばされ、mempool に残っていました。ブロック 16 で空きができて検証された時には、maxFeePerGas が base fee を下回っていたので、無効として取り除かれました。
 
-一方で、[go-ethereum](https://github.com/ethereum/go-ethereum)（geth）v1.17.10 の mempool は、受け付ける時に、ノードが決める [tip の最低額は比べます](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/validation.go#L159-L162)が、base fee とは比べません。base fee に届かないトランザクションは、ブロックを組み立てる時に [base fee で絞り込んで](https://github.com/ethereum/go-ethereum/blob/v1.17.10/miner/worker.go#L593-L599)外すだけで、絞り込む対象は[取り出した一覧](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/legacypool/legacypool.go#L510-L515)です。mempool が溢れて追い出されることもありますが、残っていれば、base fee が上限以下まで下がった時に、そのトランザクションは単価の条件を再び満たします。
+一方で、[go-ethereum](https://github.com/ethereum/go-ethereum)（geth）v1.17.10 の mempool は、受け付ける時に、ノードが決める [tip の最低額は比べます](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/validation.go#L159-L162)が、base fee とは比べません。base fee に届かないトランザクションは、ブロックを組み立てる時に [base fee で絞り込んで](https://github.com/ethereum/go-ethereum/blob/v1.17.10/miner/worker.go#L593-L599)外すだけで、絞り込む対象は[取り出した一覧](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/legacypool/legacypool.go#L510-L515)です。mempool に残っているトランザクションは、base fee が上限以下まで下がると、単価の条件を再び満たします。
 
-{{< figure src="images/gas-eip-1559_pool.webp" alt="2 段の流れ図。上段の Anvil 1.7.1 は、mempool（受付済みの Alice の送金）から、ブロックに空きができて検証（maxFeePerGas < base fee で失敗）へ進み、赤い箱の「無効として取り除く（自動では戻らない）」で終わる。下段の geth v1.17.10 は、mempool から、候補を絞り込む（上限が base fee 未満なら外す）へ進み、緑の箱の「mempool に残る」から、破線の矢印が次のブロックの候補を絞り込む箱に戻る。base fee が上限以下なら単価の条件を満たす。下に、どちらも maxFeePerGas が base fee 未満のトランザクションをブロックに入れない点は同じ（プロトコルの規則）" caption="maxFeePerGas が base fee を下回ったトランザクションの、Anvil と geth での扱い" align="center" >}}
+{{< figure src="images/gas-eip-1559_pool.webp" alt="2 段の流れ図。上段の Anvil 1.7.1 では、ブロックに空きができると、mempool にある Alice の送金を検証する。maxFeePerGas < base fee で検証に失敗し、赤い箱の「無効として取り除く（自動では戻らない）」で終わる。下段の geth v1.17.10 は、mempool から、候補を絞り込む（上限が base fee 未満なら外す）へ進み、緑の箱の「mempool に残る」から、破線の矢印が次のブロックの候補を絞り込む箱に戻る。base fee が上限以下なら単価の条件を満たす。下に、どちらも maxFeePerGas が base fee 未満のトランザクションをブロックに入れない点は同じ（プロトコルの規則）" caption="maxFeePerGas が base fee を下回ったトランザクションの、Anvil と geth での扱い" align="center" >}}
 
 Anvil と geth で違うのは、入れられないトランザクションをその後も持ち続けるかどうかです。
 

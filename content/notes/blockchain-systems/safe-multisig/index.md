@@ -45,7 +45,7 @@ Safe のコントラクトは、図の右側にある 2 つに分かれていま
 
 ### 所有者が署名する内容
 
-送金するには、プロキシの [`execTransaction`](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L115-L207) を呼びます。引数は、トランザクションの内容と、所有者の署名を連結したものです。図のように所有者の署名を渡す場合、送る EOA は手数料を払うだけで、所有者である必要はありません。宛先に Safe 自身を指定すれば、所有者や必要数を変える Safe の関数も、同じ手順（必要数の署名）で呼べます。
+送金するには、プロキシの [`execTransaction`](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L115-L207) を呼びます。引数は、トランザクションの内容と、所有者の署名を連結したものです。送る EOA は手数料を払うだけで、所有者である必要はありません。宛先に Safe 自身を指定すれば、所有者や必要数を変える Safe の関数も、同じ手順（必要数の署名）で呼べます。
 
 所有者が署名するのは、トランザクションの内容から作った 32 バイトのハッシュです。Safe は、構造のあるデータを型付きでハッシュにする [EIP-712](../eip-712/) を使い、[SafeTx の型](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L59-L62)を次のように定めています。EIP-712 の domain（署名がどのチェーンのどのコントラクト向けかを表す部分）には、chain ID と Safe 自身のアドレスだけを入れます。
 
@@ -54,7 +54,7 @@ SafeTx(address to,uint256 value,bytes data,uint8 operation,uint256 safeTxGas,
        uint256 baseGas,uint256 gasPrice,address gasToken,address refundReceiver,uint256 nonce)
 ```
 
-`to`・`value`・`data` が宛先・金額・呼び出す内容です。宛先の呼び出し方を指定する `operation` は、0 が通常の呼び出し、1 が `delegatecall` です。`nonce` は Safe が持つ通し番号で、実行のたびに 1 進みます。ハッシュに nonce が入るので、実行済みの署名を[再利用](../replay-protection/)しても、次に作るトランザクションのハッシュに合いません。残りの項目はガスと手数料の払い戻しに関する値で、本記事では SafeTx のこれらの項目を全て 0 にしています。送る EOA が払う手数料は、これとは別です。
+`to`・`value`・`data` が宛先・金額・呼び出す内容です。`operation` は 0 が通常の呼び出し、1 が `delegatecall` です。`nonce` は Safe が持つ通し番号で、実行のたびに 1 進みます。ハッシュに nonce が入るので、実行済みの署名を[再利用](../replay-protection/)しても、次に作るトランザクションのハッシュに合いません。残りの項目はガスと手数料の払い戻しに関する値で、本記事では SafeTx のこれらの項目を全て 0 にしています。送る EOA が払う手数料は、これとは別です。
 
 ---
 
@@ -341,7 +341,7 @@ m 個の署名を要求しても、m 人の所有者が同じ偽の内容に署�
 
 <br>
 
-所有者が署名するのは 32 バイトのハッシュです。実験では、署名対象の `to`（宛先）・`value`（金額）は同じまま `operation` を 0 から 1 に変えると、ハッシュは `0xcb35…` から `0x48bb…` に変わりました。ハッシュの見た目からは、どちらが危険なトランザクションかを判断できません。
+所有者が署名するのは 32 バイトのハッシュです。実験では、署名対象の宛先・金額は同じまま `operation` を 0 から 1 に変えると、ハッシュは `0xcb35…` から `0x48bb…` に変わりました。ハッシュの見た目からは、どちらが危険なトランザクションかを判断できません。
 
 内容を読めないまま承認すること（blind signing）を避けるには、ハードウェアウォレットの画面で宛先・金額・`data`・`operation`・nonce を読める形で確認するか、別の端末で内容からハッシュを計算し直して照合します（例: [safe-tx-hashes-util](https://github.com/pcaversaccio/safe-tx-hashes-util)）。
 

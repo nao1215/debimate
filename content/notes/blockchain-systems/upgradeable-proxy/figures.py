@@ -82,8 +82,8 @@ def concept_figure():
     s.box(150, 40, 420, 460, INK, "#ffffff", sw=2.5, rx=14)
     s.text(360, 86, "プロキシ（アドレスは変わらない）", 24)
     s.text(360, 122, "データ（storage）はすべてここ", 20, cls="sub")
-    rows = [("owner（所有者）", GRAY_PALE, SUB), ("balance（残高）", GRAY_PALE, SUB),
-            ("…", GRAY_PALE, SUB), ("実装のアドレス", OCHRE_PALE, OCHRE)]
+    rows = [("owner（所有者）", GRAY_PALE, SUB), ("balance（アプリが記録する残高）", GRAY_PALE, SUB),
+            ("…", GRAY_PALE, SUB), ("実装のアドレス（現在は V2）", OCHRE_PALE, OCHRE)]
     for i, (label, fill, stroke) in enumerate(rows):
         y = 150 + i * 82
         s.box(172, y, 376, 64, stroke, fill)
@@ -147,7 +147,7 @@ def layout_figure():
     balance = int(out.split("slot 1=0x")[1].split()[0], 16)
     short = f"0x{owner[:4]}…{owner[-4:]}"
     rows = [
-        ("slot 0", short, f"owner = {short}", f"fee = {fee / 10 ** 47:.2f} × 10^47"),
+        ("slot 0", short, f"owner = {short}", f"fee ≈ {fee / 10 ** 47:.2f} × 10^47"),
         ("slot 1", f"0x…{balance:x}", f"balance = {balance}", f"owner = 0x…00{balance:x}"),
         ("slot 2", "0", "（未使用）", "balance = 0"),
     ]
@@ -166,7 +166,7 @@ def layout_figure():
         s.text(815, y + 46, v2, 22)
         s.line(310, y + 38, 375, y + 38, BLUE, 2.5)
         s.line(585, y + 38, 680, y + 38, OCHRE, 2.5)
-    s.text(480, 500, "差し替えで変わるのはコードだけで、slot の値はそのまま", 22, cls="sub")
+    s.text(480, 500, "実装を差し替えても、slot 0〜2 の値はそのまま", 22, cls="sub")
     s.save("upgradeable-proxy_layout.webp")
 
 
@@ -177,7 +177,7 @@ def slot_map_figure():
 
     impl = erc1967("eip1967.proxy.implementation")[2:]
     ns = erc7201("debimate.vault")[2:]
-    s = Svg("storage の番号の空間で、Solidity の変数は 0 の近くに並び、ERC-1967 と ERC-7201 の場所は遠くにある", h=440)
+    s = Svg("storage の番号の空間で、この例の変数は 0 の近くに並び、ERC-1967 と ERC-7201 の場所は遠くにある", h=440)
     x0, x1, y = 60, 900, 200
     s.box(x0, y - 20, x1 - x0, 40, SUB, GRAY_PALE, sw=1.5, rx=6)
     s.text(x0, y + 54, "0", 20, anchor="start", cls="sub")
@@ -186,7 +186,7 @@ def slot_map_figure():
     # Solidity's sequential variables: right next to 0.
     s.box(x0 + 2, y - 18, 18, 36, BLUE, BLUE_PALE, rx=3)
     s.line(x0 + 11, y - 22, x0 + 11, y - 70, BLUE, 2)
-    s.text(x0, y - 104, "宣言の順に並ぶ変数", 22, anchor="start")
+    s.text(x0, y - 104, "この例で宣言順に並ぶ変数", 22, anchor="start")
     s.text(x0, y - 78, "slot 0, 1, 2 …", 20, anchor="start", cls="mono")
 
     def mark(hexval, color, title, sub, up):
@@ -197,13 +197,13 @@ def slot_map_figure():
         s.text(x, ty - 26 if up else ty, title, 22)
         s.text(x, ty if up else ty + 28, sub, 20, cls="mono")
 
-    mark(impl, OCHRE, "ERC-1967：実装のアドレス", f"0x{impl[:4]}…{impl[-4:]}", False)
-    mark(ns, OCHRE, "ERC-7201：名前空間の起点", f"0x{ns[:4]}…{ns[-4:]}", True)
+    mark(impl, OCHRE, "ERC-1967：実装のアドレスを置く slot", f"0x{impl[:4]}…{impl[-4:]}", False)
+    mark(ns, OCHRE, "ERC-7201：debimate.vault の起点", f"0x{ns[:4]}…{ns[-4:]}", True)
     # Inside the namespace, members still follow declaration order from the root.
     xn = x0 + (x1 - x0) * int(ns[:4], 16) / 65536
     s.text(xn, y + 100, "中のメンバーは起点から宣言の順に並ぶ", 20, cls="sub")
     s.text(xn, y + 126, "（起点に owner、次の slot に balance）", 20, cls="sub")
-    s.text(480, 410, "ハッシュから決めた番号は、0 の近くの変数と重ならない", 22, cls="sub")
+    s.text(480, 410, "この例では、ハッシュから決めた番号は slot 0〜2 と重ならない", 22, cls="sub")
     s.save("upgradeable-proxy_slot_map.webp")
 
 
@@ -214,9 +214,9 @@ def initializer_figure():
     s.text(780, 50, "プロキシの storage", 22, cls="sub")
     rows = [
         ("① 実装をデプロイ", "constructor が動く",
-         ("constructor の値", BLUE, BLUE_PALE), ("空のまま", SUB, GRAY_PALE)),
-        ("② プロキシ経由で", "initialize(alice)",
-         ("変わらない", SUB, GRAY_PALE), ("owner = alice", BLUE, BLUE_PALE)),
+         ("value = 42", BLUE, BLUE_PALE), ("value = 0", SUB, GRAY_PALE)),
+        ("② 別の例：プロキシ経由で", "initialize(alice)",
+         ("owner は未設定", SUB, GRAY_PALE), ("owner = alice", BLUE, BLUE_PALE)),
         ("③ 第三者が実装を直接", "initialize(mallory)",
          ("owner = mallory", RED, RED_PALE), ("owner = alice のまま", SUB, GRAY_PALE)),
     ]
@@ -227,7 +227,7 @@ def initializer_figure():
         for x, (label, stroke, fill) in ((350, impl), (660, proxy)):
             s.box(x, y + 14, 240, 76, stroke, fill, sw=2.5 if stroke != SUB else 1.5)
             s.text(x + 120, y + 60, label, 22, fill=RED if stroke == RED else None)
-    s.text(480, 482, "実装の storage は普段使われないが、初期化しないと誰でも所有者になれる", 20, cls="sub")
+    s.text(480, 482, "実装の storage は普段使われないが、③ では第三者が実装の所有者になる", 20, cls="sub")
     s.save("upgradeable-proxy_initializer.webp")
 
 

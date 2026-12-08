@@ -8,7 +8,7 @@
 <text x="20" y="170" font-size="22" text-anchor="start" class="sub">REFRESH</text>
 <rect x="290" y="108" width="220" height="40" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
 <rect x="290" y="108" width="220" height="40" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
-<text x="400" y="188" font-size="22" text-anchor="middle" class="sub">all rows</text>
+<text x="400" y="188" font-size="22" text-anchor="middle" class="sub">all orders</text>
 <rect x="550" y="108" width="220" height="40" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
 <rect x="550" y="108" width="220" height="40" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
 <text x="660" y="188" font-size="22" text-anchor="middle" class="sub">replace all</text>
@@ -18,7 +18,7 @@
 <text x="20" y="310" font-size="22" text-anchor="start" class="sub">Oracle fast, pg_ivm</text>
 <rect x="290" y="248" width="220" height="40" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
 <rect x="290" y="248" width="26" height="40" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
-<text x="400" y="328" font-size="22" text-anchor="middle" class="sub">changes only</text>
+<text x="400" y="328" font-size="22" text-anchor="middle" class="sub">as changes require</text>
 <rect x="550" y="248" width="220" height="40" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
 <rect x="550" y="248" width="26" height="40" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
 <text x="660" y="328" font-size="22" text-anchor="middle" class="sub">affected rows</text>
@@ -28,11 +28,11 @@
 <text x="20" y="450" font-size="22" text-anchor="start" class="sub">CONCURRENTLY</text>
 <rect x="290" y="388" width="220" height="40" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
 <rect x="290" y="388" width="220" height="40" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
-<text x="400" y="468" font-size="22" text-anchor="middle" class="sub">all rows</text>
+<text x="400" y="468" font-size="22" text-anchor="middle" class="sub">all orders</text>
 <rect x="550" y="388" width="220" height="40" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
 <rect x="550" y="388" width="26" height="40" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
-<text x="660" y="468" font-size="22" text-anchor="middle" class="sub">changed rows</text>
+<text x="660" y="468" font-size="22" text-anchor="middle" class="sub">unmatched rows</text>
 <rect x="800" y="384" width="140" height="48" rx="6" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
 <text x="870" y="417" font-size="22" text-anchor="middle">not blocked</text>
-<text x="480" y="515" font-size="22" text-anchor="middle" class="sub">readers = SELECT on the view during REFRESH in PostgreSQL 17</text>
+<text x="480" y="515" font-size="22" text-anchor="middle" class="sub">full / concurrent: PostgreSQL 17. readers = SELECT during update. Bars are schematic.</text>
 </svg>

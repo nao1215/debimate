@@ -87,8 +87,8 @@ def full_disk_figure():
     r = results["ls（/dev/full へ）"]
     g, u = r["gnu"], r["uutils"]
     s = Svg(880, 240)
-    s.text(20, 32, "ディスクが一杯の時の  ls > list.txt", 17, INK, "start")
-    s.text(20, 56, "/dev/full は、書き込むと必ず「空き容量が無い」エラーを返す", 12, SUB, "start")
+    s.text(20, 32, "実験は /dev/full に書き込み、右端は ls > list.txt で同じ失敗が起きた場合", 17, INK, "start")
+    s.text(20, 56, "/dev/full は、書き込むと必ず「空き容量がない」エラーを返す。右端のスクリプトは終了コードを調べ、失敗なら止まる", 12, SUB, "start")
 
     def lane(y, name, stderr, exit_code, result, bad):
         stroke, fill, color = (RED, RED_PALE, RED) if bad else (ACCENT, PALE, INK)
@@ -173,18 +173,18 @@ def sql_figure():
         s.text(x + w / 2, y + 28, label, size, color, mono=mono)
 
     s.text(20, 30, "同じ SQL を 2 つの相手に渡す", 15, INK, "start")
-    node(20, 112, "SELECT a, b FROM g GROUP BY b", 270, size=12, mono=True)
+    node(20, 112, "SELECT a, b FROM g GROUP BY b ORDER BY b", 270, size=10, mono=True)
     node(340, 60, "SQLite（filesql が内部で使う）", 230, PALE, ACCENT, size=13)
     node(610, 60, "(1, 10) と (3, 20) を返す", 230, size=13)
     s.text(725, 124, "a はグループのどれか 1 行の値", 12, SUB)
     node(340, 170, "PostgreSQL（filesql が約束した相手）", 230, PALE, ACCENT, size=12)
     node(610, 170, "拒否する", 230, RED_PALE, RED, RED, size=13)
-    s.text(725, 234, "a は GROUP BY に無く、集約もしていない", 12, SUB)
+    s.text(725, 234, "a は GROUP BY になく、集約もしていない", 12, SUB)
     s.arrow(290, 126, 338, 84)
     s.arrow(290, 142, 338, 190)
     s.arrow(570, 82, 608, 82)
     s.arrow(570, 192, 608, 192)
-    s.text(20, 280, "修正前の filesql は SQLite の答えを返していた。約束した PostgreSQL に合わせて、拒否するように直した", 13, RED, "start")
+    s.text(20, 280, "filesql の Issue #1095：修正前の filesql は SQLite の答えを返していた。約束した PostgreSQL に合わせて、拒否するように直した", 13, RED, "start")
     s.save("sql.webp")
 
 
@@ -206,7 +206,7 @@ def acl_figure():
         s.box(690, y, 170, 44, RED_PALE if bad else FILL, RED if bad else LINE)
         s.text(775, y + 28, out, 15, color)
 
-    lane(60, "GNU 9.7", "ACL などのアクセス制御があるか", "無い", "-rw-rw-r--", False)
+    lane(60, "GNU 9.7", "ACL などのアクセス制御があるか", "ない", "-rw-rw-r--", False)
     lane(160, "uutils 0.8.0（has_acl）", "拡張属性が 1 つでもあるか", "ある", "-rw-rw-r--+", True)
     s.arrow(190, 112, 228, 86)
     s.arrow(190, 132, 228, 178)
@@ -247,7 +247,7 @@ def concept_figure():
     node(760, 170, "B(x)", 90, mono=True)
     s.arrow(720, 100, 758, 100)
     s.arrow(720, 190, 758, 190)
-    s.text(805, 150, "一致するか", 13, RED)
+    s.text(805, 150, "比較する項目が一致するか", 13, RED)
     s.save("concept.webp")
 
 
@@ -285,20 +285,21 @@ def native_json_figure():
             s.line(xs[i], y0 + 64, xn[j], y0 + 104, color, dash=kind == "rep")
 
     native = [("ifname", "veth3a8eedd", 130, ""), ("link_index", "2", 90, ""),
-              ("operstate", "UP", 90, ""), ("address", "MAC", 90, ""), ("flags", "4 個", 110, "")]
+              ("operstate", "UP", 90, ""), ("address", "MAC", 90, ""), ("flags", "フラグ 4 個", 110, "")]
     left = [("ifname", "veth3a8eedd", 130, "left"), ("link_index", "2", 90, "left")] + native[2:]
     row(28, "修正前の jz",
         [("interface", "veth3a8eedd@if2", 170, "bad"), ("state", "UP", 90, ""),
-         ("lladdr", "MAC", 90, ""), ("flags", "4 個", 110, "")],
+         ("lladdr", "MAC", 90, ""), ("flags", "フラグ 4 個", 110, "")],
         left, [(1, 2, ""), (2, 3, ""), (3, 4, "")])
     s.text(670, 86, "jz にだけある値", 13, RED, "start")
     s.text(670, 156, "ip -j にだけある値", 13, RED, "start")
     row(216, "修正後の jz（v0.9.1）",
         [("interface", "veth3a8eedd", 130, ""), ("peer", "if2", 90, "rep"), ("state", "UP", 90, ""),
-         ("lladdr", "MAC", 90, ""), ("flags", "4 個", 110, "")],
+         ("lladdr", "MAC", 90, ""), ("flags", "フラグ 4 個", 110, "")],
         native, [(0, 0, ""), (1, 1, "rep"), (2, 2, ""), (3, 3, ""), (4, 4, "")])
     s.text(670, 296, "peer の if2 と link_index の 2", 13, AMBER, "start")
     s.text(670, 316, "は表現の違い", 13, AMBER, "start")
+    s.text(20, 380, "線はこの行で意味が対応する値を結ぶ。コードはキーを使わずに値を比べる", 12, SUB, "start")
     s.save("native_json.webp")
 
 

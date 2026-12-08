@@ -333,7 +333,7 @@ DeversiFi の画面から送られたトランザクションは、正しく署�
 1. 上限 2 つをその時の base fee と桁で比べる。
 2. value + gasLimit × maxFeePerGas が残高に収まるかを見る。
 3. 受け渡した署名済みのバイト列は、送る前にデコードする。
-4. 送った後はハッシュでレシートを引いて status を見る。呼んだ側が最後まで処理を続けると、入れ子の失敗は status に出ない。
+4. 送った後はハッシュでなく status を見る。呼んだ側が最後まで処理を続けると、入れ子の失敗は status に出ない。
 
 1 つ目で maxPriorityFeePerGas も見るのは、maxFeePerGas に届かない限り、書いた値のまま払われるからです。冒頭の DeversiFi では maxFeePerGas も base fee の約 200 万倍で、どちらを見ても桁違いに気付けました。2 つ目は、gas 切れを避けようと gasLimit に余裕を持たせるほど、必要な残高も増えるためです。
 

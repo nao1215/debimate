@@ -37,7 +37,7 @@ Query Plan Cache（実行計画のキャッシュ）は、DB（データベー�
 
 例えば、後の実験では、10 件だけ読む `EXECUTE` の実行時間が 0.063 ms でした。3 回の実験で見た `Planning Time` は、計画を作った時が 0.06〜0.64 ms、使い回した時が 0.01〜0.02 ms 程度でした。同じ形の SQL を毎秒数千回流すサーバーでは、この差が実行回数の分だけ積み上がります。
 
-SQL と値を別に送れば SQL インジェクション対策にもなりますが、本記事では性能の面だけを説明します。
+値を別に送るので SQL インジェクション対策にもなりますが、本記事では性能の面だけを説明します。
 
 ---
 
@@ -47,7 +47,7 @@ SQL と値を別に送れば SQL インジェクション対策にもなりま�
 
 [PREPARE](https://www.postgresql.org/docs/17/sql-prepare.html) で作った文は、そのセッションが終わると消え、他の接続からは使えません。
 
-アプリが `PREPARE` と書かなくても、ドライバは [拡張問い合わせプロトコル](https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-EXT-QUERY)（extended query protocol）の Parse・Bind・Execute の 3 つのメッセージで文を準備して実行できます。Parse で解析し、Bind で文を指定して値を渡し、多くの場合 Bind を処理する時に計画が作られます。
+アプリが `PREPARE` と書かなくても、ドライバは [拡張問い合わせプロトコル](https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-EXT-QUERY)（extended query protocol）の Parse・Bind・Execute の 3 つのメッセージで文を準備して実行できます。Parse で解析し、Bind で値を渡し、多くの場合 Bind を処理する時に計画が作られます。
 
 PostgreSQL の手続き言語 [PL/pgSQL](https://www.postgresql.org/docs/17/plpgsql-implementation.html#PLPGSQL-PLAN-CACHING) で書いた関数に含めた SQL も、同じ仕組みで計画を使い回します。
 
@@ -189,7 +189,7 @@ PostgreSQL 17 の generic plan は、1 つの文に 1 つです。
 | `CREATE INDEX` | 次の `EXECUTE` で Index Scan に戻った |
 | `ALTER TABLE ... ADD COLUMN` | `SELECT *` の文が `cached plan must not change result type` で失敗した |
 | `SET search_path = archive` | `SELECT count(*) FROM orders` の文が `archive.orders` を数えた（100 万件 → 1 件） |
-| `ANALYZE` の前後でページ数（`relpages`）と推定レコード数（`reltuples`）が同じ | 作り直されなかった |
+| 推定レコード数とページ数が変わらない `ANALYZE` | 作り直されなかった |
 | 1 件足してからの `ANALYZE` | 作り直された |
 
 `ADD COLUMN` のエラーは、文を解析し直した結果、`*` の展開で返すカラムが増えたからです。PostgreSQL は、プリペアドステートメントの結果の形が途中で変わることを許しません。実験では、`DEALLOCATE` して `PREPARE` し直すと、4 カラムの結果で動きました。
@@ -210,7 +210,7 @@ PostgreSQL 17 の generic plan は、1 つの文に 1 つです。
 
 `ANALYZE` は、レコード数やページ数などが前と同じなら `pg_class` を書き換えません（[vacuum.c の vac_update_relstats](https://github.com/postgres/postgres/blob/REL_17_11/src/backend/commands/vacuum.c#L1545)）。以下は、合図が出る変更と出ない変更を並べた図です。
 
-{{< figure src="images/query-plan-cache_invalidation.svg" alt="左の列は、索引を追加・削除する DDL とレコード数が変わる ANALYZE が pg_class などを更新し、青い矢印が示す無効化の通知を受け、次に実行する前に計画を作り直す。右の列は、n_distinct = 2 を反映する ANALYZE が pg_statistic を更新するが、計画を捨てる通知はなく（点線）、黄土色の箱が示す古い計画のまま（rows=3891 の見積もり）" caption="計画を捨てる合図が出る更新と出ない更新" align="center" >}}
+{{< figure src="images/query-plan-cache_invalidation.svg" alt="左の列は、索引を追加・削除する DDL とレコード数が変わる ANALYZE が pg_class などを更新し、青い矢印が示す無効化の通知を受け、次に実行する前に計画を作り直す。右の列では、n_distinct = 2 を反映する ANALYZE が pg_statistic を更新する。点線は計画を捨てる通知がないことを示す。黄土色の箱に示した古い計画は rows=3891 と見積もったまま" caption="計画を捨てる合図が出る更新と出ない更新" align="center" >}}
 
 書き込みのある表では、`ANALYZE` のたびにレコード数やページ数が少しずつ動くので、作り直されることが多い筈です。しかし、列の統計だけが変わった時には、古い計画が残る経路があります。
 

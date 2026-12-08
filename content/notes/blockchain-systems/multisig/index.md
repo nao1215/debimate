@@ -358,9 +358,9 @@ Taproot の出力では、Bitcoin が従来使ってきた ECDSA（[Digital Sign
 
 <br>
 
-MuSig2 で作れるのは、全員の署名が必要な n-of-n だけです。2-of-3 のように一部の人で署名したい時は、Taproot の出力を作る時に予備の条件を組み込みます。
+MuSig2 で作れるのは、全員の署名が必要な n-of-n だけです。2-of-3 のように一部の人で署名したい時は、Taproot の出力が持てる予備の条件を使います。
 
-{{< figure src="images/multisig_taproot.webp" alt="上に 2-of-3 を予備の条件にした Taproot の出力があり、32 バイトの鍵 1 個だけが見える。左下は鍵で使う key path で、A・B・C の集約鍵から作った出力鍵への署名 1 個、全員が揃う時（MuSig2）。右下は破線の予備の条件で使う script path で、署名 2 個と署名しない人の空の値、tapscript、control block を出す。下に、予備の条件は出力を作る時に組み込み、script path を使った時だけ見える、という注記" caption="Taproot の出力を使う 2 つの道（2-of-3 を予備の条件にした概念図）" align="center" >}}
+{{< figure src="images/multisig_taproot.webp" alt="上に 2-of-3 を予備の条件にした Taproot の出力があり、32 バイトの鍵 1 個だけが見える。左下は鍵で使う key path で、A・B・C の集約鍵から作った出力鍵への署名 1 個、全員が揃う時（MuSig2）。右下は破線の予備の条件で使う script path で、署名 2 個、tapscript、control block を出す。署名しない人の分には空の値を置く。下に、予備の条件は出力を作る時に組み込み、script path を使った時だけ見える、という注記" caption="Taproot の出力を使う 2 つの道（概念図）" align="center" >}}
 
 上記の図の通り、Taproot の出力に見えるのは 32 バイトの鍵 1 個だけで、予備の条件はその鍵に埋め込まれています。
 

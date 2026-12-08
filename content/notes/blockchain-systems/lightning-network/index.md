@@ -22,7 +22,7 @@ topics: ["Scaling"]
 
 ローカルの regtest（自分の PC だけで動かす Bitcoin のテスト用チェーン）で、Lightning の実装である [LND](https://github.com/lightningnetwork/lnd) を 3 台動かして試すと、どれも成り立ちませんでした。下の図は、容量 1,000,000 sat のチャネルを開いた直後と、10,000 sat を受け取った直後に測った値です。sat（satoshi）は 1 億分の 1 BTC を表す単位です。
 
-{{< figure src="images/ln_cover.webp" alt="容量 1,000,000 sat のチャネル。開いた直後の alice は自分の残高 996,530 sat に対して送れる額は 982,000 sat、受け取れる額は 0 sat。10,000 sat を受け取った bob は自分の残高 10,000 sat に対して送れる額は 0 sat" caption="各自の残高と、送れる額・受け取れる額（左右で棒の縮尺は異なる。regtest の LND で実測）" align="center" >}}
+{{< figure src="images/ln_cover.webp" alt="容量 1,000,000 sat のチャネル。開いた直後の alice は自分の残高 996,530 sat に対して送れる額は 982,000 sat、受け取れる額は 0 sat。10,000 sat を受け取った bob は自分の残高 10,000 sat に対して送れる額は 0 sat" caption="各自の残高と、送れる額・受け取れる額（regtest の LND で実測）" align="center" >}}
 
 チャネルを開いた alice は 982,000 sat までしか送れず、受け取れる額は 0 でした。10,000 sat を受け取った bob は、1 sat も送り返せません。
 
@@ -49,8 +49,8 @@ Lightning で支払いを受け付けようとする開発者は、ノードを�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
 flowchart LR
-    F["開設トランザクション<br/>2-of-2 に 1,000,000 sat"]:::chain --> S1["状態 1（更新後に失効）<br/>alice 996,530 / bob 0"]
-    S1 -->|支払い| S2["状態 2（更新後に失効）<br/>alice 986,530 / bob 10,000"]
+    F["開設トランザクション<br/>2-of-2 に 1,000,000 sat"]:::chain --> S1["状態 1（失効）<br/>alice 996,530 / bob 0"]
+    S1 -->|支払い| S2["状態 2（失効）<br/>alice 986,530 / bob 10,000"]
     S2 -->|支払い| S3["状態 3（最新）"]
     S3 --> C["合意して閉じるトランザクション"]:::chain
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
@@ -66,7 +66,7 @@ flowchart LR
 
 ---
 
-### チャネルで受け取れる額
+### 受け取れる額は相手が送れる額で決まる
 
 alice が bob へ 1,000,000 sat のチャネルを開いた直後、bob から alice へ 1 sat を払うと、`FAILURE_REASON_INSUFFICIENT_BALANCE` で失敗しました。
 
@@ -145,7 +145,7 @@ sequenceDiagram
     B->>C: HTLC：プリイメージを示せば 150,000 sat
     C->>B: プリイメージを示して受け取る
     B->>A: 同じプリイメージを示して受け取る
-    Note over A,C: 金額は整数 sat 表示。bob の残高は手数料の分だけ増える（1 sat）
+    Note over A,C: bob の残高は手数料の分だけ増える。整数の sat で表すと 1 sat
 ```
 
 carol がプリイメージを示して受け取ると bob はその値を知り、同じ値を alice に示して受け取れます。bob が carol へ払わなければ carol はプリイメージを明かさないので、bob は alice からも受け取れません。
@@ -158,9 +158,9 @@ carol がプリイメージを示して受け取ると bob はその値を知り
 
 次の図は、bob が carol へ 500,000 sat のチャネルを開いた後、alice が bob 経由で carol へ 150,000 sat ずつ 4 回支払いを試した時の、2 つのチャネルの残高です。
 
-{{< figure src="images/ln_route.webp" alt="alice と bob のチャネルでは支払いのたびに bob 側が 150,001 sat ずつ増え、bob と carol のチャネルでは bob 側が 150,000 sat ずつ減る。3 回目の後に bob と carol のチャネルで bob 側は 46,530 sat になり、4 回目の 150,000 sat は届かない" caption="alice から bob 経由で carol へ 150,000 sat ずつ支払いを試した時の残高（整数 sat 表示）" align="center" >}}
+{{< figure src="images/ln_route.webp" alt="alice と bob のチャネルでは支払いのたびに bob 側が 150,001 sat ずつ増え、bob と carol のチャネルでは bob 側が 150,000 sat ずつ減る。3 回目の後に bob と carol のチャネルで bob 側は 46,530 sat になり、4 回目の 150,000 sat は届かない" caption="alice から bob 経由で carol へ 150,000 sat ずつ支払いを試した時の残高" align="center" >}}
 
-1 回の支払いで、2 つのチャネルの境目が同時に動きます。alice と bob のチャネルでは bob 側が増え、bob と carol のチャネルでは bob 側が減ります。bob の手数料は、基本料 1,000 msat（1 sat）に金額の 100 万分の 1 を足す設定だったので、150,000 sat の支払いでは計算上 1.15 sat、整数で記録した `fee_sat` は 1 sat でした。手数料の設定は、各ノードが [BOLT #7](https://github.com/lightning/bolts/blob/master/07-routing-gossip.md#the-channel_update-message) の channel_update で公開します。1 回の支払いに掛かった時間は、lncli の実行を含めて 0.36〜0.48 秒です。
+1 回の支払いで、2 つのチャネルの境目が同時に動きます。alice と bob のチャネルでは bob 側が増え、bob と carol のチャネルでは bob 側が減ります。bob の手数料は、基本料 1,000 msat（1 sat）に金額の 100 万分の 1 を足す設定だったので、150,000 sat の支払いでは計算上 1.15 sat でした。手数料を整数の sat で記録すると 1 sat です。手数料の設定は、各ノードが [BOLT #7](https://github.com/lightning/bolts/blob/master/07-routing-gossip.md#the-channel_update-message) の channel_update で公開します。1 回の支払いに掛かった時間は、lncli の実行を含めて 0.36〜0.48 秒です。
 
 4 回目は `FAILURE_REASON_NO_ROUTE` で失敗しました。run.py が記録した 4 回目の結果は次の通りです。
 

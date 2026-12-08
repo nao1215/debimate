@@ -7,7 +7,7 @@ lab/output/ の実験の出力（basics.txt、calldata_gas.txt、mainnet_*.json�
 matplotlib で PNG（dpi 200、白い背景）に描き、Pillow で WebP にする。
 
 - overview_figure(): 表紙。トランザクションの calldata と blob が、どこに置かれ、誰が読めるか。
-- contract_view_figure(): 5 バイトの blob と、コントラクトから見える versioned hash。
+- contract_view_figure(): 5 バイトを入れた blob と、コントラクトから見える versioned hash。
 - spike_figure(): 2024-03-27 の mainnet。blob の単価が 1 wei から上がる様子の動画（実時間の 1000 倍速）。
 - reserve_figure(): 2026-11-12 の mainnet。target を下回っても単価が下限に留まる。
 - crossover_figure(): データの大きさごとの calldata と blob の費用。
@@ -81,13 +81,13 @@ def overview_figure():
     ax.text(1.55, 3.95, "blob を添えたトランザクション", ha="center", fontsize=10.5, color=INK)
     box(ax, 0.45, 2.85, 2.2, 0.8, "calldata\n（input）", fc="#ffffff")
     box(ax, 0.45, 1.75, 2.2, 0.7, "versioned hash\n32 バイト × blob の数", fc="#ffffff", size=10)
-    box(ax, 0.45, 0.55, 2.2, 0.9, "blob\n1 個 131,072 バイト", fc=RED_PALE, ec=RED)
+    box(ax, 0.45, 0.55, 2.2, 0.9, "別添の blob\n1 個 131,072 バイト", fc=RED_PALE, ec=RED)
 
     # 右上: 実行レイヤー
     ax.add_patch(FancyBboxPatch((4.0, 2.45), 5.75, 1.75, boxstyle="round,pad=0.02,rounding_size=0.15",
                                 fc=PALE, ec="#9cabb5", lw=1))
-    ax.text(4.2, 3.95, "実行レイヤー（EVM が動き、ブロックに残り続ける）", fontsize=11, color=INK)
-    box(ax, 4.25, 2.8, 2.4, 0.9, "calldata の中身\nCALLDATALOAD で読める", size=10)
+    ax.text(4.2, 3.95, "実行レイヤー（ブロックに記録、EVM で実行）", fontsize=11, color=INK)
+    box(ax, 4.25, 2.8, 2.4, 0.9, "実行中の呼び出しの入力\nCALLDATALOAD で読める", size=10)
     box(ax, 7.05, 2.8, 2.45, 0.9, "versioned hash だけ\nBLOBHASH で読める", size=10)
     arrow(ax, 2.65, 3.25, 4.25, 3.25)
     arrow(ax, 2.65, 2.1, 8.2, 2.8)
@@ -95,12 +95,13 @@ def overview_figure():
     # 右下: コンセンサス・レイヤー
     ax.add_patch(FancyBboxPatch((4.0, 0.35), 5.75, 1.75, boxstyle="round,pad=0.02,rounding_size=0.15",
                                 fc="#ffffff", ec="#bdbdbd", lw=1, ls="--"))
-    ax.text(4.2, 1.85, "コンセンサス・レイヤー（beacon node が blob を提供する）", fontsize=11, color=INK)
+    ax.text(4.2, 1.85, "コンセンサス・レイヤー（Fusaka 以降）", fontsize=11, color=INK)
+    ax.text(4.3, 1.48, "API で blob 全体を返す義務は supernode だけ", fontsize=9.5, color=INK)
     arrow(ax, 2.65, 1.0, 4.25, 1.0)
     # 時間の帯: 4096 epoch は配る、その先は保証されない
     x0, x1, x2 = 4.3, 8.2, 9.5
     ax.add_patch(plt.Rectangle((x0, 0.75), x1 - x0, 0.45, fc=RED_PALE, ec=RED, lw=1))
-    ax.text((x0 + x1) / 2, 0.975, "4096 epoch（約 18 日）は提供する義務がある", ha="center", va="center",
+    ax.text((x0 + x1) / 2, 0.975, "担当する列を 4096 epoch（約 18 日）提供", ha="center", va="center",
             fontsize=9.5, color=INK)
     ax.add_patch(plt.Rectangle((x1, 0.75), x2 - x1, 0.45, fc="#ffffff", ec="#bdbdbd", lw=1, ls=":"))
     ax.text((x1 + x2) / 2, 0.975, "保証なし", ha="center", va="center", fontsize=9.5, color=SUB)
@@ -154,7 +155,7 @@ def contract_view_figure():
     ax.text(8.4, 3.6, "コントラクトの中", ha="center", fontsize=11, color=INK)
     box(ax, 7.2, 2.35, 2.4, 0.85, f"BLOBHASH(0)\n= {h[:10]}…", size=9.5)
     box(ax, 7.2, 1.35, 2.4, 0.75, f"CALLDATASIZE = {b['cds']}", size=9.5)
-    box(ax, 7.2, 0.5, 2.4, 0.6, "blob の中身を読む命令は無い", size=9.5, fc=RED_PALE, ec=RED, color=RED)
+    box(ax, 7.2, 0.5, 2.4, 0.6, "blob の中身を読む命令はない", size=9.5, fc=RED_PALE, ec=RED, color=RED)
     arrow(ax, 6.3, 0.8, 7.2, 2.6)
     save_plot(fig, "blob_contract_view.webp")
 
@@ -173,9 +174,9 @@ def spike_figure(speed=1000, step_s=200, frame_ms=200, hold_ms=3500):
     mins = [(r["timestamp"] - t0) / 60 for r in rows]
     fees = [bf.blob_base_fee(r["excessBlobGas"], bf.CANCUN) for r in rows]
     blobs = [r["blobGasUsed"] // bf.GAS_PER_BLOB for r in rows]
-    floor_r = max((r for r in rows if r["excessBlobGas"] == 0), key=lambda r: r["number"])
+    floor_i = max(i for i, fee in enumerate(fees) if fee == 1)
     peak_i = max(range(len(rows)), key=lambda i: fees[i])
-    t_floor = (floor_r["timestamp"] - t0) / 60
+    t_floor = mins[floor_i]
     t_peak = mins[peak_i]
     t_end = mins[-1]
     assert abs(speed - step_s * 1000 / frame_ms) < 1e-9
@@ -205,7 +206,7 @@ def spike_figure(speed=1000, step_s=200, frame_ms=200, hold_ms=3500):
                     fontsize=10.5, color=RED)
         if tcut >= t_floor:
             a1.axvline(t_floor, color=SUB, lw=0.8, ls=":")
-            a1.text(t_floor - 1.5, 2e11, "16:12 まで 1 wei", ha="right", fontsize=9.5, color=SUB)
+            a1.text(t_floor - 1.5, 2e11, f"{utc(rows[floor_i]['timestamp']):%H:%M} まで 1 wei", ha="right", fontsize=9.5, color=SUB)
         if tcut >= t_peak:
             a1.text(t_peak - 2, fees[peak_i] * 2.2, "18:13 に 737 gwei", ha="right", fontsize=9.5, color=INK)
         a2.bar([mins[i] for i in idx], [blobs[i] for i in idx], width=0.18, color=ACCENT)
@@ -253,7 +254,7 @@ def reserve_figure():
     a1.set_yticklabels(["1 wei", "1,000 wei", "100 万 wei", "1 億 wei"])
     a1.grid(axis="y", color="#e6e6e6")
     a1.set_ylabel("blob gas 1 あたりの単価")
-    a1.plot(mins, reserve, color=SUB, lw=1.2, ls="--", label="下限: base fee × 8192 / 131072")
+    a1.plot(mins, reserve, color=SUB, lw=1.2, ls="--", label="下限の目安: 実行の base fee × 8192 / 131072")
     a1.plot(mins, fees, color=RED, lw=1.8, label="実際の単価（ヘッダーから計算）")
     a1.plot(mins, no7918, color=ACCENT, lw=1.5, label="EIP-7918 なしの式に通した場合")
     a1.legend(loc="center right", fontsize=9.5, frameon=False)
@@ -281,6 +282,7 @@ def crossover_figure():
     cd_end = (2**24 - 21000) // 40                  # 1 トランザクションの gas 上限 2^24（EIP-7825）に収まる calldata
     xs = sorted({max(1, int(10 ** (e / 40))) for e in range(0, 40 * 6 + 1) if 10 ** (e / 40) <= x_end} | {x_end})
     xs_cd = [n for n in xs if n < cd_end] + [cd_end]
+    blob_edges = [1, *(per_blob * k + 1 for k in range(1, max_blobs)), x_end]
 
     def cd(n):
         return (21000 + 40 * n) * base / 1e18
@@ -293,9 +295,10 @@ def crossover_figure():
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.plot(xs_cd, [cd(n) for n in xs_cd], color=INK, lw=1.8, label="calldata（21,000 + 40 × バイト数 gas）")
-    ax.plot(xs, [bl(n) for n in xs], color=RED, lw=1.8, drawstyle="steps-post",
-            label="blob（21,000 gas + blob の数 × 131,072 blob gas）")
-    ax.plot(list(gas), [cd(n) for n in gas], "o", color=INK, ms=5, label="anvil で測った calldata の gasUsed")
+    ax.plot(blob_edges, [bl(n) for n in blob_edges], color=RED, lw=1.8, drawstyle="steps-post",
+            label="blob（21,000 × 実行単価\n　+ blob の数 × 131,072 × blob gas の単価）")
+    ax.plot(list(gas), [used * base / 1e18 for used in gas.values()], "o", color=INK, ms=5,
+            label="anvil で測った calldata の gasUsed を ETH に換算")
     ax.axvline(cross, color=SUB, lw=0.8, ls=":")
     ax.text(cross * 1.15, cd(10) * 0.75, f"{cross} バイトで逆転", fontsize=10, color=SUB)
     ax.plot([cd_end], [cd(cd_end)], "x", color=INK, ms=7)
@@ -315,7 +318,7 @@ def crossover_figure():
     ax.set_xticklabels(["1", "10", "100", "1,000", "1 万", "10 万", f"{x_end:,}"])
     ax.grid(color="#eeeeee")
     ax.legend(loc="upper left", fontsize=9.5, frameon=True, facecolor="#ffffff", edgecolor="none", framealpha=1)
-    ax.set_title(f"2026-11-12 の中央値で計算: base fee {base / 1e9:.3f} gwei、blob gas の単価 {blob / 1e9:.4f} gwei",
+    ax.set_title(f"2026-11-12 の 1 時間の中央値: base fee {base / 1e9:.3f} gwei、blob gas の単価 {blob / 1e9:.4f} gwei",
                  loc="left", fontsize=10.5, color=INK)
     save_plot(fig, "blob_cost_crossover.webp")
     print("crossover bytes", cross, "base", base, "blob", blob)

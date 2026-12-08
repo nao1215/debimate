@@ -90,7 +90,7 @@ class Svg:
 
 
 def concept_figure():
-    f = Svg("source chain の金庫にロックした分だけ、destination chain で引換券を発行する。間で預け入れを確かめる役が要る")
+    f = Svg("source chain の金庫にロックした分だけ、destination chain で引換券を発行する。受け取る側で預け入れの証拠を確かめる")
     # Source chain (blue): the vault really holds the coins.
     f.box(24, 24, 300, 420, PALE, rx=16)
     f.text(174, 66, "預ける側", 26)
@@ -101,7 +101,7 @@ def concept_figure():
         f.circle(104 + i * 35, 230, 15, ACCENT)
     for i in range(5):
         f.circle(104 + i * 35, 278, 15, ACCENT)
-    f.text(174, 380, "100 をロック", 26)
+    f.text(174, 380, "100 ETH をロック", 26)
 
     # Destination chain (grey): wrapped coins are claims on the vault (dashed).
     f.box(636, 24, 300, 420, FILL, rx=16)
@@ -114,25 +114,26 @@ def concept_figure():
         f.circle(716 + i * 35, 230, 15, "#ffffff", SUB, sw=2.5, dash="5 4")
     for i in range(5):
         f.circle(716 + i * 35, 278, 15, "#ffffff", SUB, sw=2.5, dash="5 4")
-    f.text(786, 380, "100 を発行", 26)
+    f.text(786, 370, "証拠を確認し", 26)
+    f.text(786, 404, "100 を発行", 26)
 
-    # The gap in the middle: someone has to vouch for the deposit (ochre).
+    # The relayer carries the deposit evidence (ochre).
     f.box(360, 170, 240, 120, OCHRE_PALE, OCHRE, sw=3)
-    f.text(480, 220, "検証役", 26)
-    f.text(480, 256, "預け入れは本当か", 22, SUB)
+    f.text(480, 220, "証拠を運ぶ役", 26)
+    f.text(480, 256, "relayer", 22, SUB)
     f.line(290, 230, 352, 230, OCHRE, sw=4, arrow="ochre")
     f.line(606, 230, 668, 230, OCHRE, sw=4, arrow="ochre")
-    f.text(480, 500, "発行した量が金庫の中身を超えると、引換券に裏付けが無くなる", 24, SUB)
+    f.text(480, 500, "発行した量が金庫の中身を超えると、全員分を払い出せない", 24, SUB)
     f.save("bridge_concept.webp")
 
 
 def trust_figure():
     """What the destination chain checks, per verification type."""
-    f = Svg("destination chain が確かめる材料と、利用者が信頼する相手の 4 つのタイプ", height=600)
+    f = Svg("destination chain が確かめる材料と、安全に受け入れるための条件の 4 つのタイプ", height=600)
     f.text(330, 44, "確かめるもの", 22, SUB, anchor="start")
-    f.text(660, 44, "信頼する相手", 22, SUB, anchor="start")
+    f.text(660, 44, "安全に受け入れる条件", 22, SUB, anchor="start")
     rows = ["外部の署名者", "ライト・クライアント", "異議の受付期間", "有効性の証明"]
-    trusts = [("署名者の過半", "（例: 9 人中 5 人）"), ("source chain の合意", "と検証コードの実装"),
+    trusts = [("不正な署名が", "閾値に達しない"), ("source chain の合意", "と検証コードの実装"),
               ("正直な監視者が", "1 人いて期間内に動ける"), ("source chain の合意", "と証明系・回路の実装")]
     for i, label in enumerate(rows):
         y = 70 + i * 130
@@ -142,6 +143,7 @@ def trust_figure():
         if i == 0:  # 9 signers, 5 signatures
             for k in range(9):
                 f.circle(cx - 20 + k * 30, y + 58, 11, OCHRE if k < 5 else "#ffffff", OCHRE, sw=2.5)
+            f.text(cx - 30, y + 98, "署名の閾値（例: 9 人中 5 人）", 18, SUB, anchor="start")
         elif i == 1:  # header chain and a Merkle branch down to the event
             for k in range(4):
                 f.box(cx - 30 + k * 64, y + 22, 44, 30, "#ffffff", ACCENT, sw=2.5, rx=4)
@@ -160,7 +162,8 @@ def trust_figure():
             f.circle(cx + 230, y + 58, 7, ACCENT)
         else:  # one short proof
             f.box(cx - 30, y + 30, 120, 56, "#ffffff", ACCENT, sw=2.5, rx=6)
-            f.text(cx + 30, y + 66, "証明", 22)
+            f.text(cx + 30, y + 54, "ヘッダ検証の", 17)
+            f.text(cx + 30, y + 77, "証明", 20)
             f.line(cx + 96, y + 58, cx + 150, y + 58, ACCENT, sw=3, arrow="accent")
             f.text(cx + 160, y + 66, "検証", 22, anchor="start")
         a, b = trusts[i]
@@ -172,7 +175,7 @@ def trust_figure():
 
 def light_client_figure():
     """A light client contract keeps headers and checks a Merkle path."""
-    f = Svg("ライト・クライアントは、承認者の署名でヘッダを確かめ、Merkle proof で預け入れがヘッダに含まれることを確かめる", height=470)
+    f = Svg("承認者がヘッダに署名するチェーンの例。ライト・クライアントがヘッダを確かめ、Merkle proof で預け入れの記録を確認する", height=470)
     # source chain: a header chain and a tree under one header
     f.box(24, 24, 430, 420, PALE, rx=16)
     f.text(239, 62, "source chain", 22, SUB)
@@ -197,7 +200,7 @@ def light_client_figure():
     f.circle(*nodes["b"], 14, OCHRE)
     f.circle(*nodes["c"], 14, OCHRE)
     f.box(nodes["d"][0] - 44, 338, 88, 30, OCHRE_PALE, OCHRE, sw=2.5, rx=6)
-    f.text(nodes["d"][0], 359, "預け入れ", 18)
+    f.text(nodes["d"][0], 359, "入金記録", 18)
     f.text(56, 412, "黄土の丸が Merkle proof（兄弟のハッシュ）", 18, SUB, anchor="start")
     # arrow to the destination chain
     f.line(462, 230, 516, 230, OCHRE, sw=4, arrow="ochre")
@@ -208,10 +211,10 @@ def light_client_figure():
     f.box(552, 92, 356, 330, "#ffffff", SUB, sw=2.5)
     f.text(730, 128, "ライト・クライアントのコントラクト", 20)
     f.box(576, 152, 308, 108, PALE, ACCENT, sw=2, rx=8)
-    f.text(730, 198, "1. 新しいヘッダに", 20)
-    f.text(730, 232, "承認者の署名が足りるか", 20)
+    f.text(730, 198, "1. 新しいヘッダに署名した", 20)
+    f.text(730, 232, "承認者の票の重みが足りるか", 20)
     f.box(576, 280, 308, 120, OCHRE_PALE, OCHRE, sw=2, rx=8)
-    f.text(730, 318, "2. 預け入れと proof から", 20)
+    f.text(730, 318, "2. 預け入れの記録と proof から", 20)
     f.text(730, 350, "計算した値が、ヘッダの", 20)
     f.text(730, 380, "root と一致するか", 20)
     f.save("bridge_light_client.webp")

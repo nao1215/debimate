@@ -11,11 +11,11 @@ topics: ["Image Generation"]
 
 ControlNet は、学習済みの画像生成モデルに、骨格・深度マップ・エッジなどの画像を形の条件として渡す仕組みです。深度マップ（depth map）は、カメラからの距離を明るさで表した白黒の画像で、手前ほど明るくなります。[ControlNet の論文](https://arxiv.org/abs/2302.05543)（2023 年）で提案され、論文の著者による実装は [lllyasviel/ControlNet](https://github.com/lllyasviel/ControlNet) で公開されています。プロンプトだけでは決まらない人物の姿勢や構図も、画像で指定できます。
 
-人物の姿勢を指定する時は、関節を点と棒で描いた [OpenPose](https://github.com/CMU-Perceptual-Computing-Lab/openpose) の骨格を渡す使い方がよく知られています。骨格を渡せば、手足も手に持つものも骨格の通りに描かれると思うかもしれません。しかし、本記事の実験では、骨格を渡すと脚の開きと腕の向きは揃いましたが、両手で前に突き出したはずの棒は縦に立ちました。同じ姿勢を付けた 3D モデルから深度マップを作って渡すと、棒も前を向きます。
+人物の姿勢を指定する時は、関節を点と線で描いた [OpenPose](https://github.com/CMU-Perceptual-Computing-Lab/openpose) の骨格を渡す使い方がよく知られています。骨格を渡せば、手足も手に持つものも骨格の通りに描かれると思うかもしれません。しかし、本記事の実験では、骨格を渡すと脚の開きと腕の向きは揃いましたが、両手で前に突き出したはずの棒は縦に立ちました。同じ姿勢を付けた 3D モデルから深度マップを作って渡すと、棒も前を向きます。
 
-{{< figure src="images/controlnet_cover.webp" alt="左から、黒地に色付きの棒で描いた突きの骨格、その骨格から描いた絵（紺の上着の男性が脚を前後に開き、右手で棒を縦に握る）、同じ姿勢を付けた 3D モデルの深度マップ（棒が体の前後に水平に伸びる）、深度マップから描いた絵（同じ姿勢で、棒を前へ水平に突き出す）" caption="同じ姿勢の骨格（左 2 枚）と深度マップ（右 2 枚）から描いた突き" align="center" >}}
+{{< figure src="images/controlnet_cover.webp" alt="左から、黒地に色付きの線で描いた突きの骨格、その骨格から描いた絵（紺の上着の男性が脚を前後に開き、右手で棒を縦に握る）、同じ姿勢を付けた 3D モデルの深度マップ（棒が体の前後に水平に伸びる）、深度マップから描いた絵（同じ姿勢で、棒を前へ水平に突き出す）" caption="同じ突きの姿勢。左から、骨格、その骨格から描いた絵、深度マップ、その深度マップから描いた絵" align="center" >}}
 
-骨格の画像には、関節の点と、それを結ぶ色付きの棒しか描かれていません。手に持つ棒の向き、体の厚み、腕が体の手前か奥かは骨格からは分からないので、モデルがプロンプトと学習した絵から補います。
+骨格の画像には、関節の点と、それを結ぶ色付きの線しか描かれていません。手に持つ棒の向き、体の厚み、腕が体の手前か奥かは骨格からは分からないので、モデルがプロンプトと学習した絵から補います。
 
 <br>
 
@@ -42,9 +42,9 @@ SDXL 系の画像生成モデルは、ノイズだけの画像から少しずつ
 
 ### ControlNet の仕組み
 
-ControlNet は、学習済みモデルの重みを書き換えずに、条件の画像を取り込む経路を横に足します。[論文](https://arxiv.org/abs/2302.05543)の 3.2 節では、Stable Diffusion の U-Net のうち、画像を縮めていくエンコーダー（encoder）にある 12 個の段と、中央の 1 段を複製し、複製だけを学習します。元の U-Net は固定（locked）のままです。
+ControlNet は、学習済みモデルの重みを書き換えずに、条件の画像を取り込む経路を横に足します。[論文](https://arxiv.org/abs/2302.05543)の 3.2 節では、Stable Diffusion の U-Net のうち、画像を縮めていくエンコーダー（encoder）にある 12 個の段と、中央の 1 段を複製し、複製と、その出力を元の U-Net に足すための層を学習します。元の U-Net は固定（locked）のままです。
 
-{{< figure src="images/controlnet_concept.svg" alt="上段に灰色の SDXL の U-Net。左から縮める段 3 つ、中央、広げる段 3 つが並び、縮める段から対になる広げる段へ skip connection の線が伸びる。下段に黄土色の学習するコピーが、広げる段の真下に右から左へ並び、右端の青い条件の画像から入力を受ける。コピーの各段から、0 と書いた四角（ゼロ畳み込み）を通る線が、真上の広げる段と中央へ伸びる" caption="固定した U-Net と、学習するコピー・ゼロ畳み込み（段の数は省略）" align="center" >}}
+{{< figure src="images/controlnet_concept.svg" alt="上段に灰色の Stable Diffusion の U-Net。左から縮める段 3 つ、中央、広げる段 3 つが並び、縮める段から対になる広げる段へ skip connection の線が伸びる。下段に黄土色の学習するコピーが、広げる段の真下に右から左へ並び、ノイズを含む潜在表現と、右端の青い枠で示した条件の画像を受け取る。コピーの各段から、0 と書いた四角（ゼロ畳み込み）を通る線が、真上の広げる段と中央へ伸びる" caption="固定した U-Net と、学習するコピー・ゼロ畳み込み（段の数は省略）" align="center" >}}
 
 上記の図では、下段が学習するコピー（trainable copy）です。コピーには、ノイズを含む潜在表現と、条件の画像が入ります。論文では、条件の画像を 4 層の小さな畳み込みネットワークで潜在表現と同じ縦横の大きさに縮めてから足します。コピーが各段で出した値は、元の U-Net にある skip connection（縮める段から広げる段へ直接渡す線）と中央の段に足されます。
 
@@ -64,7 +64,7 @@ ControlNet は、学習済みモデルの重みを書き換えずに、条件の
 
 | 種類 | 画像の中身 | 画面に残る情報 |
 |---|---|---|
-| OpenPose（骨格） | 黒地に、関節の 18 点と、それを結ぶ色付きの棒 | 関節の位置。体の太さ、前後の重なり、手に持つものは無い |
+| OpenPose（骨格） | 黒地に、関節の 18 点と、それを結ぶ色付きの線 | 関節の位置。体の太さ、前後の重なり、手に持つものはない |
 | depth（深度マップ） | 手前ほど明るい白黒の画像 | 体と物の外形、前後の重なり |
 | canny（エッジ）/ lineart（線画） | 黒地に白い線 | 線の位置。線で囲んだ内側には手前と奥が無い |
 
@@ -108,7 +108,7 @@ end_percent  sigma_end  active_steps  (start_percent=0)
         1.0     0.0000  28 / 28  (step 1..28)
 ```
 
-`end_percent` 0.6 なら、前の 17 ステップだけ形を縛り、後の 11 ステップはプロンプトとモデルだけで描きます。後の実験 2 では、前の 6 ステップだけ縛っても、姿勢は最後まで残りました。
+`end_percent` 0.6 なら、前の 17 ステップだけ形を縛り、後の 11 ステップはプロンプトとモデルだけで描きます。後の実験 2 では、前の 6 ステップだけ縛っても、完成した絵では脚が開き、棒は前を向いていました。
 
 ---
 
@@ -131,7 +131,7 @@ end_percent  sigma_end  active_steps  (start_percent=0)
 - 深度マップ。カメラは平行投影で、手前ほど明るい
 - OpenPose の 18 点を画面に写した座標。MPFB の [rig.openpose.json](https://github.com/makehumancommunity/mpfb2/blob/v2.0.18/src/mpfb/data/rigs/standard/rig.openpose.json) が決める頂点や関節の位置は、姿勢を付けた後の体で計算する。鼻・目・耳は、体に隠れる時は書き出さない
 
-骨格の画像は、18 点から [lab/draw_openpose.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/draw_openpose.py) で描きました。棒ごとの色は [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) の描き方と同じで、太さは [xinsir/controlnet-openpose-sdxl-1.0](https://huggingface.co/xinsir/controlnet-openpose-sdxl-1.0) の model card で勧められている太い線（長辺 1,000〜2,000 px なら 3 倍）に合わせています。model card によると、学習の骨格を太い線で描いたので、細い線では結果が不安定になります。
+骨格の画像は、18 点から [lab/draw_openpose.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/draw_openpose.py) で描きました。線ごとの色は [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) の描き方と同じで、太さは [xinsir/controlnet-openpose-sdxl-1.0](https://huggingface.co/xinsir/controlnet-openpose-sdxl-1.0) の model card で勧められている太い線（長辺 1,000〜2,000 px なら 3 倍）に合わせています。model card によると、学習の骨格を太い線で描いたので、細い線では結果が不安定になります。
 
 ベースモデルは、Illustrious 系でイラスト向けのモデル [WAI-illustrious-SDXL v17.0](https://civitai.com/models/827184?modelVersionId=2883731) で、アーキテクチャは SDXL です。[LoRA](/notes/generative-ai/lora/) は使っていません。ライセンスは [Fair AI Public License 1.0-SD](https://freedevproject.org/faipl-1.0-sd/) で、生成した画像はライセンスの対象外です。ControlNet は、xinsir/controlnet-union-sdxl-1.0 に含まれる promax のモデル（Apache License 2.0）です。
 
@@ -243,7 +243,7 @@ if control:
 
 検出器自体も、横や後ろから見た腕を見落とします。そこで、3D モデルの深度マップそのものも同じ方法で測り、目安にしました。以下のグラフでは、破線がその値です。
 
-{{< figure src="images/controlnet_error.svg" alt="姿勢ごとの腕と脚の関節のずれについて、プロンプトだけ（灰）・骨格（青）・深度マップ（黄土）の棒で並べたグラフ。突きのプロンプトだけは腕 57%、脚 45% と大きい。突きを骨格で描いた絵の腕は 25% で、深度マップの 14% と 3D モデルそのものの 15% より大きい。脚は骨格も深度マップも 2〜8.4% に収まる" caption="条件ごとの関節のずれ（棒は 2 つの seed の平均、点は各 seed）" align="center" >}}
+{{< figure src="images/controlnet_error.svg" alt="プロンプトだけ（灰）・骨格（青）・深度マップ（黄土）で描いた絵について、腕と脚の関節のずれを姿勢ごとに棒で並べたグラフ。突きのプロンプトだけは腕 57%、脚 45% と大きい。突きを骨格で描いた絵の腕は 25% で、深度マップから描いた絵の 14% と、入力の深度マップで測った 15%（破線）より大きい。脚は骨格も深度マップも 2〜8.4% に収まる" caption="条件ごとの関節のずれ（棒は 2 つの seed の平均、点は各 seed）" align="center" >}}
 
 <br>
 
@@ -295,11 +295,11 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 
 脚のずれは、骨格でも深度マップでも 2.0〜8.4% に収まりました。プロンプトだけで描いた突き（38〜52%）と比べると、どちらも脚の位置を十分に縛っています。
 
-腕は、姿勢で分かれました。腕を上げる姿勢では、骨格の 2.2〜2.3% は深度マップの 1.9〜4.9% と同じ水準です。突きでは、骨格の 22.6〜27.8% に対して、深度マップは 12.2〜15.6% で、3D モデルそのものの 14.7% と並びました。
+腕は、姿勢で分かれました。腕を上げる姿勢では、骨格の 2.2〜2.3% は深度マップの 1.9〜4.9% と同じ水準です。突きでは、骨格の 22.6〜27.8% に対して、深度マップから描いた絵は 12.2〜15.6% で、入力の深度マップで測った 14.7% と並びました。
 
 突きで差が大きいのは、肘と、体の奥側にある左手首です。棒を握る右手首は、骨格でも 3D モデルから 2.3〜4.9% しか離れていません（関節ごとの値は [lab/pose_metrics.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/controlnet/lab/pose_metrics.json) の `joints`）。右手の位置が合っていても、棒の向きは決まらなかったことになります。
 
-振り返る姿勢の腕は、3D モデルそのものが 22.6% で、検出器が後ろから見た腕を正しく拾えていません。この姿勢では腕の値を比べられないので、目で見た棒の向きで判断しています。
+振り返る姿勢の腕は、入力の深度マップで測ってもずれが 22.6% で、検出器が後ろから見た腕を正しく拾えていません。この姿勢では腕の値を比べられないので、目で見た棒の向きで判断しています。
 
 <br>
 
@@ -319,17 +319,17 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 </div>
 
 <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0">
-<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s070_e020_20261111.webp" alt="end_percent 0.2。既に 3D モデルと同じ姿勢で、棒も前へ水平" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.2（6 ステップ）</figcaption></figure>
-<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s070_e040_20261111.webp" alt="end_percent 0.4。0.2 とほぼ同じ絵" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.4（11）</figcaption></figure>
-<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_20261111.webp" alt="end_percent 0.6。0.2 とほぼ同じ絵" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（17）</figcaption></figure>
-<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s070_e100_20261111.webp" alt="end_percent 1.0。0.2 とほぼ同じ絵" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">1.0（28）</figcaption></figure>
+<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s070_e020_20261111.webp" alt="end_percent 0.2。脚を開き、棒を水平にして前に突き出す" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.2（6 ステップ）</figcaption></figure>
+<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s070_e040_20261111.webp" alt="end_percent 0.4。0.2 と同様に脚を開き、棒を水平にして前に突き出す" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.4（11）</figcaption></figure>
+<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_20261111.webp" alt="end_percent 0.6。0.2 と同様に脚を開き、棒を水平にして前に突き出す" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（17）</figcaption></figure>
+<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_depth_s070_e100_20261111.webp" alt="end_percent 1.0。0.2 と同様に脚を開き、棒を水平にして前に突き出す" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">1.0（28）</figcaption></figure>
 </div>
 
 強さ 0.3 の絵は、プロンプトだけで描いた絵とほぼ同じ前屈みの姿で、深度マップは効いていません。0.5 で脚と棒の形は 3D モデルに寄りましたが、プロンプトの `holding a long wooden staff` から来たと思われる縦の棒がもう 1 本描かれました。0.7 と 1.0 は、どちらも 3D モデルの通りです。
 
 <br>
 
-`end_percent` は、0.2 でも 0.6 や 1.0 とほぼ同じ絵になりました。0.2 は 28 ステップのうち前の 6 ステップだけで、残りの 22 ステップは ControlNet を呼んでいません。後のステップで ControlNet を外しても、形は崩れませんでした。
+`end_percent` は、0.2 でも 0.6 や 1.0 と同じように脚を開き、棒を水平にして前に突き出す絵になりました。0.2 は 28 ステップのうち前の 6 ステップだけで、残りの 22 ステップは ControlNet を呼んでいません。後のステップで ControlNet を外しても、形は崩れませんでした。
 
 このため、形だけを縛りたい時は `end_percent` を下げ、後のステップをプロンプトとモデルに任せられます。ControlNet を呼ばないステップはコピーの計算が要りません。この実験で 1 枚にかかった時間は、0.2 と 0.4 で 29.92〜31.95 秒、1.0 で 36.45 秒でした。ただし、ComfyUI を他の作業と共有していたので、秒数は目安です。
 
@@ -337,10 +337,10 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 
 ### 実験 3: 骨格の太さ・専用モデル・エッジ
 
-実験 1 の骨格で棒が縦に立ったのは、骨格の描き方や union のモデルのせいかもしれません。そこで、突きの骨格を [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) が既定とする細さで描き直し、union に渡しました。太い骨格を骨格の専用モデル xinsir/controlnet-openpose-sdxl-1.0（Apache License 2.0）に渡した絵も描きました。既定の細さは、棒の太さが約 8 px、点の半径が 4 px です。どれも seed 20261111、強さ 1.0、`end_percent` 1.0 です。
+実験 1 の骨格で棒が縦に立ったのは、骨格の描き方や union のモデルのせいかもしれません。そこで、突きの骨格を [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) が既定とする細さで描き直し、union に渡しました。太い骨格を骨格の専用モデル xinsir/controlnet-openpose-sdxl-1.0（Apache License 2.0）に渡した絵も描きました。既定の細さは、線の太さが約 8 px、点の半径が 4 px です。どれも seed 20261111、強さ 1.0、`end_percent` 1.0 です。
 
 <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0">
-<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/openpose_lunge_thin.webp" alt="黒地に細い棒で描いた突きの骨格" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">細い骨格</figcaption></figure>
+<figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/openpose_lunge_thin.webp" alt="黒地に細い線で描いた突きの骨格" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">細い骨格</figcaption></figure>
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_openposethin_20261111.webp" alt="細い骨格から描いた絵。脚は開くが、上体が後ろへ反り、先の丸い杖を縦に握る" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">細い骨格・union</figcaption></figure>
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_openpose_20261111.webp" alt="太い骨格から描いた絵。脚を開いて前へ踏み込み、右手で棒を縦に握る" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">太い骨格・union</figcaption></figure>
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/lunge_openposeded_20261111.webp" alt="太い骨格を専用モデルに渡した絵。前へ踏み込み、曲がった長い棒を縦に握る" width="300" height="438" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">太い骨格・専用</figcaption></figure>
@@ -374,7 +374,7 @@ raise_text_20261112                arms  20.5  legs   3.1  torso  19.4  people 1
 
 ### ControlNet の欠点
 
-条件の画像は、学習した種類ごとの決まりに従って描く必要があります。骨格なら棒ごとの色、深度マップなら手前ほど明るいことなどです。手で描いた画像や、検出器が間違えた骨格を渡すと、その誤りも形として縛られると考えられます。
+条件の画像は、学習した種類ごとの決まりに従って描く必要があります。骨格なら線ごとの色、深度マップなら手前ほど明るいことなどです。手で描いた画像や、検出器が間違えた骨格を渡すと、その誤りも形として縛られると考えられます。
 
 - 骨格は、関節の点しか伝えない。手に持つものの向き、体の厚み、腕が体の手前か奥かはモデルが決める
 - 深度マップとエッジは、外形まで縛る。絵の体型は、条件の画像に写った体型に寄る

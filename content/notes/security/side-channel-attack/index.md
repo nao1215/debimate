@@ -33,7 +33,7 @@ flowchart LR
 
 <br>
 
-本記事では、時間とキャッシュを使うサイドチャネル攻撃を中心に、漏れる理由と対策を説明します。ローカルで C のプログラムを使い、32 バイトの秘密を比較時間から復元することも試します。答える疑問は次の通りです。
+本記事では、時間とキャッシュを使うサイドチャネル攻撃を中心に、漏れる理由と対策を説明します。ローカルで C のプログラムを使い、32 バイトの秘密を比較時間と比較の成否から復元することも試します。答える疑問は次の通りです。
 
 - 正しい結果を返しているのに、なぜ秘密が漏れるのか。
 - 先頭から比べる比較と constant-time な比較で、時間はどう変わるのか。
@@ -178,13 +178,13 @@ constant_time,300,0/20
 
 1 段目を図にすると、以下の通りです。
 
-{{< figure src="images/side_channel_prefix_timing.svg" alt="横軸が一致する接頭辞の長さ 0 から 32 バイト、縦軸が 1 回の比較の時間の折れ線グラフ。early-exit な比較は 6.7 ns から 30.0 ns まで直線的に増え、constant-time な比較は 9.1 ns 前後で横ばいになる" caption="一致する接頭辞の長さと、1 回の比較の時間" align="center" >}}
+{{< figure src="images/side_channel_prefix_timing.svg" alt="横軸が一致する接頭辞の長さ 0 から 32 バイト、縦軸が比較 1 回あたりの時間を示す折れ線グラフ。early-exit な比較は 6.7 ns から 30.0 ns まで直線的に増え、constant-time な比較は 9.1 ns 前後で横ばいになる" caption="一致する接頭辞の長さと、比較 1 回あたりの時間（計測時間が短い方から 90% を取った平均）" align="center" >}}
 
-early-exit な比較は、一致するバイトが増えると、1 バイトあたり約 0.7 ns ずつ遅くなります（実行ごとに 0.6〜0.7 ns の幅で変わりました）。constant-time な比較は、どの接頭辞でも 9.1 ns 前後で変わりません。接頭辞が短い間は early-exit の方が速く、平均の速さでは early-exit が有利です。しかし、その速さが一致した長さを外に出しています。
+early-exit な比較は、一致するバイトが増えると、1 バイトあたり約 0.7 ns ずつ遅くなります（実行ごとに 0.6〜0.7 ns の幅で変わりました）。constant-time な比較は、どの接頭辞でも 9.1 ns 前後で変わりません。接頭辞が短い間は early-exit の方が速く、そうした入力が十分に多ければ平均の速さでも early-exit が有利です。しかし、その速さが一致した長さを外に出しています。
 
 2 段目の `recovered` は、乱数で作った 20 個の秘密のうち、32 バイト全部を当てられた数です。1 候補あたりのサンプル数ごとに、2 つの比較で復元できた数を並べると、以下の通りです。
 
-{{< figure src="images/side_channel_recovery.svg" alt="横軸が 1 候補あたりのサンプル数 10・30・100・300、縦軸が 20 個の秘密のうち復元できた数の棒グラフ。early-exit な比較は 7、16、20、18 個で、constant-time な比較はどのサンプル数でも 0 個" caption="時間だけで 32 バイトを復元できた秘密の数" align="center" >}}
+{{< figure src="images/side_channel_recovery.svg" alt="横軸が 1 候補あたりのサンプル数 10・30・100・300、縦軸が 20 個の秘密のうち復元できた数の棒グラフ。early-exit な比較は 7、16、20、18 個で、constant-time な比較はどのサンプル数でも 0 個" caption="32 バイト全てを復元できた秘密の数" align="center" >}}
 
 early-exit な比較は、1 候補あたり 100 サンプルで 20 個全てを復元しました。constant-time な比較は、どのサンプル数でも 1 つも復元できていません。
 
@@ -210,7 +210,7 @@ Python では、[hmac.compare_digest](https://docs.python.org/3/library/hmac.htm
 
 [Bernstein 氏の論文](https://cr.yp.to/antiforgery/cachetiming-20050414.pdf)（2005 年）は、OpenSSL の AES を使うサーバーに別のコンピュータから平文を送り、サーバーがレスポンスに添えた処理時間（CPU のサイクル数）と、鍵が分かっている同じ構成で集めた時間の傾向を突き合わせ、その相関から AES の鍵を全て復元しました。
 
-どの行を読んだかは、キャッシュの状態として残ります。キャッシュはメモリを 64 バイト単位の行（キャッシュライン）で持ち、一度読んだ行は次に速く読めます。[Flush+Reload](https://www.usenix.org/conference/usenixsecurity14/technical-sessions/presentation/yarom)（Yarom・Falkner、USENIX Security 2014）は、被害者と共有しているメモリの行を追い出してから、被害者が処理した後に読み直し、速く読めた行を被害者が触った行と判断する手法です。
+次の図は、メモリを共有する場合に、どの行を読んだかがキャッシュの状態として残る例です。図のキャッシュはメモリを 64 バイト単位の行（キャッシュライン）で持ち、一度読んだ行は次に速く読めます。[Flush+Reload](https://www.usenix.org/conference/usenixsecurity14/technical-sessions/presentation/yarom)（Yarom・Falkner、USENIX Security 2014）は、被害者と共有しているメモリの行を追い出してから、被害者が処理した後に読み直し、速く読めた行を被害者が触った行と判断する手法です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -220,13 +220,13 @@ sequenceDiagram
     participant V as 被害者の AES
     A->>C: clflush で T-table の行を追い出す
     V->>C: T[p XOR k] を読む
-    Note over C,V: 該当する 1 行だけが<br/>キャッシュに載る
+    Note over C,V: この表引きで読んだ 1 行が<br/>キャッシュに載る
     A->>C: 各行を読み直して時間を測る
     C-->>A: 速く読めた行
     Note over A,C: 行の番号から<br/>p XOR k の上位ビットが分かる
 ```
 
-上記の図で最後に分かるのは添字の上位ビットだけです。例えば、表の 1 項目が 4 バイトなら 1 行に 16 項目が入るので、行の番号から 8 ビットの添字のうち上位 4 ビットが分かります。平文 p を知っていれば、鍵 k の上位 4 ビットも決められます。
+上記の図で最後に分かるのは添字の上位ビットだけです。例えば、次の図のように 4 バイトの項目が 1 行に 16 個ずつ並ぶと、行の番号から 8 ビットの添字のうち上位 4 ビットが分かります。平文 p を知っていれば、鍵 k の上位 4 ビットも決められます。
 
 {{< figure src="images/side_channel_cache_lines.svg" alt="左に T-table を 16 本のキャッシュラインに分けた格子。各行は 16 項目で、行 5 だけが青く囲まれ、右に「速く読めた行 = 5」。右下に添字 p XOR k の 8 ビットが並び、上位 4 ビットの 0101 は青で「行の番号で分かる」、下位 4 ビットは黄土色の ? で「分からない」" caption="速く読めた行の番号から分かるのは、添字の上位 4 ビット" align="center" >}}
 
@@ -250,7 +250,7 @@ Spectre は、正しい実行経路では決して起きない、範囲外の値
 
 揺らぎの中から差が見えてくる様子を乱数で作ったレスポンスタイムでシミュレーションしました（実測ではありません）。遅い候補だけがサーバーで 1 µs 多く処理し、そこに固定の 500 µs と、平均で数十 µs の右に長い揺らぎを足します。各候補を何度か計測し、その統計が大きい方を遅い候補と判断して、正しく選べた割合を見ます。全体は [simulate_remote.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/side-channel-attack/lab/simulate_remote.py) にあります。
 
-{{< figure src="images/side_channel_remote_simulation.svg" alt="横軸が 1 候補あたりの計測回数（対数）、縦軸が遅い候補を選べた割合の折れ線グラフ。10 パーセンタイルは 1000 回で 0.95 に達し、平均と中央値はそれより遅く、0 から 100 us のランダムな遅延を足すと更に多くの回数が必要になる。全て回数を増やすほど 0.5 から 1.0 へ近付く" caption="1 µs の差を見分けられた割合（シミュレーション）" align="center" >}}
+{{< figure src="images/side_channel_remote_simulation.svg" alt="横軸が 1 候補あたりの計測回数（対数）、縦軸が遅い候補を選べた割合の折れ線グラフ。10 パーセンタイルは 1000 回で 0.95 に達し、平均と中央値はそれより遅く、0 から 100 µs のランダムな遅延を足すと更に多くの回数が必要になる。どの系列も 0.5 に近い値から始まり、全体として 1.0 に近付く" caption="1 µs の差を見分けられた割合（シミュレーション）" align="center" >}}
 
 10 回の計測では、どの統計も五分五分に近く、差はほとんど見えません。回数を増やすと割合が 1.0 へ近付き、10 パーセンタイルは 1000 回で 0.95 に達しました。1 µs の差が数十 µs の揺らぎに埋もれていても、回数を積めば取り出せます。ランダムな遅延を足した 10 パーセンタイルの系列（図の赤）は、同じ割合に達するまでに更に多くの回数が必要になりますが、やはり回数を増やせば差は見えます。
 

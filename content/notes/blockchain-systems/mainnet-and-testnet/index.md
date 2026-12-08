@@ -62,19 +62,19 @@ topics: ["Introduction"]
 
 ### ネットワークの見分け方
 
-ネットワークを取り違えると、テストのつもりの送金がメインネットで成立したり、テストネット用のトランザクションが別のチェーンで実行されたりします。そのため、ノード同士の通信には、ネットワークを区別する値が入っています。Ethereum では、今のトランザクションは署名の対象にもこの値を含めます。
+ネットワークを取り違えると、テストのつもりの送金がメインネットで成立したり、テストネット用のトランザクションが別のチェーンで実行されたりします。そのため、ノード同士の通信には、ネットワークを区別する値が入っています。Ethereum では、トランザクションの形式によっては署名の対象にチェーンを区別する番号を含めます。
 
 #### Ethereum の chain ID と network ID
 
-chain ID は、トランザクションの署名に入れる、チェーンを区別する番号です。2016 年に [EIP-155](https://eips.ethereum.org/EIPS/eip-155)（EIP は Ethereum の仕様を変える提案）で導入され、今のトランザクションは、署名の対象に chain ID を含めます。
+chain ID は、トランザクションの署名対象に含める、チェーンを区別する番号です。2016 年に [EIP-155](https://eips.ethereum.org/EIPS/eip-155)（EIP は Ethereum の仕様を変える提案）で導入され、下の図に示す [EIP-1559](https://eips.ethereum.org/EIPS/eip-1559) 形式でも署名の対象に chain ID を含めます。
 
 Ethereum のトランザクションには送り主の欄が無く、ノードは署名と署名した内容から送り主のアドレスを計算します。そのため、署名の後で chain ID を書き換えると、計算される送り主が別のアドレスになります。そのアドレスには通常、残高が無いので、トランザクションは成り立ちません。
 
 network ID は、ノード同士の通信で使う番号です。[eth プロトコルの仕様](https://github.com/ethereum/devp2p/blob/88f1c80800d622cc3a542a2125bbe33cc18c9f9c/caps/eth.md)では、ノードは接続した直後に、network ID と genesis（最初のブロック）のハッシュなどを Status というメッセージで伝え合います。以下は、2 つの番号がどこに入っているかを並べた図です。
 
-{{< figure src="images/mainnet-and-testnet_ids.webp" alt="左は署名済みのトランザクションで、chainId・nonce・宛先と金額・手数料と gas・data の欄が並び、その全体に「署名の対象」の括弧が付き、下に署名（v, r, s）がある。chainId の欄は黄土色。右は 2 つのノードが双方向の矢印で繋がり、その間で送る Status メッセージに networkId（黄土色）・genesis のハッシュ・forkId が入っている" caption="chain ID はトランザクションに付ける署名の中に、network ID はノード同士の Status メッセージの中にある" align="center" >}}
+{{< figure src="images/mainnet-and-testnet_ids.webp" alt="左は EIP-1559 形式で署名したトランザクションの抜粋で、chainId・nonce・宛先と金額・手数料と gas・data の欄が並び、その全体に「署名の対象」の括弧が付き、下に署名（yParity, r, s）がある。chainId の欄は黄土色。右は 2 つのノードが双方向の矢印で繋がり、その間で送る Status メッセージに networkId（黄土色）・genesis のハッシュ・forkId が入っている" caption="chain ID はトランザクションの署名対象に含まれ、network ID はノード同士の Status メッセージの中にある" align="center" >}}
 
-上記の図の通り、chain ID はトランザクションごとに署名され、network ID はノードの接続ごとに伝えられます。ノードに問い合わせる RPC（Remote Procedure Call）では、`eth_chainId` が chain ID、`net_version` が network ID を返します。
+図の chain ID はトランザクションごとに署名され、network ID はノードの接続ごとに伝えられます。ノードに問い合わせる RPC（Remote Procedure Call）では、`eth_chainId` が chain ID、`net_version` が network ID を返します。
 
 多くのネットワークでは 2 つの値が同じですが、上記の eth プロトコルの仕様には、一致するとは限らないと書かれています。例えば、[ethereum-lists/chains](https://github.com/ethereum-lists/chains/tree/7306cde75380dc59d2a4124d9711de7c52b210e1/_data/chains) の登録では、2016 年に Ethereum から分かれた [Ethereum Classic](https://ethereumclassic.org/) の chain ID は 61、network ID は Ethereum のメインネットと同じ 1 です。
 
@@ -99,7 +99,7 @@ Bitcoin のノードは、ノード同士で送るメッセージの先頭に、
 
 人が目で見分けるのは、アドレスの接頭辞です。以下は、冒頭の 2 つのアドレスに regtest の 1 つを加えて、区切りごとに並べた図です。
 
-{{< figure src="images/mainnet-and-testnet_bech32.webp" alt="同じ公開鍵の bc1 の形式のアドレスを 3 行に分けて並べた図。メインネットは bc・1・qw508d6qejxtdg4y5r3zarvary0c5xw7k・v8f3t4、テストネットは tb・1・同じ文字列・xpjzsx、regtest は bcrt・1・同じ文字列・ygt080。HRP と末尾の検査用の 6 文字が黄土色で、間の公開鍵から作る部分は 3 行とも同じ灰色" caption="bc1 の形式のアドレスの区切り。変わるのは HRP と検査用の文字だけ" align="center" >}}
+{{< figure src="images/mainnet-and-testnet_bech32.webp" alt="同じ公開鍵から作った Bech32 アドレスを 3 行に分けて並べた図。メインネットは bc・1・qw508d6qejxtdg4y5r3zarvary0c5xw7k・v8f3t4、テストネットは tb・1・同じ文字列・xpjzsx、regtest は bcrt・1・同じ文字列・ygt080。HRP と末尾の検査用の 6 文字が黄土色で、バージョンを表す q と、それに続く公開鍵のハッシュは 3 行とも同じ灰色" caption="Bech32 アドレスの区切り。変わるのは接頭辞（HRP） と検査用の文字だけ" align="center" >}}
 
 `bc1q` で始まる形式のアドレスは [BIP-173](https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki)（BIP は Bitcoin の仕様を変える提案）の形式で、`1` より前の文字列（HRP、human-readable part）がメインネットは `bc`、テストネットは `tb` です。`1` は区切りの文字です。なお、`bc1p` で始まる形式は [BIP-350](https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki) で決められています。
 
@@ -109,7 +109,7 @@ regtest の `bcrt` は [Bitcoin Core の設定](https://github.com/bitcoin/bitco
 
 ### 実験: chain ID によるトランザクションの区別
 
-Anvil を chain ID 1（メインネットと同じ番号）と 11155111（Sepolia と同じ番号）の 2 つのノードとして起動し、同じトランザクションを両方に送ります。確認するのは、番号を名乗っただけではメインネットの状態は付いてこないこと、署名に入った chain ID が、chain ID の違うチェーンでの実行を止めることの 2 点です。
+Anvil を chain ID 1（メインネットと同じ番号）と 11155111（Sepolia と同じ番号）の 2 つのノードとして起動し、同じトランザクションを両方に送ります。確認するのは、番号を名乗っただけではメインネットの状態は付いてこないこと、署名の対象に含めた chain ID が、chain ID の違うチェーンでの実行を止めることの 2 点です。
 
 どちらも外部のネットワークに繋がらない [Docker](https://www.docker.com/) のコンテナで動かし、秘密鍵は Anvil が公開している既定のテスト用の鍵だけを使います。トランザクションは、Foundry の [cast](https://getfoundry.sh/cast/overview/) で chain ID 1 向けに署名します。以下は、手順の中心部分の抜粋です。`--nonce` は通し番号、`--gas-*` と `--priority-gas-price` は gas の上限と手数料の指定で、本題には関係しません。
 
@@ -144,9 +144,9 @@ send to chain 11155111: error: Error: server returned an error response: error c
 
 chain ID は、ノードの起動時に誰でも好きな値を名乗れる番号です。手順 1 では、どちらのノードも名乗った番号を返しますが、メインネットで USDC のコードがあるアドレスを `eth_getCode` で問い合わせると、どちらも空（`0x`）です。
 
-2 のトランザクション（`type 0x02` は [EIP-1559](https://eips.ethereum.org/EIPS/eip-1559) の形式）は、chain ID 1 のノードだけが受け付け、もう一方は `invalid chain id for signer` で拒否しました。署名に入った chain ID が、そのノードの chain ID と違うからです。
+2 のトランザクション（`type 0x02` は [EIP-1559](https://eips.ethereum.org/EIPS/eip-1559) の形式）は、chain ID 1 のノードだけが受け付け、もう一方は `invalid chain id for signer` で拒否しました。書き換えずに送ったトランザクションの chain ID が、そのノードの chain ID と違うからです。
 
-出力の後半では、chain ID を署名に含めない EIP-155 より前の形式でトランザクションを送り、同じバイト列が両方のチェーンで実行されることを確認しています。この使い回し（リプレイ）の仕組みと対策は [Replay Protection](../replay-protection/) で説明しています。
+出力の後半では、chain ID を署名の対象に含めない EIP-155 より前の形式でトランザクションを送り、同じバイト列が両方のチェーンで実行されることを確認しています。この使い回し（リプレイ）の仕組みと対策は [Replay Protection](../replay-protection/) で説明しています。
 
 ---
 
@@ -156,11 +156,11 @@ Bitcoin Core 32.1 を 5 つのネットワークで空の状態から起動し�
 
 手順の全体は [btc_networks.py](lab/btc_networks.py)、配布物の検証などの環境は [README](lab/README.txt) にあります。以下は、[出力](lab/output/btc_networks.txt)を並べた図です。同じ文字列になったアドレスは、黄土色の 1 つの枠にまとめています。
 
-{{< figure src="images/mainnet-and-testnet_btc_networks.webp" alt="5 行の表のような図。main・testnet3・testnet4・signet・regtest の magic bytes は f9beb4d9・0b110907・1c163f28・0a03cf40・fabfb5da、ポートは 8333・18333・48333・38333・18444 で、全て別々の灰色の枠。古い形式のアドレスは main が 1BgGZ…で、残りの 4 つは 1 つの黄土色の枠の mrCDr…。bc1 の形式のアドレスは main が bc1qw508…、testnet3・testnet4・signet が 1 つの黄土色の枠の tb1qw508…、regtest が bcrt1qw508…" caption="Bitcoin Core 32.1 の 5 つのネットワークと、同じ鍵のアドレス" align="center" >}}
+{{< figure src="images/mainnet-and-testnet_btc_networks.webp" alt="5 行の表のような図。main・testnet3・testnet4・signet・regtest の magic bytes は f9beb4d9・0b110907・1c163f28・0a03cf40・fabfb5da、ポートは 8333・18333・48333・38333・18444 で、全て別々の灰色の枠。古い形式（P2PKH）のアドレスは main が 1BgGZ…で、残りの 4 つは 1 つの黄土色の枠の mrCDr…。Bech32 アドレスは main が bc1qw508…、testnet3・testnet4・signet が 1 つの黄土色の枠の tb1qw508…、regtest が bcrt1qw508…" caption="Bitcoin Core 32.1 の 5 つのネットワークと、同じ鍵のアドレス" align="center" >}}
 
-図の「アドレス（bc1 の形式）」は先ほどの区切りの図と同じ形式、「アドレス（古い形式）」は `1` や `m` で始まる形式のアドレスです。main はメインネットを表す Bitcoin Core での名前で、lab の出力の `test` は testnet3 です。magic bytes とポートは 5 つとも違います。
+図の「アドレス（Bech32）」は先ほどの区切りの図と同じ形式、「アドレス（P2PKH）」は古い形式で、この例では `1` や `m` で始まります。main はメインネットを表す Bitcoin Core での名前で、lab の出力の `test` は testnet3 です。magic bytes とポートは 5 つとも違います。
 
-一方で、アドレスで区別できるのは、`bc1` の形式でもメインネット・テストネット・regtest の 3 通り、古い形式ではメインネットとそれ以外の 2 通りだけです。どちらの形式でも、アドレスからはどのテストネットかは分かりません。同じアドレスでも、どのチェーンの記録かで別の資産です。
+一方で、アドレスで区別できるのは、Bech32 でもメインネット・テストネット・regtest の 3 通り、古い形式ではメインネットとそれ以外の 2 通りだけです。どちらの形式でも、アドレスからはどのテストネットかは分かりません。同じアドレスでも、どのチェーンの記録かで別の資産です。
 
 <br>
 
@@ -181,7 +181,7 @@ height 200: coinbase pays 25.0 BTC
 
 ### 鍵の使い回し
 
-テストネットの通貨には価値が無い筈なので、鍵の扱いも気にしなくてよい、と思うかもしれません。しかし、Ethereum のアカウントのアドレスは、[Ethereum Address](../ethereum-address/) で説明したように、秘密鍵だけから計算され、chain ID は入りません。Bitcoin のアドレスは、上記の実験の通りネットワークごとに文字列が違いますが、同じ鍵から作られます。
+テストネットの通貨には価値が無い筈なので、鍵の扱いも気にしなくてよい、と思うかもしれません。しかし、Ethereum のアカウントのアドレスは、[Ethereum Address](../ethereum-address/) で説明したように、秘密鍵だけから計算され、chain ID は入りません。Bitcoin のアドレスは、上記の実験の通りメインネットとテストネットで文字列が違いますが、同じ鍵から作られます。
 
 テストネットで使っている鍵は、そのままメインネットでも使える鍵です。テストネット用だからと設定ファイルに書いた鍵がリポジトリから漏れると、同じ鍵で動かせるメインネットの資産も動かされます。テストネットの通貨そのものも、配る量が足りなくなって[売買された例](../testnet-history/#テストネットの通貨と-faucet)があります。
 

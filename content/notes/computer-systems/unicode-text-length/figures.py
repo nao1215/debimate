@@ -151,7 +151,7 @@ def limits_figure():
     rows = [  # (group, unit, value, limit, over)
         ("Bluesky の投稿\n家族 4 人の絵文字を 121 個", "書記素クラスター", 121, 300, False),
         ("", "UTF-8 のバイト", 3025, 3000, True),
-        ("Excel のセル\nU+1F600 の絵文字を 16,384 個", "コードポイント", 16384, 32767, False),
+        ("Excel のセル\nU+1F600 の絵文字を 16,384 個", "コードポイント（比較用）", 16384, 32767, False),
         ("", "UTF-16 のコード単位", 32768, 32767, True),
     ]
     fig, ax = plt.subplots(figsize=(10, 4.6))
@@ -391,15 +391,15 @@ def encoding_figure():
         '<div class="title">Shift_JIS の CSV を取り込んで書き戻すまでに、文字が化けた 3 か所</div>'
         '<div class="flow">'
         + node("CSV ファイル", "Shift_JIS のバイト", "gray")
-        + '<div class="arr">→<div class="tag">①②</div></div>'
-        + node("SQLite の表", "TEXT は UTF-8")
+        + '<div class="arr">→<div class="tag">①か②</div></div>'
+        + node("SQLite の表", "city は TEXT")
         + '<div class="arr">→<div class="tag">③</div></div>'
         + node("同じ CSV ファイル", ".save で書き戻す", "gray")
         + '</div>'
         '<div class="holes">'
-        + hole("①", "UTF-8 として取り込む", "東京 が 4 つの化けた文字になる", "止めて --encoding を案内する")
-        + hole("②", "--encoding shift-jis で取り込む", "デコードできないバイトが U+FFFD になる", "置き換えが起きたら止める")
-        + hole("③", ".save で書き戻す", "UTF-8 で書かれ、次に化ける", "取り込んだ文字コードで書く")
+        + hole("①", "UTF-8 として取り込む", "「東京」の length(city) が 4", "止めて --encoding を案内する")
+        + hole("②", "--encoding shift-jis で取り込む", "読めないバイトが置換文字 U+FFFD になる", "置き換えが起きたら止める")
+        + hole("③", ".save で書き戻す", "UTF-8 で書かれ、Shift_JIS として読むと化ける", "取り込んだ文字コードで書く")
         + '</div></div>')
     css = f"""
     .wrap {{ padding: 26px 32px; }}

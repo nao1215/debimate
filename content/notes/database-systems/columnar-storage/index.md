@@ -13,9 +13,9 @@ Columnar Storage（列指向ストレージ）は、表のデータを行（レ�
 
 例えば、売上の表から `SELECT sum(amount) FROM sales` を実行する場合、必要なのは `amount` 列だけです。同じ表の 3 行を 2 つの方式で並べると、以下のようになります。
 
-{{< figure src="images/layout.svg" alt="同じ 3 行の表を行ごとと列ごとに並べた図。行ごとの並びでは amount が 3 か所に散り、列ごとの並びでは amount が 1 か所に続く" caption="同じ 3 行を 1 つの塊に収めた時の、行ごとと列ごとのバイトの並び" align="center" >}}
+{{< figure src="images/layout.svg" alt="同じ 3 行の表を行ごとと列ごとに並べた図。行ごとの並びでは amount が 3 か所に散り、列ごとの並びでは amount が 1 か所に続く" caption="同じ 3 行の、行ごとと列ごとのバイトの並び" align="center" >}}
 
-図の Row Store では、`amount` を含むブロックを読む時に、間に挟まる `id` と `region` も一緒に読みます。Column Store では `amount` 列の範囲だけを先頭から続けて読みます。
+図の Row Store では、`amount` を集めるために、間に挟まる `id` と `region` も一緒に読みます。Column Store では `amount` 列の範囲だけを先頭から続けて読みます。
 
 <br>
 
@@ -133,7 +133,7 @@ CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet で
 
 以下は、同じ 400 万行を 3 つの行の順序で書いた時の、列ごとのバイト数を積み上げた図です。上の表にないファイルは、後で触れる比較のために `ORDER BY region, id` で並べて書いたものです。
 
-{{< figure src="images/colsizes.svg" alt="3 本の積み上げ棒。ts の順に書いた sales.parquet は amount が大半を占め、ts と id はほぼ 0 で、列の合計は 11.4 MB。region, id の順に並べ替えると region はほぼ 0 になるが ts が膨らみ 19.7 MB。行の順序を崩すと ts と id が大きく膨らみ 45.9 MB。amount と status の幅は 3 本でほぼ変わらない" caption="行の順序ごとに比べた、圧縮後の column chunk を列ごとに合計したバイト数" align="center" >}}
+{{< figure src="images/colsizes.svg" alt="3 本の積み上げ棒。ts の順に書いた sales.parquet は amount が大半を占め、ts と id はほぼ 0 で、列の合計は 11.4 MB。region, id の順に並べ替えると region はほぼ 0 になるが ts が膨らみ 19.7 MB。行の順序を崩すと ts と id が大きく膨らみ 45.9 MB。amount と status の幅は 3 本でほぼ変わらない" caption="行の順序ごとの、列ごとのバイト数" align="center" >}}
 
 400 万個の `id` と `ts` が、それぞれ 3 KB 足らずに収まっています。隣との差が常に 1 と 6 秒なので、Delta で引いた後の残りが全て 0 になり、ほとんど何も書かないからです。
 
@@ -232,13 +232,13 @@ Column Store が苦手なのは、OLTP の形の処理です。上記の表の E
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b"}}}%%
 flowchart LR
-    W[INSERT / UPDATE<br/>更新時は新版を挿入し<br/>旧版の削除を記録] --> WS[Writeable Store<br/>小さく、更新しやすい形<br/>（列ごと・未圧縮）]
+    W[INSERT / UPDATE] --> WS[Writeable Store<br/>小さく、更新しやすい形<br/>（列ごと・未圧縮）]
     WS -->|tuple mover が<br/>まとめて移す| RS[Read-optimized Store<br/>列ごと・値に応じて圧縮]
     Q[SELECT] --> WS
     Q --> RS
 ```
 
-上記の図のように、読む側は両方を合わせ、読み取り時点で削除済みの行を除いて結果を作ります。更新を追記で受けて後でまとめる考え方は、[LSM-Tree](/notes/database-systems/lsm-tree/) と同じです。
+上記の図のように、読む側は両方を合わせて結果を作ります。更新を追記で受けて後でまとめる考え方は、[LSM-Tree](/notes/database-systems/lsm-tree/) と同じです。
 
 ---
 

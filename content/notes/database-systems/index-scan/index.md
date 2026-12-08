@@ -77,25 +77,25 @@ SCAN scan_demo USING COVERING INDEX scan_demo_v
 
 Index Scan の処理は、索引を降りる、葉を読み進める、表のレコードを読む、という 3 つに分かれます。索引で探す範囲を外れるキーに当たった所で、葉を読み進める段が終わります。
 
-この 3 つを動かすのは実行器です。実行器とは、実行計画の各段を実際に走らせる部分を指します。以下は、最初の 2 件を取り出すまでの往復です。
+この 3 つを動かすのはエグゼキュータ（executor）です。エグゼキュータとは、実行計画の各段を実際に走らせる部分を指します。以下は、最初の 2 件を取り出すまでの往復です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
-    participant E as 実行器
+    participant E as エグゼキュータ
     participant I as 索引
-    participant T as 表
+    participant T as 表（PostgreSQL）
     E->>I: 最初の 1 件を要求
-    I-->>E: 開始位置の葉の 1 件目
+    I-->>E: 開始位置の葉から 1 件目の位置を返す
     E->>T: 項目が指すページを読む
     T-->>E: レコードを 1 つ返す
     E->>I: 次を要求
-    I-->>E: 同じ葉の 2 件目
-    E->>T: 別のページを読む
+    I-->>E: 同じ葉から 2 件目の位置を返す
+    E->>T: この例では別のページを読む
     T-->>E: レコードを 1 つ返す
 ```
 
-上記の図の表への読み出しは、そのレコードが載っているページがバッファキャッシュに残っていればメモリの読み取りで済み、残っていなければストレージへの読み出しになります。
+図で表を読む時は、そのレコードが載っているページがバッファキャッシュに残っていればメモリの読み取りで済み、残っていなければ OS のキャッシュかストレージから読み出します。
 
 同じ動きは範囲の条件にも使えます。`created_at BETWEEN ... AND ...` なら、開始位置の葉まで 1 度降りた後は、範囲の上限を越えるまでキーを順に読み進めるだけです。索引がキーの順に並んでいるので、`ORDER BY` の指定が索引の並び順と一致していれば、その順序をそのまま結果の順序として使えます。
 
@@ -116,7 +116,7 @@ sequenceDiagram
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
-    subgraph IDX["索引の葉：キーの順に並ぶ"]
+    subgraph IDX["索引の葉 1 枚：キーの順に並ぶ"]
         K1["user_id 42<br/>1 件目"]
         K2["user_id 42<br/>2 件目"]
         K3["user_id 42<br/>3 件目"]
@@ -172,15 +172,15 @@ EXPLAIN (ANALYZE, BUFFERS, COSTS OFF, TIMING OFF, SUMMARY OFF)
    Buffers: shared read=103
 ```
 
-`Buffers` は、その走査で索引と表を合わせて触ったページの延べ枚数です。以下は、その枚数を 1 ページ 1 マスで並べた図です。
+`Buffers` は、その走査で索引と表を合わせて触ったページの延べ枚数です。以下の図では、ページに触れた回数を 1 回につき 1 マスで示します。
 
-{{< figure src="images/index-scan_pages.svg" alt="2 つの枠に、触ったページを 1 枚 1 マスで並べた図。左の user_id の順に並んだ表は青いマスが 4 つだけ。右のランダムに並んだ表は黄土色のマスが 103 個で枠をほぼ埋めている。下に「1 マスが 1 ページ。どちらも返したのは同じ 100 件」" caption="同じ 100 件の Index Scan で触ったページ（PostgreSQL 17.11）" align="center" >}}
+{{< figure src="images/index-scan_pages.svg" alt="2 つの枠に、索引か表のページに触れた回数を 1 回 1 マスで並べた図。左の user_id の順に並んだ表は青いマスが 4 つだけ。右のランダムに並んだ表は黄土色のマスが 103 個で枠をほぼ埋めている。下に「索引か表のページに 1 回触れると 1 マス。どちらも返したのは同じ 100 件」" caption="同じ 100 件の Index Scan で触ったページの延べ枚数（PostgreSQL 17.11）" align="center" >}}
 
-索引を降りる分は数枚なので、散らばった表では、一致した 100 件のために読む表のページ約 100 枚がほぼそのまま出ています。ランダムな並びは作り直すたびに変わり、4 回のうち 2 回は 102 枚でした。
+索引を降りる分は数枚なので、散らばった表では、一致した 100 件のために表のページに約 100 回触れたと考えられます。ランダムな並びは作り直すたびに変わり、4 回のうち 2 回は 102 枚でした。
 
-同じ問い合わせをもう一度流すと、`orders_random` は `shared hit=103` に変わりました。hit はバッファキャッシュにあった枚数、read はその外から読んだ枚数です（OS のキャッシュから返る場合もあります）。2 回目は全てバッファキャッシュから読めましたが、触るページは同じ 103 枚です。
+同じ問い合わせをもう一度流すと、`orders_random` は `shared hit=103` に変わりました。hit はバッファキャッシュにあった枚数、read はその外から読んだ枚数です（OS のキャッシュから返る場合もあります）。2 回目は全てバッファキャッシュから読めましたが、ページに触れた回数は同じ 103 回です。
 
-一致するレコードが増えるほど、読む表のページも増えます。一方で、シーケンシャルスキャンが読むページの枚数は、条件に一致する割合、つまり選択性（selectivity）では動きません。そのため、2 つの経路が読む枚数はどこかで入れ替わります。
+一致するレコードが増えるほど、読む表のページも増えます。一方で、シーケンシャルスキャンが読むページの枚数は、条件に一致する割合、つまり選択性（selectivity）では動きません。今回の 100 万件の表では、2 つの経路が読む枚数が途中で入れ替わりました。
 
 同じ作り方の 2 つの表で条件を `user_id BETWEEN 1 AND k` に変え、一致する割合を 0.01% から 100% まで動かして、シーケンシャルスキャンと Index Scan が触ったページの延べ枚数と時間を測りました。実行計画は `enable_*` で揃え、並列実行は止めています。時間は全てのページを共有バッファに読み込んだ後の 7 回の中央値です。
 
@@ -203,13 +203,13 @@ orders_sorted  index           30.00   300000     2071     40.90   Index Scan
 orders_random  index           30.00   300000   297883    201.58   Index Scan
 ```
 
-{{< figure src="images/index-scan_selectivity.svg" alt="一致する割合を横軸に取った両対数のグラフ 2 枚。左の触ったページの延べ枚数では、シーケンシャルスキャンが 6,080 枚で水平、散らばった表の Index Scan は 0.3〜1% の間でシーケンシャルスキャンを超え、並んだ表の Index Scan は 100% でようやくシーケンシャルスキャンと並ぶ。右の時間では、散らばった表は 10〜30% の間、並んだ表は 30〜100% の間でシーケンシャルスキャンより遅くなる。" caption="一致する割合ごとの、触ったページの延べ枚数と時間" align="center" >}}
+{{< figure src="images/index-scan_selectivity.svg" alt="一致する割合を横軸に取った両対数のグラフ 2 枚。左の触ったページの延べ枚数では、シーケンシャルスキャンが 6,080 枚で水平、散らばった表の Index Scan は 0.3〜1% の間でシーケンシャルスキャンを超え、並んだ表の Index Scan は 100% で 6,897 枚となり、シーケンシャルスキャンを超える。右の時間では、散らばった表は 10〜30% の間、並んだ表は 30〜100% の間で、それぞれ同じ表のシーケンシャルスキャンより遅くなる。" caption="一致する割合ごとの、触ったページの延べ枚数と時間" align="center" >}}
 
-上記の図の左の枚数（Pages touched）では、散らばった表（rows scattered）の Index Scan が一致した 1 件ごとにほぼ 1 枚を触るので、一致が 1% 弱（約 6,000 件）でシーケンシャルスキャン（Seq scan）の 6,080 枚を超えます。並んだ表（rows in key order）は 90% 前後までシーケンシャルスキャンより少ない枚数で済みます。
+左のグラフ（Page accesses）で測定点を結んだ線を見ると、散らばった表（rows scattered）の Index Scan が一致した 1 件ごとにほぼ 1 枚を触るので、一致が 1% 弱（約 6,000 件）でシーケンシャルスキャン（Seq scan）の 6,080 枚を超えます。並んだ表（rows in key order）は 90% 前後までシーケンシャルスキャンより少ない枚数で済みます。
 
 右の時間は全てのページがメモリにある状態の値で、1 枚を触る手間が安いぶん、散らばった表の交点は 10〜30% と枚数の交点より右に来ました。
 
-表が小さいほどシーケンシャルスキャンが読む枚数も少ないので、交点は左へ寄ります。
+表が小さいほどシーケンシャルスキャンが読む枚数も少なくなりますが、表の大きさで交点がどう動くかは、この実験では分かりません。
 
 PostgreSQL のドキュメントには、100 件から 1 件を選ぶ例について、その 100 件がおそらく 1 枚のディスクページに収まるので「[there is no plan that can beat sequentially fetching 1 disk page](https://www.postgresql.org/docs/current/indexes-examine.html)」（1 枚のディスクページを順に読むことに勝てる計画は無い）とあります。
 
@@ -267,7 +267,7 @@ SEARCH orders USING COVERING INDEX idx_orders_user_amount (user_id=?)
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
-    Q["WHERE user_id = 42"] --> D{"取り出すカラムが<br/>索引に揃っているか"}
+    Q["SQLite<br/>WHERE user_id = 42"] --> D{"問い合わせに必要なカラムが<br/>索引に揃っているか"}
     D -->|"揃っていない"| A1["索引を降りる"]
     A1 --> A2["表のページを読む"]
     A2 --> R["結果のレコード"]
@@ -292,8 +292,8 @@ flowchart TB
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     F["索引で候補の項目を見つける"] --> V{"対応するヒープページの<br/>all-visible ビット"}
-    V -->|"立っている"| A["索引から取り出した値を<br/>そのまま返す"]
-    V -->|"立っていない"| B["ヒープのレコードを読む"]
+    V -->|"立っている"| A["ヒープを読まずに<br/>索引の値を使う"]
+    V -->|"立っていない"| B["ヒープのレコードを読み<br/>見えるか確かめる"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -337,7 +337,7 @@ flowchart LR
 
 | 条件 | なぜ絞り込みに使いにくいか |
 | --- | --- |
-| カラムに関数や演算を掛けている | 通常のカラム索引に入っているのは元の値なので、計算後の値では葉を辿れない |
+| カラムに関数や演算を掛けている | 通常のカラム索引に入っているのは元の値なので、計算後の値では走査する範囲を絞れない場合がある |
 | 複合索引の先頭カラムに条件が無い | 一般には走査する範囲を狭めにくい |
 
 この型は、先ほどの SQLite のコードで条件を `user_id + 0 = 42` と `amount = 42` にした問い合わせで再現できます。取り出すカラムを `SELECT status` に固定したまま条件だけを変えると、どちらも表を先頭から全部読む `SCAN` になりました。
@@ -357,11 +357,11 @@ ANALYZE 後: SEARCH orders USING INDEX idx_orders_user_amount (ANY(user_id) AND 
 flowchart LR
     subgraph COL["カラムに張った索引"]
         direction TB
-        Q1["WHERE user_id + 0 = 42"] -.->|"計算後の値では<br/>辿れない"| K1["葉に並ぶのは<br/>user_id の元の値"]
+        Q1["WHERE user_id + 0 = 42"] -.->|"この条件では<br/>範囲を絞れない"| K1["葉に並ぶのは<br/>user_id の元の値"]
     end
     subgraph EXP["式に張った索引"]
         direction TB
-        Q2["WHERE lower(col1) = 'value'"] -->|"辿れる"| K2["葉に並ぶのは<br/>lower(col1) の結果"]
+        Q2["WHERE lower(col1) = 'value'"] -->|"範囲を絞れる"| K2["葉に並ぶのは<br/>lower(col1) の結果"]
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```

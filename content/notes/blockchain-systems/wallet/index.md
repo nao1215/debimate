@@ -30,7 +30,7 @@ topics: ["Transaction / Wallet"]
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
-    participant P as PC のウォレット（送金側）
+    participant P as PC のウォレット
     participant C as 同じチェーンに参加するコンピュータ
     participant M as 受取側のスマートフォン
     P->>C: トランザクションを送信
@@ -197,7 +197,7 @@ sequenceDiagram
 
 {{< figure src="images/local-transfer.svg" alt="ローカルチェーン A の送金前後。送金者は数量と手数料を失い、受取人は数量を受け取る。別チェーン B の残高は変わらない" caption="チェーン A での送金の前後と、チェーン B の残高" align="center" >}}
 
-残高照会と送金のコードは以下の通りです。Anvil のチェーン A（ポート 18545、ID 31337）と B（ポート 18546、ID 31338）を起動し、両方で送金者と受取人に各 10,000 ETH を用意してから実行します。`cast balance` の出力単位は wei で、後述の表では ETH に換算しています。アカウント一覧からアドレスを取り出すために JSON を加工する [jq](https://jqlang.org/) を使います。ノードの起動・終了と結果の検査を含む全体は [run.sh](lab/run.sh)、環境の用意は [README](lab/README.txt) にあります。
+残高照会と送金のコードは以下の通りです。Anvil のチェーン A・B を起動した後に実行します。`cast balance` の出力単位は wei で、後述の表では ETH に換算しています。アカウント一覧からアドレスを取り出すために JSON を加工する [jq](https://jqlang.org/) を使います。ノードの起動・終了と結果の検査を含む全体は [run.sh](lab/run.sh)、環境の用意は [README](lab/README.txt) にあります。
 
 `--unlocked` は、開発用ノードの Anvil に署名を依頼する指定です。今回は Anvil が用意した開発用アカウントを使い、cast に秘密鍵を渡さずに送金しています。
 
@@ -270,7 +270,7 @@ sunrise meadow lantern acorn velvet pebble
 starlight willow drizzle sailboat seashell moonbeam
 ```
 
-一つの元データから複数の鍵を階層的に生成する方式を HD（Hierarchical Deterministic）ウォレットと呼びます。[BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) は復元フレーズの形式と、そこからシードという計算用の値を求める方法、[BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) は階層的な鍵生成を定める仕様です。生成する鍵の位置は、導出パスという番号の列で指定します。
+一つの元データから複数の鍵を階層的に生成する方式を HD（Hierarchical Deterministic）ウォレットと呼びます。[BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) は復元フレーズとシードという計算用の値、[BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) は階層的な鍵生成を定める仕様です。生成する鍵の位置は、導出パスという番号の列で指定します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -461,7 +461,7 @@ sequenceDiagram
     participant U as ユーザー
     P->>H: 未署名のトランザクション
     H-->>U: 端末の画面に送信先と金額を表示
-    U->>H: 意図した送信先・金額と一致したら端末で承認
+    U->>H: 端末で承認
     H->>H: 内部の秘密鍵で署名
     H-->>P: 署名済みトランザクション
     Note over P,H: 秘密鍵は PC に渡さない

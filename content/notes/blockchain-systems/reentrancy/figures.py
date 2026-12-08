@@ -78,19 +78,19 @@ class Svg:
 
 def callstack():
     """Nested frames: every withdraw reads the balance before any '= 0' runs."""
-    s = Svg("銀行の withdraw と攻撃側の receive が交互に入れ子になり、どの withdraw も 0 になる前の残高 1 ETH を読む。"
-            "残高を 0 にする処理は、深い呼び出しから順に戻る時に実行される", h=570)
+    s = Svg("銀行の withdraw と攻撃側の receive が交互に入れ子になり、どの withdraw も帳簿に残っている攻撃側の預け金 1 ETH を読む。"
+            "預け金を 0 にする処理は、深い呼び出しから順に戻る時に実行される", h=570)
     top, hgt, gap, step = 52, 50, 16, 30
-    rows = [("bank", "銀行の withdraw（1 回目）"), ("attacker", "攻撃側の receive"),
-            ("bank", "銀行の withdraw（2 回目）"), ("attacker", "攻撃側の receive"),
+    rows = [("bank", "銀行の withdraw（1 回目）"), ("attacker", "攻撃側の receive（ETH を受け取る関数）"),
+            ("bank", "銀行の withdraw（2 回目）"), ("attacker", "攻撃側の receive（ETH を受け取る関数）"),
             ("bank", "銀行の withdraw（3 回目）"), ("more", "… 11 回目まで")]
     for d, (kind, label) in enumerate(rows):
         x0, x1 = 40 + d * step, 920 - d * step
         y = top + d * (hgt + gap)
         if kind == "bank":
             s.rect(x0, y, x1 - x0, hgt, BLUE_PALE, BLUE)
-            s.text(x0 + 16, y + 33, "1 ETH を読む", 21, anchor="start")
-            s.text(x1 - 16, y + 33, "残高を 0 にする", 19, anchor="end", cls="sub")
+            s.text(x0 + 16, y + 33, "預け金 1 ETH を読む", 19, anchor="start")
+            s.text(x1 - 16, y + 33, "預け金を 0 にする", 19, anchor="end", cls="sub")
         elif kind == "attacker":
             s.rect(x0, y, x1 - x0, hgt, OCHRE_PALE, OCHRE)
         else:
@@ -101,8 +101,8 @@ def callstack():
             s.line(ax, y + hgt, ax, y + hgt + gap - 1, INK, 2)
     s.line(40, 26, 920, 26, SUB, 2)
     s.text(46, 18, "時間", 18, anchor="start", cls="sub")
-    s.text(480, 466 + 24, "どの withdraw も、まだ 0 になっていない残高 1 ETH を読んで送る", 24)
-    s.text(480, 506 + 24, "右端の「残高を 0 にする」は、深い呼び出しから順に戻る時に実行される", 24, cls="sub")
+    s.text(480, 466 + 24, "どの withdraw も、帳簿に残っている攻撃側の預け金 1 ETH を読んで送る", 24)
+    s.text(480, 506 + 24, "右端の「預け金を 0 にする」は、深い呼び出しから順に戻る時に実行される", 24, cls="sub")
     s.save("reentrancy_callstack.webp")
 
 
@@ -112,7 +112,7 @@ def readonly():
             "ETH を受け取った攻撃側のコードは、その間に他のプロジェクトの関数を呼び、そのプロジェクトは"
             "通常より高い get_virtual_price を価格として読む", h=470)
     steps = [("① LP トークンを焼く", "総量が減る"), ("② ETH を送る", "受け手のコードが動く"),
-             ("③ もう一方のトークンを送る", "残高と総量が合う")]
+             ("③ もう一方のトークンを送る", "両方の送金が済む")]
     xs = [30, 340, 650]
     for (l1, l2), x in zip(steps, xs):
         s.rect(x, 70, 284, 80, BLUE_PALE, BLUE)
@@ -123,7 +123,7 @@ def readonly():
     s.text(40, 46, "Curve のプールの remove_liquidity", 22, anchor="start")
     # 合っていない区間
     s.rect(340, 168, 284, 34, RED_PALE, RED, sw=1.5, rx=4)
-    s.text(482, 191, "残高と総量が合っていない", 18)
+    s.text(482, 191, "もう一方のトークンは送金前", 18)
     # 攻撃側と他のプロジェクト
     s.line(480, 202, 480, 268)
     s.rect(330, 270, 300, 70, OCHRE_PALE, OCHRE)
@@ -132,10 +132,10 @@ def readonly():
     s.line(630, 305, 668, 305)
     s.rect(670, 260, 260, 90, NEUTRAL, SUB)
     s.text(800, 290, "他のプロジェクト", 21)
-    s.text(800, 316, "get_virtual_price を読む", 18, cls="sub")
-    s.text(800, 340, "→ 通常より高い値", 18)
-    s.text(480, 400, "ロックの無い view 関数は、呼び出しの途中の値をそのまま返す", 20, cls="sub")
-    s.text(480, 432, "誤った値で動くのは、値を読んだ他のプロジェクトの側", 20, cls="sub")
+    s.text(800, 316, "プールの get_virtual_price", 18, cls="sub")
+    s.text(800, 340, "→ 通常より高い値を読む", 18)
+    s.text(480, 400, "ロックのない view 関数が更新途中の状態を読むと、その値を返す", 20, cls="sub")
+    s.text(480, 432, "誤った値で動くのは、値を読んだ他のプロジェクト", 20, cls="sub")
     s.save("reentrancy_readonly.webp")
 
 
@@ -152,11 +152,10 @@ def balance():
     ax.step(xs, vul, where="post", color=OCHRE, lw=3, label="残高を減らす前に送る銀行")
     ax.step(range(len(safe)), safe, where="post", color=BLUE, lw=3,
             label="CEI の銀行・ロックを入れた銀行 2 種（3 つとも同じ値）")
-    ax.plot([len(safe) - 1, len(vul) - 1], [safe[-1], safe[-1]], color=BLUE, lw=3, ls=(0, (1, 2)))
     ax.scatter([len(vul) - 1], [0], marker="x", s=160, color=RED, lw=3, zorder=5)
     ax.annotate("被害者の預け金 10 ETH も抜かれる", (len(vul) - 1, 0), (3.2, 1.0),
                 color=INK, fontsize=12, arrowprops=dict(arrowstyle="-", color=SUB))
-    ax.annotate("2 回目の withdraw が拒否され、\n攻撃者は自分の 1 ETH だけ受け取る", (1, 10), (2.2, 10.6),
+    ax.annotate("2 回目の withdraw が拒否され、\n攻撃側のコントラクトが 1 ETH だけ受け取る", (1, 10), (2.2, 10.6),
                 color=INK, fontsize=12, arrowprops=dict(arrowstyle="-", color=SUB))
     ax.set_xlabel("攻撃側に ETH が届いた回数（1 回のトランザクションの中）", color=INK)
     ax.set_ylabel("銀行の ETH 残高", color=INK)

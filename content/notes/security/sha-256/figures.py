@@ -133,6 +133,8 @@ def concept_figure() -> None:
             if kind == "state":
                 last = i == len(items) - 1
                 rect(x, cy - S / 2, S, S, ACCENT, INK if last else "none", sw=3)
+                if i == 0:
+                    text(x + S / 2, cy + 5, "初期値", 15)
             elif kind == "dots":
                 rect(x, top, w, H, "#ffffff", SUB, dash="6 6")
                 text(x + w / 2, cy + 8, "…", 28, SUB)

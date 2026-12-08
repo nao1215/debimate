@@ -89,7 +89,7 @@ sequenceDiagram
     W->>W: UserOperation に署名
     W->>B: eth_sendUserOperation
     B->>B: 送信前に検証をシミュレーション
-    B->>E: handleOps（依頼 1 件を入れた普通のトランザクション）
+    B->>E: handleOps（普通のトランザクション）
     E->>A: validateUserOp（チェーン上で検証）
     E->>A: callData を実行
     E->>R: アカウントか Paymaster の deposit から手数料を払う
@@ -197,7 +197,7 @@ Bundler のソフトウェアと UserOperation の mempool は使いません。
 
 以下は、UserOperation を作って署名し、`handleOps` を送る部分の抜粋です。`cast` は Foundry の CLI、`call` は読み取りの呼び出し、`send` はトランザクションの送信、`entry_point` と `sender` はデプロイ済みの EntryPoint と、これから作るアカウントのアドレスです。
 
-`u128x2` は 2 つの値を 32 バイトに詰める補助関数で、v0.7 以降の EntryPoint（バージョンの違いは付録）はガスの上限 2 つと手数料の単価 2 つをこの形で受け取ります。`OP_TYPE` と `op_tuple` の戻り値は構造体の型と値を `cast` に渡す文字列、`handle_ops` は `handleOps` の呼び出しデータを作る関数、`o` は署名済みの UserOperation です。
+`u128x2` は 2 つの値を 32 バイトに詰める補助関数で、v0.7 以降の EntryPoint（バージョンの違いは付録）はガスの上限 2 つと手数料の単価 2 つをこの形で受け取ります。構造体の型は `OP_TYPE`、値は `op_tuple` が返す文字列で `cast` に渡します。`handle_ops` は `handleOps` の呼び出しデータを作る関数、`o` は署名済みの UserOperation です。
 
 ```python
 def user_op(nonce, to, init=b'', pm='0x'):
@@ -554,11 +554,11 @@ op1 の後、同じアドレスに 141 バイトのコード（OpenZeppelin の 
 
 {{< figure src="images/erc-4337_fees.webp" alt="op1・op2・op3 の 3 組の横棒。上の棒は UserOperation の手数料で、op1 は 597,632、op2 は 248,598 で青（アカウントが払う）、op3 は 241,398 で黄土色（Paymaster が払う）。下の灰色の棒は Bundler 自身のトランザクションのガス代で、585,516・234,634・228,528。単位は gwei" caption="op1〜op3 で手数料を払った主体と Bundler の受取額・支払額（gwei）" align="center" >}}
 
-上の棒が示す額は、そのまま EntryPoint が Bundler に払った額です。どの行も、Bundler は自分が送るトランザクションのガス代（図では灰色の棒）を ETH で払い、それより 12,000〜14,000 gwei ほど多い額を受け取っています。実験では、EntryPoint が測れない分の `preVerificationGas` を 50,000 gas に固定し、差額の内訳は測っていません。
+上の棒が示す額は、そのまま EntryPoint が Bundler に払った額です。どの行も、Bundler は自分が送るトランザクションのガス代（図では灰色の棒）を ETH で払い、それより 12,000〜14,000 gwei ほど多い額を受け取っています。実験では `preVerificationGas` を 50,000 gas に固定しました。差額の内訳は測っていません。
 
 以下は、4 段目のガスを処理ごとに分けたグラフです。
 
-{{< figure src="images/erc-4337_gas.webp" alt="トランザクションのガスを横棒で比べた図。op1（作成・自分で払う）は 292,758 で、アカウントの作成が 141,089 を占める。op2（自分で払う）は 117,317、op3（Paymaster）は 114,264 で、どちらも検証・実行・EntryPoint などの残りに分かれる。EOA の送金は 21,000" caption="未使用のアドレスへ 0.01 ETH を送った時のガス内訳（tx gas）。UserOperation を 1 件ずつ送った場合と EOA から直接送った場合" align="center" >}}
+{{< figure src="images/erc-4337_gas.webp" alt="トランザクションのガスを横棒で比べた図。op1（作成・自分で払う）は 292,758 で、アカウントの作成が 141,089 を占める。op2（自分で払う）は 117,317、op3（Paymaster）は 114,264 で、どちらも検証・実行・EntryPoint などの残りに分かれる。EOA の送金は 21,000" caption="トランザクション 1 件に掛かるガスの内訳と、EOA から送金した場合との比較" align="center" >}}
 
 作成を含まない op2 でも、EOA で送金する場合の約 5.6 倍、op3 で約 5.4 倍です。実行の 35,768 には、使われていないアドレスに ETH を送る `CALL`（別のアドレスを呼ぶ命令）の追加分 25,000 が含まれます。EOA がトランザクションで同じ送金をする時には、この追加分は掛かりません。op3 の検証が op2 より軽いのは、アカウントが EntryPoint に前払いの ETH を送らないからです。
 

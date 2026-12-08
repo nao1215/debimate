@@ -15,14 +15,14 @@ finality（ファイナリティ、確定性）は、一度確定したと扱っ
 
 Ethereum のノード（チェーンのデータを保持し、アプリケーションからの問い合わせに答えるサーバー）は、段階を `latest`・`safe`・`finalized` の 3 つに分けます。この 3 つはブロック番号を使わずにブロックを指す文字列で、ブロックタグと呼びます。ノードに残高を尋ねる API（`eth_getBalance`）にも、アドレスと一緒に渡します。
 
-1 件のトランザクションが通る段階と、3 つのタグの対応は以下の通りです。
+各タグが指すブロックまでの履歴に、1 件のトランザクションが入っているかを見ます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    M["ノードの待ち行列（mempool）にある<br/>どのブロックにも入っていない"] --> L["ブロックに入った<br/>ブロックタグ latest"]
-    L --> S["一定の仮定の下では<br/>外れない<br/>ブロックタグ safe"]
-    S --> F["覆らないと扱える<br/>ブロックタグ finalized"]
+    M["どのブロックにも入っていない<br/>ノードの待ち行列（mempool）で見える場合がある"] --> L["latest が指すブロックまでの<br/>履歴に入った"]
+    L --> S["safe が指すブロックまでの履歴に入った<br/>規則どおりの票が多数を占め、<br/>ネットワークの遅延が想定内なら外れない"]
+    S --> F["finalized が指すブロックまでの<br/>履歴に入り、確定と扱える"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -53,8 +53,8 @@ flowchart LR
     A["ブロック N-1"] --> B["ブロック N<br/>トランザクションを含む"]
     A --> C["ブロック N'"]
     C --> D["ブロック N'+1"]
-    D --> E["ブロック N'+2<br/>この列が canonical chain になる"]
-    B -.->|"canonical chain に<br/>選ばれなかった列"| Z["トランザクションはブロックから外れる"]
+    D --> E["ブロック N'+2<br/>積まれた計算量が大きいこの列が<br/>canonical chain になる"]
+    B -.->|"canonical chain に<br/>選ばれなかった列"| Z["トランザクションを含む<br/>ブロック N が列から外れる"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -69,13 +69,13 @@ sequenceDiagram
     participant P as アプリケーション
     participant N as 自分のノード
     participant C as チェーンの参加者
-    U->>P: 送金する
+    U->>C: 送金のトランザクションを送る
     C->>N: トランザクションを含むブロックが届く
     N-->>P: ブロック N に入っている
     P->>U: 商品を渡す
     C->>N: より計算量の大きい列が届く
     Note over N,C: 末尾が組み替わり<br/>ブロック N が外れる
-    N-->>P: そのトランザクションは<br/>ブロックから外れた
+    N-->>P: 新しい列にその<br/>トランザクションはない
 ```
 
 外れたトランザクションは、それだけで無効になるわけではありません。ただし、取り込みを待つ状態に戻るかどうかは規則で保証されておらず、各ノードの扱いによります。トランザクションがまだ有効で、新しい canonical chain のトランザクションと競合しない場合に限り、そのノードの [mempool](../mempool/) に戻ることがあります。
@@ -90,7 +90,7 @@ Bitcoin には、このトランザクションはもう覆らないと宣言す
 
 ここまでの分岐は偶然に起きるものでした。承認数は、トランザクションを意図して外そうとする攻撃者がいる場合にも意味を持ちます。
 
-正直なマイナーは、規則どおりにブロックを作り、見つけたらすぐ公開する参加者です。攻撃者の書き換えが成功するのは、攻撃者が公開せずに伸ばした列が、正直なマイナーの列に追い付いた時です。
+正直なマイナーは、規則どおりにブロックを作り、見つけたらすぐ公開する参加者です。以下のモデルでは、攻撃者が公開せずに伸ばした列が、正直なマイナーの列に追い付いた時を成功と数えます。
 
 [Bitcoin のホワイトペーパー](https://bitcoin.org/bitcoin.pdf)は、支払った本人が攻撃者になる場合を想定しています。攻撃者は全体のハッシュ計算能力（ブロックを見つける計算の速さ）のうち割合 `q` を握り、トランザクションを送った時点から、支払いを取り消した列を公開せずに伸ばして追い付こうとします。受け取る側は、トランザクションの後ろに `z` 個のブロックが積まれるまで待ちます。
 
@@ -105,12 +105,12 @@ sequenceDiagram
     H->>R: 後ろに z 個積む
     R->>R: 承認数 z+1 で<br/>商品を渡す
     Q->>Q: 遅れを詰める
-    Note over H,Q: 追い付いた列を公開すると<br/>渡した後でトランザクションが外れる
+    Note over H,Q: 商品を渡した後、追い付いた列を公開し<br/>受け取る側がその列を選ぶと支払いが外れる
 ```
 
 次のブロックを正直な側と攻撃者のどちらが先に作るかの賭けを繰り返す形になるため、追い付ける確率は Gambler's Ruin（賭博者の破産問題）として計算できます。`q` が大きいほど、同じ確率まで下げるのに必要な `z` は増えます。
 
-{{< figure src="images/finality_success_rate.webp" alt="後ろに積むブロック数 z と攻撃の成功確率。縦軸は対数で、q が 0.10 の線は z が 5 で 0.1% を下回る。q が 0.45 では z を 25 まで積んでも 0.1% に届かない" caption="後ろに積むブロック数 z と、攻撃者が追い付く確率" align="center" >}}
+{{< figure src="images/finality_success_rate.webp" alt="後ろに積むブロック数 z と攻撃者が追い付く確率。縦軸は対数で、q が 0.10 の線は z が 5（承認数 6）で 0.1% を下回る。q が 0.45 では z を 25 まで積んでも 0.1% を上回る" caption="後ろに積むブロック数 z と、攻撃者が追い付く確率" align="center" >}}
 
 攻撃者が握るハッシュ計算能力の割合 `q` が半分未満なら、攻撃の成功確率（追い付く確率）は `z` に対して指数的に下がります。一方で、0 には届きません。この性質を probabilistic finality（確率的な確定性）と呼びます。一度確定したブロックは組み替えず、ノードの間で確定が食い違う確率だけが小さく残る方式もあります（[Snowman](../snowman/#確率的な確定の意味)）。
 
@@ -149,11 +149,11 @@ checkpoint は、epoch の先頭 slot のブロックです。図の epoch N+1 �
 
 <br>
 
-checkpoint の状態は、投票待ち・justified（正当化済み）・finalized（確定済み）の 3 つです。出発点として、チェーンで最初のブロックにある checkpoint だけは、初めから justified かつ finalized と決めておきます。
+図では、checkpoint を投票の進み具合に応じて、投票待ち・justified（正当化済み）・finalized（確定済み）の 3 段階で示します。Casper FFG の論文では、出発点として、チェーンで最初のブロックにある checkpoint だけは、初めから justified かつ finalized と決めておきます。
 
 1 票は「既に合意した checkpoint から、次の checkpoint まで合意を延ばしてよい」という意思表示で、ある checkpoint から別の checkpoint への矢印として書きます。矢印の根元を起点（source）、先をターゲット（target）と呼び、起点には既に justified な checkpoint を選びます。
 
-{{< figure src="images/finality_votes.webp" alt="4 つの checkpoint が左から並ぶ。最初のブロックから epoch 1 へ、epoch 1 から epoch 2 へ、2/3 の投票の矢印がある。epoch 2 から epoch 3 への矢印は破線で集計中。状態は左から finalized、finalized、justified、投票待ち" caption="起点からターゲットへの 2/3 の投票と、checkpoint の状態" align="center" >}}
+{{< figure src="images/finality_votes.webp" alt="4 つの checkpoint が左から並ぶ。最初のブロックから epoch 1 へ、epoch 1 から epoch 2 へ、2/3 の投票の矢印がある。epoch 2 から epoch 3 への矢印は破線で集計中。状態は左から finalized、finalized、justified、投票待ち" caption="起点からターゲットへの 2/3 の投票と、checkpoint の状態（Casper FFG の論文に沿った例）" align="center" >}}
 
 図の矢印に添えた 2/3 は、預けられた ether の 2/3 以上を占めるバリデータが、同じ起点と同じターゲットに投票したことを表します。justified（正当化済み）な起点から 2/3 の投票が張られたターゲットの checkpoint が、justified になります。最初のブロックから epoch 1 への 2/3 で epoch 1 が、epoch 1 から epoch 2 への 2/3 で epoch 2 が justified になり、1 つずつ先へ延びていきます。
 
@@ -171,7 +171,7 @@ stateDiagram-v2
     justified --> 破棄: 別の列が canonical chain になる<br/>（finalized ほど固定されていない）
 ```
 
-ブロックタグの `finalized` が指すのは、この finalized になった checkpoint です。順調な時に finalized が justified より 1 epoch 遅れるのは、この 2 段階を経るためです。
+ブロックタグの `finalized` が指すのは、最後に finalized になった checkpoint（図では epoch 1）に対応するブロックです。順調な時に finalized が justified より 1 epoch 遅れるのは、この 2 段階を経るためです。
 
 投票は epoch の間ずっと集まるため、ある epoch の checkpoint が justified になるのは、その epoch が終わる頃です。そのため順調な時、現在から見て justified は 1 つ前、finalized は 2 つ前の epoch にある checkpoint です。
 
@@ -179,15 +179,15 @@ stateDiagram-v2
 
 <br>
 
-ある checkpoint A が finalized になった後で、A と矛盾する（同じ列に並ばない、別の分岐にある）checkpoint B も finalized になったとします。この時、A を確定させた 2/3 の投票と、B に至る justified の列を作った 2/3 の投票が両方存在します。[2 つの 2/3 は必ず 1/3 以上重なる](/notes/distributed-systems/byzantine-fault-tolerance/)ので、預けられた ether（stake）の 1/3 以上を占めるバリデータが、A 側と B 側の両方に投票していることになります。
+ある checkpoint A が finalized になった後で、A と矛盾する（同じ列に並ばない、別の分岐にある）checkpoint B も finalized になったとします。この時、A を確定させた 2/3 の投票と、B に至る justified の列を作った 2/3 の投票が両方存在します。両側で同じ重みを使って数えれば、[2 つの 2/3 は必ず 1/3 以上重なる](/notes/distributed-systems/byzantine-fault-tolerance/)ので、預けられた ether（stake）の 1/3 以上を占めるバリデータが、A 側と B 側の両方に投票していることになります。
 
 以下は、2 つの 2/3 が全体の中でどう重なるかを簡略化した図です。
 
-{{< figure src="images/finality_overlap.webp" alt="上に、バリデータが預けた ether の全体を表す横長の帯があり、下に 0・1/3・2/3・1 の目盛りがある。checkpoint A を確定させた 2/3 の投票は 0 から 2/3 まで、A と矛盾する B に至る列の 2/3 の投票は 1/3 から 1 までを占める。1/3 から 2/3 の区間は両方に投票した分で、スラッシング（slashing）の対象と書かれている" caption="矛盾する 2 つの checkpoint への 2/3 の重なり（簡略化した図）" align="center" >}}
+{{< figure src="images/finality_overlap.webp" alt="上に、投票の重みを両側で同じ配分として数えた横長の帯があり、下に 0・1/3・2/3・1 の目盛りがある。checkpoint A への 2/3 の投票は 0 から 2/3 まで、同じ epoch の別の checkpoint B への 2/3 の投票は 1/3 から 1 までを占める。1/3 から 2/3 の区間は両方に投票した分で、スラッシング（slashing）の対象と書かれている" caption="同じ epoch で異なる checkpoint に集まった 2/3 の投票が重なる例（簡略化した図）" align="center" >}}
 
 規則では、1 人のバリデータが同じ epoch をターゲットとする内容の異なる 2 票を投じることと、一方がもう一方を内側に包む 2 票（例えば epoch 1→4 と epoch 2→3）を投じることを禁じています。Casper FFG の論文が示す証明によると、矛盾する 2 つの checkpoint が両方確定した時は、stake の 1/3 以上を占めるバリデータが、必ずどこかでこの禁じられた 2 票を投じています。
 
-そのため、少なくとも stake の 1/3 を占めるバリデータが、スラッシング（slashing）の対象になる投票を証拠として残し、預けた ether を没収されます。この性質は、Casper FFG の論文で accountable safety と呼ばれています。誰が矛盾する投票をしたのかを特定できる点が、計算量を積み直す方式との違いです。
+そのため、少なくとも stake の 1/3 を占めるバリデータが、スラッシング（slashing）の対象になる投票を証拠として残し、預けた ether は没収の対象になります。この性質は、Casper FFG の論文で accountable safety と呼ばれています。誰が矛盾する投票をしたのかを特定できる点が、計算量を積み直す方式との違いです。
 
 ---
 
@@ -226,7 +226,7 @@ Ethereum のノードは、トランザクションを実行して残高など�
 | `latest` | 健全な状態でも外れ得る | ノード（canonical chain で最も新しいブロック） |
 | `safe` | 正直な多数派と、遅延が想定内という仮定の下では reorg されない | コンセンサス・レイヤー（仮定を根拠に） |
 | `finalized` | 手動の介入を除いて覆らない | コンセンサス・レイヤー（スラッシングを根拠に） |
-| 承認数の閾値 | ホワイトペーパーが置いたモデルの下で、覆る確率が自分で決めた値を下回った | アプリケーションの運用 |
+| 承認数の閾値 | Bitcoin のホワイトペーパーが置いたモデルの下で、攻撃者が追い付く確率が自分で決めた値を下回った | アプリケーションの運用 |
 
 ---
 
@@ -236,21 +236,21 @@ Casper FFG が証明しているのは、先に触れた accountable safety と�
 
 投票が 2/3 に届かない場合に確定を再開する仕組みとして、同じ論文では inactivity leak を示しています。
 
-Ethereum では finality の遅れが一定の epoch 数を超えると leak に入り、投票している側が全体の 2/3 を占めるまで、多数派の列に投票していないバリデータの残高を減らし続けます。これは矛盾する投票の証拠による slashing ではなく、投票に参加しないことによる残高の減少です。
+Ethereum では finality の遅れが一定の epoch 数を超えると leak に入り、各ノードが採用した列で投票している側が全体の 2/3 を占めるまで、その列に投票していないバリデータの残高を減らし続けます。これは矛盾する投票の証拠による slashing ではなく、投票に参加しないことによる残高の減少です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
     A["2/3 の投票が集まり<br/>finalize が進む"] --> B["投票が 2/3 に届かず<br/>finalize が止まる"]
     B --> C["止まったまま<br/>一定の epoch が過ぎる"]
-    C --> D["inactivity leak が動き<br/>多数派の列に投票していない<br/>バリデータの ether が減る"]
-    D --> A
+    C --> D["inactivity leak が動き<br/>ノードが採用した列に投票していない<br/>バリデータの ether が減る"]
+    D -->|"その列で投票した側が<br/>重み全体の 2/3 に届く"| A
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
 ネットワークが 2 つに分かれ続けると、両側の列でそれぞれ、その列に投票していないバリデータの残高が減り、両側が別々に 2/3 に届いて finalize し得ます。
 
-この場合は誰もスラッシングされないまま、矛盾する 2 つの checkpoint が finalized になり得ます。checkpoint の節で見た重なりの保証は、各バリデータの残高（投票の重み）が変わらない間だけ成り立つということです。この時どちらの列を残すかは、`finalized` の例外として触れた手動の介入で決めることになります。
+この場合は誰もスラッシングされないまま、矛盾する 2 つの checkpoint が finalized になり得ます。checkpoint の節で見た重なりの保証は、両側で各バリデータの残高（投票の重み）を同じ割合で数えることを前提にしています。この時どちらの列を残すかは、`finalized` の例外として触れた手動の介入で決めることになります。
 
 2023 年 5 月 11 日と 12 日には、Ethereum の[メインネット](../mainnet-and-testnet/)で finalize が実際に 2 回止まり、コンセンサス・レイヤーのクライアントである Prysm の開発元が[事後報告](https://prysm.offchainlabs.com/docs/resources/mainnet-postmortems/)を公開しています。
 
@@ -258,7 +258,7 @@ flowchart LR
 
 止まっていた長さを epoch 単位で並べると、以下のようになります。
 
-{{< figure src="images/finality_incident.webp" alt="横棒グラフ。5 月 11 日は 4 epoch、約 25 分 finalize が止まった。5 月 12 日は 9 epoch、約 1 時間止まり、5 epoch を過ぎた所から inactivity leak による残高の減少が始まった" caption="2023 年 5 月の finalize の停止（epoch 数は Prysm の事後報告から）" align="center" >}}
+{{< figure src="images/finality_incident.webp" alt="横棒グラフ。5 月 11 日は 4 epoch、約 25 分 finalize が止まった。5 月 12 日は 9 epoch、約 1 時間止まり、5 epoch を過ぎた所から inactivity leak による残高の減少が始まった" caption="2023 年 5 月に finalize が止まった期間（epoch 数は Prysm の事後報告から）" align="center" >}}
 
 回復を助けたのは影響を受けなかった別のクライアントで、誰も介入しないまま finalize が再開しました。その間もブロックは作られ続け、ユーザーが送るトランザクションへの影響はわずかでした。
 
@@ -290,7 +290,7 @@ Ethereum の `finalized` が指すのは、「finalized・safe・承認数の違
 
 Bitcoin の承認数 3 と 6、Ethereum の `finalized` について、取り込まれてから確定扱いにするまでの時間を並べると、以下のようになります。Ethereum の棒で濃い部分は、取り込まれた位置が epoch のどこかで変わる幅です。
 
-{{< figure src="images/finality_wait.webp" alt="横棒グラフ。ブロックに取り込まれてからの時間は、Bitcoin の承認数 3 が平均約 20 分、承認数 6 が平均約 50 分、Ethereum の finalized が約 13〜19 分" caption="取り込まれてから確定扱いにするまでの時間の目安（Bitcoin はブロック間隔 10 分の平均）" align="center" >}}
+{{< figure src="images/finality_wait.webp" alt="横棒グラフ。ブロックに取り込まれてからの時間は、Bitcoin の承認数 3 が平均約 20 分、承認数 6 が平均約 50 分、Ethereum の finalized が約 13〜19 分" caption="取り込まれてから確定扱いにするまでの時間の目安（Bitcoin はブロック間隔 10 分の平均）。Ethereum は順調な時、取り込んだブロックが checkpoint ならその確定まで、epoch の途中なら次の checkpoint が確定するまで待つ" align="center" >}}
 
 Bitcoin の値は平均で、ブロックの間隔は毎回ばらつきます。
 
@@ -316,7 +316,7 @@ sequenceDiagram
     S->>B: 預け入れのトランザクションが<br/>ブロックに入った
     B->>D: 対応する資産を発行する
     Note over S: 末尾が組み替わり<br/>預け入れが外れる
-    S->>B: 預け入れは<br/>ブロックから外れた
+    S->>B: 新しい列に<br/>預け入れはない
     Note over B,D: 発行済みの資産だけが<br/>destination chain に残る
 ```
 

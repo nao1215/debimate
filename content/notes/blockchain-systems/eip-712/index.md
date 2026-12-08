@@ -51,7 +51,7 @@ ecrecover に渡るのはハッシュと署名だけで、ユーザーが署名�
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
     participant A as 攻撃者のサイト
-    participant W as ユーザーのウォレット（旧 MetaMask）
+    participant W as ユーザーのウォレット
     participant N as チェーン
     A->>W: eth_sign(トランザクションに署名するためのハッシュ)
     Note over W: 画面にはハッシュの 16 進の列だけ
@@ -245,7 +245,7 @@ def digest(typed):
 
 トークンの `permit(owner, spender, value, deadline, v, r, s)` は、owner の署名を検証して、spender が owner のトークンを使える上限を設定する関数です（詳しくは permit の節）。`v, r, s` は、65 バイトの署名を次の図のように 3 つに分けたものです。
 
-{{< figure src="images/eip-712_sig.webp" alt="65 バイトの署名が、左から r（32 バイト）、s（32 バイト）、v（1 バイト）の順に並ぶ帯。下に、v は署名から求まる公開鍵の 2 つの候補のどちらかを選ぶと書かれている" caption="署名内の順序（r・s・v、計 65 バイト）と permit に渡す順序（v・r・s）" align="center" >}}
+{{< figure src="images/eip-712_sig.webp" alt="65 バイトの署名が、左から r（32 バイト）、s（32 バイト）、v（1 バイト）の順に並ぶ帯。下に、v は署名から求まる公開鍵の 2 つの候補のどちらかを選ぶと書かれている" caption="65 バイトの署名に並ぶ r・s・v" align="center" >}}
 
 ecrecover は、ハッシュと、上記の図にある r・s・v の 3 つから署名者を復元します。v は、署名から求まる公開鍵の 2 つの候補のどちらを使うかを選ぶ値です。コードの `sig[130:132]` などは、16 進の文字列からこの区切りを切り出しています。
 
@@ -319,7 +319,7 @@ ecrecover(EIP-191 hash, personal_sign) | 0x70997970C51812dc3A010C7d01b50e0d17dc7
 
 ---
 
-### permit - 所有者の署名を提出すると成立する承認 {#permit---署名だけで成立する承認}
+### permit - 署名の提出で成立する承認 {#permit---署名だけで成立する承認}
 
 ERC-20 の `approve` は、所有者がトランザクションを送り、`msg.sender`（関数を直接呼んだアドレス）として承認を記録します。そのため、新たに承認してから spender がトークンを使うには承認と利用の 2 件のトランザクションが必要で、所有者も[手数料](../gas-eip-1559/)の ETH を持っている必要がありました。
 
@@ -331,7 +331,7 @@ ERC-2612 の `permit(owner, spender, value, deadline, v, r, s)` は、所有者�
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
     participant O as owner のウォレット
-    participant S as spender（この実験では permit も提出）
+    participant S as spender
     participant T as トークンのコントラクト
     S->>O: Permit への署名を要求
     O-->>S: 署名だけを返す（トランザクションなし）
@@ -366,7 +366,7 @@ ERC-2612 の permit は、対応したトークンでしか使えません。対
 flowchart LR
     U["ユーザー"] -- "1. Permit2 の利用上限を approve（トークンごとに 1 件のトランザクション）" --> T["トークン"]
     U -- "2. EIP-712 の署名（トランザクションなし）" --> S["サービス"]
-    S -- "3. 署名を付けて Permit2 を呼ぶ（サービスのトランザクション）" --> P["Permit2（SignatureTransfer で署名を検証）"]
+    S -- "3. 署名を付けて Permit2 を呼ぶ（サービスのトランザクション）" --> P["Permit2"]
     P -- "4. transferFrom（ユーザーから受取人へ）" --> T
 ```
 
@@ -382,7 +382,7 @@ flowchart LR
 
 では、EIP-712 で項目が読めれば、署名の中身も安全なのでしょうか。EIP-712 が定めるのはハッシュの計算手順までで、画面に何を出すかはウォレット次第です。
 
-{{< figure src="images/eip-712_scam.webp" alt="左の破線の枠が詐欺サイトで、URL は画面に出ても署名には入らないと書かれている。右は ERC-2612 の署名要求の例で、ドメインの verifyingContract（本物のトークン）と chainId（操作するつもりのチェーン）は黄土色で本物のまま、Permit のメッセージにある spender（攻撃者のアドレス）、value（最大値・無制限）、deadline（遠い将来）は赤で差し替えられている" caption="詐欺サイトが署名を求める例（ERC-2612 のドメインと Permit）" align="center" >}}
+{{< figure src="images/eip-712_scam.webp" alt="左の破線の枠が詐欺サイトで、URL は画面に出ても署名には入らないと書かれている。右は ERC-2612 の署名要求の例で、ドメインの verifyingContract（本物のトークン）と chainId（操作するつもりのチェーン）は黄土色で本物のまま、Permit のメッセージにある spender（攻撃者のアドレス）、value（最大値・無制限）、deadline（遠い将来）は赤で差し替えられている" caption="ドメインは本物のまま、詐欺サイトが Permit への署名を求める例" align="center" >}}
 
 上記の図で黄土色の項目は本物のままで、赤の項目だけが攻撃者の都合に変わっています。図の例では、本物のトークンが仕様通りに署名を検証しても、攻撃者への承認が成立します。署名を求めたサイトの URL は、ウォレットの画面に出ることはあっても、ドメインにも Permit のメッセージにも含まれません。`name` は自己申告の文字列なので、攻撃者のコントラクトが有名なトークンと同じ名前を名乗ることもできます。
 

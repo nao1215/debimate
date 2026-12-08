@@ -51,7 +51,7 @@ def refresh_timeline() -> None:
             ax.barh(0, reader, left=start, height=0.5, color=COLOR_RED,
                     alpha=0.8, edgecolor=COLOR_RED, hatch="//")
             ax.text(start + reader + 0.04, 0,
-                    f"SELECT waits {reader * 1000:.0f} ms", va="center",
+                    f"SELECT: {reader * 1000:.0f} ms", va="center",
                     fontsize=10, color=COLOR_TEXT)
         else:
             ax.plot([start], [0], marker="o", color=COLOR_BLUE,
@@ -63,7 +63,7 @@ def refresh_timeline() -> None:
         ax.set_ylim(-0.6, 1.6)
         ax.set_xlim(0, 4.2)
         ax.grid(axis="x", alpha=0.3, linewidth=0.5)
-    axes[-1].set_xlabel("seconds since refresh started")
+    axes[-1].set_xlabel("seconds since refresh started (approx.)")
     fig.tight_layout()
     path = OUT / "refresh_timeline.svg"
     fig.savefig(path)
@@ -138,9 +138,9 @@ def refresh_methods() -> None:
 
     # (name, example, read fraction, read label, write fraction, write label, reader, reader style)
     rows = [
-        ("full", "REFRESH", 1.0, "all rows", 1.0, "replace all", "wait", "ochre"),
-        ("incremental", "Oracle fast, pg_ivm", 0.12, "changes only", 0.12, "affected rows", "by product", "gray"),
-        ("concurrent", "CONCURRENTLY", 1.0, "all rows", 0.12, "changed rows", "not blocked", "blue"),
+        ("full", "REFRESH", 1.0, "all orders", 1.0, "replace all", "wait", "ochre"),
+        ("incremental", "Oracle fast, pg_ivm", 0.12, "as changes require", 0.12, "affected rows", "by product", "gray"),
+        ("concurrent", "CONCURRENTLY", 1.0, "all orders", 0.12, "unmatched rows", "not blocked", "blue"),
     ]
     text(400, 62, "reads from orders", cls="sub")
     text(660, 62, "writes to the view", cls="sub")
@@ -157,7 +157,7 @@ def refresh_methods() -> None:
         p.append(f'<rect x="{800}" y="{y + 4}" width="140" height="48" rx="6" fill="{fill}" '
                  f'stroke="{stroke}" stroke-width="2"/>')
         text(870, y + 37, reader, 22)
-    text(480, 515, "readers = SELECT on the view during REFRESH in PostgreSQL 17", 22, cls="sub")
+    text(480, 515, "full / concurrent: PostgreSQL 17. readers = SELECT during update. Bars are schematic.", 22, cls="sub")
     p.append("</svg>")
     (OUT / "refresh_methods.svg").write_text("\n".join(p) + "\n", encoding="utf-8")
 

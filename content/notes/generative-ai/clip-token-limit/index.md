@@ -16,7 +16,7 @@ text encoder には [CLIP](https://arxiv.org/abs/2103.00020)（画像と文章�
 
 77 トークンのうち 2 個は始まりと終わりの記号に使うので、語に使えるのは 75 トークンです。そこで、道具によっては、長いプロンプトを 75 トークンずつの枠（chunk）に区切って読みます。このため、「75 トークンより後ろ、つまり 2 つ目の枠に書いた語は効かない」と言われることがあります。
 
-しかし、ローカルの [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で同じ語を前と後ろに置いて比べると、後ろに置いた語も前に置いた時と同じくらい効きました。
+しかし、ローカルの [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で同じ語を前と後ろに置いて比べると、最初の枠で先頭近くに置いても、次の枠で末尾に置いても、同じくらい効きました。
 
 以下は、`red background`（赤い背景）を置く場所だけを変えて生成した絵の、画面の赤い画素（色相が赤の範囲に入り、彩度と明度も一定以上の画素）の割合です。seed（初期のノイズを決めるシード値）を 4 通り変えて生成しています。図の none は `red background` を入れていない基準です。front は 1 つ目の枠（chunk 1）の先頭近く（`still life` の後）、chunk1_end はその末尾、chunk2_start と chunk2_end は 2 つ目の枠（chunk 2）の先頭と末尾に置いた絵です。
 
@@ -46,13 +46,13 @@ text encoder には [CLIP](https://arxiv.org/abs/2103.00020)（画像と文章�
 
 なお、SDXL は text encoder を 2 つ（CLIP の ViT-L と、CLIP を再学習した [OpenCLIP](https://github.com/mlfoundations/open_clip) の ViT-bigG。どちらも CLIP 型で、大きさが違う）持ち、2 つの出力をつないで使います。区切り方は 2 つで同じなので、本記事では 1 つにまとめて描きます。
 
-もう 1 つ、文章全体を 1 本にまとめたベクトルも UNet に渡されます。このベクトルを pooled（プールした出力）と呼びます。以下は、text encoder の出力が UNet に届く 2 つの経路の図です。
+もう 1 つ、1 つ目の枠を 1 本にまとめたベクトルも UNet に渡されます。このベクトルを pooled（プールした出力）と呼びます。以下は、text encoder の出力が UNet に届く 2 つの経路の図です。
 
-{{< figure src="images/clip-token-limit_pipeline.webp" alt="プロンプトが tokenizer でトークンの列になり、text encoder でベクトルになる。出力は 2 つに分かれ、トークンごとの埋め込みの列は UNet の画像の各位置から参照され、pooled（全体のまとめ 1 本）は UNet 全体に足される" caption="text encoder の出力が UNet に届く 2 つの経路" align="center" >}}
+{{< figure src="images/clip-token-limit_pipeline.webp" alt="プロンプトが tokenizer でトークンの列になり、text encoder でベクトルになる。出力は 2 つに分かれ、トークンごとの埋め込みの列は UNet の画像の各位置から参照され、pooled（枠 1 のまとめ 1 本）は UNet 全体に効く" caption="text encoder の出力が UNet に届く 2 つの経路" align="center" >}}
 
 トークンごとの埋め込みの列は、上で説明した cross-attention で画像の各位置から参照されます。
 
-SDXL の pooled は ViT-bigG 側から取られ、画像の大きさなどの情報とつなげられ、今が何ステップ目かを表すベクトルに足されて、画像の位置によらず UNet 全体に効きます（[comfy/model_base.py の SDXL.encode_adm](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_base.py#L520-L537)）。本記事では、この 2 つの経路で区切りの影響を考えます。
+SDXL の pooled は ViT-bigG 側から取られ、画像の大きさなどの情報とつないで変換した後、ノイズの大きさに対応する時刻のベクトルに足されて、画像の位置によらず UNet 全体に効きます（[comfy/model_base.py の SDXL.encode_adm](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_base.py#L520-L537)）。本記事では、この 2 つの経路で区切りの影響を考えます。
 
 ---
 
@@ -102,7 +102,7 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 
 ### 実験 1: 同じ語を区切りの前と後ろに置く
 
-静物の語を並べて 146 トークンにしたプロンプト（基準）に、`red background` を以下の 4 か所のどれかに入れて比べました。`red background ,` は 3 トークンなので、入れた後は 149 トークン（75 + 74）で、2 つの枠に分かれます。
+静物の語を並べて 146 トークンにしたプロンプト（基準）に、`red background` を以下の 4 か所のどれかに入れて比べました。`red background` はカンマを含めて 3 トークンなので、入れた後は 149 トークン（75 + 74）で、2 つの枠に分かれます。1 つ目の枠に入れると、末尾にあった `quiet mood ,` は 2 つ目の枠に移ります。
 
 {{< figure src="images/clip-token-limit_position_map.webp" alt="149 トークンが枠 1 の 75 トークンと枠 2 の 74 トークンに分かれ、赤い印で 4 か所を示す。front は枠 1 の先頭近く、chunk1_end は枠 1 の末尾、chunk2_start は枠 2 の先頭、chunk2_end は枠 2 の末尾" caption="red background を入れた 4 か所" align="center" >}}
 
@@ -125,7 +125,7 @@ chunk 2: 74 tokens, weights [1.0]
 <img src="images/position_none_s201.webp" alt="基準。黄色がかった壁の部屋で、木の盆にパンが載り、白いポットとカップが並ぶ" width="448" height="448" loading="lazy" style="width:100%;height:auto;margin:0">
 <figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">なし</figcaption></figure>
 <figure style="margin:0;flex:1 1 100px;max-width:130px;min-width:0">
-<img src="images/position_front_s201.webp" alt="1 つ目の枠の先頭。壁とカーテンが赤い部屋で、パンの盆とポットが並ぶ" width="448" height="448" loading="lazy" style="width:100%;height:auto;margin:0">
+<img src="images/position_front_s201.webp" alt="1 つ目の枠の先頭近く。壁とカーテンが赤い部屋で、パンの盆とポットが並ぶ" width="448" height="448" loading="lazy" style="width:100%;height:auto;margin:0">
 <figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">front</figcaption></figure>
 <figure style="margin:0;flex:1 1 100px;max-width:130px;min-width:0">
 <img src="images/position_chunk1_end_s201.webp" alt="1 つ目の枠の末尾。front とほぼ同じ、赤い壁と赤いカーテンの部屋" width="448" height="448" loading="lazy" style="width:100%;height:auto;margin:0">
@@ -144,7 +144,7 @@ seed 201 では、どこに置いても壁は赤くなりました。以下は�
 
 差は 4 か所とも 43〜53 で、どこに置いても絵は同じくらい変わっています。
 
-赤い画素で見ると、2 つ目の枠の先頭（chunk2_start）が 4 seed の平均では一番弱い 26.1% でした。しかし、冒頭のグラフの通り seed ごとの値は他の場所と重なっていて、4 枚では差があるとまでは言えません。2 つ目の枠の末尾は、1 つ目の枠の先頭近く（front）と同じくらい効いています。seed ごとの値は [result_position.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/result_position.json) にあります。
+赤い画素で見ると、2 つ目の枠の先頭（chunk2_start）が 4 seed の平均では一番弱い 26.1% でした。冒頭のグラフでは seed ごとの値は他の場所と重なっていますが、同じ seed で比べると、4 通りとも枠 2 の末尾より先頭の方が低くなりました。2 つ目の枠の末尾は、1 つ目の枠の先頭近く（front）と同じくらい効いています。seed ごとの値は [result_position.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/result_position.json) にあります。
 
 つまり、ComfyUI v0.35.0 では、75 トークンを超えた語も cross-attention を通して効きます。この条件では、区切りの節で挙げた、不利になりそうな 2 つの理由があっても、効きは大きく下がりませんでした。pooled だけの効きは測っていません。
 
@@ -156,9 +156,9 @@ seed 201 では、どこに置いても壁は赤くなりました。以下は�
 
 本記事では、このように 1 つの語が他の語の描く物を減らしたり置き換えたりすることを競合と呼びます。
 
-そこで、同じ seed のまま語を 1 つずつ外して、外す前の絵と比べる切り分けを試しました。手順は以下の通りです。
+そこで、同じ seed のまま品名を 1 つずつ外して、外す前の絵と比べる切り分けを試しました。手順は以下の通りです。
 
-{{< figure src="images/clip-token-limit_procedure.webp" alt="4 つの段階。全部の語で seed を固定して生成し、同じ seed で 1 語ずつ外して生成し、赤い画素の割合などの症状の指標を比べ、指標が下がった語を原因の候補にする。" caption="1 語ずつ外して原因の語を探す手順" align="center" >}}
+{{< figure src="images/clip-token-limit_procedure.webp" alt="4 つの段階。全部の語で seed を固定して生成し、同じ seed で品名を 1 つずつ外して生成し、赤い画素の割合などの症状の指標を比べ、指標が下がった品名を原因の候補にする。" caption="品名を 1 つずつ外して原因の語を探す手順" align="center" >}}
 
 この切り分けは、区切りの有無に関係なく使えます。ここでは結果を見やすくするため、1 つの枠に収まる 47 トークンの短いプロンプトで試しました。症状は「赤い物が多い」「黄色い物が多い」を仮に置き、赤い画素と黄色い画素の割合で比べます。
 
@@ -191,9 +191,9 @@ seed 201 では、どこに置いても壁は赤くなりました。以下は�
 
 以下は、外した語ごとの画素の差と、症状の指標（赤い画素・黄色い画素）です。
 
-{{< figure src="images/clip-token-limit_ablation.webp" alt="品を 1 つずつ外した 8 通りと全部の語の、3 つの横棒グラフ。左の画素の差は、どの語を外しても 21.7〜40.6 と大きい。中央の赤い画素は red apple を外した時だけ 0.6% に下がり、他は 3.0〜5.1%。右の黄色い画素は lemons を外した時だけ 1.3% に下がる" caption="1 語ずつ外した時の、画素の差と症状の指標（2 seed の平均。橙は症状が下がった語）" align="center" >}}
+{{< figure src="images/clip-token-limit_ablation.webp" alt="品を 1 つずつ外した 8 通りと全部の語の、3 つの横棒グラフ。左の画素の差は、どの語を外しても 21.7〜40.6 と大きい。中央の赤い画素は red apple を外した時が最も低い 0.6% で、他は 3.0〜5.1%。右の黄色い画素は lemons を外した時が最も低い 1.3%" caption="品名を 1 つずつ外した時の、画素の差と症状の指標（2 seed の平均。橙は赤・黄それぞれで画素の割合が最も下がった条件）" align="center" >}}
 
-そのため、画素の差が一番大きい語（この題材では `potted plant`）を原因と決めることはできません。1 語を外すだけで、構図ごと描き直されるからです。
+そのため、画素の差が一番大きい語（この題材では `potted plant`）を原因と決めることはできません。品名を 1 つ外すだけで、構図ごと描き直されるからです。
 
 原因を探す時に比べるのは、画素の差ではなく、困っている症状の指標です。赤い画素の割合（2 seed の平均）は、全部の語で 3.8% のところ、`red apple` を外した時が最も低い 0.6% で、他の 7 通りは 3.0〜5.1% でした。黄色い画素も、`lemons` を外した時に 4.9% から 1.3% に下がります。
 
@@ -228,6 +228,6 @@ no_potted_plant  0.030   0.031  0.002   40.6
 
 1 つ目は、道具が上限を超えた語を捨てている場合です。区切って読む ComfyUI と違い、77 トークンで切り捨てる道具もあります。例えば [diffusers](https://github.com/huggingface/diffusers)（Hugging Face の拡散モデルのライブラリ）の SDXL のパイプラインは、77 トークンを超えた分を切り捨て、警告を出します（[pipeline_stable_diffusion_xl.py](https://github.com/huggingface/diffusers/blob/v0.31.0/src/diffusers/pipelines/stable_diffusion_xl/pipeline_stable_diffusion_xl.py#L388-L408)、v0.31.0）。
 
-2 つ目は、後ろの語が他の語と競合している場合です。この時は、実験 2 のように同じ seed で 1 語ずつ外し、困っている症状の指標で比べると、原因の語を絞れます。実験 2 は区切りの無い短いプロンプトで試したので、長いプロンプトの後ろの語でも同じように絞れるかは、本記事では確認していません。
+2 つ目は、後ろの語が他の語と競合している場合です。この時は、実験 2 のように同じ seed で語句を 1 つずつ外し、困っている症状の指標で比べると、原因の語を絞れます。実験 2 は区切りのない短いプロンプトで試したので、長いプロンプトの後ろの語でも同じように絞れるかは、本記事では確認していません。
 
-まとめると、ComfyUI では 75 トークンの区切りの後ろの語も効きます。後ろの語が効かないと感じたら、区切りより先に、切り捨てと競合を疑います。どちらも、同じ seed で 1 か所ずつ変えて比べれば確認できます。
+まとめると、ComfyUI では 75 トークンの区切りの後ろの語も効きます。後ろの語が効かないと感じたら、区切りより先に、切り捨てと競合を疑います。diffusers では切り捨てを警告で確認できます。実験 2 では、同じ seed で 1 か所ずつ変えて比べ、原因の候補を絞りました。

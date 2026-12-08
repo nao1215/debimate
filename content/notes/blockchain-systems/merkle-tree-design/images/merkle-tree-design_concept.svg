@@ -2,7 +2,7 @@
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f}</style>
 <defs><marker id="arrow-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e15759"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7aa6c2"/></marker></defs>
 <rect width="960" height="540" fill="#ffffff"/>
-<text x="480" y="56" font-size="28" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">Bitcoin の規則: 奇数なら末尾を複製する</text>
+<text x="480" y="56" font-size="28" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">Bitcoin の規則: 段のノード数が 3 以上の奇数なら末尾を複製する</text>
 <text x="240" y="118" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#666666">葉 [A, B, C]</text>
 <text x="720" y="118" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#666666">葉 [A, B, C, C]</text>
 <line x1="105" y1="386" x2="150.0" y2="324" stroke="#666666" stroke-width="3" stroke-linecap="round"/>

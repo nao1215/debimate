@@ -15,7 +15,7 @@ Merkle Tree の構築方法は 1 通りに決まっていません。奇数の�
 
 例えば、Bitcoin の規則では、次の 2 つの葉の並びから同じ木ができます。
 
-{{< figure src="images/merkle-tree-design_concept.svg" alt="左は葉 A, B, C の木で、末尾の C を複製した黄土色の破線の葉を足して 4 件にしている。右は葉 A, B, C, C の木で、左右とも同じ形になり、ルートハッシュの間に赤い等号がある" caption="Bitcoin の規則で、葉 3 件と 4 件が同じ木になる例" align="center" >}}
+{{< figure src="images/merkle-tree-design_concept.svg" alt="左は葉 A, B, C の木で、末尾の C を複製した黄土色の破線の葉を足して 4 件にしている。右は葉 A, B, C, C の木で、左右とも同じ形になり、ルートハッシュの間に赤い等号がある" caption="Bitcoin の規則で、葉 3 件と 4 件が同じ木になる例。AB と CC は、子のハッシュ値を 2 つ連結して求めた親のハッシュ値" align="center" >}}
 上記の図で、左の木は葉が奇数なので、末尾の C を複製した破線の葉を足してペアにします。結果は右の 4 件の木と同じで、ルートハッシュ（root）だけでは 2 つの並びを区別できません。
 
 <br>
@@ -35,29 +35,29 @@ Merkle Tree の構築方法は 1 通りに決まっていません。奇数の�
 
 Certificate Transparency の木では、最後の葉を複製しません。構築規則は [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html)（Certificate Transparency Version 2.0）で定められています。葉が n 件（2 件以上）なら、n より小さい 2 の冪のうち最大の値を k とし、先頭 k 件と残りに分けます。この分割を 1 件になるまで再帰的に繰り返して木の形を決めます。
 
-葉 3 件での違いを以下に示します。
+葉が A、B、C の 3 件なら、C のハッシュをどのノードと組にするかが異なります。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart BT
-    subgraph BTC["Bitcoin: 最後の葉を複製する"]
-        a1["Hash0"] --> p1["Hash01"]
-        a2["Hash1"] --> p1
-        a3["Hash2"] --> p2["Hash22"]
-        a4["Hash2 の複製"] --> p2
+    subgraph BTC["Bitcoin: C のハッシュを複製する"]
+        a1["A のハッシュ"] --> p1["A と B の親"]
+        a2["B のハッシュ"] --> p1
+        a3["C のハッシュ"] --> p2["C と C の親"]
+        a4["C のハッシュを複製"] --> p2
         p1 --> r1["ルートハッシュ"]
         p2 --> r1
     end
-    subgraph CT["RFC 9162: 2 の冪で分割する"]
-        b1["Hash0"] --> q1["Hash01"]
-        b2["Hash1"] --> q1
+    subgraph CT["Certificate Transparency（RFC 9162）: 2 の冪で分割する"]
+        b1["A のハッシュ"] --> q1["A と B の親"]
+        b2["B のハッシュ"] --> q1
         q1 --> r2["ルートハッシュ"]
-        b3["Hash2"] --> r2
+        b3["C のハッシュ"] --> r2
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図にある 2 つの規則では、同じ 3 件の葉から別のルートハッシュが得られます。Bitcoin の木は全ての葉が同じ深さに揃い、RFC 9162 の木は Hash2 だけが浅い位置に付きます。証明を作成するプログラムと検証するプログラムでは、同じ構築規則を使う必要があります。
+上記の図にある 2 つの規則では、同じ 3 件の葉から別のルートハッシュが得られます。Bitcoin の木は全ての葉が同じ深さに揃い、RFC 9162 の木は C のハッシュだけが浅い位置に付きます。証明を作成するプログラムと検証するプログラムでは、同じ構築規則を使う必要があります。
 
 ---
 
@@ -206,9 +206,9 @@ Bitcoin のブロックはブロック作成者が決めた順に、RFC 9162 の
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart BT
-    K10["キー 10"] --> HA["Hash"]
-    K20["キー 20<br/>位置 1 の包含を証明"] --> HA
-    K30["キー 30<br/>位置 2 の包含を証明"] --> HB["Hash"]
+    K10["キー 10<br/>位置 0"] --> HA["Hash"]
+    K20["キー 20（根から左、右）<br/>位置 1 の包含を証明"] --> HA
+    K30["キー 30（根から右、左）<br/>位置 2 の包含を証明"] --> HB["Hash"]
     K40["キー 40"] --> HB
     HA --> R["ルートハッシュ"]
     HB --> R
@@ -230,7 +230,7 @@ Ethereum はこの型の [Merkle Patricia Trie](https://ethereum.org/en/develope
 | | Merkle Tree（キー順に整列しない） | Merkle Tree（キー順に整列する） | キーで経路が決まる trie |
 |---|---|---|---|
 | 包含証明のサイズ | ハッシュ `O(log n)` 個 | ハッシュ `O(log n)` 個 | ノード数は対数。1 ノードが 2 つより多くの枝を持ち、兄弟を複数含む |
-| 不在の証明 | 全件を渡して照合する | 前後 2 件の包含と隣接で示せる | 経路 1 本で示せる |
+| 不在の証明 | 全件を渡して照合する | 既存キーの間なら、前後 2 件の包含と隣接で示せる | 経路 1 本で示せる |
 | 葉を 1 件追加する計算量 | 内部ノードを保持していれば根までの `O(log n)` | 挿入位置から根までの再計算と、キー順の維持が必要 | 経路上のノードを保持していれば `O(log n)`。必要に応じてノードを分割する |
 | 代表例 | Bitcoin のブロック、RFC 9162 のログ | キーで引いた結果を証明できる一部の辞書（認証付き辞書） | Ethereum の Merkle Patricia Trie |
 

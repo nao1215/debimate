@@ -176,7 +176,7 @@ def price_impact_figure():
     shares = [i / 1000 for i in range(1, 301)]
     # Buying ETH with share*x USDC from a pool at price p: average = p*(1 + g*s)/g
     avg = [((1 + g * s) / g - 1) * 100 for s in shares]
-    spot = [((1 + s) ** 2 - 1) * 100 for s in shares]
+    spot = [((1 + s) * (1 + g * s) - 1) * 100 for s in shares]
     rows = re.findall(r"^\s*([\d,]+) USDC ->.*avg\s+[\d,]+ \(\+\s*([\d.]+)%\)", OUTPUT, re.M)
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
     ax.plot([s * 100 for s in shares], spot, color=OCHRE, linewidth=2, linestyle="--",
@@ -271,21 +271,22 @@ def twap_cumulative_figure():
         ax.fill_between([secs[i], secs[i + 1]], 2900, pr, color=PALE if inside else FILL,
                         edgecolor="none")
     ax.step(secs, prices + [prices[-1]], where="post", color=INK, linewidth=1.6,
-            label="各ブロックの最初の交換の前の価格")
+            label="ブロックの終わりから次のブロックまで続く価格")
     area = sum(prices[i] * 12 for i in range(len(prices)) if t1 <= secs[i] < t2)
     twap = area / (t2 - t1)
     ax.hlines(twap, t1, t2, color=ACCENT, linewidth=2.6, label=f"t1〜t2 の TWAP: {twap:,.0f}")
     for t, name in ((t1, "t1"), (t2, "t2")):
         ax.axvline(t, color=SUB, linewidth=1, linestyle="--")
         ax.text(t + 2, 2908, name, ha="left", color=SUB)
-    ax.text((t1 + t2) / 2, 2940, "累積値の差 = この区間の（価格 × 秒）の合計", ha="center", color=INK)
+    ax.text((t1 + t2) / 2, 2940, "累積値の差 = 青い面積 + 2,900 × (t2 − t1)", ha="center", color=INK)
     ax.set_xlim(0, secs[-1])
     ax.set_ylim(2900, 3100)
     ax.set_xticks(secs)
     ax.set_xlabel("時間（秒、1 ブロック 12 秒）")
     ax.set_ylabel("USDC / ETH")
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
-    ax.legend(frameon=False, loc="upper left", fontsize=10)
+    ax.legend(loc="upper left", fontsize=10, frameon=True, framealpha=1,
+              facecolor=ax.get_facecolor(), edgecolor="none", borderpad=0.15)
     fig.tight_layout()
     save_matplotlib(fig, "amm_twap_cumulative.webp")
     plt.close(fig)

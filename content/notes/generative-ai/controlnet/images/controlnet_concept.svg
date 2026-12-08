@@ -16,13 +16,14 @@
 <line x1="717" y1="150" x2="750" y2="150" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="812" y1="150" x2="875" y2="150" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
 <text x="910" y="150" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="22" fill="#666666" text-anchor="middle" dominant-baseline="middle">出力</text>
-<text x="60" y="132" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="22" fill="#666666" text-anchor="middle" dominant-baseline="middle">ノイズを</text>
-<text x="60" y="164" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="22" fill="#666666" text-anchor="middle" dominant-baseline="middle">含む潜在表現</text>
+<text x="75" y="132" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#666666" text-anchor="middle" dominant-baseline="middle">ノイズを</text>
+<text x="75" y="170" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#666666" text-anchor="middle" dominant-baseline="middle">含む潜在表現</text>
 <line x1="105" y1="150" x2="150" y2="150" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
 <path d="M181.0,75.0 L181.0,40 L781.0,40 L781.0,71.0" fill="none" stroke="#666666" stroke-width="2" marker-end="url(#arrow)"/>
 <path d="M276.0,95.0 L276.0,58 L686.0,58 L686.0,91.0" fill="none" stroke="#666666" stroke-width="2" marker-end="url(#arrow)"/>
 <path d="M371.0,112.0 L371.0,76 L591.0,76 L591.0,108.0" fill="none" stroke="#666666" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="260" y="258" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="24" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">SDXL の U-Net（固定）</text>
+<text x="480" y="20" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="18" fill="#666666" text-anchor="middle" dominant-baseline="middle">skip connection</text>
+<text x="260" y="258" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="24" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">Stable Diffusion の U-Net（固定）</text>
 <rect x="750" y="325.0" width="62" height="150" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
 <rect x="655" y="345.0" width="62" height="110" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
 <rect x="560" y="362.0" width="62" height="76" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
@@ -35,6 +36,9 @@
 <text x="900" y="382" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">条件の</text>
 <text x="900" y="414" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">画像</text>
 <line x1="860" y1="400" x2="812" y2="400" stroke="#7aa6c2" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="888" y="248" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#666666" text-anchor="middle" dominant-baseline="middle">ノイズを</text>
+<text x="888" y="275" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#666666" text-anchor="middle" dominant-baseline="middle">含む潜在表現</text>
+<line x1="878" y1="294" x2="812" y2="352" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="781.0" y1="325.0" x2="781.0" y2="294" stroke="#d4a24c" stroke-width="2.5"/>
 <rect x="765.0" y="262" width="32" height="32" rx="4" fill="#ffffff" stroke="#d4a24c" stroke-width="2"/>
 <text x="781.0" y="279" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">0</text>

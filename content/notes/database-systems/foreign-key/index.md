@@ -15,7 +15,7 @@ topics: ["Data Modeling"]
 
 例えば、会員（`members`）と注文（`orders`）で、会員 42 を消した時の違いは以下のようになります。
 
-{{< figure src="images/foreign-key_concept.svg" alt="左は外部キーの無い表で、会員 42 を DELETE すると成功し、42 を指していた 2 件の注文が参照先の無い孤児レコードとして残る。右は外部キーのある表で、同じ DELETE がエラーで止まり、会員 42 は消えない" caption="外部キーの有無で、会員 42 の DELETE の結果が分かれる" align="center" >}}
+{{< figure src="images/foreign-key_concept.svg" alt="左は外部キーのない表で、会員 42 を DELETE すると成功し、42 を指していた 2 件の注文が参照先のない孤児レコードとして残る。右は外部キーのある表で、既定の NO ACTION により同じ DELETE がエラーで止まり、会員 42 は消えない" caption="会員 42 を DELETE した結果（外部キーなし／外部キーありで既定の NO ACTION）" align="center" >}}
 
 上記の図の左右の表で、参照される `members` を親、参照する `orders` を子と呼びます。子の `member_id` が外部キーです。制約が無い左では親だけが消え、42 を指していた注文は参照先の無い孤児レコードとして残ります。右は、親を消した時に子をどう扱うかを指定しない既定の動作で、指定によっては親を消せます。
 
@@ -52,27 +52,27 @@ CREATE TABLE orders (
 );
 ```
 
-制約を書かなかった場合、`member_id` はただの整数のカラムになります。DB は、その値が `members` の誰かを指しているかどうかを見ません。孤児レコードは、次の 2 つの経路で生まれます。
+制約を書かなかった場合、`member_id` はただの整数のカラムになります。DB は、その値が `members` の誰かを指しているかどうかを見ません。例えば、孤児レコードは次の 2 つの経路で生まれます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
-    A["存在しない ID で INSERT<br/>member_id = 999"] --> O["孤児レコード<br/>参照先の無い注文"]
+    A["存在しない ID で INSERT<br/>member_id = 999"] --> O["孤児レコード<br/>参照先のない注文"]
     B["親を DELETE<br/>会員 42 を削除"] --> O
-    O --> C["INNER JOIN で消える"]
-    O --> D["会員別の集計に入らない"]
+    O --> C["members と INNER JOIN した<br/>結果には出ない"]
+    C --> D["その結果を使った<br/>会員別の集計に入らない"]
     O --> E["注文から会員名を引けない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-どちらの経路でも、`INSERT` や `DELETE` はエラーを返しません。制約が無いので、DB にとっては正常な書き込みです。孤児が生まれた時点では気付けず、後から読む時に影響が出ます。
+どちらの経路でも、`INSERT` や `DELETE` は参照先がないことを理由にエラーを返しません。制約が無いので、DB にとっては正常な書き込みです。孤児が生まれた時点では気付けず、後から読む時に影響が出ます。
 
 ```sql
 -- 外部キー制約を張っていない orders の場合。members に id = 999 のレコードは無い
 INSERT INTO orders (id, member_id, amount) VALUES (1001, 999, 3000);
 ```
 
-このレコードを含む注文表に会員名を付けて一覧する問い合わせを考えます。`orders` と `members` を `INNER JOIN` で繋ぐと、対応する会員のレコードが無い注文 1001 は結果から消えます。`orders` を単独で合計した売上とは、3,000 円の差が出ます。
+このレコードを含む注文表に会員名を付けて一覧する問い合わせを考えます。`orders` と `members` を `INNER JOIN` で繋ぐと、対応する会員のレコードが無い注文 1001 は結果から消えます。孤児レコードがこの 1 件だけなら、`orders` を単独で合計した売上とは、3,000 円の差が出ます。
 
 どちらの問い合わせも書いた通りに動いているので、DB は矛盾を報告しません。孤児レコードを検出するには、参照先が存在しないレコードを検索する必要があります。
 
@@ -90,7 +90,7 @@ flowchart LR
     A["注文 API<br/>存在確認あり"] --> T[(orders)]
     B["夜間バッチ<br/>他社データの取り込み"] --> T
     C["管理者が手で流す SQL"] --> T
-    D["Migration<br/>表の定義を変える一括処理"] --> T
+    D["Migration<br/>表の定義変更に伴う<br/>注文データの一括更新"] --> T
     E["障害復旧の際の<br/>データ修正"] --> T
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -105,7 +105,7 @@ flowchart LR
 
 アプリケーションでの存在確認には、経路の数とは別の弱点があります。`SELECT` で親のレコードを確認してから `INSERT` するまでの間に、別のトランザクションが親を消せる点です。経路を 1 本に絞り込んでも、この弱点は残ります。
 
-トランザクションは、まとめて成功か失敗かを決める DB 操作のひとかたまりで、`COMMIT` で確定します。以下は、2 つのトランザクションが重なった時の順序です。
+トランザクションは、まとめて成功か失敗かを決める DB 操作のひとかたまりで、`COMMIT` で確定します。以下は、外部キー制約がない表で 2 つのトランザクションが重なった時の順序です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -117,7 +117,7 @@ sequenceDiagram
     DB-->>A: 1 件ある
     B->>DB: DELETE FROM members<br/>WHERE id = 42
     B->>DB: COMMIT
-    A->>DB: INSERT INTO orders<br/>(member_id = 42)
+    A->>DB: INSERT INTO orders<br/>(id, member_id, amount)<br/>VALUES (1001, 42, 3000)
     A->>DB: COMMIT
     Note over A,B: 確認は成功し<br/>結果は孤児レコード
 ```
@@ -128,7 +128,7 @@ sequenceDiagram
 
 これらを工夫して競合を防げても、「`orders.member_id` は必ず `members.id` を指す」という規則を守り続ける責任は、注文を `INSERT` する処理にも会員を `DELETE` する処理にも残ります。分離レベルは [Transaction Isolation](../transaction-isolation/) のノートで扱っています。
 
-外部キー制約を書けば、`INSERT` を処理する時に DB が参照先の会員を確認します。PostgreSQL 17.10 で外部キー制約を張った表に、上記の図の 2 本を流しました。図と違い、退会処理は `DELETE` から `COMMIT` までを 3 秒空け、その途中で注文 API が `INSERT` を出しています。
+外部キー制約を書けば、`INSERT` を処理する時に DB が参照先の会員を確認します。PostgreSQL 17.10 で外部キー制約を張った表に、図にある注文 API と退会処理の SQL を流しました。図と違い、退会処理は `DELETE` から `COMMIT` までを 3 秒空け、その途中で注文 API が `INSERT` を出しています。
 
 ```text
 -- 注文 API 側の psql（抜粋）
@@ -159,7 +159,7 @@ SQLite のドキュメントには「[Foreign key constraints are disabled by de
 
 外部キー制約を張ると、親のレコードを消す操作の意味を決める必要が出ます。`ON DELETE` に何を書くかで、削除が子にどう及ぶのかが変わります。制約は通常、文ごとに検査され、`DEFERRABLE` を付けた制約では `COMMIT` まで遅らせられます。PostgreSQL が用意している指定で、会員 42 の削除を試みた後に残るものは以下の通りです。
 
-{{< figure src="images/foreign-key_on_delete.svg" alt="ON DELETE の指定ごとの 4 列。NO ACTION と RESTRICT は会員 42 が残り、注文は member_id = 42 のまま会員を指し、DELETE はエラーになる。CASCADE は会員も注文も点線で消える。SET NULL は会員が消え、注文は member_id = NULL で残る。SET DEFAULT は会員が消え、注文は member_id = 既定値で残る" caption="ON DELETE の指定ごとの、親を消した後の子" align="center" >}}
+{{< figure src="images/foreign-key_on_delete.svg" alt="ON DELETE の指定ごとの 4 列。NO ACTION と RESTRICT は会員 42 が残り、注文は member_id = 42 のまま会員を指し、DELETE はエラーになる。CASCADE は会員も注文も点線で消える。SET NULL は member_id が NULL 可なら会員が消え、注文は member_id = NULL で残る。SET DEFAULT は別の会員 ID が既定値なら会員 42 が消え、注文は member_id = 既定値で残る" caption="会員 42 の削除を試みた結果を ON DELETE の指定ごとに比較" align="center" >}}
 
 `CASCADE` の連鎖は、子を参照する表でも `CASCADE` を指定していれば、子の子にも続きます。`SET NULL` は、参照のカラムが `NOT NULL` ならその `DELETE` が失敗します。`SET DEFAULT` は、既定値が `NULL` 以外なら、その値を持つ親のレコードが必要です。
 
@@ -169,23 +169,23 @@ SQLite のドキュメントには「[Foreign key constraints are disabled by de
 
 検査を `COMMIT` まで遅らせると、親と子をまとめて差し替える処理を書けます。例えば、親のレコードをいったん消して同じ ID で入れ直す処理は、途中で一時的に参照先が欠けても、`COMMIT` の時点でそろっていれば違反になりません。`RESTRICT` はこうした操作も拒否します。利用できる指定と検査のタイミングは DBMS で違います。
 
-どれを選ぶかは、性能や書きやすさではなく、子のレコードが親なしで意味を持つかどうかで決まります。以下が判断の分かれ目です。
+どれを選ぶかは、性能や書きやすさではなく、子のレコードが親なしで意味を持つか、同じ親を参照し続けるかで決まります。以下の図は 3 つの関係を例にしています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     Q{"親が消えた後、子のレコードは<br/>単独で意味を持つか"}
-    Q -->|"持たない<br/>注文と注文明細"| C["CASCADE<br/>親の一部として消す"]
-    Q -->|"持つ<br/>会員と注文"| R["NO ACTION / RESTRICT<br/>消させない"]
+    Q -->|"持たない・親と一緒に消す<br/>注文と注文明細"| C["CASCADE<br/>親の一部として消す"]
+    Q -->|"持つ・同じ親を参照し続ける<br/>会員と注文"| R["NO ACTION / RESTRICT<br/>消させない"]
     Q -->|"持つが参照は切って良い<br/>担当者と案件"| S["SET NULL<br/>参照だけ外す"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
 上記の図の注文明細は、注文 1 件に含まれる商品ごとのレコードです。注文が消えれば残す理由が無く、所有している側が消える時に一緒に消える関係なので `CASCADE` が合います。
 
-会員と注文は違い、退会しても過去の売上の記録として残す必要があります。案件から担当者への参照のように、相手が居なくなってもレコードそのものは残したい関係では `SET NULL` が合います。
+会員と注文の例では、退会しても過去の売上を記録した注文と、その注文から会員への参照を残します。案件から担当者への参照のように、相手が居なくなってもレコードそのものは残したい関係では `SET NULL` が合います。
 
-`CASCADE` を「親を消す時に子を消す手間が省ける指定」として選ぶと、子が親なしで意味を持つかという判断を飛ばしてしまいます。連鎖は子の子にも続くので、会員を 1 件消した結果として、注文と注文明細がまとめて消える構成にもなります。レコードを残したい要求は、[Soft Delete](../soft-delete/) のノートで扱う設計課題です。
+`CASCADE` を「親を消す時に子を消す手間が省ける指定」として選ぶと、子が親なしで意味を持つかという判断を飛ばしてしまいます。注文明細にも `CASCADE` を指定すると、会員を 1 件消した結果として、注文と注文明細がまとめて消える構成にもなります。レコードを残したい要求は、[Soft Delete](../soft-delete/) のノートで扱う設計課題です。
 
 ---
 
@@ -253,13 +253,13 @@ DBMS によっては自動で作るものもあります。例えば、[MySQL �
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    D["DELETE FROM members<br/>WHERE id = 42"] --> Q{"orders.member_id に<br/>索引があるか"}
+    D["DELETE FROM members<br/>WHERE id = 60001"] --> Q{"orders.member_id に<br/>索引があるか"}
     Q -->|"ある"| I["索引を引いて<br/>該当する注文を探せる"]
-    Q -->|"無い"| S["orders を端から走査して<br/>member_id = 42 を探す"]
+    Q -->|"ない"| S["orders を端から走査して<br/>member_id = 60001 を探す"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の索引が無い経路では、子の表が大きくなるほど親を 1 件消す操作が重くなります。索引の構造は [B-Tree](../b-tree/) のノートで扱っています。
+図のように索引がないと、注文を持たない会員を 1 件消す操作は、子の表が大きくなるほど重くなります。索引の構造は [B-Tree](../b-tree/) のノートで扱っています。
 
 PostgreSQL 17.11 で、この差を測りました。`members` は 10 万件で、`orders` の `member_id` には 1〜50,000 を一様に入れます。注文を持たない会員を 1 件 `DELETE` し、外部キーの検査を含む実行時間を `EXPLAIN ANALYZE` で読みました。`BEGIN` と `ROLLBACK` で挟んで表を変えずに 21 回繰り返し、中央値を取っています。共有バッファは表が収まる 1 GB にし、最初の 1 回は集計から外しています。
 

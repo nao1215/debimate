@@ -101,8 +101,8 @@ def pipeline_figure():
     # 経路 2: pooled
     arrow("M 586 180 C 620 180 620 250 652 250", SUB, 2.5, "7 5")
     box(658, 210, 300, 80, OCHRE_PALE, OCHRE)
-    text(808, 244, "pooled（全体のまとめ 1 本）", 21)
-    text(808, 272, "UNet 全体に足される", 18, cls="sub")
+    text(808, 244, "pooled（枠 1 のまとめ 1 本）", 21)
+    text(808, 272, "UNet 全体に効く", 18, cls="sub")
     text(808, 320, "どちらも UNet に渡る", 16, cls="sub")
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "clip-token-limit_pipeline.webp")
@@ -211,19 +211,19 @@ def position_map_figure():
         anchor = "end" if lab == "chunk1_end" else ("start" if lab == "chunk2_start" else "middle")
         dx = 6 if anchor == "end" else (-6 if anchor == "start" else 0)
         text(mx + dx, y, lab, 18, anchor=anchor)
-    text(w / 2, 200, "赤い印が red background（3 トークン）を入れた場所。front は先頭の 4 語の後", 17, cls="sub")
+    text(w / 2, 200, "赤い印が red background（カンマを含めて 3 トークン）を入れた場所。front は still life の後", 17, cls="sub")
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "clip-token-limit_position_map.webp")
 
 
 def procedure_figure():
-    """実験 2: 1 語ずつ外して原因の語を探す手順。"""
+    """実験 2: 品名を 1 つずつ外して原因の語を探す手順。"""
     w, h = 1000, 180
-    p, text, box, arrow = _svg(w, h, "1 語ずつ外して原因の語を探す手順")
+    p, text, box, arrow = _svg(w, h, "品名を 1 つずつ外して原因の語を探す手順")
     steps = [("全部の語で生成", "seed を固定"),
-             ("1 語ずつ外して生成", "同じ seed"),
+             ("品名を 1 つ外す", "同じ seed で生成"),
              ("症状の指標を比べる", "例: 赤い画素の割合"),
-             ("指標が下がった語", "原因の候補")]
+             ("指標が下がった品名", "原因の候補")]
     bw, gap = 210, 44
     for i, (a, b) in enumerate(steps):
         x = 20 + i * (bw + gap)
@@ -285,7 +285,7 @@ def ablation_figure():
               ("yellow", "黄色い画素（%）", 100, "no_lemons")]
     fig, axes = plt.subplots(1, 3, figsize=(7.6, 3.8), sharey=True)
     for ax, (key, label, scale, hit) in zip(axes, panels):
-        colors = [OCHRE if r["name"] == hit else "#c8c8c8" for r in rows]  # 橙: 症状が下がった語
+        colors = [OCHRE if r["name"] == hit else "#c8c8c8" for r in rows]  # 橙: 各色の画素の割合が最も下がった条件
         ax.barh(ys, [r[key] * scale for r in rows], color=colors, height=0.66)
         ax.set_xlabel(label)
         ax.spines[["top", "right"]].set_visible(False)

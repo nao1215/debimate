@@ -17,9 +17,9 @@ topics: ["Interoperability"]
 
 wrapped ETH は、金庫に入った ETH と引き換えられるトークン（チェーン上で残高を管理される資産）です。以下では、預ける側を source chain、受け取る側を destination chain と呼び、ETH を戻す時もこの呼び名を使います。
 
-{{< figure src="images/bridge_concept.webp" alt="左の預ける側（source chain）の金庫に青い丸で描いたコインがロックされ、右の受け取る側（destination chain）には同じ数の点線の丸で描いた引換券（wrapped token）が発行されている。間に黄土色の「検証役」の箱があり、預け入れが本当にあったかを確認してから発行を許可する" caption="ロックした分だけ引換券を発行し、間で預け入れを確認する" align="center" >}}
+{{< figure src="images/bridge_concept.webp" alt="左の預ける側（source chain）の金庫に青い丸で描いたコインがロックされ、右の受け取る側（destination chain）には同じ数の点線の丸で描いた引換券（wrapped token）が発行されている。間に黄土色の「証拠を運ぶ役」の箱があり、右側で預け入れの証拠を確認してから発行する" caption="受け取る側で預け入れを確認し、ロックした分だけ引換券を発行する" align="center" >}}
 
-上記の図で中央にある検証役が、本記事の主題です。destination chain は source chain の台帳を直接読めないため、誰かが「100 ETH の預け入れがあった」と伝え、destination chain はその主張を何らかの方法で確認してから引換券を発行します。偽の預け入れの主張がこの確認を通れば、金庫に何も入れずに引換券を作れます。
+上記の図で受け取る側が預け入れをどう確かめるかが、本記事の主題です。destination chain は source chain の台帳を直接読めないため、誰かが「100 ETH の預け入れがあった」と伝え、destination chain はその主張を何らかの方法で確認してから引換券を発行します。偽の預け入れの主張がこの確認を通れば、金庫に何も入れずに引換券を作れます。
 
 <br>
 
@@ -45,27 +45,27 @@ source chain のトランザクションをどの時点で確定と見なすか�
 
 bridge で「資産を移す」と言っても、同じ[トークン](../erc-20/)がチェーンの間を移動するわけではありません。ethereum.org にある [bridge の解説](https://ethereum.org/en/developers/docs/bridges/)では、lock and mint、burn and mint、atomic swap の 3 つのタイプが挙げられています。
 
-このうち atomic swap は、交換相手と直接資産を交換するタイプで、[Lightning Network](../lightning-network/) と同じ仕組みで条件を付けた支払いを両方のチェーンに置きます。間で預け入れを確認する役が無いため、本記事では残りの 2 つを扱います。
+このうち atomic swap は、交換相手と直接資産を交換するタイプで、[Lightning Network](../lightning-network/) と同じ仕組みで条件を付けた支払いを両方のチェーンに置きます。間で預け入れを確認する役がないため、本記事では残りの 2 つを扱います。
 
 #### lock and mint
 
-lock and mint は、冒頭で挙げた Alice の例と同じタイプです。source chain の金庫にロックした資産を裏付けとして destination chain で wrapped token を発行し、戻す時は wrapped token を焼却（残高から消して二度と使えなくすること）して金庫から払い出します。検証役が見るのは、行きは預け入れ、帰りは焼却です。
+lock and mint は、冒頭で挙げた Alice の例と同じタイプです。source chain の金庫にロックした資産を裏付けとして destination chain で wrapped token を発行し、戻す時は wrapped token を焼却（残高から消して二度と使えなくすること）して金庫から払い出します。証拠を受け取った側が確かめるのは、行きは預け入れ、帰りは焼却です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
 sequenceDiagram
     participant A as Alice
     participant S as source chain の金庫
-    participant V as 検証役
+    participant V as 証拠を運ぶ役（relayer）
     participant D as destination chain
-    A->>S: 100 をロック
+    A->>S: 100 ETH をロック
     S-->>V: 預け入れの記録
     V->>D: 預け入れの証拠を提出
-    D->>A: 100 wrapped を発行
-    A->>D: 40 wrapped を焼却
+    D->>A: 証拠を確認して 100 wrapped ETH を発行
+    A->>D: 40 wrapped ETH を焼却
     D-->>V: 焼却の記録
     V->>S: 焼却の証拠を提出
-    S->>A: 40 を払い出す
+    S->>A: 証拠を確認して 40 ETH を払い出す
 ```
 
 上記の流れでは、wrapped token の価値は金庫の中身に依存します。発行済みの wrapped token の総量が金庫の残高を超えると、金庫を使い切った後に払い出しを求めた人は受け取れなくなります。後の節で取り上げる事故では、偽の預け入れや焼却が本物として扱われ、この 2 つの量の対応が崩れました。
@@ -90,23 +90,23 @@ lock and mint と burn and mint のどちらでも、destination chain は「sou
 
 bridge の運営者が選んだ署名者（bridge によって validator や guardian などと呼ばれます）が source chain を監視し、預け入れを見つけたらメッセージに署名します。destination chain のコントラクトは、[Multisig](../multisig/) と同じく、決められた数以上の有効な署名があるかだけを確認します。
 
-この方法は、新しいチェーンに対応する時も署名者が監視するノードを足すだけで済むため、多くのチェーンをつなぐ bridge で使われてきました。しかし、destination chain は署名者が正しい預け入れを見たかを確認できません。署名者のうち過半の鍵を持つ者は、存在しない預け入れや焼却に署名して資産を発行・払い出しできます。利用者が信頼するのは、source chain ではなく署名者の集団です。
+この方法は、新しいチェーンに対応する時も署名者が監視するノードを足すだけで済むため、多くのチェーンをつなぐ bridge で使われてきました。しかし、destination chain は署名者が正しい預け入れを見たかを確認できません。決められた数（閾値）以上の署名鍵を持つ者は、存在しない預け入れや焼却に署名して資産を発行・払い出しできます。利用者が信頼するのは、source chain ではなく署名者の集団です。
 
 #### ライト・クライアント
 
-ライト・クライアントは、チェーンの全トランザクションを持たずにブロックヘッダ（ブロックの要約。ブロック内のトランザクションをまとめたハッシュを含む）だけを追い、トランザクションがブロックに入っていることを短い証明で確認するクライアントです（Bitcoin での例は [Bitcoin Merkle Tree](../bitcoin-merkle-tree/)）。この証明は、[Merkle Tree](../merkle-tree/) の葉から根までの経路の各段で兄弟となるハッシュを並べたもので、Merkle proof と呼びます。
+Bitcoin のライト・クライアントは、チェーンの全トランザクションを持たずにブロックヘッダ（ブロックの要約。ブロック内のトランザクションをまとめたハッシュを含む）だけを追い、トランザクションがブロックに入っていることを短い証明で確認するクライアントです（[Bitcoin Merkle Tree](../bitcoin-merkle-tree/)）。この証明は、[Merkle Tree](../merkle-tree/) の葉から根までの経路の各段で兄弟となるハッシュを並べたもので、Merkle proof と呼びます。
 
-bridge では、source chain のライト・クライアントを destination chain のコントラクトとして実装し、ヘッダと Merkle proof から預け入れを確認します。[Cosmos](https://cosmos.network/) のチェーン間で使われる [IBC（Inter-Blockchain Communication）](https://github.com/lfdt-ibc/ibc) は、相手のチェーンを追うライト・クライアントを各チェーンに置き、相手のヘッダに付いた承認者（相手のチェーンでブロックを承認する参加者）の署名と、メッセージの存在を示す Merkle proof を検証します。
+bridge では、source chain のライト・クライアントを destination chain のコントラクトとして実装し、ヘッダと Merkle proof から source chain に預け入れが記録されたことを確認します。[Cosmos](https://cosmos.network/) のチェーン間で使われる [IBC（Inter-Blockchain Communication）](https://github.com/lfdt-ibc/ibc) は、相手のチェーンを追うライト・クライアントを各チェーンに置き、相手のヘッダに付いた承認者（相手のチェーンでブロックを承認する参加者）の署名と、メッセージの存在を示す Merkle proof を検証します。
 
 この承認者は bridge の署名者ではなく、source chain 自体の参加者で、validator とも呼ばれます。
 
-{{< figure src="images/bridge_light_client.webp" alt="左の source chain では、承認者の署名付きのヘッダが並び、最後のヘッダの下に Merkle Tree がある。葉の 1 つが預け入れで、黄土の丸の兄弟のハッシュが Merkle proof になる。relayer が右の destination chain へ運び、ライト・クライアントのコントラクトが、1. 新しいヘッダに承認者の署名が足りるか、2. 預け入れと proof から計算した値がヘッダの root と一致するかを確認する" caption="ライト・クライアントが確認する 2 つのこと" align="center" >}}
+{{< figure src="images/bridge_light_client.webp" alt="左の source chain では、承認者の署名付きのヘッダが並び、最後のヘッダの下に Merkle Tree がある。葉の 1 つが預け入れの記録で、黄土の丸は Merkle proof に使う兄弟のハッシュを表す。relayer が右の destination chain へ運び、ライト・クライアントのコントラクトが、1. 新しいヘッダに署名した承認者の票の重みが足りるか、2. 預け入れの記録と proof から計算した値がヘッダの root と一致するかを確認する" caption="ライト・クライアントが確認する 2 つのこと（承認者がヘッダに署名するチェーンの例）" align="center" >}}
 
-上記の図のように、ライト・クライアントはまずヘッダに付いた承認者の署名を確認し、次に預け入れと Merkle proof から根のハッシュ（root）を計算し直して、ヘッダの root と比べます。
+上記の図では、ライト・クライアントはまず比較に使うヘッダを承認者の署名で確かめ、次に預け入れの記録と Merkle proof から根のハッシュ（root）を計算し直して、ヘッダの root と比べます。
 
 <br>
 
-この方法で信頼するのは、source chain 自体の合意です。source chain の承認者のうち[多くが結託して](/notes/distributed-systems/byzantine-fault-tolerance/)不正な状態に署名すれば、ライト・クライアントも騙されます。しかし、その場合は source chain 自体が不正な状態を承認しており、bridge のために新しい信頼の相手は増えません。
+この方法で信頼するのは、source chain 自体の合意です。source chain の承認者が[結託して](/notes/distributed-systems/byzantine-fault-tolerance/)不正な状態に署名し、その票の重みが承認に必要な値に達すれば、ライト・クライアントも騙されます。しかし、その場合は source chain 自体が不正な状態を承認しており、bridge のために新しい信頼の相手は増えません。
 
 その代わりに、相手のチェーンごとに合意の規則を検証するコードが必要です。Bitcoin のように、後からブロックが差し替わる可能性が残るチェーンでは、何ブロック待つかも決める必要があります。検証コードや証明の形式に欠陥があれば、偽の Merkle proof が通ります。Bitcoin の Merkle Tree には、64 バイトのトランザクションを使って偽の包含証明を通す[弱点](../bitcoin-merkle-tree-attacks/)が知られています。
 
@@ -114,7 +114,7 @@ bridge では、source chain のライト・クライアントを destination ch
 
 optimistic な bridge は、relayer が提出したメッセージをすぐには受け入れず、決められた期間に誰も異議を出さなければ受け入れます。不正なメッセージを見つけた監視者（watcher）は、期間内に異議を出してメッセージを止めます。[Rollup](../rollup/) の Optimistic Rollup と同じ考え方です。
 
-安全の条件は、監視者のうち 1 人が正直で、期間内に動けることです。署名者の過半が正直であることを求めるより前提は少なくて済みますが、期間の分だけ資産の到着が遅れます。
+安全の条件は、監視者のうち 1 人が正直で、期間内に動けることです。外部の署名者を使う例では署名の数が条件でしたが、この方式では異議を受け付けるため、期間の分だけ資産の到着が遅れます。
 
 #### 有効性の証明
 
@@ -126,9 +126,9 @@ destination chain は、その計算を正しく実行したことを示す短�
 
 4 つの確かめ方を並べると、次のようになります。
 
-{{< figure src="images/bridge_trust.webp" alt="4 段の図。外部の署名者は 9 人中 5 人の署名を確認し、署名者の過半を信頼する。ライト・クライアントは source chain のヘッダと Merkle の経路を確認し、source chain の合意と検証コードの実装を信頼する。異議の受付期間は期間中に異議が出ずに経過したことを確認し、正直な監視者が 1 人いて期間内に動けることを信頼する。有効性の証明は証明を検証し、source chain の合意と証明系・回路の実装を信頼する" caption="destination chain が確認するものと、信頼する相手" align="center" >}}
+{{< figure src="images/bridge_trust.webp" alt="4 段の図。外部の署名者を使う例では 9 人中 5 人の署名を確認し、不正な署名が閾値に達しないことが前提になる。ライト・クライアントは source chain のヘッダと Merkle の経路を確認し、source chain の合意と検証コードの実装を信頼する。異議の受付期間は期間中に異議が出ずに経過したことを確認し、正直な監視者が 1 人いて期間内に動けることを信頼する。有効性の証明はヘッダを検証したことを示す証明を確かめ、source chain の合意と証明系・回路の実装を信頼する" caption="destination chain が確認するものと、安全に受け入れるための条件" align="center" >}}
 
-外部の署名者だけは、CCTP のように発行者が署名する場合を除き、bridge のために新しく加わる相手を信頼します。ライト・クライアントと有効性の証明が信頼するのは、source chain の合意と検証のコードです。異議の受付期間が信頼するのは、正直な監視者が 1 人いることです。
+外部の署名者だけは、CCTP のように発行者が署名する場合を除き、bridge のために新しく加わる相手を信頼します。ライト・クライアントと有効性の証明が信頼するのは、source chain の合意と検証のコードです。異議を受け付ける方式では、期間内に異議を出せる正直な監視者が 1 人いることが前提です。
 
 ---
 
@@ -237,7 +237,7 @@ wrapped coins without backing: 360
 
 `release` は 4 本の鍵で署名した払い出しを拒否し、5 本では受け入れました。確認するのは処理済みの番号と署名の数だけで、destination chain で焼却があったかを確認する手段を持たないからです。なお、拒否された時は `used` に記録しないため、同じ番号 3 で送り直せます。
 
-偽の払い出し（forged release）の後も destination chain の 360 wrapped はそのまま残り、Alice と Carol の残高表示は変わりません。しかし、金庫（locked）は 0 なので、2 人の 360 wrapped に対して払い出せる資産は金庫に残っていません。外部の署名者を使うタイプで信頼していた「署名者の過半は正直」という前提が崩れると、destination chain からは何も異常が見えないまま裏付けが消えます。
+偽の払い出し（forged release）の後も destination chain の 360 wrapped はそのまま残り、Alice と Carol の残高表示は変わりません。しかし、金庫（locked）は 0 なので、2 人の 360 wrapped に対して払い出せる資産は金庫に残っていません。この実験で置いた「不正な署名は 5 人分そろわない」という前提が崩れると、destination chain からは何も異常が見えないまま裏付けが消えます。
 
 ---
 

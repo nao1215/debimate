@@ -98,7 +98,7 @@ SELECT_CONDS = [
     ("race", "データ競合検出を付ける", "go test -race"),
     ("shared", "CPU を取り合う", "1 つの CPU に負荷 3 個"),
     ("shared_race", "CPU を取り合う＋データ競合検出", "上の 2 つを両方"),
-    ("after_shared_race", "直した後の関数", "最も厳しい条件"),
+    ("after_shared_race", "直した後の関数", "CPU を取り合う＋データ競合検出"),
 ]
 
 
@@ -366,11 +366,11 @@ def keystroke_animation():
                 lost = label == "Enter" and any(a <= t <= b for a, b in windows)
                 col = RED if lost else BLUE
                 c.line([(tx(t), y + 4), (tx(t), y + 44)], color=col, width=2)
-                c.text(tx(t) + 4, y + 48, label + ("（捨てられる）" if lost else ""), size=12, color=col)
+                c.text(tx(t) + 4, y + 48, label + ("（返事の一部として読まれる）" if lost else ""), size=12, color=col)
             c.line([(tx(now), y + 2), (tx(now), y + 40)], color=SUB, width=1)
             if now >= 700:
                 done = any(scr and scr[0].startswith("got:") for t, scr in screens if t <= now)
-                c.text(tx(470), y + 78, "Enter を受け取り、行を実行した" if done else "hello は表示されたが、Enter は届いていない",
+                c.text(tx(470), y + 78, "Enter を受け取り、行を実行した" if done else "hello は表示されたが、Enter は行入力に渡らない",
                        size=13, color=BLUE if done else RED)
         c.rect(24, H - 30, 16, 14, RED_PALE)
         c.text(46, H - 30, "画面の大きさを問い合わせ、返事を待って入力を読む区間（疑似端末は返事をしない）", size=12, color=SUB)

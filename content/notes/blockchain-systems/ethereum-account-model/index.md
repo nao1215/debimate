@@ -14,7 +14,7 @@ topics: ["Transaction / Wallet"]
 
 以下は、Alice から Bob に 1 ETH を送るトランザクション（nonce 7）で、アカウントの状態のうちどの欄が変わるのかを示した図です。
 
-{{< figure src="images/ethereum-account-model_concept.svg" alt="アドレスごとに nonce・balance・storageRoot・codeHash の 4 欄を並べた表。Alice が持つ nonce 7 → 8 と balance 5 → 4 − 手数料、Bob の balance 2 → 3 だけが青く塗られ、委任したことのない Alice と Bob の EOA には空の木のルートと空コードのハッシュ、トークンコントラクトにはストレージを表す木のルートとコードのハッシュが入る" caption="1 ETH の送金で変わる nonce と残高" align="center" >}}
+{{< figure src="images/ethereum-account-model_concept.svg" alt="アドレスごとに nonce・balance・storageRoot・codeHash の 4 欄を並べた表。青い欄は Alice の nonce 7 → 8 と balance 5 → 4 − 手数料、Bob の balance 2 → 3。Alice と Bob の行では storageRoot は空の木のルート、codeHash は空コードのハッシュ。トークンコントラクトの行では、それぞれストレージを表す木のルートとコードのハッシュ" caption="1 ETH の送金で変わる nonce と残高" align="center" >}}
 上記の図で変わるのは青い欄だけで、Bob のように受け取るだけのアカウントでは nonce は動きません。送り主の残高からは、送る 1 ETH に加えて手数料も引かれます。手数料は、実行に要した計算量を [gas](../gas-eip-1559/) という単位で計り、その量と単価から決まります。
 
 <br>
@@ -45,7 +45,7 @@ Ethereum のアカウントには、利用者が秘密鍵で操作する EOA（E
 
 公式ドキュメントは 1 行目の nonce を「[the number of transactions sent from an externally-owned account or the number of contracts created by a contract account](https://ethereum.org/en/developers/docs/accounts/)」（外部所有アカウントから送られたトランザクションの件数、またはコントラクトアカウントが作ったコントラクトの件数）と定義しています。
 
-3 行目のストレージには、コードが実行のたびに読み書きし、次の実行にも残したい値が入ります。例えば、冒頭の図で balance にある 0 はトークンコントラクトが持つ ETH の残高で、[トークン](../erc-20/)の残高表はストレージに置かれます。後の「世界状態と execution layer の `state_root`」で扱う木は、全アカウントの状態をまとめます。
+3 行目のストレージには、コードが実行のたびに読み書きし、次の実行にも残したい値が入ります。例えば、[トークン](../erc-20/)の残高表がここに置かれます。後の「世界状態と execution layer の `state_root`」で扱う木は、全アカウントの状態をまとめます。
 
 ---
 
@@ -105,7 +105,7 @@ nonce の一致は、トランザクションが有効である条件の 1 つ�
 
 #### ブロックの並びと nonce による順序
 
-実行の順序を決めているのは、ブロックに並んだトランザクションの並びです。ブロックを検証する実行クライアントがその並びのとおりに実行するため、どのノードに先に届いたかに関わらず、結果は全員で一致します。
+実行の順序を決めているのは、ブロックに並んだトランザクションの並びです。ブロックの検証ではその並びのとおりにトランザクションを実行するため、どのノードに先に届いたかに関わらず、結果は一致します。
 
 nonce が制約するのは、同じ送り主が出したトランザクションどうしの前後だけです。ブロックを作る参加者はトランザクションの並べ方を決められます。ただし、同じ送り主のトランザクションを番号の小さい順に置かない並びは、受け入れられません。
 
@@ -189,7 +189,7 @@ consensus layer のブロックにある同名の `state_root` は、EVM では�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    T["ブロックに並ぶトランザクションや引き出し"] --> X
+    T["ブロック"] --> X
     S0["世界状態 S<br/>ルートハッシュ 0xaa…"] --> X["トランザクションを並び順に実行し<br/>ブロック全体の状態変更を反映"]
     X --> S1["世界状態 S'<br/>ルートハッシュ 0xbb…"]
     S1 -.->|"ルートハッシュだけを書く"| H["execution payload の<br/>state_root"]

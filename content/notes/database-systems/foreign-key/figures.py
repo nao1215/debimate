@@ -68,7 +68,7 @@ CHILD = [41, 42, 42, 43]
 def tables(f, ox, with_fk):
     px, pw, cx, cw = ox + 40, 140, ox + 270, 150
     f.text(px + pw / 2, 132, "members（親）", 22, SUB)
-    f.text(cx + cw / 2, 132, "orders（子）", 22, SUB)
+    f.text(cx + cw / 2, 132, "orders.member_id（子）", 22, SUB)
     p_y = {k: 170 + i * 84 for i, k in enumerate(PARENT)}
     for k, y in p_y.items():
         gone = k == 42 and not with_fk
@@ -86,7 +86,7 @@ def tables(f, ox, with_fk):
                arrow="red" if orphan else "sub")
         f.box(cx, y, cw, 54, RED_PALE if orphan else OCHRE_PALE, RED if orphan else OCHRE,
               sw=3 if orphan else 2.5)
-        f.text(cx + cw / 2, y + 37, f"→ {k}", 26, INK)
+        f.text(cx + cw / 2, y + 37, str(k), 26, INK)
 
 
 def concept_figure():
@@ -94,11 +94,11 @@ def concept_figure():
     f.text(240, 66, "外部キーなし", 30, weight="normal")
     tables(f, 0, with_fk=False)
     f.text(240, 460, "DELETE は成功し、子だけが残る", 26, INK)
-    f.text(240, 500, "参照先の無い注文（孤児レコード）", 24, SUB)
+    f.text(240, 500, "参照先のない注文（孤児レコード）", 24, SUB)
 
     f.line(480, 40, 480, 510, "#dddddd", sw=2)
 
-    f.text(720, 66, "外部キーあり", 30, weight="normal")
+    f.text(720, 66, "外部キーあり（既定の NO ACTION）", 26, weight="normal")
     tables(f, 480, with_fk=True)
     f.text(720, 460, "DELETE はエラーで止まる", 26, INK)
     f.text(720, 500, "子が残る限り親は消えない", 24, SUB)
@@ -141,18 +141,19 @@ def delete_time_figure():
 
 def on_delete_figure():
     """What remains of member 42 and its order after DELETE, per ON DELETE."""
-    f = Svg(960, 540, "ON DELETE の指定ごとに、会員 42 を DELETE した後に残るレコード")
+    f = Svg(960, 540, "ON DELETE の指定ごとに、会員 42 の削除を試みた結果")
     cols = [
         (("NO ACTION /", "RESTRICT"), True, "member_id=42", "DELETE はエラー", RED),
         (("CASCADE",), False, None, "子も消える", INK),
-        (("SET NULL",), False, "member_id=NULL", "参照だけ外れる", INK),
-        (("SET DEFAULT",), False, "member_id=既定値", "既定値に替わる", INK),
+        (("SET NULL", "member_id は NULL 可"), False, "member_id=NULL", "参照だけ外れる", INK),
+        (("SET DEFAULT", "既定値は別の会員 ID"), False, "member_id=既定値", "既定値に替わる", INK),
     ]
-    f.text(480, 46, "会員 42 を DELETE した後", 26)
+    f.text(480, 46, "会員 42 の削除を試みた結果", 26)
     for k, (head, parent_left, child, result, color) in enumerate(cols):
         cx = 122 + k * 238
         for j, h in enumerate(head):
-            f.text(cx, 104 + j * 30 + (15 if len(head) == 1 else 0), h, 24, SUB)
+            size = 20 if j == 1 and head[0].startswith("SET ") else 24
+            f.text(cx, 104 + j * 30 + (15 if len(head) == 1 else 0), h, size, SUB)
         # Parent row (member 42).
         if parent_left:
             f.box(cx - 105, 170, 210, 60, PALE, ACCENT)

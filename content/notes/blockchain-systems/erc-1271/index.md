@@ -158,7 +158,7 @@ another account of the same owner .isValidSignature | 0x1626ba7e
 
 出力の `code bytes` は、アカウントのアドレスにコードが 1367 バイトあることを表し、冒頭の図で下の枠に進む根拠になります。ecrecover で復元されるのは所有者の EOA（`0x90F7…`）で、アカウントのアドレス（`0xCf7E…`）ではありません。そのため、ecrecover だけで比べる `checkEcrecover` は false、コードの有無で分岐する `checkWith1271` は true を返しました。
 
-アカウントの `isValidSignature` は、正しい署名に `0x1626ba7e`、末尾の 2 バイトを別の v（署名の末尾にある 1 バイト）で置き換えた署名に `0xffffffff` を返しています。v は、署名から求まる公開鍵の候補のどちらを使うかを選ぶ値なので、v だけを変えれば別のアドレスが復元されます。
+アカウントの `isValidSignature` は、正しい署名に `0x1626ba7e`、1 バイト短くした署名に `0xffffffff` を返しています。
 
 <br>
 

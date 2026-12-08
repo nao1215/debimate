@@ -120,7 +120,7 @@ calls = value_calls(r["transactionHash"])          # trace のうち ETH を付�
 
 Wallet のほかに、受け取ると必ず失敗する宛先、DELEGATECALL を使うプロキシ、ETH を付けてコントラクトを作るコントラクト（Factory）、SELFDESTRUCT で残高を送るコントラクト（Bomb）を置きました。トランザクションごと失敗するケースでは、宛先への送金が失敗したら処理全体を止める別の関数 `executeOrRevert` を呼びました。表の 2 列目は amsterdam で出た ETH のログで、osaka ではどのケースでも ETH のログは 0 件でした。trace は 2 つのフォークで同じです。
 
-| ケース | amsterdam で出た ETH のログ | trace に記録された ETH の送金（失敗・取り消しも含む） |
+| ケース | amsterdam で出た ETH のログ | trace に残った送金の試行 |
 |---|---|---|
 | alice → bob に 1 ETH | alice → bob | alice → bob |
 | alice → bob に 0 ETH | なし | なし |
@@ -246,6 +246,6 @@ Hoodi は [10 月 26 日に有効になる予定](https://blog.ethereum.org/en/2
 
 <br>
 
-ETH の入出金を扱うシステムを作る人は、ネットワークごとに有効になったブロックの番号を持ち、その前は value と trace、その後はログ、と履歴の作り方を分けます。Transfer のログは `address` で ETH とトークンに分け、topic や topic の数だけで分けているコードを探して直します。残高の照合では、支払手数料を引き、受取分の priority fee とステーキングの引き出し額を足します。
+ETH の入出金を扱うシステムを作る人は、ネットワークごとに有効になったブロックの番号を持ち、その前は value と trace、その後はログ、と履歴の作り方を分けます。Transfer のログは `address` で ETH とトークンに分け、topic や topic の数だけで分けているコードを探して直します。残高の照合では、支払手数料を引き、受取分の priority fee とステーキングの引き出しを足します。
 
 利用者の取引履歴をログから作るウォレットでは、1 wei のような少額で ETH を送った記録も、ログとして履歴に入るようになります。他人が少額を送って履歴に偽アドレスを混ぜる[アドレスポイズニング](../address-poisoning/)では、少額でトークンを送った記録を隠す処理が使われてきました。ETH のログにも同じ処理が必要です。

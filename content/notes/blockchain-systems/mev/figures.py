@@ -103,7 +103,7 @@ def concept_figure():
     victim = 10_000 * USDC
     front = largest_front(victim, min_out(victim, 100))  # 許容幅 1% の時の B の大きさ
     f = Svg(960, 540, "トランザクションの並び順と、取引所の ETH 価格の上下")
-    f.text(540, 40, "線: 取引所の ETH 価格（USDC/ETH）　箱: トランザクションの並び", 20, SUB)
+    f.text(540, 40, "線: 取引前後の ETH 価格（プールの残高比、USDC/ETH）　箱: トランザクションの並び", 20, SUB)
 
     xs = [300, 490, 680]  # 箱の中心
     bw, bh, scale = 150, 52, 2.0  # 1 USDC/ETH を 2px で描く
@@ -150,7 +150,7 @@ def concept_figure():
 def conditions_figure():
     f = Svg(960, 470, "トランザクションが実行前に読めることと、ブロックを作る者が並び順を選べること")
     # 条件 1: 公開の置き場
-    f.text(230, 44, "条件 1: 実行前に誰でも読める", 24)
+    f.text(230, 44, "条件 1: 実行前に searcher が読める", 24)
     f.box(30, 66, 400, 250, FILL, "#cccccc", 2)
     f.text(230, 104, "公開 mempool（トランザクションを置く場所）", 17, SUB)
     f.box(60, 126, 340, 70, PALE, BLUE)
@@ -172,7 +172,7 @@ def conditions_figure():
         y = 124 + i * 62
         f.box(570, y, 330, 50, fill, stroke)
         f.text(735, y + 34, label, 22)
-    f.text(480, 372, "プロトコルが決めるのは、同じ送り主のトランザクションを nonce の順に並べることだけ", 19, SUB)
+    f.text(480, 372, "同じ送り主の取引は nonce（通し番号）の順に並べる。到着順に並べる規則はない", 19, SUB)
     f.text(480, 420, "2 つが揃うと、他人のトランザクションを挟むように前後に自分のトランザクションを差し込める", 20)
     f.save("mev_conditions.webp")
 
@@ -210,7 +210,7 @@ def slippage_figure():
     ax.plot(x, profit, color=BLUE, linewidth=2.2,
             label="攻撃者の利益（gas 代を引く前）")
     ax.fill_between(x, profit, loss, color=FILL)
-    ax.text(3.6, 130, "差の大半は、攻撃者の 2 回の\n交換で払うプールの手数料", color=SUB,
+    ax.text(3.6, 130, "A だけの時より増えた分\n（プール資産を初期価格で換算）", color=SUB,
             fontsize=10, ha="center")
     ax.set_xlabel("slippage tolerance（受取量の許容幅、%）")
     ax.set_ylabel("USDC")

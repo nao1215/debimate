@@ -8,13 +8,13 @@ weight: 7
 topics: ["Cryptography"]
 ---
 
-nonce（number used once）は、プロトコルがやり取りするデータに含める、繰り返して使わない値です。[RFC 4949](https://www.rfc-editor.org/rfc/rfc4949.txt) は「A random or non-repeating value that is included in data exchanged by a protocol」（プロトコルがやり取りするデータに含める、ランダムまたは繰り返さない値）と定義しています。
+通信で使う nonce（number used once）は、プロトコルがやり取りするデータに含める、ランダムまたは繰り返さない値です。[RFC 4949](https://www.rfc-editor.org/rfc/rfc4949.txt) は「A random or non-repeating value that is included in data exchanged by a protocol」（プロトコルがやり取りするデータに含める、ランダムまたは繰り返さない値）と定義しています。
 
 同じ定義は、その目的を「usually for the purpose of guaranteeing liveness and thus detecting and protecting against replay attacks」（多くは liveness、つまり相手がその場で応答していることを保証し、それによって replay 攻撃を検出して防ぐ目的で使う）と続けます。[replay](/notes/blockchain-systems/replay-protection/) は、過去のやり取りを記録して後から送り直す攻撃です。
 
 ただし、nonce と呼ばれる値に求められる性質は、用途によって違います。本記事では 3 つの用途を扱います。1 つ目は、暗号化と改竄の検出を 1 つの操作で済ませる方式の AEAD（authenticated encryption with associated data）に渡す nonce です。2 つ目は、ログインで使う challenge（サーバーが毎回出し、利用者が署名して返す値）です。3 つ目は、署名方式の ECDSA（Elliptic Curve Digital Signature Algorithm）が署名のたびに選ぶ秘密の値 k で、文献では k も nonce と呼びます。
 
-{{< note-panels caption="nonce は繰り返して使わない値です。用途によって、予測できないことや、秘密であることも必要になります。" >}}
+{{< note-panels caption="「一度」が指す範囲は、暗号化、認証、署名で異なります。用途によって、予測できないことや、秘密であることも必要になります。" >}}
 - title: AEAD の nonce
   items:
   - 同じ鍵の中で重複しない
@@ -25,7 +25,7 @@ nonce（number used once）は、プロトコルがやり取りするデータ�
   - 期限内に 1 度だけ受け付ける
 - title: 署名の nonce（k）
   items:
-  - 違うメッセージに同じ値を使わない
+  - 同じ鍵で違うメッセージに同じ値を使わない
   - 予測できず、署名の後も秘密のまま
 {{< /note-panels >}}
 
@@ -61,7 +61,7 @@ AES-GCM は、鍵と nonce から鍵ストリーム（平文と同じ長さの�
 
 壊れるのは、中身を隠す機密性だけではありません。攻撃者が、書き換えた暗号文に合う認証タグを作れるようになることもあります。タグが書き換えを検出する範囲は、暗号文と AAD（additional authenticated data。暗号化はせず、改竄の検出だけを受け持たせるデータで、宛先やヘッダのような部分を入れます）です。
 
-nonce が 96 bit で、タグを短縮せずに 128 bit すべて使う場合、その組み立ては次の 2 段です。ここからは暗号鍵を `K` と書きます。`AES_K(x)` は鍵 `K` で `x` を暗号化すること、`0^128` は 0 が 128 個並んだブロック（AES が一度に暗号化する 128 bit の単位）を表します。
+nonce が 96 bit で、タグを短縮せずに 128 bit すべて使う場合、認証タグ `T` の組み立ては次の 2 段です。ここからは暗号鍵を `K` と書きます。`AES_K(x)` は鍵 `K` で `x` を暗号化すること、`0^128` は 0 が 128 個並んだブロック（AES が一度に暗号化する 128 bit の単位）を表します。
 
 ```text
 H = AES_K(0^128)
@@ -80,7 +80,9 @@ flowchart LR
     K --> S["鍵ストリーム"]
     J --> S
     S --> C["暗号文"]
-    H --> GH["GHASH_H<br/>AAD と暗号文の多項式"]
+    P["平文"] --> C
+    H --> GH["GHASH_H<br/>H の多項式"]
+    A["AAD"] --> GH
     C --> GH
     AJ --> T["認証タグ T"]
     GH --> T
@@ -149,7 +151,7 @@ TLS 1.3 の作り方は、この推奨形とは別です。sequence number を�
 
 以下は、12 octet の nonce を 1 octet ずつのマスに分け、2 つの作り方を並べた図です。
 
-{{< figure src="images/nonce_layout.webp" alt="上段は RFC 5116 の推奨形で、12 マスのうち左の 8 マスが送信者ごとに違う Fixed field、右の 4 マスが 1 ずつ進む Counter。下段は TLS 1.3 で、左の 4 マスを 0 で埋め、右の 8 マスに 64 bit の sequence number を置き、12 マスの static IV と XOR した結果が nonce になる" caption="12 octet の nonce の組み立て。RFC 5116 の推奨形と TLS 1.3" align="center" >}}
+{{< figure src="images/nonce_layout.webp" alt="上段は RFC 5116 の推奨形で、12 マスのうち左の 8 マスが送信者ごとに違う Fixed field、右の 4 マスが 1 ずつ進む Counter field。下段は TLS 1.3 で、左の 4 マスを 0 で埋め、右の 8 マスに 64 bit の sequence number を置き、12 マスの static IV と XOR した結果が nonce になる" caption="12 octet の nonce の組み立て。RFC 5116 の推奨形と TLS 1.3" align="center" >}}
 
 Fixed field は暗号文に添えて送れますが、static IV は traffic key と一緒に導かれる固定値で、外には出ません。復号側が nonce を得られれば良いので、nonce の一部を保存された位置のような文脈から組み立てる形も認められています（RFC 5116 §3.2.1）。
 
@@ -180,7 +182,7 @@ sequenceDiagram
 
 保存の順序で生じる差をシミュレーションで確認します。1 つの鍵で 1,000 万通を送り、平均 1 万通に 1 回（seed、つまり乱数の生成器に最初に与える値を固定して決めた間隔）プロセスが落ちるとします。
 
-使ってから m 本ごとに保存する場合、落ちた時点で最後の保存より後の番号は、再起動後にもう一度使われます。比較として、96 bit と 192 bit（[XChaCha20-Poly1305](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha) などが使う長い nonce）の乱数の nonce で重なるペアの期待値も、同じ通数で計算しました（抜粋。全体は [lab/counter_restart.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/nonce/lab/counter_restart.py)）。抜粋の `saved` は再開位置、`reserve` は予約を先に保存するかどうか、`max_used` と `reused` は重複を数える記録です。
+使ってから m 本ごとに保存する場合、落ちた時点で最後の保存より後の番号は、再起動後にもう一度使われます。比較として、96 bit と 192 bit（[XChaCha20-Poly1305](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha) などが使う長い nonce）の乱数で nonce が一致する組数の期待値も、同じ通数で計算しました（抜粋。全体は [lab/counter_restart.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/nonce/lab/counter_restart.py)）。抜粋の `saved` は再開位置、`reserve` は予約を先に保存するかどうか、`max_used` と `reused` は重複を数える記録です。
 
 ```python
 for stop in events:                      # 次に落ちるまで送り続ける
@@ -220,9 +222,9 @@ random 192-bit (expected)        8.0e-51     8.0e-49     8.0e-47     8.0e-45
 
 以下は、この出力のうち 96 bit の乱数と、2 つの間隔で使ってから保存するカウンタを描いたグラフです。
 
-{{< figure src="images/nonce_counter_restart.webp" alt="送った通数を横軸、鍵と nonce のペアを再利用した数を縦軸にした両対数のグラフ。使ってから保存するカウンタは最初に落ちた時点から重複が出て、1,000 万通で 10 本ごとの保存は 4,488 組、1,000 本ごとの保存は約 51 万組に達する。予約を先に保存するカウンタは常に 0 で、96 bit の乱数の期待値は 1,000 万通でも 10 の -15 乗を下回る" caption="再起動をまたいで鍵と nonce のペアを再利用した数" align="center" >}}
+{{< figure src="images/nonce_counter_restart.webp" alt="送った通数を横軸、使用済み番号を再発行した回数と、乱数で値が一致する組数の期待値を縦軸にした両対数のグラフ。使ってから保存するカウンタは最初に落ちた時点から重複が出て、1,000 万通で 10 本ごとの保存は 4,488 回、1,000 本ごとの保存は約 51 万回に達する。予約を先に保存するカウンタは常に 0 で、96 bit の乱数の期待値は 1,000 万通でも 10 の -15 乗を下回る" caption="再起動後に番号を再発行した回数と、乱数で値が一致する組数の期待値" align="center" >}}
 
-使ってから保存すると（図の「カウンタ、10 本使うごとに保存」と「1,000 本使うごとに保存」）、1 回落ちるたびに平均で m/2 本前後の番号が重なり、保存の間隔を 10 本に縮めても 0 にはなりません。予約を先に保存すれば（図の「予約を先に保存するカウンタ」）、同じ落ち方でも重複は 0 です。この通数なら、96 bit の乱数でペアが重なる期待値は、使ってから保存するカウンタよりはるかに小さくなります。
+使ってから保存すると（図の「カウンタ、10 本使うごとに保存」と「1,000 本使うごとに保存」）、1 回落ちるたびに平均で m/2 本前後の番号が重なり、保存の間隔を 10 本に縮めても 0 にはなりません。予約を先に保存すれば（図の「予約を先に保存するカウンタ」）、同じ落ち方でも重複は 0 です。この通数なら、使ってから保存するカウンタでは番号の再発行が起きますが、96 bit の乱数で値が一致する組数の期待値は 1 組をはるかに下回ります。
 
 ---
 
@@ -234,7 +236,7 @@ random 192-bit (expected)        8.0e-51     8.0e-49     8.0e-47     8.0e-45
 
 以下は、乱数で作った 96 bit の nonce を 1 つの鍵で発行した本数と、そのどれか 2 本が重なる確率を式から描いたグラフです。
 
-{{< figure src="images/nonce_birthday.webp" alt="横軸は 2 の 20 乗から 56 乗までの発行本数、縦軸は対数の衝突確率。確率は本数が 2 倍になるたびに約 4 倍になる直線で、2 の 32 乗の点線の位置では約 2 の -33 乗、2 の 50 乗付近で 1 に張り付く" caption="96 bit の乱数の nonce で、どれか 2 本が重なる確率" align="center" >}}
+{{< figure src="images/nonce_birthday.webp" alt="横軸は 2 の 20 乗から 56 乗までの発行本数、縦軸は対数の衝突確率。確率が小さい範囲では本数が 2 倍になるたびに確率は約 4 倍になり、2 の 32 乗の点線の位置では約 2 の -33 乗、2 の 50 乗付近で 1 に張り付く" caption="96 bit の乱数の nonce で、どれか 2 本が重なる確率" align="center" >}}
 
 確率が小さい範囲では、本数が 2 倍になると確率は約 4 倍になるので、上限の 2^32 回を超えて使い続けると、確率は急速に上がります。
 
@@ -256,9 +258,9 @@ RFC 5116 §3.1 に挙がっている手は、装置ごとに違う field、不�
 
 AEAD の nonce は、一意でありさえすれば予測されて構いません。鍵ストリームを作るには鍵と nonce の両方が必要なので、nonce を手に入れただけの相手には再現できません。
 
-一方で、認証の challenge には、予測できないことが求められます。challenge を使う認証では、サーバーが毎回違う値を出し、利用者が自分の秘密鍵でその値を含むデータに署名して返します。次に出る値を予測できると、攻撃者は将来の値に対する利用者の署名を先に手に入れておき、本物のサーバーがその値を出した時に提出できます。
+一方で、認証の challenge には、予測できないことが求められます。challenge を使う認証では、サーバーが毎回違う値を出し、利用者が自分の秘密鍵でその値を含むデータに署名して返します。攻撃者が次に出る値を予測し、その値に対する利用者の署名を先に入手できれば、本物のサーバーがその値を出した時に提出できます。
 
-challenge は、この目的でサーバーが出す 1 回限りの値です。[W3C Web Authentication Level 3](https://www.w3.org/TR/webauthn-3/) §13.4.3 は、Relying Party（認証を求める側のサービス）が信頼できる環境、つまり通常はサーバー側でランダムに生成すること、返ってきた challenge が発行した値と一致すること、推測が現実的でなくなるだけのエントロピー（予測の難しさの量）を含むことを MUST で求めています。
+WebAuthn では、この目的でサーバーが出す 1 回限りの値が challenge です。[W3C Web Authentication Level 3](https://www.w3.org/TR/webauthn-3/) §13.4.3 は、Relying Party（認証を求める側のサービス）が信頼できる環境、つまり通常はサーバー側でランダムに生成すること、返ってきた challenge が発行した値と一致すること、推測が現実的でなくなるだけのエントロピー（予測の難しさの量）を含むことを MUST で求めています。
 
 16 byte 以上の長さ、ceremony が終わるまでの一時保存、ceremony の timeout に推奨される上限と同程度の有効期限は、SHOULD で求めています。
 
@@ -270,10 +272,10 @@ sequenceDiagram
     S->>S: 16 byte 以上の値を<br/>ランダムに生成する
     S->>S: ceremony が終わるまで<br/>一時保存する
     S->>U: challenge
-    U->>S: challenge を含む<br/>認証データと署名
+    U->>S: challenge を含む clientDataJSON と<br/>authenticatorData と署名
     S->>S: 発行した値と一致するか<br/>照合する
     S->>S: 期限を過ぎていれば拒否する
-    S->>S: 成功したら保存から消す
+    S->>S: 署名を検証し、認証に成功したら<br/>保存から消す
 ```
 
 厳密には、署名の対象は authenticatorData と、challenge を含む clientDataJSON のハッシュを繋いだ値です（[Passkey](../passkey/)）。
@@ -285,14 +287,15 @@ sequenceDiagram
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    Q["nonce に求める性質"] --> U["鍵ごとの一意性<br/>AEAD の nonce"]
+    Q["nonce に求める性質"] --> U["鍵ごとの一意性<br/>AES-GCM の nonce"]
     Q --> P["推測の難しさと<br/>期限と使い捨て<br/>認証の challenge"]
-    U --> UB["破ると暗号文と<br/>認証タグが壊れる"]
-    P --> PB["破ると攻撃者に<br/>正規の応答を先に用意される"]
+    U -->|同じ鍵で再利用する| UB["平文の XOR が漏れ<br/>認証タグも信用できなくなる"]
+    P -->|推測できる| PB["正規の応答を先に<br/>用意される場合がある"]
+    P -->|期限切れや使用済みの値を受け付ける| R["過去の応答が通る場合がある"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-AES-GCM で一意性が壊れると、同じペアで暗号化した 2 通から平文の XOR が漏れ、その鍵で作ったタグも信用できなくなります。challenge が推測できるようになっても暗号文は無事で、失われるのは、応答を返したのが本人だという判断です。
+AES-GCM で一意性が壊れると、同じペアで暗号化した 2 通から平文の XOR が漏れ、その鍵で作ったタグも信用できなくなります。challenge が推測できるようになっても暗号文は無事で、失われるのは、本人が今回の challenge に応答したという判断です。
 
 #### 署名の nonce（k）
 
@@ -341,17 +344,17 @@ flowchart TD
     end
     subgraph V["AES-GCM-SIV"]
         VN["nonce"] --> VD["nonce ごとの<br/>認証鍵と暗号鍵"]
-        VD --> VY["POLYVAL<br/>AAD と平文"]
+        VD -->|認証鍵| VY["POLYVAL<br/>AAD と平文"]
         VY --> VT["タグ"]
         VN --> VT
-        VD --> VT
+        VD -->|暗号鍵| VT
         VT --> VC["初期カウンタを決めて<br/>CTR で暗号化"]
-        VD --> VC
+        VD -->|暗号鍵| VC
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-AES-GCM の鍵ストリームは鍵と nonce だけから決まるので、nonce が同じなら平文が違っても同じ鍵ストリームが出ます。AES-GCM-SIV では平文と AAD が POLYVAL を通ってタグに入り、そのタグが初期カウンタを決めるので、入力が違えば鍵ストリームも変わります。
+AES-GCM の鍵ストリームは鍵と nonce だけから決まるので、nonce が同じなら平文が違っても同じ鍵ストリームが出ます。AES-GCM-SIV では平文と AAD が POLYVAL を通ってタグに入り、そのタグが初期カウンタを決めるので、平文と AAD も鍵ストリームに影響します。
 
 その結果、同じ nonce で 2 通を暗号化しても平文の XOR は漏れません。nonce ごとに認証鍵と暗号鍵を導出するため、ある nonce で漏れた情報は、別の nonce で使う内部鍵には及びません。漏れるのは、2 通の入力が同じだったかどうかだけです。決定的な方式では、nonce・AAD・平文が全て一致すれば暗号文とタグも一致するので、同じ入力だったことは隠せません。
 

@@ -21,7 +21,7 @@ topics: ["Transaction / Wallet"]
 
 以下は、3 つの規則の材料と、材料に入らない chain ID の関係を示した図です。図の nonce は送り手がそれまでに出したトランザクションなどの数、salt は作り手が選ぶ 32 バイトの値、initcode はコントラクトを作る時に 1 度だけ動くプログラムで、それぞれの節で説明します。
 
-{{< figure src="images/ethereum-address_concept.webp" alt="EOA は公開鍵 64 バイト、CREATE は送り手のアドレスと nonce を RLP で符号化した値、CREATE2 は ff・ファクトリのアドレス・salt・initcode のハッシュを keccak256 に入れ、下位 20 バイトがアドレスになる。アドレスの下にはチェーン A（コード X がある）とチェーン B（空か別のコード）の 2 つの枠が並ぶ。EIP-155 形式などでは chain ID が署名の対象に入り、keccak256 に向かう点線には赤い × が付いている" caption="3 つの規則の材料と、材料に入らない chain ID" align="center" >}}
+{{< figure src="images/ethereum-address_concept.webp" alt="EOA は公開鍵 64 バイト、CREATE は送り手のアドレスと nonce を RLP で符号化した値、CREATE2 は ff・ファクトリのアドレス・salt・initcode のハッシュを keccak256 に入れ、下位 20 バイトがアドレスになる。アドレスの下にはチェーン A（コード X がある）とチェーン B（空か別のコード）の 2 つの枠が並ぶ。EIP-155 の形式では chain ID を含めて署名する。chain ID から keccak256 に向かう点線には赤い × が付いている" caption="3 つの規則の材料と、材料に入らない chain ID" align="center" >}}
 
 どの規則にも chain ID は入りません。そのため、Ethereum と同じ規則を使うチェーンなら、同じ材料からは同じアドレスが計算されます。しかし、そのアドレスにどのコードがあるかは、図のチェーン A と B のように、チェーンごとに別々に記録されます。
 
@@ -103,7 +103,7 @@ nonce が入らないので、ファクトリが先に何件作っても、前�
 
 以下は、その仕組みを 3 つのチェーンに並べた図です。
 
-{{< figure src="images/ethereum-address_ddproxy.webp" alt="左に「署名済みのトランザクション 1 件、chain ID なし（v=27）、送り手の秘密鍵は誰も知らない」の箱。そこから Ethereum・チェーン X・チェーン Y の 3 本に矢印が伸び、どれも送り手の nonce 0 で CREATE の式から求まるアドレスにファクトリ 0x4e59b448… ができ、同じ salt と initcode なら、その先の CREATE2 の作成先も 3 つのチェーンで同じになる" caption="1 件のトランザクションを各チェーンに流して、ファクトリを同じアドレスに置く" align="center" >}}
+{{< figure src="images/ethereum-address_ddproxy.webp" alt="左に「署名済みのトランザクション 1 件、chain ID なし（v=27）、送り手の秘密鍵は誰も知らない」の箱。そこから Ethereum・チェーン X・チェーン Y の 3 本に矢印が伸び、どれも送り手の nonce 0 でファクトリ 0x4e59b448… ができ、同じ salt と initcode なら、その先の CREATE2 の作成先も 3 つのチェーンで同じになる" caption="1 件のトランザクションを各チェーンに流して、ファクトリを同じアドレスに置く" align="center" >}}
 
 計算したアドレスに既にコードがあるか、そのアドレスの nonce が 0 でない場合、作成は失敗します。同じファクトリから同じ salt と initcode で 2 度はデプロイできません。ただし、Ethereum では 2024 年 3 月までは、コントラクトを消してから作り直すことで、同じアドレスに別のコードを置けました。この手法は [Metamorphic Contract](../metamorphic-contract/) で説明しています。
 

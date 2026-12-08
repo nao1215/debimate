@@ -17,9 +17,9 @@ topics: ["Smart Contract"]
 
 以下、預け金を引き出せる「銀行」のコントラクトを例にします。銀行には他の人の預け金と攻撃者の 1 ETH を合わせて 11 ETH があり、攻撃者は引き出しの関数 `withdraw` を 1 回だけ呼びます。以下は、送金を受け取った攻撃側が `withdraw` を呼び直し、呼び出しが入れ子に積み重なる様子を描いた図です。
 
-{{< figure src="images/reentrancy_callstack.webp" alt="上から下へ、青い銀行の withdraw（1 回目）、黄土色の攻撃側の receive、青い withdraw（2 回目）、receive、withdraw（3 回目）、点線の「… 11 回目まで」と、幅が少しずつ狭くなる帯が入れ子に並ぶ。上端に左から右へ「時間」の矢印。各 withdraw の帯の左端に「1 ETH を読む」、右端に灰色の「残高を 0 にする」がある。下に「どの withdraw も、まだ 0 になっていない残高 1 ETH を読んで送る」「右端の「残高を 0 にする」は、深い呼び出しから順に戻る時に実行される」" caption="送金のたびに withdraw が呼び直され、残高を 0 にする処理は最後に回る" align="center" >}}
+{{< figure src="images/reentrancy_callstack.webp" alt="上から下へ、青い銀行の withdraw（1 回目）、黄土色の攻撃側の receive（ETH を受け取る関数）、青い withdraw（2 回目）、receive、withdraw（3 回目）、点線の「… 11 回目まで」と、幅が少しずつ狭くなる帯が入れ子に並ぶ。上端に左から右へ「時間」の矢印。各 withdraw の帯の左端に「預け金 1 ETH を読む」、右端に灰色の「預け金を 0 にする」がある。下に「どの withdraw も、帳簿に残っている攻撃側の預け金 1 ETH を読んで送る」「右端の「預け金を 0 にする」は、深い呼び出しから順に戻る時に実行される」" caption="送金の途中で withdraw が呼び直され、帳簿で攻撃側の預け金を 0 にする処理は最後に回る" align="center" >}}
 
-上記の図で、帯はそれぞれの関数が呼ばれてから戻るまでの区間を表しています。残高を 0 にする処理（`balances[msg.sender] = 0`）は、各帯の右端、つまり内側の呼び出しがすべて戻った後にしか実行されません。
+上記の図で、帯はそれぞれの関数が呼ばれてから戻るまでの区間を表しています。攻撃側の預け金を 0 にする処理（`balances[msg.sender] = 0`）は、青い帯の右端、つまり内側の呼び出しがすべて戻った後にしか実行されません。
 
 <br>
 
@@ -28,7 +28,7 @@ topics: ["Smart Contract"]
 - 送金の途中で、なぜ相手のコードが動くのか。
 - 2016 年の The DAO では、何が起きたのか。
 - 状態を先に更新する書き方とロックは、それぞれ何を防ぐのか。
-- ロックの無い関数から入る、関数をまたぐリエントランシーと読み取り専用のリエントランシーはどう起きるのか。
+- ロックのない関数から入る、関数をまたぐリエントランシーと読み取り専用のリエントランシーはどう起きるのか。
 - 送金の gas を 2,300 に絞る対策は、なぜ今は勧められないのか。
 
 署名の使い回しや、リエントランシーを使わない[オラクルの価格操作](../oracle/)は扱いません。
@@ -92,11 +92,11 @@ ETH が届くたびに、銀行にまだ 1 ETH 以上あれば `withdraw` を呼
     alice withdraw() -> reverted
 ```
 
-1 回のトランザクションで ETH が 11 回届き、銀行の 11 ETH はすべて攻撃側のコントラクトに移りました。帳簿の上では Alice の預け金は 5 ETH のままですが、銀行に ETH が無いので、Alice の `withdraw` は失敗（revert。その呼び出しで変えた状態を元に戻す）します。3 つの対策（状態を先に更新する CEI と、2 種類のロック）を入れた銀行に、同じ攻撃をした結果と並べたのが次の図です。
+1 回のトランザクションで ETH が 11 回届き、銀行の 11 ETH はすべて攻撃側のコントラクトに移りました。帳簿の上では Alice の預け金は 5 ETH のままですが、銀行に ETH がないので、Alice の `withdraw` は失敗（revert。その呼び出しで変えた状態を元に戻す）します。3 つの対策（状態を先に更新する CEI と、2 種類のロック）を入れた銀行に、同じ攻撃をした結果と並べたのが次の図です。
 
-{{< figure src="images/reentrancy_balance.webp" alt="横軸は攻撃側に ETH が届いた回数 0〜11、縦軸は銀行の ETH 残高。黄土色の階段の線は 11 から 1 回ごとに 1 ずつ下がり、11 回目で 0 になり赤い×が付く。注記は「被害者の預け金 10 ETH も抜かれる」。青い線は 11 から 1 回目で 10 に下がった後、点線で 10 のまま続き、注記は「2 回目の withdraw が拒否され、攻撃者は自分の 1 ETH だけ受け取る」。凡例は「残高を減らす前に送る銀行」「CEI の銀行・ロックを入れた銀行 2 種（3 つとも同じ値）」" caption="攻撃中の銀行の残高（Anvil での実測）" align="center" >}}
+{{< figure src="images/reentrancy_balance.webp" alt="横軸は攻撃側に ETH が届いた回数 0〜11、縦軸は銀行の ETH 残高。黄土色の階段の線は 11 から 1 回ごとに 1 ずつ下がり、11 回目で 0 になり赤い×が付く。注記は「被害者の預け金 10 ETH も抜かれる」。青い線は 11 から 1 回目で 10 に下がって終わり、注記は「2 回目の withdraw が拒否され、攻撃側のコントラクトが 1 ETH だけ受け取る」。凡例は「残高を減らす前に送る銀行」「CEI の銀行・ロックを入れた銀行 2 種（3 つとも同じ値）」" caption="銀行の ETH 残高（0 回目は預け入れ直後の計算値、1 回目以降は Anvil での実測）" align="center" >}}
 
-対策を入れた 3 つの銀行では、2 回目の `withdraw` が拒否され、攻撃者は自分の 1 ETH を取り戻しただけで終わりました。出力の全体は [lab/output/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/output/output.txt) にあります。
+対策を入れた 3 つの銀行では、2 回目の `withdraw` が拒否され、攻撃側のコントラクトは自分が預けた 1 ETH を受け取っただけで終わりました。出力の全体は [lab/output/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/output/output.txt) にあります。
 
 ---
 
@@ -114,7 +114,7 @@ totalSupply -= balances[msg.sender];
 balances[msg.sender] = 0;
 ```
 
-`withdrawRewardFor` は報酬を送るために、[`payOut`](https://github.com/slockit/DAO/blob/v1.0/ManagedAccount.sol#L57-L66) の中で `_recipient.call.value(_amount)()` を呼びます。実験の脆弱な銀行と同じく、送金で受け手のコードが動いた時点では、`balances[msg.sender] = 0` がまだ実行されていません。Cornell 大学の Phil Daian の[分析](https://web.archive.org/web/20160622021345/http://hackingdistributed.com:80/2016/06/18/analysis-of-the-dao-exploit/)は、受け手から `splitDAO` を呼び直すと、同じ残高を元にした分割が何度も通ることを示しています。
+`withdrawRewardFor` は報酬を送るために、[`payOut`](https://github.com/slockit/DAO/blob/v1.0/ManagedAccount.sol#L57-L66) の中で `_recipient.call.value(_amount)()` を呼びます。実験の脆弱な銀行と同じく、送金で受け手のコードが動いた時点では、`balances[msg.sender] = 0` がまだ実行されていません。Cornell 大学の Phil Daian 氏の[分析](https://web.archive.org/web/20160622021345/http://hackingdistributed.com:80/2016/06/18/analysis-of-the-dao-exploit/)は、受け手から `splitDAO` を呼び直すと、同じ残高を元にした分割が何度も通ることを示しています。
 
 <br>
 
@@ -179,7 +179,7 @@ function _nonReentrantBefore() private {
 
 OpenZeppelin は v5.1 から、旗を transient storage に置く [ReentrancyGuardTransient](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/utils/ReentrancyGuardTransient.sol) を加えました。v5.7.0 のソースは、旗を storage に置く ReentrancyGuard を非推奨とし、v6.0 で ReentrancyGuardTransient に置き換えると注記しています。
 
-各銀行で Alice が 1 ETH を預けて引き出す、攻撃の無いトランザクションの gas を比べると、次の通りでした。
+各銀行で Alice が 1 ETH を預けて引き出す、攻撃のないトランザクションの gas を比べると、次の通りでした。
 
 | 銀行 | deposit（gas） | withdraw（gas） |
 |---|---|---|
@@ -204,13 +204,13 @@ sequenceDiagram
     participant B as 銀行
     participant M as Mallory
     A->>B: withdraw()（ロックを掛ける）
-    B->>A: 帳簿の 1 ETH を送る
+    B->>A: 1 ETH を送る
     A->>B: transferBalance(Mallory, 1 ETH)
-    Note over B: ロックの無い関数なので通り、帳簿の 1 ETH が Mallory へ移る
+    Note over B: ロックのない関数なので通り、帳簿の 1 ETH が Mallory へ移る
     A-->>B: receive から戻る
     Note over B: 攻撃側の帳簿を 0 にする（既に 0）
     M->>B: 別のトランザクションで withdraw()
-    B->>M: 帳簿の 1 ETH を送る（2 ETH 目）
+    B->>M: 1 ETH を送る（2 ETH 目）
 ```
 
 ```text
@@ -223,17 +223,17 @@ sequenceDiagram
 
 3 行目は、旗を transient storage に置き、`transferBalance` にも `nonReentrant` を付けた銀行です。OpenZeppelin のロックは 1 つのコントラクトで旗を 1 つだけ持つので、どちらの関数に入っても、もう一方の呼び直しを拒否できます。CEI の銀行でも、送金の前に残高が 0 になっているので、`transferBalance` は `no balance` で失敗しました。
 
-The DAO でも、関数の組み合わせが穴になっていました。Daian の分析によると、攻撃者は `splitDAO` の最後で残高が 0 にされる前にトークンを別のアカウントへ移し、後で元のアカウントへ戻して、同じ攻撃を繰り返していました。
+The DAO でも、関数の組み合わせが穴になっていました。Daian 氏の分析によると、攻撃者は `splitDAO` の最後で残高が 0 にされる前にトークンを別のアカウントへ移し、後で元のアカウントへ戻して、同じ攻撃を繰り返していました。
 
-分析ではさらに、修正版の DAO 1.1 では `withdrawRewardFor` も `splitDAO` も単独では穴が無いのに、2 つを組み合わせると同じ攻撃が成り立つことが示され、査読が関数を 1 つずつ確かめる形だったことが見落としの理由だろうと書かれています。
+分析ではさらに、修正版の DAO 1.1 では `withdrawRewardFor` も `splitDAO` も単独では穴がないのに、2 つを組み合わせると同じ攻撃が成り立つことが示され、査読が関数を 1 つずつ確かめる形だったことが見落としの理由だろうと書かれています。
 
 #### 読み取り専用のリエントランシー
 
-ロックは、状態を変える関数に付けるのが普通です。値を返すだけの `view` 関数にロックが無いと、呼び出しの途中の、まだ更新し終わっていない状態をそのまま返します。これを他のコントラクトが価格として読むと、読んだコントラクトにリエントランシーの穴が無くても誤った値で動きます。この攻撃を読み取り専用のリエントランシー（read-only reentrancy）と呼びます。
+ロックは、状態を変える関数に付けるのが普通です。値を返すだけの `view` 関数は、ロックがない場合、更新途中の状態を読むとその値を返します。これを他のコントラクトが価格として読むと、読んだコントラクトにリエントランシーの穴が無くても誤った値で動きます。この攻撃を読み取り専用のリエントランシー（read-only reentrancy）と呼びます。
 
-2022 年に公開された [ChainSecurity の事後分析](https://web.archive.org/web/20221011152148/https://chainsecurity.com/curve-lp-oracle-manipulation-post-mortem/)によると、ETH を含む [Curve](https://curve.fi/)（トークンを交換する [AMM](../amm/)）のプールの `remove_liquidity` は、[LP トークン（プールの持ち分を表すトークン）](../amm/)を焼いて総量を減らした後、ETH を先に送ってから、もう一方のトークンを送っていました。ETH を受け取った攻撃側のコードが動く間は、プールの残高と LP トークンの総量が合っておらず、`get_virtual_price`（LP トークン 1 枚あたりの価値を返す `view` 関数）が通常より高い値を返します。
+2022 年に公開された [ChainSecurity の事後分析](https://web.archive.org/web/20221011152148/https://chainsecurity.com/curve-lp-oracle-manipulation-post-mortem/)によると、ETH を含む [Curve](https://curve.fi/)（トークンを交換する [AMM](../amm/)）のプールの `remove_liquidity` は、[LP トークン（プールの持ち分を表すトークン）](../amm/)を焼いて総量を減らした後、ETH を先に送ってから、もう一方のトークンを送っていました。ETH を受け取った攻撃側のコードが動く間は、LP トークンの総量は既に減り、もう一方のトークンはまだ送金前なので、`get_virtual_price`（LP トークン 1 枚あたりの価値を返す `view` 関数）が通常より高い値を返します。
 
-{{< figure src="images/reentrancy_readonly.webp" alt="上段に Curve のプールの remove_liquidity の 3 つの手順が左から並ぶ。① LP トークンを焼く（総量が減る）、② ETH を送る（受け手のコードが動く）、③ もう一方のトークンを送る（残高と総量が合う）。② の下に赤い帯「残高と総量が合っていない」。帯から下へ矢印が出て、黄土色の「攻撃側の receive（他のプロジェクトを呼ぶ）」から、灰色の「他のプロジェクト（get_virtual_price を読む → 通常より高い値）」へ進む。下に「ロックの無い view 関数は、呼び出しの途中の値をそのまま返す」「誤った値で動くのは、値を読んだ他のプロジェクトの側」" caption="読み取り専用のリエントランシー。プールの更新の途中で、他のプロジェクトが値を読む" align="center" >}}
+{{< figure src="images/reentrancy_readonly.webp" alt="上段に Curve のプールの remove_liquidity の 3 つの手順が左から並ぶ。① LP トークンを焼く（総量が減る）、② ETH を送る（受け手のコードが動く）、③ もう一方のトークンを送る（両方の送金が済む）。② の下に赤い帯「もう一方のトークンは送金前」。帯から下へ矢印が出て、黄土色の「攻撃側の receive（他のプロジェクトを呼ぶ）」から、灰色の「他のプロジェクト（プールの get_virtual_price → 通常より高い値を読む）」へ進む。下に「ロックのない view 関数が更新途中の状態を読むと、その値を返す」「誤った値で動くのは、値を読んだ他のプロジェクト」" caption="読み取り専用のリエントランシー。プールの更新の途中で、他のプロジェクトが値を読む" align="center" >}}
 
 この値を価格の計算に使っていた MakerDAO（ETH などを担保にトークンを貸し出すプロジェクト）など複数のプロジェクトが操作を受け得る状態で、ChainSecurity は詳細の公開より前に Curve と各プロジェクトへ知らせていました。担保の評価がずれると何が起きるかは、[Lending](../lending/) のノートで扱っています。
 
@@ -280,6 +280,6 @@ CEI と pull 型は送金の前に残高を 0 にし、ロックは同じ旗を�
 
 - 相手が呼び出しの途中かどうかを確かめずに、別のコントラクトの `view` 関数の値を価格として使う場合
 - 同じ状態を複数のコントラクトで分け持ち、ロックの旗がコントラクトごとに別になっている場合
-- transient storage の無いチェーンに、ReentrancyGuardTransient を使ったコントラクトを置く場合（transient storage を読む命令の TLOAD を実行できず、関数が失敗する）
+- transient storage のないチェーンに、ReentrancyGuardTransient を使ったコントラクトを置く場合（transient storage を読む命令の TLOAD を実行できず、関数が失敗する）
 
 リエントランシーの対策は、自分のコントラクトで守る決まりです。外部の値を信じて動く部分は、相手のコントラクトが更新の途中ではないかという別の問いとして残ります。

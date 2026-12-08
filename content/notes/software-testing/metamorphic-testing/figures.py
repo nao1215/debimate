@@ -157,11 +157,11 @@ def concept_figure():
     s.arrow(192, 268, 300, 268)
     s.text(246, 258, "f", 15, INK)
     s.text(246, 292, "2 回実行", 14, SUB)
-    node(302, 236, "f(T(x))", "2 つの結果をつなぐ")
+    node(302, 236, "2 つの結果をつなぐ", "2 要素の配列")
     # 関係
     s.box(600, 112, 320, 104, PALE, ACCENT)
     s.text(760, 142, "関係 R（metamorphic relation）", 17)
-    s.text(760, 172, "f(x) ＝ f(T(x)) のはず", 18)
+    s.text(760, 172, "2 つの配列が等しいはず", 18)
     s.text(760, 200, "どちらの値が正しいかは問わない", 14, SUB)
     s.p.append(f'<path d="M474,76 C540,76 560,140 598,150" fill="none" stroke="{SUB}" stroke-width="1.5" stroke-dasharray="5 4"/>')
     s.p.append(f'<path d="M474,268 C540,268 560,196 598,184" fill="none" stroke="{SUB}" stroke-width="1.5" stroke-dasharray="5 4"/>')
@@ -181,7 +181,7 @@ def token_figure():
     panels = [(20, "直す前（BUGGY）", data["buggy"]), (pw + 40, "直した後（FIXED）", data["fixed"])]
     for x0, title, result in panels:
         lost = sum(not r["reflected"] for r in result)
-        s.text(x0, 30, f"{title}：出力に反映されないトークン {lost} 個", 18, RED if lost else INK, "start")
+        s.text(x0, 30, f"{title}：変えても出力が同じトークン {lost} 個", 18, RED if lost else INK, "start")
         s.box(x0, 46, pw, len(lines) * lh + 24, "#ffffff")
         for r in result:
             li = max(i for i, st in enumerate(starts) if st <= r["start"])
@@ -194,9 +194,9 @@ def token_figure():
             s.text(x0 + 20, 46 + 12 + i * lh + 19, ln, size, INK, "start", mono=True)
     yl = 46 + len(lines) * lh + 24 + 34
     s.box(20, yl - 14, 18, 18, FILL, "#c8c8c8", rx=3)
-    s.text(46, yl, "1 文字変えると出力が変わるか、エラーになる（出力に反映されている）", 15, SUB, "start")
+    s.text(46, yl, "1 文字変えると出力が変わるか、エラーになる", 15, SUB, "start")
     s.box(20, yl + 14, 18, 18, RED_PALE, RED, rx=3)
-    s.text(46, yl + 28, "1 文字変えても出力が同じ（出力に反映されていない）", 15, RED, "start")
+    s.text(46, yl + 28, "1 文字変えても出力が同じ", 15, RED, "start")
     s.save("token_sweep.webp")
 
 

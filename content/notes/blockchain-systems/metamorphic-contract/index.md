@@ -38,13 +38,13 @@ metamorphic contract は、この前提を崩す手法です。コントラク�
 
 1. ファクトリ（コントラクトを作るためのコントラクト）が `CREATE2` で、固定の salt と initcode から Deployer を作る。Deployer のアドレスは毎回同じになる。
 2. Deployer が `CREATE` で V1 を作る。アドレスは Deployer と nonce 1 で計算される。
-3. V1 と Deployer を `SELFDESTRUCT` で消す。V1 を消すのは、手順 5 で同じアドレスを空けておくため。Deployer はアカウントごと消えるので、nonce も無くなる。
+3. V1 と Deployer を `SELFDESTRUCT` で消す。V1 を消すのは、手順 5 で同じアドレスを空けておくため。Deployer はアカウントごと消えるので、nonce もなくなる。
 4. 後のトランザクションで、1 と同じ `CREATE2` で Deployer を作り直す。nonce は再び 1 から始まる。
 5. Deployer が `CREATE` で V2 を作る。Deployer のアドレスと nonce 1 が手順 2 と同じなので、V1 と同じアドレスに V2 が置かれる。
 
 以下の図に付けた番号は、手順の番号です。
 
-{{< figure src="images/metamorphic-contract_concept.webp" alt="ファクトリから 1. CREATE2（salt・initcode 固定）の矢印で Deployer（アドレスは毎回同じ）へ、Deployer から 2・5. CREATE（Deployer・nonce 1）の矢印で置き場所 0xCB8956e6… へ。Deployer の下に「3. Deployer を消す、nonce も消える」と「4. 作り直す、nonce は 1 から」の輪がある。置き場所の下に「2. V1 を置く」「3. V1 を消す」「5. V2 を置く」。下に「2024 年 3 月の Cancun 以降は、手順 3 でアカウントが消えず、手順 4 が失敗する」" caption="Deployer を消して作り直し、同じ置き場所に別のコードを置く" align="center" >}}
+{{< figure src="images/metamorphic-contract_concept.webp" alt="ファクトリから 1. CREATE2（salt・initcode 固定）の矢印で Deployer（アドレスは毎回同じ）へ、Deployer から 2・5. CREATE（Deployer・nonce 1）の矢印で作成先 0xCB8956e6…（実験での値）へ。Deployer の下に「3. Deployer を消す、nonce も消える」と「4. 作り直す、nonce は 1 から」の輪がある。作成先の下に「2. V1 を置く」「3. V1 を消す」「5. V2 を置く」。下に「2024 年 3 月の Cancun 以降は、作成とは別のトランザクションで手順 3 を実行しても V1 と Deployer は消えず、手順 4 で Deployer を作り直せない」" caption="Deployer を消して作り直し、同じアドレスに別のコードを置く" align="center" >}}
 
 V1 と V2 の initcode は違いますが、手順 2 と 5 の `CREATE` はアドレスの計算に initcode を使わないので、アドレスは変わりません。
 
@@ -154,9 +154,9 @@ cancun   | 0xCB8956e6 | 1 | 218/930 bytes   | status=0          | 0x673a327D | 2
 prague   | 0xCB8956e6 | 1 | 218/930 bytes   | status=0          | 0x673a327D | 2 | 1
 ```
 
-以下は、手順の段ごとに、最初のアドレス `0xCB8956e6…` にあるコードを並べた図です。
+以下は、最初のアドレス `0xCB8956e6…` にあるコードを手順 1〜2、3、4〜5 の後で比べた図です。
 
-{{< figure src="images/metamorphic-contract_redeploy.webp" alt="上の段の Shanghai では、0xCB8956e6… のコードが V1（version() = 1）から、消した後の空（0 バイト）を経て V2（version() = 2）に変わる。下の段の Cancun 以降では、消した後も V1 が 218 バイトのまま残り、作り直しの後も V1 のまま。下に赤い × と「Deployer を作り直せない」「V2 は 0x673a327D… へ」" caption="1 つのアドレスにあるコードの移り変わり" align="center" >}}
+{{< figure src="images/metamorphic-contract_redeploy.webp" alt="作成と削除は別のトランザクション。上の段の Shanghai では、0xCB8956e6… のコードが V1（version() = 1）から、消した後の空（0 バイト）を経て V2（version() = 2）に変わる。下の段の Cancun 以降では、削除を試した後も V1 が 218 バイトのまま残り、再作成を試した後も V1 のまま。下に赤い × が付いた「Deployer の再作成は失敗」と、その下に「V2 は 0x673a327D… に作成」" caption="1 つのアドレスにあるコードの移り変わり" align="center" >}}
 
 Shanghai では、`SELFDESTRUCT` の後に V1 も Deployer も 0 バイトになり、同じ `0xCB8956e6…` に V2 が置かれました。Cancun と、次の [Prague](https://ethereum.org/en/history/#pectra) では、コードが残ったまま Deployer の作り直しが失敗し（`status=0`）、V2 は nonce 2 で別のアドレスに作られました。実験の最後に元のアドレスで `version()` を呼ぶと、1 が返りました。
 
@@ -164,6 +164,6 @@ Shanghai では、`SELFDESTRUCT` の後に V1 も Deployer も 0 バイトにな
 
 ### Cancun 以降に残る仕組み
 
-Cancun 以降も、同じトランザクションの中で作って消したアドレスには、後のトランザクションで別のコードを作れます。しかし、消したコードはそのトランザクションの中にしか無かったので、トランザクションの終了後に誰かが確認したコードが差し替わることはありません。
+Cancun 以降も、同じトランザクションの中で作って消したアドレスには、後のトランザクションで別のコードを作れます。しかし、消したコードはそのトランザクションの中にしかなかったので、トランザクションの終了後に誰かが確認したコードが差し替わることはありません。
 
 ただし、コードが変わらなくても振る舞いが変わる仕組みは残っています。実際の処理を書いたコントラクト（実装）の参照先をストレージに持つ[プロキシ](../upgradeable-proxy/)は、参照先を差し替えると別の処理を実行します。また、[EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) で EOA（秘密鍵で操作するアカウント）がコードの実行を任せた委任先も、後から書き換えられます（[Ethereum Account Model](../ethereum-account-model/)）。アドレスのコードを確認する時は、そのコードが処理を任せている別のアドレスまで見る必要があります。

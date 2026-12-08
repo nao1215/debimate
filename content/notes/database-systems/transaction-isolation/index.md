@@ -71,8 +71,8 @@ SQL 標準の 4 段階と、それぞれで起き得る 3 つの異常を以下�
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     Q["同時に走る 2 本のトランザクション"] --> C{"それぞれの操作は同じレコードや<br/>範囲にどう触れるか"}
-    C -->|"重ならない、または両方が読む"| N["この 2 つの操作は互いに影響しない"]
-    C -->|"片方が読み、もう片方が書く"| R["読み手に何が見えて良いか"]
+    C -->|"重ならない、または両方が読む"| N["互いに影響しない"]
+    C -->|"片方だけが書く"| R["読み手に何が見えて良いか"]
     C -->|"両方が書く"| W["2 本の書き込みが<br/>どう決着して良いか"]
     R --> S["全体として、直列実行と<br/>同じ結果になる順序が存在するか"]
     W --> S
@@ -110,7 +110,7 @@ sequenceDiagram
     T1->>D: 同じレコードを読み直す。3 が返る
     Note over T1,T2: レコードの値が変わる<br/>nonrepeatable read
     T1->>D: price < 1000 を読む。4 件返る
-    T2->>D: 次のトランザクションで<br/>条件に合うレコードを挿入してコミット
+    T2->>D: 条件に合うレコードを挿入してコミット
     T1->>D: 同じ条件で読み直す。5 件返る
     Note over T1,T2: 集合の要素が増える<br/>phantom read
 ```
@@ -148,7 +148,7 @@ sequenceDiagram
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
     RU["READ UNCOMMITTED"] --> RC["READ COMMITTED<br/>他のトランザクションが書いた<br/>コミット前の値を読まない"]
-    RC --> RR["REPEATABLE READ<br/>同じレコードを読み直しても<br/>他の更新・削除は見えない"]
+    RC --> RR["REPEATABLE READ<br/>同じレコードを読み直しても<br/>他のトランザクションによる更新・削除は見えない"]
     RR --> SE["SERIALIZABLE<br/>直列実行との一致を求めるため<br/>3 つの異常も起きない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -278,7 +278,7 @@ PostgreSQL の REPEATABLE READ が基準にするのは、`BEGIN` などのト�
 flowchart LR
     R["読み取りで共有ロックを取る"] --> Q{"いつ手放すか"}
     Q -->|"読み終えた時点"| E["読み直すと値が変わり得る"]
-    Q -->|"コミットまで持つ"| K["他は更新できず、自分で変更しなければ<br/>読み直しても同じ値"]
+    Q -->|"コミットまで持つ"| K["他は更新できず<br/>読み直しても同じ値"]
     K --> N["条件に合うレコードの新しい挿入は<br/>レコードのロックでは止められない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```

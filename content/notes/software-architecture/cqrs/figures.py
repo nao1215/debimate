@@ -112,7 +112,7 @@ def concept_figure():
     s.path("M830,270 V325 H636", dash="9 7")
     s.text(730, 350, "一覧の行を書き換える", 15)
     s.text(730, 372, "（遅れて届く）", 14, RED)
-    s.path("M340,325 H200 V250 H156")
+    s.path("M150,250 H200 V325 H334")
     s.text(268, 312, "クエリ", 17)
     s.text(268, 352, "（一覧を見る）", 14, SUB)
     s.save_webp("cqrs_concept.webp", W, H)
@@ -159,7 +159,7 @@ def stale_figure():
     a1.set_xlabel("古い価格のまま残った商品（200 商品中）")
     a1.set_title("10 回の実行ごとの数", fontsize=10, color=SUB)
     a2.set_xlim(0, 3)
-    a2.set_xlabel("2,000 件を一覧へ反映した秒数")
+    a2.set_xlabel("2,000 件を処理した時間（秒）")
     a2.set_title("10 回の中央値", fontsize=10, color=SUB)
     for a in (a1, a2):
         a.spines[["top", "right"]].set_visible(False)
@@ -174,18 +174,18 @@ def read_after_write_figure():
     wait = re.search(r"中央値 (\d+)ms 最大 (\d+)ms", out)
     _style()
     fig, ax = plt.subplots(figsize=(7.2, 3.3))
-    ax.plot([0, 500, 600], [100, 0, 0], ls="--", color=SUB, lw=1.5, label="間隔 0.5 秒から計算した割合")
+    ax.plot([0, 500, 600], [100, 0, 0], ls="--", color=SUB, lw=1.5, label="0.5 秒の周期内で保存時刻が一様な場合")
     ax.plot([p[0] for p in pts], [p[1] for p in pts], "o-", color=RED, ms=7, lw=2, label="実測（各 200 回）")
     for x, y in pts:
         ax.text(x + 12, y + 4, f"{y:.0f}%", fontsize=9, color=RED)
     ax.plot([int(wait.group(1))], [0], marker="v", color=ACCENT, ms=10)
-    ax.annotate(f"保存した位置まで待って読む: 0%\n待ち時間は中央値 {wait.group(1)} ms・最大 {wait.group(2)} ms",
+    ax.annotate(f"保存した位置まで待った 200 回は 0%\n一覧取得まで中央値 {wait.group(1)} ms・最大 {wait.group(2)} ms",
                 xy=(int(wait.group(1)), 3), xytext=(-10, 14), fontsize=9, color=INK, ha="left",
                 arrowprops=dict(arrowstyle="->", color=ACCENT))
     ax.set_xlim(-20, 620)
     ax.set_ylim(-5, 112)
     ax.set_xlabel("保存してから一覧を読むまでの時間（ms）")
-    ax.set_ylabel("自分のコメントが\n一覧に無かった割合（%）")
+    ax.set_ylabel("自分のコメントが\n一覧になかった割合（%）")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(loc="upper right", frameon=False, fontsize=9)
     _save(fig, "cqrs_read_after_write.webp")
@@ -218,13 +218,13 @@ def reorder_figure():
         now = t0 + k * STEP
         im = Image.new("RGB", (W * S, H * S), "#ffffff")
         d = ImageDraw.Draw(im)
-        d.text((20 * S, 12 * S), f"商品 {product} の最後の価格の変更 4 つが、読み取りモデルに書かれる順",
+        d.text((20 * S, 12 * S), f"商品 {product} の最後の価格変更 4 つを worker が受け取った順と処理完了を記録した順",
                font=font(20), fill=INK)
         d.text((20 * S, 42 * S), f"経過 {now:7.2f} ms（実測した時刻を、実時間の {SLOW} 分の 1 の速さで再生）",
                font=font(15), fill=SUB)
         d.text((20 * S, 78 * S), "キューに入れたバージョンの順: " + " → ".join(str(r[1]) for r in evs),
                font=font(15), fill=INK)
-        d.text((470 * S, 78 * S), "棒の数字: バージョン　枠だけ: 整形中　塗り: 書いた後", font=font(14), fill=SUB)
+        d.text((470 * S, 78 * S), "棒の数字: バージョン　枠だけ: 受取後　塗り: 完了記録後", font=font(14), fill=SUB)
         for w, y in lane_y.items():
             d.text((20 * S, (y + 6) * S), f"worker {w}", font=font(14), fill=SUB)
             d.line([(x0 * S, (y + 34) * S), (x1 * S, (y + 34) * S)], fill="#e6e6e6", width=1 * S)
@@ -238,14 +238,14 @@ def reorder_figure():
             d.text((X(got) + 5 * S, (y + 5) * S), f"{v}", font=font(14),
                    fill="#ffffff" if now >= wrote and v in (evs[1][1], evs[3][1]) else INK)
             if now >= wrote:
-                d.text((X(wrote) + 4 * S, (y + 7) * S), f"{wrote:.1f} ms に書いた", font=font(12), fill=SUB)
+                d.text((X(wrote) + 4 * S, (y + 7) * S), f"{wrote:.1f} ms に完了を記録", font=font(12), fill=SUB)
         # 読み取りモデルの今の値
         written = [r for r in evs if r[4] <= now]
         before = [r for r in by[product] if r[4] <= now]
         cur = max(before, key=lambda r: r[4])[1]
         y = 330
         d.rectangle([60 * S, y * S, 460 * S, (y + 60) * S], fill=PALE, outline=ACCENT, width=2 * S)
-        d.text((76 * S, (y + 6) * S), "読み取りモデル（一覧）", font=font(14), fill=SUB)
+        d.text((76 * S, (y + 6) * S), "読み取りモデル（完了記録から再現した一覧）", font=font(14), fill=SUB)
         d.text((76 * S, (y + 28) * S), f"商品 {product}: バージョン {cur}", font=font(18),
                fill=RED if len(written) == len(evs) and cur != evs[-1][1] else INK)
         d.rectangle([500 * S, y * S, 900 * S, (y + 60) * S], fill=OCHRE_PALE, outline=OCHRE, width=2 * S)
@@ -261,7 +261,13 @@ def reorder_figure():
             d.line([(X(tick), 427 * S), (X(tick), 437 * S)], fill=SUB, width=2 * S)
             d.text((X(tick) - 22 * S, 442 * S), f"{tick:.1f} ms", font=font(12), fill=SUB)
             tick += 0.5
-        d.line([(X(now), 108 * S), (X(now), 312 * S)], fill=INK, width=2 * S)
+        # 完了時刻の文字を横切らないよう、経過時刻の線は棒の上下に描く。
+        cursor_x = X(now)
+        cursor_top = 108
+        for lane_top in lane_y.values():
+            d.line([(cursor_x, cursor_top * S), (cursor_x, lane_top * S)], fill=INK, width=2 * S)
+            cursor_top = lane_top + 34
+        d.line([(cursor_x, cursor_top * S), (cursor_x, 312 * S)], fill=INK, width=2 * S)
         d.ellipse([X(now) - 5 * S, 427 * S, X(now) + 5 * S, 437 * S], fill=INK)
         frames.append(im.resize((W, H), Image.LANCZOS))
     dur = int(STEP / 1000 * SLOW * 1000)

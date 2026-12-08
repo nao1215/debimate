@@ -291,7 +291,7 @@ C_select finished after 0.1 s
 - title: CHECK 制約を付ける
   body: NOT NULL の created_at に、パーティションの範囲と同じ条件を付ける。
 - title: ATTACH する
-  body: 検証済みの制約から範囲を証明できれば、走査を省く。
+  body: 制約から範囲を証明できれば、走査を省く。
 - title: CHECK 制約を外す
   body: パーティションの制約と重複するので消して良い。
 {{< /note-steps >}}
@@ -327,7 +327,7 @@ DEFAULT パーティションには落とし穴があります。2027-02 のレ�
 
 また、`ATTACH PARTITION` は DEFAULT パーティションにも `ACCESS EXCLUSIVE` ロックを取ります。DEFAULT 側に新しい範囲を除く `CHECK` 制約を付けて省けるのは、走査だけです。
 
-[06_lock_queue.sh](lab/06_lock_queue.sh) の手順に DEFAULT パーティションと両方の `CHECK` 制約を足すと（[07_default_lock.sh](lab/07_default_lock.sh)）、走査は省けても、DEFAULT を読んだ A を B が待ち、DEFAULT を読む C が B を待つ順番は `CREATE TABLE ... PARTITION OF` と同じでした。
+[06_lock_queue.sh](lab/06_lock_queue.sh) の手順に DEFAULT パーティションと両方の `CHECK` 制約を足すと（[07_default_lock.sh](lab/07_default_lock.sh)）、走査は省けました。B は DEFAULT を読んだ A を待ち、DEFAULT を読む C は B を待ちました。待つ順番は `CREATE TABLE ... PARTITION OF` と同じでした。
 
 ```text
 DEBUG:  updated partition constraint for default partition "d_events_default" is implied by existing constraints
@@ -360,7 +360,7 @@ B_ddl    finished after 5.2 s
 
 - パーティションキーを含まない一意性は、PostgreSQL と MySQL ではパーティション化した表の制約で守れない
 - キーを関数で包んだ条件や、キー以外のカラムだけの条件では刈り込めず、全パーティションを読む
-- 時刻の Range では現在時刻の書き込みが当月のパーティションに集まり、Hash にすると範囲の検索で刈り込めない
+- 時刻の Range では、現在時刻をキーにした書き込みが当月のパーティションに集まり、Hash にすると範囲の検索で刈り込めない
 - パーティションの事前作成・削除と、DEFAULT パーティションを作るならその監視が定常作業になる
 - パーティションが多いほど、プランを作る時間とメモリが増える
 

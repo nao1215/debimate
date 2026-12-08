@@ -13,7 +13,7 @@ topics: ["Introduction"]
 
 テストネットは一度作れば使い続けられそうに見えますが、何度も作り直されています。以下は、[Ethereum](https://ethereum.org/) の主なテストネットの開始年と、終了予定やサポート終了の年を示した図です。
 
-{{< figure src="images/testnet-history_lifespans.webp" alt="横棒のグラフ。Ropsten 2016–2022、Rinkeby 2017–2023、Goerli 2019–2024、Holesky 2023–2025 は灰色。Ropsten と Rinkeby の終点は終了予定年、Goerli は開発チームの対応終了年、Holesky は大部分の validator を止める予定の年。Sepolia 2021– と Hoodi 2025– は青で、2026 年 11 月の点線まで続いている" caption="Ethereum の主なテストネット。灰色の棒は開始年から表にある終了予定年や対応終了年まで（終点は各年の中ほど）、青は 2026 年 11 月時点で稼働中" align="center" >}}
+{{< figure src="images/testnet-history_lifespans.webp" alt="横棒のグラフ。Ropsten 2016–2022、Rinkeby 2017–2023、Goerli 2019–2024、Holesky 2023–2025 は灰色。Ropsten と Rinkeby の終点は終了予定年、Goerli は開発チームの対応終了年、Holesky はブロックを承認する validator の大部分を止める予定の年。Sepolia 2021– と Hoodi 2025– は青で、2026 年 11 月の点線まで続いている" caption="Ethereum の主なテストネット。灰色の棒は開始年から表にある終了予定年や対応終了年まで（終点は各年の中ほど）、青は 2026 年 11 月時点で稼働中" align="center" >}}
 
 上記の図にある 6 つのうち、2026 年 11 月時点で試験先として案内されているのは青の 2 つだけです。[Bitcoin](https://bitcoin.org/) にも、作り直されたテストネットと、作り方の違うテストネットが並んでいます。
 
@@ -56,7 +56,7 @@ Sepolia も、後継を立てて 2027 年に終える案が [2026 年 5 月に E
 
 ### Holesky の分岐
 
-Holesky で大部分の validator を止める予定は、当初の終了予定より 3 年早い 2025 年でした。Holesky の README には、当初の予定として「LTS（長期サポート）は 2027 年 12 月まで、終了は 2028 年 12 月」と書かれています。きっかけは、テストネットで先に有効にした更新で起きた不具合です。
+Holesky では、当初の終了予定より 3 年早い 2025 年に、大部分の validator を止める予定でした。Holesky の README には、当初の予定として「LTS（長期サポート）は 2027 年 12 月まで、終了は 2028 年 12 月」と書かれています。きっかけは、テストネットで先に有効にした更新で起きた不具合です。
 
 PoS に移った Ethereum のノードは、2 つのソフトウェアを組み合わせて動きます。トランザクションを実行して状態を計算する実行レイヤーのクライアント（[EVM](../evm/) を動かす側）と、どのブロックを正しいとするかを validator の間で決めるコンセンサス・レイヤーのクライアントです。
 
@@ -64,7 +64,7 @@ validator になる人は、預け入れ（deposit）用のコントラクトに
 
 2025 年 2 月 24 日、Holesky で更新 [Pectra](https://ethereum.org/roadmap/pectra/) が有効になった直後に、ネットワークが 2 つに分かれました。以下は、分かれた 2 本の列と、ブロックが作られても確定（ファイナライズ）しなかった期間を示した図です。
 
-{{< figure src="images/testnet-history_holesky.webp" alt="四角はブロック。左に灰色の共通の列があり、2/24 Pectra が有効になった点線の所で 2 本に分かれる。上の赤い列は誤った列で、実行レイヤーのクライアント Geth・Nethermind・Besu が無効なブロックを受け入れ、ノードの多くが従った。下の青い列は正しい列で、Erigon・Reth は預け入れを含む同じ無効なブロックを拒否した。正しい列の最初の 6 個は点線の枠で、確定に必要な票が足りない期間を表す。間に「ファイナライズが止まる（約 2 週間）」の矢印があり、3/10 の点線で正しい列のブロックが再び確定する。誤った列の先は省略している" caption="2025 年 2 月に Holesky で起きた分岐と、ブロックの確定が止まった期間。列に添えた名前は実行レイヤーのクライアント" align="center" >}}
+{{< figure src="images/testnet-history_holesky.webp" alt="四角はブロック。左に灰色の共通の列があり、2/24 Pectra が有効になった点線の所で 2 本に分かれる。上の赤い列は誤った列で、実行レイヤーのクライアント Geth・Nethermind・Besu が無効なブロックを受け入れ、ノードの多くが従った。下の青い列は正しい列で、Erigon・Reth は預け入れを含む同じ無効なブロックを拒否した。正しい列の最初の 6 個は点線の枠で、確定に必要な票が足りない期間を表す。間に「ファイナライズが止まる（約 2 週間）」の矢印があり、3/10 の点線で正しい列のブロックが再び確定する。誤った列の先は省略している" caption="2025 年 2 月に Holesky で起きた分岐と、ファイナライズが止まった期間" align="center" >}}
 
 [事後報告](https://github.com/ethereum/pm/blob/6f1d4cb01d68e07c02ed61e48a9a335f9fb787db/Network-Upgrade-Archive/Pectra/holesky-postmortem.md)によると、経緯は次の通りです。
 
@@ -91,7 +91,7 @@ validator が参加をやめる（退出する）手続きは、一度に処理�
 
 決めたブロックや時刻を境に全てのノードで規則を切り替える更新（ハードフォーク）は、テストネットで先に有効にし、問題がないことを確認してからメインネットの時刻を決めます。手順は [Ethereum Hard Forks](../ethereum-hard-forks/) で説明しています。以下は、2025 年の 2 回の更新が各ネットワークで有効になった日（UTC）です。
 
-{{< figure src="images/testnet-history_activation.webp" alt="縦に Holesky・Sepolia・Hoodi・メインネットの 4 行、横に 2025 年の時間。Pectra は Holesky 02-24、Sepolia 03-05、Hoodi 03-26、メインネット 05-07。Fusaka は Holesky 10-01、Sepolia 10-14、Hoodi 10-28、メインネット 12-03。どちらも上の行から下の行へ順に右へずれる" caption="線は Pectra と Fusaka が各ネットワークで有効になった日を結ぶ（2025 年、UTC）。Sepolia で Pectra が有効になったのは Holesky でブロックの確定が再開する 3 月 10 日より前。Holesky では Fusaka の後に大部分の validator を止める予定だった" align="center" >}}
+{{< figure src="images/testnet-history_activation.webp" alt="縦に Holesky・Sepolia・Hoodi・メインネットの 4 行、横に 2025 年の時間。Pectra は Holesky 02-24、Sepolia 03-05、Hoodi 03-26、メインネット 05-07。Fusaka は Holesky 10-01、Sepolia 10-14、Hoodi 10-28、メインネット 12-03。どちらも上の行から下の行へ順に右へずれる" caption="Pectra と Fusaka が有効になった日（2025 年、UTC）" align="center" >}}
 
 日付は、更新ごとに対象の EIP（Ethereum Improvement Proposal、仕様の変更提案）を並べた [EIP-7600](https://eips.ethereum.org/EIPS/eip-7600)（Pectra）と [EIP-7607](https://eips.ethereum.org/EIPS/eip-7607)（Fusaka）の表に基づきます。
 
@@ -152,7 +152,7 @@ Bitcoin でも同じことが起きました。BIP-94 は testnet4 を作る理�
 
 以下は、ブロックの高さごとの 1 ブロックの報酬に、2026 年 9 月頃の 2 つの高さの印を付けたグラフです。
 
-{{< figure src="images/testnet-history_reward.webp" alt="横軸がブロックの高さ（百万）、縦軸が対数の 1 ブロックの報酬（手数料を除く。メインネットは BTC、testnet3 は tBTC）の階段状のグラフ。どちらも 50 から 21 万ブロックごとに半分になる。メインネットの点は高さ 966,143 で 3.125 BTC、testnet3 の点は高さ 5,128,859 で約 0.000003 tBTC" caption="ブロックの高さと 1 ブロックの報酬（手数料を除く）。点は 2026 年 9 月頃の高さ。testnet3 の点にある BTC は本文の tBTC を指す。規則はメインネットと testnet3 で同じ" align="center" >}}
+{{< figure src="images/testnet-history_reward.webp" alt="横軸がブロックの高さ（百万）、縦軸が対数の 1 ブロックの報酬（手数料を除く。メインネットは BTC、testnet3 は tBTC）の階段状のグラフ。どちらも 50 から 21 万ブロックごとに半分になる。メインネットの点は高さ 966,143 で 3.125 BTC、testnet3 の点は高さ 5,128,859 で約 0.000003 tBTC" caption="ブロックの高さと 1 ブロックの報酬（手数料を除く）。testnet3 の点にある BTC は本文の tBTC を指す。規則はメインネットと testnet3 で同じ" align="center" >}}
 
 上記のグラフが示す通り、[Bitcoin のテストネット](#bitcoin-のテストネット)の節で見た高さの差のために、testnet3 の報酬は投稿の後もさらに減り、メインネットの約 100 万分の 1 になっています。
 

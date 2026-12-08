@@ -22,6 +22,7 @@ COLOR_INK = "#1f1f1f"
 plt.rcParams.update({
     "figure.figsize": (6, 4),
     "font.size": 11,
+    "font.family": ["DejaVu Sans", "Noto Sans CJK JP"],
     "axes.edgecolor": COLOR_GRAY,
     "text.color": COLOR_INK,
     "axes.labelcolor": COLOR_INK,
@@ -61,15 +62,15 @@ for line in (pathlib.Path(__file__).parent / "lab" / "replay_time_output.txt").r
         rows.append([float(v) for v in parts])
 n = [r[0] for r in rows]
 fig, ax = plt.subplots(figsize=(7.2, 4.0))
-ax.plot(n, [r[1] for r in rows], color=COLOR_RED, linewidth=2.0, label="No snapshot")
+ax.plot(n, [r[1] for r in rows], color=COLOR_RED, linewidth=2.0, label="スナップショット無し")
 ax.plot(n, [r[3] for r in rows], color=COLOR_GRAY, linewidth=1.6,
-        label="Snapshot every 500 events")
+        label="500 件ごとにスナップショット")
 ax.plot(n, [r[5] for r in rows], color=COLOR_BLUE, linewidth=2.0,
-        label="Snapshot every 100 events")
+        label="100 件ごとにスナップショット")
 ax.set_xlim(0, 5000)
 ax.set_ylim(0, None)
-ax.set_xlabel("Events in the stream")
-ax.set_ylabel("Time to restore the\ncurrent state (ms, measured)")
+ax.set_xlabel("ストリームのイベント数")
+ax.set_ylabel("現在の状態を復元する時間（ms、実測）")
 ax.legend(loc="upper left", frameon=False, fontsize=10)
 save("event-sourcing_replay_time.svg")
 

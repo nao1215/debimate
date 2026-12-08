@@ -90,7 +90,7 @@ for style, color, label in (("leveled", COLOR_BLUE, "Leveled"),
                             ("tiered", COLOR_GRAY, "Size-tiered")):
     t = RESULTS[style]["timeline"]
     ax.plot([e[0] for e in t], [e[1] for e in t], color=color, linewidth=1.8,
-            label=f"{label}: entries on disk")
+            label=f"{label}: entries in SSTables")
 t = RESULTS["leveled"]["timeline"]
 ax.plot([e[0] for e in t], [e[3] for e in t], color=COLOR_TEXT, linestyle="--",
         linewidth=1.2, label="Live keys")
@@ -111,8 +111,8 @@ for style, color, ls, label in (("none", COLOR_OCHRE, "-", "No compaction"),
     t = RESULTS[style]["timeline"]
     ax.plot([e[0] for e in t], [e[2] for e in t], color=color, linestyle=ls,
             linewidth=1.8, label=label)
-ax.set_xlabel("Operations")
-ax.set_ylabel("SSTables on disk")
+ax.set_xlabel("Operations (put, then delete)")
+ax.set_ylabel("SSTables (all levels)")
 ax.legend(loc="upper left", fontsize=9, frameon=False)
 save("lsm-tree_runs_timeline.svg")
 
@@ -120,9 +120,9 @@ save("lsm-tree_runs_timeline.svg")
 # --- 図4: 3 つの増幅を compaction のやり方ごとに並べる ---
 styles = (("leveled", "Leveled", COLOR_BLUE), ("tiered", "Size-tiered", COLOR_GRAY),
           ("none", "No compaction", COLOR_OCHRE))
-panels = (("write_amp", "Write amplification"),
+panels = (("write_amp", "Write amplification\n(by entry count)"),
           ("visited", "SSTables checked per get"),
-          ("space_amp", "Space amplification\n(after deletes)"))
+          ("space_amp", "Space amplification\n(entries after deletes)"))
 fig, axes = plt.subplots(1, 3, figsize=(8, 2.6), sharey=True)
 for ax, (key, title) in zip(axes, panels):
     values = [RESULTS[s][key] for s, _, _ in styles]

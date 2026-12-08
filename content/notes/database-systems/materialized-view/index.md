@@ -15,23 +15,23 @@ Materialized View（マテリアライズドビュー）は、問い合わせの
 
 保存するのは問い合わせの結果で、同じ形の SQL で実行計画を使い回す [Query Plan Cache](../query-plan-cache/) とは別の仕組みです。
 
-元の表を更新しても保存した結果は自動では変わりません。売上の集計が 1 秒前後から 1 ミリ秒未満に縮んだ代わりに、ダッシュボードが昨日の数字を出し続ける、という状態が起こります。以下は、普通の view と materialized view で、`SELECT` がどこまで読みに行くかを並べた図です。
+PostgreSQL 17 の標準機能では、元の表を更新しても保存した結果は自動では変わりません。売上の集計が 1 秒前後から 1 ミリ秒未満に縮んだ代わりに、ダッシュボードが昨日の数字を出し続ける、という状態が起こります。以下は、普通の view と materialized view で、`SELECT` がどこまで読みに行くかを並べた図です。
 
 ```mermaid
 flowchart LR
     subgraph V["view"]
         direction LR
-        Q1["SELECT"] --> D1["定義の問い合わせを<br/>毎回実行"] --> T1[("orders<br/>500 万件")]
+        Q1["SELECT"] --> D1["定義に従って<br/>毎回注文表を読む"] --> T1[("orders<br/>注文 500 万件")]
     end
     subgraph M["materialized view"]
         direction LR
-        Q2["SELECT"] --> S2[("daily_sales<br/>365 件")]
+        Q2["SELECT"] --> S2[("daily_sales<br/>日別売上 365 日分")]
         R2["REFRESH"] -. "定義の問い合わせを実行し<br/>結果を保存" .-> S2
-        T2[("orders<br/>500 万件")] -.-> R2
+        T2[("orders<br/>注文 500 万件")] -.-> R2
     end
 ```
 
-上記の図の materialized view では、`SELECT` が 365 件の集計結果だけを読みます。作成した後に 500 万件の注文表を読むのは `REFRESH`（保存した結果の作り直し）の時だけで、`REFRESH` と `REFRESH` の間に入った注文は、`SELECT` の結果に出ません。
+上記の図で materialized view を読む `SELECT` は、日別の集計結果 365 件を保存した `daily_sales` を参照します。作成した後に 500 万件の注文表を読むのは `REFRESH`（保存した結果の作り直し）の時だけで、`REFRESH` と `REFRESH` の間に入った注文は、`SELECT` の結果に出ません。
 
 <br>
 
@@ -49,7 +49,7 @@ flowchart LR
 
 ### Materialized View が必要な理由
 
-集計を含む問い合わせは、結果が小さくても、読む量は元の表の大きさで決まります。日別の売上を 1 か月分だけ表示する場合でも、注文表の全件を日付でまとめてから 31 日分を取り出すなら、500 万件を読みます。後の実験では、この問い合わせに 1 秒前後かかりました。
+元の表全体を集計する場合は、結果が小さくても、読む量は表の大きさで決まります。日別の売上を 1 か月分だけ表示する場合でも、注文表の全件を日付でまとめてから 31 日分を取り出すなら、500 万件を読みます。後の実験では、この問い合わせに 1 秒前後かかりました。
 
 1 秒前後の問い合わせでも、ダッシュボードを開く度に実行されると DB の負荷になります。例えば、10 人が 1 分ごとに画面を更新すれば、同じ 500 万件を 1 分に 10 回読みます。しかも、過去の日付の売上は、注文の取り消しなどが無い限り変わりません。毎回同じ手順で、変わらない結果を計算し直していることになります。
 
@@ -71,11 +71,11 @@ materialized view では、元の表が唯一の書き込み先で、materialize
 
 ### REFRESH の 3 つの方法
 
-結果を作り直す方法は、何を入力にして作り直すかと、作り直している間に読み手を止めるかで分かれます。以下は、本記事で取り上げる 3 つの方法について、元の表から読む量（reads from orders）・materialized view に書く量（writes to the view）・実行中の読み手（readers）を並べた図です。
+結果を作り直す方法は、何を入力にして作り直すかと、作り直している間に読み手を止めるかで分かれます。以下は、注文表全体から日別売上を集計する例で、3 つの方法について、元の表から読む量（reads from orders）・materialized view に書く量（writes to the view）・実行中の読み手（readers）を並べた図です。
 
-{{< figure src="images/refresh_methods.svg" alt="3 段の比較。full refresh（PostgreSQL の REFRESH）は元の表を全件読み、view を全て入れ替え、読み手は待つ。incremental refresh（Oracle の fast refresh、pg_ivm）は変更分だけを読み、影響するレコードだけを書き、読み手への影響は製品による。concurrent refresh（CONCURRENTLY）は元の表を全件読むが、view には変わったレコードだけを書き、読み手は止まらない" caption="3 つの REFRESH の読む量・書く量・読み手" align="center" >}}
+{{< figure src="images/refresh_methods.svg" alt="3 段の比較。full refresh（PostgreSQL の REFRESH）は全ての注文を再集計し、view を全て入れ替え、読み手は待つ。incremental refresh（Oracle の fast refresh、pg_ivm）は注文の変更をもとに、影響するレコードだけを書き、読み手への影響は製品による。concurrent refresh（CONCURRENTLY）も全ての注文を再集計するが、view には新旧の結果で一致しなかったレコードだけを書き、読み手は止まらない" caption="日別売上を更新する時に読む量・書く量・読み手" align="center" >}}
 
-full refresh は、元の表を全て読み直して結果を作り、中身を丸ごと入れ替えます。PostgreSQL の `REFRESH MATERIALIZED VIEW` は、開始からコミットまで、materialized view に対して全てのロックと衝突する `ACCESS EXCLUSIVE` ロックを取ります（[ロックモードの一覧](https://www.postgresql.org/docs/17/explicit-locking.html)）。
+full refresh は、定義の問い合わせを実行し直して結果を作り、中身を丸ごと入れ替えます。PostgreSQL の `REFRESH MATERIALIZED VIEW` は、開始からコミットまで、materialized view に対して全てのロックと衝突する `ACCESS EXCLUSIVE` ロックを取ります（[ロックモードの一覧](https://www.postgresql.org/docs/17/explicit-locking.html)）。
 
 一方で、Oracle の complete refresh は、[DBMS_MVIEW.REFRESH](https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_MVIEW.html) の既定（`atomic_refresh => true`）では 1 つのトランザクションで中身を入れ替えます。
 
@@ -91,9 +91,9 @@ PostgreSQL 17 の標準機能には incremental refresh がありません。拡
 
 view の保守を整理した Gupta 氏と Mumick 氏の論文「[Maintenance of Materialized Views: Problems, Techniques, and Applications](http://sites.computer.org/debull/95JUN-CD.pdf)」（IEEE Data Engineering Bulletin, Vol. 18, No. 2, 1995）は、変更分だけを計算する方が安いという考えは経験則に過ぎず、元の表を全件消した場合のように、作り直した方が安い場合もあると指摘しています。
 
-concurrent refresh、つまり PostgreSQL の `CONCURRENTLY` は incremental refresh ではありません。[PostgreSQL の実装](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/commands/matview.c)では、定義の問い合わせを全て実行して一時的な表に新しい結果を作り、今の中身と全カラムで突き合わせて、変わったレコードだけを `DELETE` と `INSERT` で書きます。
+concurrent refresh、つまり PostgreSQL の `CONCURRENTLY` は incremental refresh ではありません。[PostgreSQL の実装](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/commands/matview.c)では、定義の問い合わせを全て実行して一時的な表に新しい結果を作り、今の中身と全カラムで突き合わせて、一致しなかったレコードだけを `DELETE` と `INSERT` で書きます。
 
-元の表を読む量は full refresh と同じで、変わるのは置き換え方です。この間のロックは `EXCLUSIVE` で、`SELECT` が取る `ACCESS SHARE` ロックとは衝突しません。
+定義の問い合わせを実行し直すのは full refresh と同じで、変わるのは置き換え方です。この間のロックは `EXCLUSIVE` で、`SELECT` が取る `ACCESS SHARE` ロックとは衝突しません。
 
 突き合わせにはレコードを一意に特定できるカラムが必要なので、`CONCURRENTLY` を使うには、式や `WHERE` 句を含まない [UNIQUE](../unique-constraint/) 索引が materialized view に 1 つ以上必要です（[REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/17/sql-refreshmaterializedview.html)）。
 
@@ -167,7 +167,7 @@ GROUP BY 1;
 
 `REFRESH` の実行中に読み手が止まるかは、3 本の接続で確認しました。`observer` が `daily_sales` に対するロックを [pg_locks](https://www.postgresql.org/docs/17/view-pg-locks.html) で繰り返し読み、`refresher` の `REFRESH` がロックを取ったのを見てから、`reader` が 3 月 1 日の売上を読みます。
 
-`observer` は、`reader` がロック待ちになるか読み終わるまで読み続けるので、`REFRESH` の所要時間に頼らずに途中の状態を残せます。直前に 3 月 1 日の注文を 1 円分足しておき、`reader` が新旧どちらの値を読んだかも見ます。
+`observer` は、`reader` がロック待ちになるか読み終わるまで読み続けるので、`REFRESH` の所要時間に頼らずに途中の状態を残せます。どちらの方法でも、実行の直前に 3 月 1 日の注文を 1 円分足しておき、`reader` が新旧どちらの値を読んだかも見ます。
 
 <br>
 
@@ -251,9 +251,9 @@ Time: 1.077 ms
 
 2 つの実行を時間軸に並べると、以下のようになります。
 
-{{< figure src="images/refresh_timeline.svg" alt="REFRESH の実行中、通常の REFRESH では SELECT が約 2.8 秒待ち、CONCURRENTLY では約 1 ミリ秒で古い値を返した" caption="REFRESH の実行中に読み手が待った時間" align="center" >}}
+{{< figure src="images/refresh_timeline.svg" alt="REFRESH の実行中、通常の REFRESH では SELECT がロックを待ち、約 2.8 秒で新しい値を返し、CONCURRENTLY では約 1 ミリ秒で古い値を返した" caption="REFRESH の実行中に開始した SELECT が値を返すまでの時間" align="center" >}}
 
-上記の図の下段では、`reader` の `SELECT` は待たずに返りましたが、読んだのは直前に足した 1 円を含まない 63629337 です。`CONCURRENTLY` は読み手を止めない代わりに、`REFRESH` がコミットするまで古い結果を返します。上段の `reader` は待たされた分、コミット後の新しい値を読んでいます。
+上記の図の下段では、`reader` の `SELECT` は待たずに返りましたが、読んだのは直前に足した 1 円を含まない 63629337 です。`CONCURRENTLY` は読み手を止めない代わりに、`REFRESH` がコミットするまで古い結果を返します。上段の `reader` は待たされた分、コミット後の新しい値 63629337 を読んでいます。
 
 どちらも `REFRESH` の所要時間は 2.7〜3 秒で、`CONCURRENTLY` だから速くなるわけではありません。
 
@@ -267,16 +267,16 @@ materialized view は、前回の `REFRESH` の時点の結果を返します。
 
 {{< note-panels caption="用途ごとの、古い結果で起きることと判断の目安。" >}}
 - title: 売上のダッシュボード
-  body: 直近の数時間分が欠けます。
+  body: 前回の `REFRESH` から数時間たてば、その間に入った注文は売上に含まれません。
   items:
   - 傾向を見るだけなら、夜間の `REFRESH` で足りる
 - title: 請求額の計算
-  body: 請求漏れや二重請求になります。
+  body: 古い売上で請求額を確定すると、請求漏れや二重請求が起こり得ます。
   items:
   - 締めの後に `REFRESH` し、確定した期間だけを読む
   - 請求の確定は元の表で行う
 - title: 在庫の引き当て
-  body: 売り切れた商品を売ります。
+  body: 古い在庫数で引き当てると、売り切れた商品を売ることがあります。
   items:
   - 引き当ての判定には使わない
   - 一覧画面の目安の表示に留める
@@ -339,7 +339,7 @@ materialized view は中身を表として持つので、普通の表と同じ�
 materialized view は、計算を読む時から `REFRESH` の時に移して、読む時の処理を軽くします。そのため、次の制約があります。
 
 - 前回の `REFRESH` 以降の変更は結果に出ず、古さを示す仕組みも自分で用意する必要がある
-- PostgreSQL 17 の標準機能では、`REFRESH` の度に定義の問い合わせを全て実行し直す。`CONCURRENTLY` でも元の表を読む量は減らない
+- PostgreSQL 17 の標準機能では、`REFRESH` の度に定義の問い合わせを全て実行し直す。`CONCURRENTLY` でも再計算する範囲は変わらない
 - `CONCURRENTLY` を付けないと、`REFRESH` の間は読み手が止まる。付けるには UNIQUE 索引が必要になる
 - 結果と索引の分だけ、ディスクを余分に使う
 

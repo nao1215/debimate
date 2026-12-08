@@ -45,5 +45,5 @@
 <path d="M322,152 L334,160 L322,168 z" fill="#666666"/>
 <line x1="630" y1="160" x2="637" y2="160" stroke="#666666" stroke-width="3" stroke-linecap="round"/>
 <path d="M637,152 L649,160 L637,168 z" fill="#666666"/>
-<text x="480" y="508" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">どの時点でも、全員が読める項目がレスポンスに残っている</text>
+<text x="480" y="508" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">どの時点でも、各利用者が読む項目はレスポンスに残っている</text>
 </svg>

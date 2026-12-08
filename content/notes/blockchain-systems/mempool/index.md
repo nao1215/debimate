@@ -47,7 +47,7 @@ mempool（memory pool）は、まだブロックに入っていないトラン�
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
     T["受け取ったトランザクション"] --> V{"このチェーンの状態で有効か"}
-    V -->|"満たさない"| D1["無効として退ける"]
+    V -->|"満たさない"| D1["捨てる"]
     V -->|"満たす"| P{"自分のポリシーを満たすか"}
     P -->|"満たさない"| D2["mempool に入れない"]
     P -->|"満たす"| M["mempool に入れて中継の対象にする"]
@@ -107,7 +107,6 @@ sequenceDiagram
     A-->>R: allowed=true
     R->>B: 同じトランザクションをtestmempoolaccept
     B-->>R: allowed=false<br/>min relay fee not met
-    Note over A,B: P2P 接続は無効
     R->>A: トランザクションを送信してブロックを生成
     A-->>R: ブロックハッシュ
     R->>A: getblock でブロックを取得
@@ -249,7 +248,7 @@ rejected arrivals below the minimum: 64,102
 <br>
 
 <details>
-<summary>3 時間ごとの値（ブロック生成直前、グラフの元）</summary>
+<summary>3 時間ごとの値（グラフの元）</summary>
 
 ```text
 hour  mempool_vB  min_fee_sat/vB
@@ -285,7 +284,7 @@ rejected arrivals below the minimum: 64,102
 
 同じ入力を使う 2 つのトランザクションは、1 本の有効な履歴の中で両方とも成立することはありません（[UTXO](../utxo/)）。ノードは、片方を mempool に入れた後にもう片方を受け取っても、そのまま両方を保持することはしません。どちらを持つのかの判定が、ブロックに入る前の段階でも必要です。
 
-後から来たトランザクションが既存のトランザクションを置き換える場合があり、この置き換えは replace-by-fee（RBF）と呼ばれます。[Bitcoin Core](https://github.com/bitcoin/bitcoin/blob/master/doc/policy/mempool-replacements.md) v31.0 以降は、mempool から同じ仮想サイズまで取り込んだ時に、手数料の合計が置き換え前と比べてどのサイズでも減らず、一部のサイズでは増えることや、追加の中継コストに見合う手数料を払うことなどを確認します。条件はバージョンによって変わるため、詳細は上記のドキュメントで確認してください。
+後から来たトランザクションが既存のトランザクションを置き換える場合があり、この置き換えは replace-by-fee（RBF）と呼ばれます。[Bitcoin Core](https://github.com/bitcoin/bitcoin/blob/master/doc/policy/mempool-replacements.md) v31.0 以降は、mempool からブロックに取り込む仮想サイズごとに、置き換えの前後で手数料の合計を比べます。どのサイズでも合計が減らず、一部のサイズでは増えることが条件です。追加の中継コストに見合う手数料を払うことも確認します。条件はバージョンによって変わるため、詳細は上記のドキュメントで確認してください。
 
 以下は、置き換えが起きる流れです。
 
@@ -298,7 +297,7 @@ sequenceDiagram
     Note over N: mempool に入れる
     W->>N: トランザクション t'<br/>同じ入力・手数料の総額が多い
     N->>N: 置き換えの条件を確認
-    Note over N: 条件を満たせば t を取り除き<br/>t' を mempool に入れる
+    Note over N: t を取り除き<br/>t' を mempool に入れる
 ```
 
 上記の図で、トランザクション t は、置き換えが成立した時点でそのノードの mempool から消えます。手数料を低く付けすぎた送金は、この置き換えでやり直せます。
@@ -321,7 +320,7 @@ sequenceDiagram
 | しばらく待つとトランザクションが消えた | 手数料の面での優先度が低く容量の制限で取り除かれたか、期限切れで削除された可能性がある |
 | 同じ資金を使う別のトランザクションが見えている | 競合するトランザクションが受け入れられ、既存のトランザクションが置き換えられた可能性がある |
 
-表の 1 行目と 2 行目の場合でも、元のトランザクションが未確認で手数料を上げたい時は、元と同じ入力を使い、手数料を上げたトランザクションを作り直して送ることもできます。置き換えられたトランザクションは、置き換えた側がブロックに入った時点で入力が使われ、成立しなくなります。ブロックに取り込まれた後は[承認数](../finality/)の話になり、トランザクションを含むブロック自身を 1 つ目として、その後ろに積まれたブロックまで数えます（[Bitcoin Block](../bitcoin-block/)）。
+表の 1 行目と 2 行目で元のトランザクションが未確認なら、同じ入力を使い、手数料を上げたトランザクションを作り直して送ることもできます。置き換えられたトランザクションは、置き換えた側がブロックに入った時点で入力が使われ、成立しなくなります。ブロックに取り込まれた後は[承認数](../finality/)の話になり、トランザクションを含むブロック自身を 1 つ目として、その後ろに積まれたブロックまで数えます（[Bitcoin Block](../bitcoin-block/)）。
 
 ---
 

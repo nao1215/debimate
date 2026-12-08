@@ -119,7 +119,7 @@ def cpu_figure(jobs):
     ax.set_xlabel("同じプログラムの実行時間（ジョブごとの中央値、ms）")
     ax.set_xlim(95, 150)
     lo, hi = min(j["med"] for j in jobs), max(j["med"] for j in jobs)
-    ax.set_title(f"同じコードでも、ジョブが引いた CPU で {lo:.0f}〜{hi:.0f} ms（{hi / lo:.2f} 倍）",
+    ax.set_title(f"同じコードでも、ジョブによって {lo:.0f}〜{hi:.0f} ms（{hi / lo:.2f} 倍）",
                  loc="left", fontsize=13, color=INK, pad=12)
     i74 = order.index("AMD EPYC 9V74 80-Core Processor")
     ax.annotate("同じ型番でも約 142 ms のマシン（4 回）", xy=(141.4, i74 - 0.1), xytext=(117, i74 - 0.75),
@@ -169,7 +169,7 @@ def order_figure():
     text(44, 318, "base の 1 回", 13, SUB)
     box(150, 304, 13, 18, "#fbe3e3", RED, rx=2)
     text(170, 318, "head の 1 回", 13, SUB)
-    text(290, 318, "どちらの後にも hyperfine で同じ 2 つを測り直す", 13, SUB)
+    text(290, 318, "両方が終わってから hyperfine で同じ 2 つを測り直す", 13, SUB)
     p.append("</svg>")
     render_svg("\n".join(p), w, h, "order.webp")
 
@@ -204,7 +204,7 @@ def stored_figure(jobs):
         fa.append(100 * sum(b["med"] > a["med"] * (1 + t / 100) for a, b in pairs) / len(pairs))
         cg.append(100 * sum(st.median(h["head"]) > a["med"] * (1 + t / 100) for h in s20 for a in aa) / (len(s20) * len(aa)))
     fig, ax = plt.subplots(figsize=(8.6, 4.0))
-    ax.plot(ts, cg, "-o", color=ACCENT, ms=4, label="20% 遅くした変更を警告した割合")
+    ax.plot(ts, cg, "-o", color=ACCENT, ms=4, label="仕事を 20% 増やした変更を警告した割合")
     ax.plot(ts, fa, "-o", color=RED, ms=4, label="何も変えていない変更を警告した割合（誤検知）")
     k = ts.index(10)
     ax.annotate(f"閾値 10%: 誤検知 {fa[k]:.0f}%・20% の検出 {cg[k]:.0f}%", xy=(10, cg[k]), xytext=(21, 50),
@@ -212,15 +212,16 @@ def stored_figure(jobs):
     ax.scatter([10], [100], marker="*", s=150, color=ACCENT, zorder=5)
     ax.scatter([10], [0], marker="*", s=150, color=RED, zorder=5)
     ax.text(12.5, 97, "★ 同じジョブの中で交互に比べた himorime（閾値 10%）: 20% の検出 100%・誤検知 0%",
-            fontsize=10, color=INK, va="center")
+            fontsize=10, color=INK, va="center", bbox=dict(facecolor="white", edgecolor="none", pad=1))
     ax.axvline(100, color=LINE, lw=0.9, ls="--")
     ax.text(98.5, 9, "github-action-benchmark の既定\n（200%、2 倍で警告）", fontsize=9.5, color=SUB, ha="right")
     ax.set_xlabel("閾値（前回の結果より何 % 遅ければ警告するか）")
     ax.set_ylabel("割合（%）")
     ax.set_ylim(-3, 103)
     ax.set_xlim(-3, 104)
-    ax.legend(frameon=False, fontsize=10, loc="upper right", bbox_to_anchor=(1.0, 0.84))
-    ax.set_title("前回のジョブの結果と比べると、誤検知と見逃しが同時に出る", loc="left", fontsize=13, pad=10)
+    ax.legend(facecolor="white", edgecolor="none", framealpha=1, fontsize=10, loc="upper right",
+              bbox_to_anchor=(1.0, 0.84))
+    ax.set_title("前回のジョブの結果と比べると、誤検知か見逃しが残る", loc="left", fontsize=13, pad=10)
     ax.grid(color="#eeeeee", lw=0.8)
     ax.set_axisbelow(True)
     save(fig, "stored.webp")
@@ -229,7 +230,7 @@ def stored_figure(jobs):
 def same_job_figure(jobs):
     slows = sorted({j["slowdown"] for j in jobs})
     col = {"pass": ACCENT, "inconclusive": AMBER, "regression": RED}
-    name = {"pass": "pass（劣化ではない）", "inconclusive": "inconclusive（判定できない）", "regression": "regression（劣化）"}
+    name = {"pass": "pass（閾値内）", "inconclusive": "inconclusive（判定できない）", "regression": "regression（劣化）"}
     fig, ax = plt.subplots(figsize=(8.6, 4.0))
     seen = set()
     for i, sd in enumerate(slows):
@@ -269,7 +270,7 @@ def instr_figure():
             ax.text(100 * (v - 1) + 0.6, k, f"+{100 * (v - 1):.{1 if '命令' not in title else 3}f}%", va="center", fontsize=10)
         ax.set_title(title, fontsize=12, loc="left")
         ax.set_xlim(0, 30)
-        ax.set_xlabel("このグラフで最も小さい CPU との差（%）")
+        ax.set_xlabel("型番別に求めた中央値の最小値との差（%）")
     axes[0].set_yticks(range(len(order)), [f"{SHORT[c]}（{len(by[c])} 回）" for c in order])
     fig.suptitle("同じビルドでも、時間は CPU で最大 20% 違い、命令数（中央値）は 0.001% しか違わない", x=0.02, ha="left", fontsize=13)
     fig.tight_layout()
@@ -285,8 +286,8 @@ def boot(base, head, seed=1, n=2000):
 
 def verdict_figure(jobs):
     by = {j["job"]: j for j in jobs}
-    pick = [("aa2-s0-r1", "A/A（同じコード）"), ("slow2-s10-r4", "10% 遅くした変更"),
-            ("slow2-s10-r2", "10% 遅くした変更"), ("slow2-s20-r1", "20% 遅くした変更")]
+    pick = [("aa2-s0-r1", "A/A（同じコード）"), ("slow2-s10-r4", "仕事を 10% 増やした変更"),
+            ("slow2-s10-r2", "仕事を 10% 増やした変更"), ("slow2-s20-r1", "仕事を 20% 増やした変更")]
     col = {"pass": ACCENT, "inconclusive": AMBER, "regression": RED}
     fig, ax = plt.subplots(figsize=(8.6, 3.9))
     for i, (job, label) in enumerate(pick):
@@ -296,9 +297,10 @@ def verdict_figure(jobs):
         ys = [y + ((k % 41) - 20) * 0.006 for k in range(len(ch))]
         ax.scatter(ch, ys, s=3, color=col[j["latency_verdict"]], alpha=0.12, edgecolor="none")
         over = sum(c > 10 for c in ch) / len(ch) * 100
-        ax.text(21.5, y, f"{j['latency_verdict']}", va="center", fontsize=11, color=col[j["latency_verdict"]])
+        ax.text(25, y, f"{j['latency_verdict']}", ha="right", va="center", fontsize=11, color=col[j["latency_verdict"]])
         ax.text(-1.2, y + 0.3, f"{label}: 測った変化 {float(j['latency_change']):+.1f}%、"
-                f"選び直した変化のうち ±10% 以内 {100 - over:.0f}%・10% 超 {over:.0f}%", fontsize=9.5, color=INK)
+                f"選び直した変化のうち +10% 以下 {100 - over:.0f}%・10% 超 {over:.0f}%", fontsize=9.5, color=INK,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1))
     ax.axvline(10, color=INK, lw=0.9, ls="--")
     ax.text(10.2, len(pick) - 0.45, "閾値 10%", fontsize=10)
     ax.set_yticks([])
@@ -306,7 +308,7 @@ def verdict_figure(jobs):
     ax.set_xlim(-1.5, 25)
     ax.set_ylim(-0.5, len(pick) - 0.3)
     ax.set_xlabel("base から head への変化（%）。点 1 つが選び直し 1 回")
-    ax.set_title("選び直した変化の 95% 以上が閾値のどちら側にあるかで判定する", loc="left", fontsize=13, pad=10)
+    ax.set_title("実測の変化率と、選び直した変化が +10% を超えた割合（判定の基準は 95%）", loc="left", fontsize=13, pad=10)
     save(fig, "verdict.webp")
 
 
@@ -338,7 +340,7 @@ def pair_figure():
     ax2.set_ylabel("head / base − 1（%）")
     ax2.set_title("ラウンドごとの比", loc="left", fontsize=11.5)
     ax2.grid(axis="y", color="#eeeeee", lw=0.8)
-    fig.suptitle("20% 遅くした変更を、揺れの大きいローカルのマシンで測った 1 回", x=0.02, y=1.04, ha="left", fontsize=13)
+    fig.suptitle("仕事を 20% 増やした変更を、揺れの大きいローカルのマシンで測った 1 回", x=0.02, y=1.04, ha="left", fontsize=13)
     fig.tight_layout()
     save(fig, "pair.webp")
 

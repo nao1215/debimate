@@ -15,17 +15,17 @@ topics: ["Authorization"]
 
 Norm Hardy 氏が 1988 年に [The Confused Deputy](http://cap-lore.com/CapTheory/ConfusedDeputy.html) として発表した話です（本人は細部を変えた「ほぼ実話」としています）。依頼者の指定で自分の権限を使ってしまうこの種の問題は、Confused Deputy（混乱した代理人）と呼ばれます。
 
-Capability-based Security（ケイパビリティベースのセキュリティ）は、対象を指す参照と、その対象への権限を 1 つにまとめた capability を持っている時だけ操作を許す設計です。OS やサーバーは「誰が頼んだか」ではなく、「どの capability を提示したか」で判断します。上記の事故に当てはめると、コンパイラがデバッグ出力を書けるのは、利用者が自分で開いて渡したファイルだけです。
+Capability-based Security（ケイパビリティベースのセキュリティ）は、対象を指す参照と、その対象への権限を 1 つにまとめた capability を持っている時だけ操作を許す設計です。OS やサーバーは「誰が頼んだか」ではなく、「どの capability を提示したか」で判断します。上記の事故に当てはめると、コンパイラは利用者が自分で開いて渡したファイルにだけデバッグ出力を書きます。
 
-以下は、主体（操作する側）が対象（操作される側）に持つ権限を 1 つの表にしたアクセス行列で、ACL（Access Control List）と capability がそれぞれどこを切り出したものかを示した図です。
+以下は、主体（操作する側）が対象（操作される側）に持つ権限を 1 つの表にしたアクセス行列で、ACL（Access Control List）と capability の一覧（C-list）がそれぞれどこを切り出したものかを示した図です。
 
-{{< figure src="images/capability-based-security_concept.svg" alt="行に alice とコンパイラ、列に debug.txt・STAT・BILL を並べたアクセス行列。BILL の列を黄土色の帯で囲んで ACL、コンパイラの行を青い帯で囲んで capability と示し、2 つの帯はコンパイラが BILL に書き込める 1 つのセルで重なる" caption="アクセス行列の列が ACL、行が capability" align="center" >}}
+{{< figure src="images/capability-based-security_concept.svg" alt="行に利用者 alice とコンパイラ、列に debug.txt・利用統計を記録する STAT・BILL を並べたアクセス行列。BILL の列を黄土色の帯で囲んで ACL、コンパイラの行を青い帯で囲んで C-list と示し、2 つの帯はコンパイラが BILL に書き込める 1 つのセルで重なる" caption="アクセス行列の列が ACL、行が capability の一覧" align="center" >}}
 
-ACL は列を対象に付け、capability は行を主体に持たせます。
+ACL は列を対象に付け、行は capability の一覧として主体に持たせます。
 
 次は、課金ファイルの事故を 2 つの設計で比べた図です。左の ACL 型は、ファイルごとに「誰が何をして良いか」の表を持ち、`open()` を呼んだ主体（ここではコンパイラ）の名前で表を引きます。右の capability 型では、利用者が自分で debug.txt を開き、そのファイルを指す番号（fd）をコンパイラに渡します。
 
-{{< figure align="center" src="images/acl_vs_capability.svg" link="images/acl_vs_capability.svg" width="460" alt="左は ACL 型。利用者がファイル名 SYSX/BILL をコンパイラに渡し、コンパイラが open すると、OS は主体であるコンパイラの名前で BILL の ACL を引き、書き込みを許して課金情報が消える。右は capability 型。利用者が自分で debug.txt を開いて fd を渡し、コンパイラは write(fd) で debug.txt にだけ書く。BILL を指す fd は誰も渡していないので、コンパイラは BILL に届かない" caption="課金ファイルの事故を ACL 型と capability 型で比べた図" >}}
+{{< figure align="center" src="images/acl_vs_capability.svg" link="images/acl_vs_capability.svg" width="460" alt="左は ACL 型。利用者がファイル名 SYSX/BILL をコンパイラに渡し、コンパイラが open すると、OS は主体であるコンパイラの名前で BILL の ACL を引き、書き込みを許して課金情報が消える。右は capability 型。利用者が自分で debug.txt を開いて fd を渡し、コンパイラは write(fd) で debug.txt にだけ書く。利用者は BILL を開けず、コンパイラに BILL の fd を渡せない" caption="課金ファイルの事故を ACL 型と capability 型で比べた図" >}}
 
 なお、Linux の [capabilities(7)](https://man7.org/linux/man-pages/man7/capabilities.7.html)（`CAP_NET_ADMIN` など）は root の特権を細かく分けた仕組みで、本記事の capability とは別物です。
 
@@ -313,8 +313,8 @@ Capability Myths Demolished は、間に転送役を挟めばアクセスを取�
 flowchart LR
     B["Bob<br/>F だけを持つ"] --> F["転送役 F"]
     T["Ted<br/>Bob から F をもらう"] --> F
-    F --> R["取り消し役 R"]
-    R --> C["Carol<br/>対象"]
+    F -->|呼び出しを転送| R["取り消し役 R"]
+    R -->|取り消すまで転送| C["Carol<br/>対象"]
     A["Alice<br/>R を手元に残す"] -.->|転送を止める| R
 ```
 
