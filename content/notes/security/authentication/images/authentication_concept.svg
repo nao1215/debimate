@@ -26,6 +26,7 @@
 <line x1="30" y1="390" x2="930" y2="390" stroke="#666666" stroke-width="3" stroke-linecap="round"/>
 <text x="850" y="515" font-size="26" font-weight="normal" text-anchor="end" style="fill:#1f1f1f">攻撃者</text>
 <line x1="870" y1="500" x2="870" y2="354" stroke="#e15759" stroke-width="6" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="846" y="458" font-size="24" font-weight="normal" text-anchor="end" style="fill:#1f1f1f">氏名と生年月日だけで Password を再発行</text>
 <text x="60" y="458" font-size="26" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">アカウントの強さは</text>
 <text x="60" y="500" font-size="26" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">最も弱い扉で決まる</text>
 </svg>

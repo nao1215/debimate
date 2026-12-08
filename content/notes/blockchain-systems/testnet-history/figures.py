@@ -143,7 +143,6 @@ def holesky_split():
         if i:
             link(x - 16, mid, x, mid, GRAY)
     t(130, mid + 52, "共通の列", 19, cls="sub")
-    t(130, mid + 78, "（ファイナライズ済み）", 17, cls="sub")
     # The block with deposits.
     bx = 250
     link(224, mid, bx, mid, GRAY)
@@ -158,14 +157,15 @@ def holesky_split():
             blk(x, y - 17, fill, stroke, dash=side == "good" and i < 6)
             if i:
                 link(x - 16, y, x, y, stroke)
+    t(bx + 34 + 6 * 50, top + 5, "…", 17)
     t(bx + 34, top - 36, "誤った列: Geth・Nethermind・Besu が受け入れ、ノードの多くが従った", 17, anchor="start")
-    t(bx + 34, bot + 52, "正しい列: Erigon・Reth は預け入れを含むブロックを拒否", 19, anchor="start")
+    t(bx + 34, bot + 52, "正しい列: Erigon・Reth は預け入れを含む同じ無効なブロックを拒否", 19, anchor="start")
     # Finality stall.
     sx, ex = bx + 34, bx + 34 + 6 * 50 - 8
     p.append(f'<line x1="{sx}" y1="{mid}" x2="{ex}" y2="{mid}" stroke="{SUB}" stroke-width="2"/>')
     p.append(f'<polygon points="{ex},{mid - 6} {ex + 10},{mid} {ex},{mid + 6}" fill="{SUB}"/>')
     t((sx + ex) / 2, mid - 10, "ファイナライズが止まる（約 2 週間）", 19)
-    t((sx + ex) / 2, bot - 26, "点線の枠: 正しい列に票が集まらない期間", 15, cls="sub")
+    t((sx + ex) / 2, bot - 26, "点線の枠: 確定に必要な票が足りない期間", 15, cls="sub")
     rx = ex + 18
     p.append(f'<line x1="{rx}" y1="170" x2="{rx}" y2="282" stroke="{INK}" stroke-width="1.5" stroke-dasharray="6 4"/>')
     t(rx + 12, mid + 6, "3/10 正しい列でファイナライズが戻る", 19, anchor="start")

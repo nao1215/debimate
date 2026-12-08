@@ -78,20 +78,21 @@ class Svg:
             Image.open(png).convert("RGB").save(path, "WEBP", quality=90, method=6)
 
 
-def column(s, cx, title, rule, rule_sub, fill, stroke, sigs, keys, chain_label, dash="", key_word="鍵"):
+def column(s, cx, title, rule, rule_sub, fill, stroke, sigs, keys, signature_label, key_label, dash=""):
     """One setup: 3 signer keys -> where the rule is checked -> what the chain stores."""
     s.text(cx, 46, title, size=28)
     for i, dx in enumerate((-70, 0, 70)):  # three signers A, B, C
         s.circle(cx + dx, 104, 26, "#ffffff", INK)
         s.text(cx + dx, 113, "ABC"[i], size=24)
-    s.line(cx, 138, cx, 176)
+    for dx in (-70, 0):
+        s.line(cx + dx, 138, cx + dx, 176)
     s.box(cx - 140, 184, 280, 108, fill, stroke, dash=dash)
     s.text(cx, 228, rule, size=26)
     s.text(cx, 266, rule_sub, size=24, color=SUB)
     s.line(cx, 298, cx, 336)
     # On-chain record: signature squares (ink) and key bars (gray).
     s.box(cx - 140, 344, 280, 170, GRAY_F)
-    s.text(cx, 382, chain_label, size=24, color=SUB)
+    s.text(cx, 382, signature_label, size=24, color=SUB)
     w = 36
     x0 = cx - (sigs * w + (sigs - 1) * 10) / 2
     for i in range(sigs):
@@ -99,14 +100,17 @@ def column(s, cx, title, rule, rule_sub, fill, stroke, sigs, keys, chain_label, 
     kx0 = cx - (keys * 64 + (keys - 1) * 10) / 2
     for i in range(keys):
         s.box(kx0 + i * 74, 460, 64, 20, "#ffffff", SUB, sw=2, rx=4)
-    s.text(cx, 506, f"署名 {sigs} 個・{key_word} {keys} 個", size=24)
+    s.text(cx, 506, key_label, size=22)
 
 
 def concept_figure():
     s = Svg(960, 540, "m-of-n の規則を検査する場所と、チェーンに残るもの")
-    column(s, 162, "Bitcoin P2WSH", "スクリプト", "2-of-3 を検査", BLUE_F, BLUE, 2, 3, "チェーンに残るもの")
-    column(s, 480, "Ethereum Safe", "コントラクト", "必要数 2 を検査", OCHRE_F, OCHRE, 2, 3, "チェーンに残るもの", key_word="アドレス")
-    column(s, 798, "しきい値署名（MPC）", "オフチェーン", "署名者が協力", "#ffffff", SUB, 1, 1, "チェーンに残るもの", dash="8 6")
+    column(s, 162, "Bitcoin P2WSH", "スクリプト", "2-of-3 を検査", BLUE_F, BLUE,
+           2, 3, "使う時に署名 2 個", "使う時に公開鍵 3 個")
+    column(s, 480, "Ethereum Safe", "コントラクト", "必要数 2 を検査", OCHRE_F, OCHRE,
+           2, 3, "送金時に署名 2 個", "登録済みのアドレス 3 個")
+    column(s, 798, "しきい値署名（MPC）", "オフチェーン", "A と B が協力", "#ffffff", SUB,
+           1, 1, "送金時に署名 1 個", "公開鍵 1 個", dash="8 6")
     s.save(HERE / "images" / "multisig_concept.webp")
 
 
@@ -168,13 +172,13 @@ def p2wsh_figure():
     """Output keeps only the hash; the witness brings the signatures and the script itself."""
     s = Svg(960, 470, "P2WSH の出力はハッシュ値だけを持ち、使う時の witness が署名と条件の本体を出す")
     # Output (top).
-    s.text(40, 52, "出力（scriptPubKey）", 26, anchor="start")
+    s.text(40, 52, "受け取る時の出力（scriptPubKey）", 26, anchor="start")
     s.box(40, 72, 880, 70, GRAY_F, SUB, sw=2)
-    s.text(70, 117, "0", 26, anchor="start")
-    s.box(120, 84, 780, 46, "#ffffff", SUB, sw=2, rx=6)
-    s.text(510, 116, "条件の本体の SHA-256（32 バイト）", 24)
+    s.text(60, 116, "witness のバージョン 0", 24, anchor="start")
+    s.box(330, 84, 570, 46, "#ffffff", SUB, sw=2, rx=6)
+    s.text(615, 116, "条件の本体の SHA-256（32 バイト）", 24)
     # Witness (bottom). Widths follow the byte sizes 0 / 71 / 71 / 105, with a minimum for the dummy.
-    s.text(40, 252, "使う時の witness", 26, anchor="start")
+    s.text(40, 252, "この出力を使う時の witness", 26, anchor="start")
     items = [("空", "ダミー", 0, "#ffffff", SUB), ("署名 A", "71 バイト", 71, OCHRE_F, OCHRE),
              ("署名 B", "71 バイト", 71, OCHRE_F, OCHRE), ("条件の本体", "witnessScript 105 バイト", 105, BLUE_F, BLUE)]
     x, unit = 40, 2.6
@@ -228,22 +232,22 @@ def stack_figure():
 
 def taproot_figure():
     """One output, two ways to spend it."""
-    s = Svg(960, 490, "Taproot の出力は 1 個の鍵に予備の条件を隠して持つ")
+    s = Svg(960, 490, "2-of-3 を予備の条件にした Taproot の出力")
     s.box(300, 30, 360, 120, GRAY_F, SUB, sw=2)
-    s.text(480, 72, "Taproot の出力", 28)
+    s.text(480, 72, "2-of-3 を予備に持つ Taproot 出力", 22)
     s.text(480, 112, "32 バイトの鍵 1 個だけが見える", 22, color=SUB)
     s.line(400, 152, 240, 222)
     s.line(560, 152, 715, 222)
     s.box(30, 230, 420, 150, OCHRE_F, OCHRE)
     s.text(240, 272, "鍵で使う（key path）", 26)
-    s.text(240, 314, "A・B・C から作る集約鍵への署名 1 個", 21, color=SUB)
-    s.text(240, 350, "全員が揃う時（MuSig2）", 22, color=SUB)
+    s.text(240, 314, "集約鍵から作った出力鍵への署名 1 個", 21, color=SUB)
+    s.text(240, 350, "A・B・C が揃う時（MuSig2）", 22, color=SUB)
     s.box(500, 230, 430, 150, BLUE_F, BLUE, dash="8 6")
     s.text(715, 272, "予備の条件で使う（script path）", 24)
-    s.text(715, 314, "tapscript・control block・署名 2 個", 21, color=SUB)
-    s.text(715, 350, "揃わない時。使った時だけ条件が出る", 21, color=SUB)
+    s.text(715, 311, "署名 2 個と、署名しない人の空の値", 20, color=SUB)
+    s.text(715, 350, "条件の本体（tapscript）と control block", 20, color=SUB)
     s.text(480, 430, "どちらで使うかは使う時に選ぶ。", 22, color=SUB)
-    s.text(480, 460, "予備の条件は出力の鍵に埋め込まれ、普段は見えない", 22, color=SUB)
+    s.text(480, 460, "予備の条件は出力を作る時に組み込み、script path を使った時だけ見える", 22, color=SUB)
     s.save(HERE / "images" / "multisig_taproot.webp")
 
 

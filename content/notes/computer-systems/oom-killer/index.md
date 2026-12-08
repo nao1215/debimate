@@ -11,11 +11,11 @@ topics: ["Linux Kernel"]
 
 OOM killer（Out Of Memory killer）は、メモリが足りなくなった Linux カーネルがプロセスを選んで強制終了し、メモリを取り戻す仕組みです。
 
-GUI が数分間固まると、OS やデスクトップ環境が不安定だと疑いたくなります。しかし、その原因がメモリ不足であることは珍しくありません。メモリが尽きかけると、カーネルは OOM killer を動かす前に、ファイルのキャッシュを捨てたり、メモリの中身をディスクのスワップ領域に退避したりしてメモリを空けようとします。その間はディスクの読み書きを待つ時間が増え、操作への応答が極端に遅くなります。
+GUI が数分間固まると、OS やデスクトップ環境が不安定だと疑いたくなります。しかし、その原因がメモリ不足であることは珍しくありません。メモリが尽きかけると、カーネルは OOM killer を動かす前に、ファイルのキャッシュを捨てたり、メモリの中身をディスクのスワップ領域に退避したりしてメモリを空けようとします。捨てた内容や退避した内容を繰り返し読み直すと、ディスクの読み書きを待つ時間が増え、操作への応答が極端に遅くなります。
 
 この状態を短くするために、カーネルより早い段階でプロセスを終了させる [earlyoom](https://github.com/rfjakob/earlyoom) というデーモンがあります。以下は、earlyoom を入れていない PC で空きメモリが減っていく時の経過を描いた模式図です。実測ではありません。
 
-{{< figure src="images/oom_timeline.svg" alt="横軸は時間。左の軸の空きメモリの線は下がり続け、右の軸の応答の遅さの破線は空きメモリが 20% を切った頃から上がり始める。空きメモリが 10% を切る所に、earlyoom を入れていればここで SIGTERM を送るという破線の縦線がある。応答が大きく悪化してから、右端でカーネルの OOM killer が動くまでの網掛けが、GUI が固まって見える区間" caption="earlyoom を入れていない PC で空きメモリが減っていく時の経過（模式図）" align="center" >}}
+{{< figure src="images/oom_timeline.svg" alt="横軸は時間。左軸は空きメモリ（MemAvailable）で、実線は下がり続ける。この例では 20% を切った頃から、右軸で応答の遅さを表す破線が上がり始める。破線の縦線では空きメモリと空きスワップがともに 10% 以下で、earlyoom を入れていればプロセスに終了を求める SIGTERM を送る。応答が大きく悪化してから、右端でカーネルの OOM killer が動くまでの網掛けが、GUI が固まって見える区間" caption="earlyoom を入れていない PC で空きメモリが減っていく時の経過（模式図）" align="center" >}}
 
 上記の図を見て分かる通り、カーネルの OOM killer が動くのは、メモリを空ける手段が尽きた最後の時点です。網掛けの区間では、プロセスは生きていますが、GUI は固まって見えます。earlyoom は空きメモリと空きスワップの割合を見て、それより前の時点で介入します。
 
@@ -42,7 +42,7 @@ Linux では、プロセスが確保したメモリにすぐ物理メモリが�
 
 物理メモリが足りなくなると、カーネルはメモリの回収（reclaim）を試みます。ファイルの内容を保持しているページキャッシュを捨てたり、しばらく使われていないページをスワップに退避したりします。どちらを優先するかは [`vm.swappiness`](https://docs.kernel.org/admin-guide/sysctl/vm.html#swappiness) などで変わり、順番は固定ではありません。
 
-捨てたページや退避したページが繰り返し必要になると、読み直しと退避が延々と続きます。この状態をスラッシング（thrashing）と呼び、CPU はほとんどディスクを待つことになります。
+捨てたページや退避したページが繰り返し必要になると、読み直しと退避が延々と続きます。この状態をスラッシング（thrashing）と呼び、必要なページを待つプロセスは、その間処理を進められません。
 
 カーネルから見ると、メモリはまだ回収できるので、OOM killer を動かす理由がありません。ユーザーから見ると、マウスカーソルすら動かない状態です。回収してもメモリを確保できなくなった時点で、ようやく OOM killer がプロセスを選んで `SIGKILL` で終了させます。
 
@@ -50,7 +50,7 @@ Linux では、プロセスが確保したメモリにすぐ物理メモリが�
 
 ### 終了させるプロセスの選び方
 
-OOM killer は、プロセスごとの点数（`oom_score`）が最も高いプロセスを終了させます。点数は主に使っているメモリの量で決まり、`oom_score_adj`（-1000〜1000）を足して調整できます。`oom_score_adj` を -1000 にしたプロセスは、カーネルの OOM killer の対象外です（[カーネルの文書](https://docs.kernel.org/filesystems/proc.html#chapter-3-per-process-parameters)）。
+OOM killer は、終了候補の中から点数の高いプロセスを選んで終了させます（`oom_score` はプロセスごとの調整後の点数）。点数は主に使っているメモリの量で決まり、`oom_score_adj`（-1000〜1000）を足して調整できます。`oom_score_adj` を -1000 にしたプロセスは、カーネルの OOM killer の対象外です（[カーネルの文書](https://docs.kernel.org/filesystems/proc.html#chapter-3-per-process-parameters)）。
 
 以下は、著者の環境で、シェル自身（`$$` はシェルのプロセス ID）の点数を読んだ結果です。
 
@@ -73,7 +73,7 @@ $ cat /proc/$$/oom_score_adj
 
 著者の PC（RAM 128GB のうち 64GB をシステム、残りを GPU 用に割り当て）では、月に一回程度 GUI が固まっていました。最初は [Ubuntu](https://ubuntu.com/) 26.04 が不安定だと疑っていましたが、調べるとメモリ不足が原因でした（[weeknotes 2026/09/07 週](/weeknotes/2026-09-07/)）。
 
-原因の一つは、自作のコマンドである [jsonize](https://github.com/nao1215/jsonize) の [Fuzzing](https://go.dev/doc/security/fuzz/)（自動で作った入力を大量に与えて、クラッシュする入力を探すテスト）でした。jsonize の aligned テーブルのパーサーは、列数に 256 の上限がある一方で行数には上限が無く、入力の約 13,000 倍のメモリを保持していました。
+原因の一つは、自作のコマンドである [jsonize](https://github.com/nao1215/jsonize) の [Fuzzing](https://go.dev/doc/security/fuzz/)（自動で作った入力を大量に与えて、クラッシュする入力を探すテスト）でした。jsonize の aligned テーブルのパーサーは、列数に 256 の上限がある一方で行数には上限がなく、仕様上、入力の約 13,000 倍のメモリを保持する作りでした。
 
 Fuzzing が作る 1MB 程度の入力でも、確保するメモリは十数 GB に達します。Go の Fuzzing は複数のワーカーで並列に動くので、合計はさらに増えます。64GB のメモリがあっても、入力の大きさに比例してメモリを使う処理が 1 つあれば足りなくなります。メモリの使い過ぎを fuzz テストの失敗として見つける方法は、[Fuzzing のノート](/notes/software-testing/fuzzing/)で扱っています。
 
@@ -104,11 +104,11 @@ earlyoom は固まる時間を短くしますが、メモリを使い切る処�
 
 テストや Fuzzing のように、使うメモリの量を見積もりにくい処理は、動かす側で上限を付けます。Go には [`GOMEMLIMIT`](https://pkg.go.dev/runtime#hdr-Environment_Variables) がありますが、これは Go のランタイムが管理するメモリの目標値で、超えることもあります。保持し続けるデータが増える処理は、GOMEMLIMIT では止まりません。
 
-確実に止めるには、Linux カーネルの [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) を使います。cgroup は、プロセスのまとまりごとに CPU やメモリの上限を付ける機能です。cgroup のメモリが上限に達し、回収しても収まらない場合、OOM killer はその cgroup の中だけからプロセスを選びます。コンテナに付けるメモリの上限もこの仕組みで付けられています。そのため、[Sidecar](/notes/software-architecture/sidecar/) のように同じ Pod にログ転送などの補助コンテナを置いても、補助コンテナがメモリを使い切った時に止められるのは補助コンテナだけで、アプリケーションは巻き込まれません。
+確実に止めるには、Linux カーネルの [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) を使います。cgroup は、プロセスのまとまりごとに CPU やメモリの上限を付ける機能です。cgroup のメモリが上限に達し、回収しても収まらない場合、OOM killer はその cgroup の中だけからプロセスを選びます。コンテナに付けるメモリの上限もこの仕組みで付けられています。そのため、[Sidecar](/notes/software-architecture/sidecar/) のように同じ Pod にログ転送などの補助コンテナを置いても、補助コンテナに個別のメモリ上限を付ければ、その上限に達した時の終了候補は補助コンテナ内のプロセスだけです。
 
 #### 実験：cgroup の上限で OOM killer を起こす
 
-cgroup の中だけで OOM killer が動くことを確認します。以下のコードは、100MB ずつメモリを確保し、確保した量を表示し続けます。
+cgroup の中だけで OOM killer が動くことを確認します。以下のコードは、100 MiB ずつメモリを確保し、追加できた配列の合計サイズを表示し続けます。
 
 ```python
 """100MB ずつメモリを確保し、確保した量を表示し続ける。
@@ -126,7 +126,7 @@ print("finished without OOM", flush=True)
 sys.exit(0)
 ```
 
-[systemd-run](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html) は、コマンドを一時的な cgroup の中で動かします。`MemoryMax=200M` でメモリの上限を 200MB にし、`MemorySwapMax=0` でスワップへの退避を禁じています。実行環境は Linux 7.0.0、systemd 259、Python 3.14.4 です。
+[systemd-run](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html) は、コマンドを一時的な cgroup の中で動かします。`MemoryMax=200M` で cgroup のメモリ上限を 200 MiB にし、`MemorySwapMax=0` でスワップへの退避を禁じています。実行環境は Linux 7.0.0、systemd 259、Python 3.14.4 です。
 
 ```console
 $ systemd-run --user --scope -p MemoryMax=200M -p MemorySwapMax=0 python3 lab/eat_memory.py
@@ -137,7 +137,7 @@ $ echo $?
 137
 ```
 
-100MB を確保した後、200MB 目の確保で上限を超え、プロセスは強制終了されました。終了コードの 137 は 128 にシグナル番号を足した値で、9 番の `SIGKILL` で終了したことを示します。カーネルのログには、以下の記録が残っていました（抜粋）。
+100 MiB を確保した後、次の 100 MiB を確保する途中で上限に達し、プロセスは強制終了されました。終了コードの 137 は 128 にシグナル番号を足した値で、9 番の `SIGKILL` で終了したことを示します。カーネルのログには、以下の記録が残っていました（抜粋）。
 
 ```text
 python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=200
@@ -145,6 +145,6 @@ oom-kill:constraint=CONSTRAINT_MEMCG,...,task=python3,pid=818544,uid=1000
 Memory cgroup out of memory: Killed process 818544 (python3) total-vm:221812kB, anon-rss:204308kB, ...
 ```
 
-`constraint=CONSTRAINT_MEMCG` は、システム全体ではなく cgroup（memcg）の上限で OOM killer が動いたことを示します。終了させる候補も、その cgroup に入っている python3 だけです。この間、PC で動く他のプロセスと GUI は普段通りに動いていました。ログの全体は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/computer-systems/oom-killer/lab/output.txt) にあります。
+`constraint=CONSTRAINT_MEMCG` は、システム全体ではなく cgroup（memcg）の上限で OOM killer が動いたことを示します。`Killed process 818544 (python3)` は、その cgroup で終了させたプロセスの PID と名前を示します。この間、PC で動く他のプロセスと GUI は普段通りに動いていました。ログの全体は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/computer-systems/oom-killer/lab/output.txt) にあります。
 
-Fuzzing のようにメモリの使い方を見積もれない処理も、同じように `systemd-run` で上限を付けて動かせば、PC 全体を巻き込まずに済みます。受け取った画像のデコードも、小さなファイルが巨大な画素配列になることがあり、[Decompression Bomb](/notes/image-processing/decompression-bomb/) のノートで、cgroup の上限とアドレス空間の上限で止まり方を比べています。
+Fuzzing のようにメモリの使い方を見積もれない処理も、同じように `systemd-run` で上限を付けて動かせば、その上限に達した時の終了候補を cgroup 内のプロセスに限れます。受け取った画像のデコードも、小さなファイルが巨大な画素配列になることがあり、[Decompression Bomb](/notes/image-processing/decompression-bomb/) のノートで、cgroup の上限とアドレス空間の上限で止まり方を比べています。

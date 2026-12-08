@@ -23,7 +23,7 @@ MVCC（Multiversion Concurrency Control）は、レコードを更新しても�
 
 - UPDATE と DELETE は、表のブロックの中で何をしているのか。
 - VACUUM は何を消し、なぜ表のファイルは小さくならないのか。
-- 開いたままのトランザクションは、なぜ VACUUM を止めるのか。
+- 開いたままのトランザクションは、なぜ古い内容の回収を妨げるのか。
 - 自動の VACUUM（autovacuum）は、いつ動くのか。
 - VACUUM が追いつかないと、最後に何が起きるのか。
 
@@ -48,9 +48,9 @@ SELECT lp, t_xmin, t_xmax, t_ctid FROM heap_page_items(get_raw_page('acct', 0));
 
 `lp` はブロックの中で各タプルに付いた番号、`t_ctid` は UPDATE でできた次のタプルがある位置（ブロック 0 の 3 番、のように読みます）で、自分自身を指していれば最新のタプルです。普通の `SELECT` では id 1 は 1 件しか見えませんが、ブロックの中には 1 番（残高 100）と 3 番（残高 200）の 2 つのタプルがあります。以下は、この 2 つのタプルと、それを読む側の関係を描いた図です。
 
-{{< figure src="images/mvcc-vacuum_versions.webp" alt="表のブロック 0 に、1 番のタプル（id 1、残高 100、xmin 741、xmax 742）と、3 番のタプル（id 1、残高 200、xmin 742、xmax 0）が並び、1 番から 3 番へ矢印が向く。742 のコミットより前のスナップショットは 1 番を読み、後のスナップショットは 3 番を読む" caption="UPDATE の後のブロックの中（id 2 のタプルは省略）" align="center" >}}
+{{< figure src="images/mvcc-vacuum_versions.webp" alt="表のブロック 0 に、1 番のタプル（id 1、残高 100、xmin 741、xmax 742）と、3 番のタプル（id 1、残高 200、xmin 742、xmax 0）が並び、1 番から 3 番へ矢印が向く。741 のコミット後、742 のコミット前に取ったスナップショットは 1 番を読み、742 のコミット後に取ったスナップショットは 3 番を読む" caption="UPDATE の後のブロックの中（id 2 のタプルは省略）" align="center" >}}
 
-UPDATE を実行したトランザクション 742 は、1 番の中身を書き換えず、`xmax` に自分の ID を書いて、3 番を足しました。742 がコミットする前に取ったスナップショットで読むトランザクションは 1 番を読み、コミットした後に取ったスナップショットで読むトランザクションは 3 番を読みます。書き手が古いタプルを残しておくので、読み手は書き手を待たずに読めます。
+UPDATE を実行したトランザクション 742 は、1 番の中身を書き換えず、`xmax` に自分の ID を書いて、3 番を足しました。741 がコミットしてから 742 がコミットするまでに取ったスナップショットで読むトランザクションは 1 番を読み、742 がコミットした後に取ったスナップショットで読むトランザクションは 3 番を読みます。書き手が古いタプルを残しておくので、読み手は書き手を待たずに読めます。
 
 続けて id 1 を DELETE すると、3 番の `xmax` に 743 が入るだけで、タプルはブロックに残りました。
 
@@ -66,7 +66,7 @@ UPDATE を実行したトランザクション 742 は、1 番の中身を書き
 
 ### VACUUM が消すもの
 
-PostgreSQL の[ドキュメント](https://www.postgresql.org/docs/17/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY)では、`xmax` が付いて、その削除がコミットされ、今後どのスナップショットからも見えなくなったタプルを dead tuple と呼びます。「どのスナップショットからも見えない」という条件は、後の節で問題になります。上の DELETE の後で `VACUUM acct` を実行すると、ブロックの中は次のようになりました。
+この実験で dead tuple と数えられるのは、`xmax` が付いて、その更新や削除がコミットされた古いタプルです。PostgreSQL の[ドキュメント](https://www.postgresql.org/docs/17/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY)にある通り、VACUUM が回収できるのは、どのスナップショットからも見えなくなったタプルだけです。上の DELETE の後で `VACUUM acct` を実行すると、ブロックの中は次のようになりました。
 
 ```text
 SELECT lp, lp_flags, t_xmin, t_xmax, t_ctid FROM heap_page_items(get_raw_page('acct', 0));
@@ -95,9 +95,9 @@ VACUUM FULL の後           13 MB
 
 ---
 
-### 古いスナップショットが VACUUM を止める
+### 古いスナップショットが残る間の回収 {#古いスナップショットが-vacuum-を止める}
 
-VACUUM が消せるのは、どのトランザクションからも見えなくなったタプルだけです。冒頭のグラフの赤の破線では、別の接続で次のトランザクションを開き、表を 1 回読んだまま待たせておきました（実験では、ロックの解放を待たせることで開いたままにしています）。
+VACUUM が消せるのは、どのトランザクションからも見えなくなったタプルだけです。冒頭のグラフで赤の破線に当たる実験では、別の接続で次のトランザクションを開き、表を 1 回読んでロックの解放を待つ間に、元の接続で UPDATE と VACUUM を繰り返しました。
 
 ```sql
 BEGIN ISOLATION LEVEL REPEATABLE READ;
@@ -105,13 +105,13 @@ SELECT count(*) FROM items_hold;
 -- ここで止まったまま
 ```
 
-REPEATABLE READ では、トランザクションの最初の問い合わせで取ったスナップショットを最後まで使います。このトランザクションは、いつ同じ表をもう一度読むか分かりません。読んだ時には、スナップショットを取った時点のタプルを返す必要があります。そのため、その時点より後に消されたタプルは、どれも消せません。
+REPEATABLE READ では、トランザクションの最初の問い合わせで取ったスナップショットを最後まで使います。このトランザクションは、いつ同じ表をもう一度読むか分かりません。読んだ時には、スナップショットを取った時点のタプルを返す必要があります。VACUUM は、更新や削除をしたトランザクションの ID が回収の境目より古いタプルだけを消します。
 
-この接続のスナップショットは、トランザクション ID 797 より前にコミットしたものだけが見える状態でした。接続ごとのこの境目は、`pg_stat_activity` の `backend_xmin` で見られ、ここでは 797 でした。以下は、トランザクション ID の軸の上で、どこまでのタプルを消せるかを描いた図です。
+この接続がスナップショットを持つ間、トランザクション ID 797 以降に更新・削除されたタプルは回収できませんでした。接続ごとのこの境目は、`pg_stat_activity` の `backend_xmin` で見られ、ここでは 797 でした。以下は、トランザクション ID の軸の上で、どこまでのタプルを消せるかを描いた図です。
 
-{{< figure src="images/mvcc-vacuum_horizon.webp" alt="トランザクション ID の軸の上に、古いスナップショットの境目 797（backend_xmin と removable cutoff）と、現在の ID（817 前後）がある。797 より前に消されたタプルは VACUUM で消せる。797 と現在の ID の間に並ぶ 10 回の UPDATE で消された、合わせて 100 万のタプルは消せない" caption="古いスナップショットより後に消されたタプルは消せない" align="center" >}}
+{{< figure src="images/mvcc-vacuum_horizon.webp" alt="トランザクション ID の軸に、回収の境目 797（この実験では接続の backend_xmin と VACUUM の removable cutoff がともに 797）と、現在の ID（817 前後）がある。797 より前に消されたタプルは VACUUM で回収できる。797 以降に並ぶ 10 回の UPDATE で古くなった、合わせて 100 万のタプルは回収できない" caption="回収の境目となる ID 以降に更新・削除されたタプルは回収できない" align="center" >}}
 
-10 回の UPDATE はどれも 797 より後なので、10 回分の古いタプルは全て消せません。この状態で `VACUUM (VERBOSE)` を実行すると、次の出力になりました。
+10 回の UPDATE はどれも 797 以降なので、この接続には見えない途中の版も含め、10 回分の古いタプルは全て消せません。この状態で `VACUUM (VERBOSE)` を実行すると、次の出力になりました。
 
 ```text
 VACUUM (VERBOSE) items_hold;
@@ -132,7 +132,7 @@ tuples: 1000000 removed, 100000 remain, 0 are dead but not yet removable
 removable cutoff: 828, which was 0 XIDs old when operation ended
 ```
 
-100 万の dead tuple が消え、生きている 10 万件だけが残りました。古いスナップショットは、その表だけでなく、同じ DB の全ての表の VACUUM を止めます。実験でも、待たせるトランザクションを開く前に、毎回 VACUUM する表の計測を済ませる必要がありました。
+100 万の dead tuple が消え、生きている 10 万件だけが残りました。同じ DB にある別の表でも、古いスナップショットが保持する境目以降に更新・削除されたタプルは回収できません。実験でも、待たせるトランザクションを開く前に、毎回 VACUUM する表の計測を済ませる必要がありました。
 
 #### READ COMMITTED の場合
 
@@ -147,7 +147,7 @@ removable cutoff: 828, which was 0 XIDs old when operation ended
 - 読み取り用の複製（レプリカ）で長い問い合わせを流し、その境目を書き込みを受ける側（プライマリ）に伝える設定（[hot_standby_feedback](https://www.postgresql.org/docs/17/runtime-config-replication.html#GUC-HOT-STANDBY-FEEDBACK)）。プライマリが古いタプルを消すと、レプリカの問い合わせが読むタプルが無くなるので、この設定ではプライマリが消すのを待つ
 - hot_standby_feedback を使っていたレプリカが止まったまま残った、物理レプリケーションのスロット（複製先がどこまで受け取ったかをプライマリが覚えておく仕組みで、受け取った境目も覚え続ける）。論理レプリケーションのスロットが止めるのは、システムカタログの回収だけ
 
-1 つ目は、[トランザクションの範囲](/notes/database-systems/transaction-scope/)を広げすぎた時に起きます。PostgreSQL には、`idle in transaction` のまま一定の時間が経った接続を切る [idle_in_transaction_session_timeout](https://www.postgresql.org/docs/17/runtime-config-client.html#GUC-IDLE-IN-TRANSACTION-SESSION-TIMEOUT) がありますが、既定は 0（切らない）です。書き込みをしたまま開いたトランザクションは、[Transactional Outbox](/notes/distributed-systems/transactional-outbox/) の行をトランザクション ID で読む relay の送信も止めます。接続の一覧に現れないまま VACUUM を止めるものに、[2PC](/notes/distributed-systems/two-phase-commit/) で準備したまま残ったトランザクションもあります。
+1 つ目は、[トランザクションの範囲](/notes/database-systems/transaction-scope/)を広げすぎた時に起きます。PostgreSQL には、`idle in transaction` のまま一定の時間が経った接続を切る [idle_in_transaction_session_timeout](https://www.postgresql.org/docs/17/runtime-config-client.html#GUC-IDLE-IN-TRANSACTION-SESSION-TIMEOUT) がありますが、既定は 0（切らない）です。書き込みをしたまま開いたトランザクションは、[Transactional Outbox](/notes/distributed-systems/transactional-outbox/) の行をトランザクション ID で読む relay の送信も止めます。接続の一覧に現れないまま回収の境目を止めるものに、[2PC](/notes/distributed-systems/two-phase-commit/) で準備したまま残ったトランザクションもあります。
 
 ---
 
@@ -199,7 +199,7 @@ PostgreSQL の MVCC は、古いタプルを表の中に残すことで、読み
 
 - 更新と削除のたびに dead tuple が残り、VACUUM で回収するまで表と索引が膨らむ
 - VACUUM は空いた場所を使い回すだけで、ファイルを小さくするには VACUUM FULL などで表を作り直す必要がある
-- 書き込みをしたまま、または古いスナップショットを持ったまま開いているトランザクションが 1 つあるだけで、同じ DB の全ての表の回収が止まる
+- 書き込みをしたまま、または古いスナップショットを持ったまま開いているトランザクションが 1 つあるだけで、同じ DB の各表で、境目以降に更新・削除されたタプルを回収できない
 - トランザクション ID が 32 ビットなので、凍結の VACUUM が追いつかないと書き込みが止まる
 
 ### VACUUM の問題が小さくなりやすいケース

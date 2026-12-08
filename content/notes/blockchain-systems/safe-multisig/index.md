@@ -13,15 +13,15 @@ topics: ["Transaction / Wallet"]
 
 Ethereum で通常使うアカウントは、秘密鍵 1 個による署名しか受け付けません。Bitcoin のスクリプトのように、署名を数える命令もプロトコルにはありません。では Safe は、複数の署名をどこで、どう数えているのでしょうか。
 
-{{< figure src="images/safe_overview.webp" alt="左に所有者 A・B・C の丸があり、A と B がチェーンの外でハッシュに署名する。署名 2 個が送信する EOA に渡り、EOA は手数料を払って execTransaction を Safe のプロキシに送る。プロキシの中の破線の storage の枠に、所有者 A・B・C、必要数（threshold）2、nonce（通し番号）、実装のアドレスがあり、その外に ETH の残高がある。プロキシから破線の delegatecall の矢印が実装（singleton）に伸び、実装は署名を数えて（checkNSignatures）トランザクションを実行するコードだけを持つ。宛先への送金・呼び出しの矢印はプロキシから出ており、送り主はプロキシ" caption="Safe で 2-of-3 の送金が実行されるまで" align="center" >}}
+{{< figure src="images/safe_overview.webp" alt="左に所有者 A・B・C の丸があり、A と B がチェーンの外で同じ送金内容のハッシュに署名する。署名 2 個を受け取った通常のアカウント（EOA）は手数料を払って Safe のプロキシで execTransaction を呼ぶ。プロキシ内で破線が囲む storage には、所有者 A・B・C、必要数（threshold）2、nonce（通し番号）、実装のアドレスがあり、その外に ETH の残高がある。プロキシから破線の delegatecall の矢印が実装（singleton）に伸び、各プロキシは署名を数えて（checkNSignatures）トランザクションを実行するコードを共有する。署名の検査後、プロキシから宛先に call で送金する" caption="Safe で 2-of-3 の送金が実行されるまで" align="center" >}}
 
-所有者（owner）はチェーンの外でハッシュに署名するだけで、トランザクションを送るのは誰の EOA（秘密鍵で操作する通常のアカウント）でも構いません。署名を数えるのは Safe のコードで、資産と設定を持つプロキシ（proxy）と、コードを持つ実装（singleton）の 2 つのコントラクトに分かれています。
+図の例では、所有者（owner）はチェーンの外でハッシュに署名するだけで、署名を添えて Safe にトランザクションを送るのは誰の EOA（秘密鍵で操作する通常のアカウント）でも構いません。署名を数えるのは Safe のコードで、資産と設定を持つプロキシ（proxy）と、コードを持つ実装（singleton）の 2 つのコントラクトに分かれています。
 
-宛先から見た送り主は、資産の持ち主であるプロキシです。
+この送金で宛先から見た送り主は、資産の持ち主であるプロキシです。
 
 <br>
 
-本記事では、図の左から右へ、所有者が何に署名し、Safe がその署名をどう検査するかを説明し、ローカルの検証用チェーンで実際に送金して確認します。最後に、必要数の署名を集めても防げないことを扱います。m-of-n の考え方と Bitcoin のマルチシグは [Multisig](../multisig/)、EOA とコントラクトのアカウントの違いは [Ethereum Account Model](../ethereum-account-model/) を前提にします。
+本記事では、図の左から右へ、所有者が何に署名し、Safe がその署名をどう検査するかを説明し、ローカルの検証用チェーンで実際に送金して確認します。最後に、必要数の署名を集めても防げないことを扱います。所有者 n 人のうち m 人の署名を必要とする m-of-n の考え方と Bitcoin のマルチシグは [Multisig](../multisig/)、EOA とコントラクトのアカウントがどう違うかは [Ethereum Account Model](../ethereum-account-model/) を前提にします。
 
 ---
 
@@ -45,7 +45,7 @@ Safe のコントラクトは、図の右側にある 2 つに分かれていま
 
 ### 所有者が署名する内容
 
-送金するには、プロキシの [`execTransaction`](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L115-L207) を呼びます。引数は、トランザクションの内容と、所有者の署名を連結したものです。送る EOA は手数料を払うだけで、所有者である必要はありません。宛先に Safe 自身を指定すれば、所有者や必要数を変える Safe の関数も、同じ手順（必要数の署名）で呼べます。
+送金するには、プロキシの [`execTransaction`](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L115-L207) を呼びます。引数は、トランザクションの内容と、所有者の署名を連結したものです。図のように所有者の署名を渡す場合、送る EOA は手数料を払うだけで、所有者である必要はありません。宛先に Safe 自身を指定すれば、所有者や必要数を変える Safe の関数も、同じ手順（必要数の署名）で呼べます。
 
 所有者が署名するのは、トランザクションの内容から作った 32 バイトのハッシュです。Safe は、構造のあるデータを型付きでハッシュにする [EIP-712](../eip-712/) を使い、[SafeTx の型](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L59-L62)を次のように定めています。EIP-712 の domain（署名がどのチェーンのどのコントラクト向けかを表す部分）には、chain ID と Safe 自身のアドレスだけを入れます。
 
@@ -54,7 +54,7 @@ SafeTx(address to,uint256 value,bytes data,uint8 operation,uint256 safeTxGas,
        uint256 baseGas,uint256 gasPrice,address gasToken,address refundReceiver,uint256 nonce)
 ```
 
-`to`・`value`・`data` が宛先・金額・呼び出す内容です。`operation` は 0 が通常の呼び出し、1 が `delegatecall` です。`nonce` は Safe が持つ通し番号で、実行のたびに 1 進みます。ハッシュに nonce が入るので、実行済みの署名を[再利用](../replay-protection/)しても、次に作るトランザクションのハッシュに合いません。残りの項目はガスと手数料の払い戻しに関する値で、本記事では SafeTx のこれらの項目を全て 0 にしています。送る EOA が払う手数料は、これとは別です。
+`to`・`value`・`data` が宛先・金額・呼び出す内容です。宛先の呼び出し方を指定する `operation` は、0 が通常の呼び出し、1 が `delegatecall` です。`nonce` は Safe が持つ通し番号で、実行のたびに 1 進みます。ハッシュに nonce が入るので、実行済みの署名を[再利用](../replay-protection/)しても、次に作るトランザクションのハッシュに合いません。残りの項目はガスと手数料の払い戻しに関する値で、本記事では SafeTx のこれらの項目を全て 0 にしています。送る EOA が払う手数料は、これとは別です。
 
 ---
 
@@ -62,7 +62,7 @@ SafeTx(address to,uint256 value,bytes data,uint8 operation,uint256 safeTxGas,
 
 `execTransaction` は、現在の nonce でハッシュを計算して nonce を 1 進め、署名を検査してから、`operation` に従って宛先を呼び出します。署名の検査に失敗するとトランザクションは revert（途中の変更を全て取り消して失敗）するので、nonce も進みません。署名は [`checkNSignatures`](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L287-L342) が検査します。
 
-署名は 65 バイトずつ連結して渡し、`checkNSignatures` が先頭から必要数だけ検査します。65 バイトの署名は r（32 バイト）・s（32 バイト）・v（1 バイト）からなり、Ethereum の ECDSA では、ハッシュと署名から署名者のアドレスを計算で復元できます（ecrecover）。
+各署名の固定長部分は 65 バイトずつ連結して渡し、`checkNSignatures` が先頭から必要数だけ検査します。この 65 バイトは r（32 バイト）・s（32 バイト）・v（1 バイト）からなり、Ethereum の署名方式 ECDSA では、ハッシュと署名から署名者のアドレスを計算で復元できます（ecrecover）。
 
 Safe は各署名から署名者のアドレスを求め、そのアドレスが所有者であることと、1 つ前に確認したアドレスより大きいことを確認します。署名は所有者のアドレスが小さい順に並べる決まりで、同じ所有者の署名を 2 回数える不正は、この大小の比較 1 回で防げます。
 
@@ -74,7 +74,7 @@ ECDSA で作る通常の署名では、`v` は復元の計算に使う補助の�
 | --- | --- |
 | 27・28 | ハッシュと署名から ECDSA で署名者を復元する |
 | 31・32 | `eth_sign` の接頭辞を付けたハッシュと署名から復元する |
-| 1 | 所有者が事前に `approveHash` で承認したか、送る EOA 自身がその所有者か |
+| 1 | 所有者が事前に `approveHash` で承認したか、Safe を直接呼んだアドレスがその所有者か |
 | 0 | 所有者のコントラクトに [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) の `isValidSignature(bytes32,bytes)` を問い合わせる |
 
 27・28 は、EOA の秘密鍵で作る普通の署名です。`v = 0` の ERC-1271 は、コントラクトが「このハッシュを自分の署名として認めるか」に答えるための規格で、これを使うと所有者に秘密鍵を持たないコントラクト（別の Safe など）を置けます。v1.5.0 の Safe は、戻り値が `0x1626ba7e` の時だけ署名を有効とします。ecrecover でコントラクトのアドレスが復元されない理由と ERC-1271 の考え方は、[ERC-1271](../erc-1271/) のノートで扱っています。
@@ -335,13 +335,13 @@ m 個の署名を要求しても、m 人の所有者が同じ偽の内容に署�
 
 危険なのが `operation = 1`（delegatecall）です。次の図で示すように、`operation = 0` で通常の呼び出しをすると、宛先のコードは宛先自身の storage で動きます。`operation = 1` では、プロキシから回された実装のコードが、さらに宛先を `delegatecall` で呼びます。宛先のコードがプロキシの storage のまま動くので、プロキシが持つ実装のアドレスも書き換えられます。
 
-{{< figure src="images/safe_operation.webp" alt="左右 2 つの図。左の operation = 0（call）では、Safe のプロキシ（storage）から実線の call で宛先のコントラクトを呼び、宛先のコードは宛先の storage を使う。右の operation = 1（delegatecall）では、破線の delegatecall で攻撃者が用意できる宛先のコントラクトを呼び、宛先のコードからプロキシの storage の実装のアドレスへ赤い上書きの矢印が伸びる" caption="operation の値で、宛先のコードが動く storage が変わる" align="center" >}}
+{{< figure src="images/safe_operation.webp" alt="左右とも Safe のプロキシで実装のコードを delegatecall で実行する。左の operation = 0（call）では、Safe のプロキシ（storage）から実線の call で宛先のコントラクトを呼び、宛先のコードは宛先の storage を使う。右の operation = 1（delegatecall）では、破線の delegatecall で攻撃者が用意できる宛先のコントラクトを呼び、宛先のコードから、プロキシが storage に持つ実装のアドレスへ赤い上書きの矢印が伸びる" caption="operation の値で、宛先のコードが動く storage が変わる" align="center" >}}
 
 [Bybit の事件](../wallet/#bybitsafe-の承認処理の乗っ取り)（2025 年 2 月）は、この経路で起きました。改ざんされた Web 画面で、承認者は攻撃者のコントラクトを宛先とする `operation = 1` のトランザクションに署名しました。Safe は正しく署名を検査して実行し、宛先のコードが実装のアドレスを攻撃者の実装に書き換えました。以後、プロキシへの呼び出しは攻撃者のコードに回り、署名の検査なしに資産が移されました。
 
 <br>
 
-所有者が署名するのは 32 バイトのハッシュです。実験では、同じ宛先・金額のまま `operation` を 0 から 1 に変えると、ハッシュは `0xcb35…` から `0x48bb…` に変わりました。ハッシュの見た目からは、どちらが危険なトランザクションかを判断できません。
+所有者が署名するのは 32 バイトのハッシュです。実験では、署名対象の `to`（宛先）・`value`（金額）は同じまま `operation` を 0 から 1 に変えると、ハッシュは `0xcb35…` から `0x48bb…` に変わりました。ハッシュの見た目からは、どちらが危険なトランザクションかを判断できません。
 
 内容を読めないまま承認すること（blind signing）を避けるには、ハードウェアウォレットの画面で宛先・金額・`data`・`operation`・nonce を読める形で確認するか、別の端末で内容からハッシュを計算し直して照合します（例: [safe-tx-hashes-util](https://github.com/pcaversaccio/safe-tx-hashes-util)）。
 

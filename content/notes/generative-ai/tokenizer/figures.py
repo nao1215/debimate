@@ -31,7 +31,7 @@ def load(name):
 def counts_figure():
     data = load("counts.json")["counts"]
     texts = [("ja", "Japanese (Wallet note)"), ("en", "English (translation)"),
-             ("code", "Python code"), ("digits", "Numbers"), ("emoji", "Emoji")]
+             ("code", "Python code"), ("digits", "Numbers (log line)"), ("emoji", "Emoji")]
     toks = [("o200k_base", BLUE), ("cl100k_base", OCHRE),
             ("Qwen3", GREEN), ("LLM-jp-3", SUB)]
     fig, ax = plt.subplots(figsize=(7.2, 5.4))
@@ -68,7 +68,7 @@ def bpe_figure():
         ax.axhline(v, color=color, lw=1.0, ls=":")
         ax.text(15, v + 4, f"o200k_base: {v}", ha="left", fontsize=10, color=SUB)
     ax.set_xlabel("Merges learned from the Wallet note (37,097 chars)")
-    ax.set_ylabel("Tokens of the passage")
+    ax.set_ylabel("Tokens in the two sentences")
     ax.set_xlim(0, 1000)
     ax.set_ylim(0, 310)
     ax.spines[["top", "right"]].set_visible(False)
@@ -139,7 +139,7 @@ def concept_figure():
                 s, fill, stroke = "", OCHRE_PALE, OCHRE
             rect(x0 + pos * bw + 2, rows["tokens"], len(b) * bw - 4, 48, fill, stroke, 2.5)
             if s.strip():
-                text(x0 + (pos + len(b) / 2) * bw, rows["tokens"] + 34, s.strip(), 24,
+                text(x0 + (pos + len(b) / 2) * bw, rows["tokens"] + 34, s.replace(" ", "␣"), 24,
                      cls="mono" if s.isascii() else "")
             pos += len(b)
         n_chars = len(sentence)
@@ -147,10 +147,10 @@ def concept_figure():
             text(930, rows[key] + 33, str(n), 26, "end")
 
     text(930, 24, "cl100k_base", 24, "end", cls="sub")
-    block(6, "秘密鍵を安全に保管する", short["ja"]["cl100k_base"], "日本語")
+    block(6, "秘密鍵を安全に保管する", short["ja"]["cl100k_base"], "日本語（黄土色は文字の途中で切れたトークン）")
     p.append(f'<line x1="30" y1="266" x2="930" y2="266" stroke="{SUB}" '
              'stroke-width="1" stroke-dasharray="4 4"/>')
-    block(276, "Store the private key safely", short["en"]["cl100k_base"], "英語")
+    block(276, "Store the private key safely", short["en"]["cl100k_base"], "英語（␣ は空白）")
     (HERE / "images" / "tokenizer_concept.svg").write_text("\n".join(p + ["</svg>"]) + "\n")
 
 
@@ -183,8 +183,8 @@ def steps_figure():
         p.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}"{c}>{escape(s)}</text>')
 
     x0, width = 150, 690
-    text(130, 40, "結合の回数", 24, "end", cls="sub")
-    text(930, 40, "トークン数", 24, "end", cls="sub")
+    text(30, 40, "Wallet 全文で学習した結合の回数", 24, "start", cls="sub")
+    text(930, 40, "短文のトークン数", 24, "end", cls="sub")
     for r, (merges, n, line) in enumerate(rows):
         toks = [to_bytes(t) for t in line.split("|")]
         total = sum(len(b) for b in toks)
@@ -204,7 +204,7 @@ def steps_figure():
             if s:
                 text(x0 + (pos + len(b) / 2) * bw, y + 34, s, 24)
             pos += len(b)
-    text(480, 528, "黄土色は文字の途中で切れたトークン（幅はバイト数）", 24, cls="sub")
+    text(480, 528, "黄土色は文字の途中で切れたトークン（1,000 回では「安」）。幅はバイト数", 24, cls="sub")
     (HERE / "images" / "tokenizer_bpe_steps.svg").write_text("\n".join(p + ["</svg>"]) + "\n")
 
 

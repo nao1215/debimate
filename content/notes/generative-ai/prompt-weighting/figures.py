@@ -50,12 +50,12 @@ def save_webp(fig, name):
 
 
 def concept_figure():
-    """重みは、空のプロンプトの埋め込みから語の埋め込みまでの差を w 倍に伸ばす。"""
+    """重みは、空のプロンプトの埋め込みから同じ位置で入力文から得た埋め込みまでの差を w 倍に伸ばす。"""
     w, h = 500, 520
     p = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}" role="img"><title>'
-        f'{escape("重みは空のプロンプトの埋め込みから語の埋め込みまでの差を伸ばす")}'
+        f'{escape("重みは空のプロンプトの埋め込みから同じ位置で入力文から得た埋め込みまでの差を伸ばす")}'
         f'</title>',
         f'<style>text{{font-family:{FONT};fill:{INK}}} .sub{{fill:{SUB}}}</style>',
         f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
@@ -80,7 +80,7 @@ def concept_figure():
     p.append(f'<line x1="-10" y1="20" x2="470" y2="580" clip-path="url(#lp)" stroke="{OCHRE}" '
              f'stroke-width="2" stroke-dasharray="7 5"/>')
     text(380, 120, "w > 1", 26)
-    text(380, 152, "語を通り越した先", 22, cls="sub")
+    text(380, 152, "直線上で外挿", 22, cls="sub")
     ex, ey = 90, 420      # 空のプロンプト
     tx, ty = 230, 300     # 重み 1.0 の語
     p.append(f'<circle cx="{ex}" cy="{ey}" r="12" fill="{NEUTRAL}" stroke="{SUB}" stroke-width="2"/>')
@@ -97,7 +97,7 @@ def concept_figure():
     p.append(f'<line x1="{tx}" y1="{ty}" x2="{x16:.0f}" y2="{y16:.0f}" stroke="{OCHRE}" '
              f'stroke-width="3" stroke-dasharray="8 6"/>')
     p.append(f'<circle cx="{tx}" cy="{ty}" r="13" fill="{BLUE_PALE}" stroke="{BLUE}" stroke-width="3"/>')
-    text(tx - 22, ty + 8, "語（w = 1.0）", 24, anchor="end")
+    text(tx - 22, ty + 8, "入力文（w = 1.0）", 24, anchor="end")
 
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "prompt-weighting_concept.webp")
@@ -194,9 +194,9 @@ def positive_figure():
     xs = [float(r["name"][1:]) for r in rows]
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     ax.plot(xs, [r["blue"] * 100 for r in rows], color=BLUE, lw=2.2, marker="o",
-            label="青い画素（ポット、重みあり）")
+            label="全画面の青い画素")
     ax.plot(xs, [r["yellow"] * 100 for r in rows], color=OCHRE, lw=2.2, marker="D",
-            ls="--", label="黄色い画素（主にレモン、重みなし）")
+            ls="--", label="全画面の黄色い画素")
     ax.set_xticks(xs)
     ax.set_xlabel("blue ceramic teapot の重み")
     ax.set_ylabel("画素の割合（%）")
@@ -235,7 +235,7 @@ def cfg_figure():
     text(mx, y + 50, "混ぜた予測", 19)
     text(mx, y + 76, "（差の 5.5 倍の位置）", 17, cls="sub")
     text((nx + py_) / 2, y + 26, "差", 18, cls="sub")
-    text(470, y + 30, "ネガティブプロンプトから遠ざかる向きに伸ばす", 19, cls="sub")
+    text(470, y + 30, "ネガティブ側の予測から遠ざかる向きに伸ばす", 19, cls="sub")
     text(w / 2, 50, "予測 = ネガティブプロンプトでの予測 + 5.5 ×（プロンプトでの予測 − ネガティブプロンプトでの予測）", 17)
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "prompt-weighting_cfg.webp")
@@ -263,10 +263,10 @@ def share_figure():
         for name, r in parts:
             fill, stroke = colors[name]
             p.append(f'<rect x="{x}" y="{y}" width="{bw * r}" height="52" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
-            text(x + bw * r / 2, y + 33, name if r > 0.2 else name.split()[0], 18 if r > 0.2 else 15)
+            text(x + bw * r / 2, y + 33, name, 18 if r > 0.2 else 15)
             x += bw * r
     text(x0 + bw / 2, 40, "画像のある位置が、各語を参照する割合（合計 100%）", 20)
-    text(x0 + bw / 2, 245, "説明用の例で、数値は測った値ではない", 16, cls="sub")
+    text(x0 + bw / 2, 245, "3 語だけの説明用の例で、数値は測った値ではない", 16, cls="sub")
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "prompt-weighting_share.webp")
 

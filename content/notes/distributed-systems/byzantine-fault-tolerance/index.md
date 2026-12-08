@@ -15,9 +15,9 @@ crossTopics:
 
 以下は、止まる故障と嘘をつく故障の違いです。
 
-{{< figure src="images/bft_crash_vs_byzantine.svg" alt="左は停止したノード A が何も送らず、B と C に届く値は食い違わない。右はノード A が B に commit、C に abort を送り、B と C が別々の値を正しいと信じる" caption="止まる故障（左）と嘘をつく故障（右）" align="center" >}}
+{{< figure src="images/bft_crash_vs_byzantine.svg" alt="左は停止したノード A が何も送らず、B にも C にも値が届かない。右はノード A が異なる値を送り、B は commit、C は abort を受け取る" caption="止まる故障（左）と嘘をつく故障（右）" align="center" >}}
 
-上記の図で右側にいる B と C は、自分の手元にある情報だけでは、どちらの値が嘘なのかを判定できません。このような故障を前提にしなければならないのは、運営者の違うノードが同じ台帳を持つ[ブロックチェーン](/notes/blockchain-systems/blockchain-basics/)や、攻撃者に乗っ取られる可能性を想定する複製です。嘘をつくノードがいても合意できる代表的なアルゴリズムである PBFT（Practical Byzantine Fault Tolerance）の[論文](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)では、攻撃に加えてソフトウェアのバグも、このような故障の原因に挙げられています。
+上記の図で右側にいる B と C は、自分の手元にある情報だけでは、A がもう一方に違う値を送ったかを判定できません。このような故障を前提にしなければならないのは、運営者の違うノードが同じ台帳を持つ[ブロックチェーン](/notes/blockchain-systems/blockchain-basics/)や、攻撃者に乗っ取られる可能性を想定する複製です。嘘をつくノードがいても合意できる代表的なアルゴリズムである PBFT（Practical Byzantine Fault Tolerance）の[論文](https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance)では、攻撃に加えてソフトウェアのバグも、このような故障の原因に挙げられています。
 
 <br>
 
@@ -41,7 +41,7 @@ crossTopics:
 
 <br>
 
-嘘の一部は、[デジタル署名](/notes/blockchain-systems/digital-signature/)で防げます。例えば、C が「A は abort と言っていた」と B に伝えても、A の署名が無ければ B は信じません。しかし、署名が保証するのは送り主と内容の一致で、送り主が正直であることではありません。
+嘘の一部は、[デジタル署名](/notes/blockchain-systems/digital-signature/)で防げます。例えば、C が「A は abort と言っていた」と B に伝えても、A の署名がなければ B は信じません。しかし、署名が保証するのは送り主と内容の一致で、送り主が正直であることではありません。
 
 {{< note-panels caption="署名は、他人の発言を偽ることを防ぎますが、自分の二枚舌は防ぎません。" >}}
 - title: 署名で防げること
@@ -68,13 +68,13 @@ crossTopics:
 
 以下は、f=1 で 3 台と 4 台を比べた図です。赤い A が嘘つきで、実線と破線の括弧が 2 つの quorum を表します。
 
-{{< figure src="images/bft_quorum_overlap.svg" alt="3 台で quorum が 2 台の場合、Q1 と Q2 の重なりは嘘つきの A だけになる。4 台で quorum が 3 台の場合、重なりは A と C の 2 台で、A が嘘をついても C が残る" caption="f=1 での、3 台と 4 台の quorum の重なり" align="center" >}}
+{{< figure src="images/bft_quorum_overlap.svg" alt="3 台で quorum が 2 台の場合、Q1 と Q2 の重なりは嘘つきの A だけになる。4 台で quorum が 3 台の場合、重なりは A と C の 2 台で、A が嘘をついても C が残る" caption="f=1 のとき、3 台と 4 台で quorum がどう重なるか" align="center" >}}
 
-上記の図の左では、A が Q1 には commit、Q2 には abort と言えば、2 つの quorum が別の決定に同意します。右では、重なりにいる正直な C が両方に同じ値を言うので、2 つの決定は同時に成立しません。
+左図では、Q1 で B と A が commit に、Q2 で A と C が abort に票を入れると、2 つの quorum が別の決定に同意します。右では、重なりにいる正直な C が両方に同じ値を言うので、2 つの決定は同時に成立しません。
 
 署名を使えば台数を減らせるかは、条件によります。Lamport 氏らは論文で、署名付きのメッセージなら 3 台でも 1 台の嘘つきに耐えるアルゴリズムを示しています。ただし、メッセージは必ず届き、届かなければ受け手がそれを検知できる、という前提を置いています。
 
-PBFT はこの前提を置きません。遅延に上限が無くても決定が割れない安全性を保ち、f 台が黙っても判断を進める設計で、その条件では 3f+1 台が最小（論文の言う optimal）です。
+PBFT はこの前提を置きません。遅延に上限がなくても決定が割れない安全性を保ち、f 台が黙っても判断を進める設計で、その条件では 3f+1 台が最小（論文の言う optimal）です。
 
 ---
 
@@ -194,9 +194,9 @@ n=4 quorum=3 faulty=backup  cases=27 split= 0 nobody_prepared= 0
 
 `split` は正直なノード同士が別の値で prepared になった件数、`nobody_prepared` は 1 台も prepared にならなかった件数です。前半では、quorum を n−f 台とした場合に、試した 5 組で反例が出るのは n=3f の 3 台と 6 台だけで、3f+1 の 4 台と 7 台では重なりに正直なノードが必ず残ります。後半では、3 台のまま quorum を 3 台に上げた場合も試しています。結果を整理すると、以下の通りです。
 
-{{< figure src="images/bft_one_round.svg" alt="縦に 3 台・2 票、3 台・3 票、4 台・3 票で判断する構成、横に嘘をつく primary と、黙る・嘘をつく backup が並ぶ。3 台・2 票は primary が嘘をつくと 9 通り中 2 通りで割れ、backup なら全通りで進む。3 台・3 票は primary では割れないが、backup が黙ると primary が正直でも 9 通り中 4 通りで止まる。4 台・3 票は primary では割れず、誰も prepared にならない 13 通りは View Change に回し、backup なら全通りで進む" caption="構成と嘘つきの位置ごとに、1 ラウンドの全通りをまとめた結果" align="center" >}}
+{{< figure src="images/bft_one_round.svg" alt="縦に 3 台・2 票、3 台・3 票、4 台・3 票で判断する構成、横に故障した primary と backup が並ぶ。split と nobody_prepared は、3 台・2 票では primary が 9 通り中 2 件と 1 件、backup が 0 件と 0 件。3 台・3 票では primary が 9 通り中 0 件と 7 件、backup が 0 件と 4 件。4 台・3 票では primary が 27 通り中 0 件と 13 件、backup が 0 件と 0 件" caption="構成と嘘つきの位置ごとに、1 ラウンドの全通りをまとめた結果" align="center" >}}
 
-つまり 3 台では、2 票で判断すると割れ、quorum を 3 票に上げると割れない代わりに嘘つきが黙るだけで止まります。4 台で primary が嘘をついて誰も prepared にならない 13 通りや、prepared が一部のノードに留まって確定まで進まない場合は、後述の View Change で primary を交代させて進めます。
+つまり 3 台では、2 票で判断すると割れる場合があり、quorum を 3 票に上げると割れない代わりに嘘つきが黙るだけで止まります。PBFT では、4 台で primary が嘘をついて誰も prepared にならない 13 通りのような場合や、prepared が一部のノードに留まって確定まで進まない場合は、後述の View Change で primary を交代させて進めます。
 
 ---
 
@@ -224,18 +224,18 @@ sequenceDiagram
     R1->>R2: prepare
     R2->>R0: prepare
     R2->>R1: prepare
-    Note over R0,R2: pre-prepare と 2f 個の<br/>prepare で prepared
+    Note over R0,R2: pre-prepare と 2f 個の prepare で prepared<br/>R1 が数える prepare は自分と R2 の分
     R0->>R1: commit
     R0->>R2: commit
     R1->>R0: commit
     R1->>R2: commit
     R2->>R0: commit
     R2->>R1: commit
-    Note over R0,R2: 2f+1 個の commit で<br/>確定し、リクエストを実行
+    Note over R0,R2: prepared かつ異なる 2f+1 台の commit が一致すると確定<br/>R1 では自分と R0、R2 の分<br/>リクエストは番号順に実行
     R0-->>C: reply
     R1-->>C: reply
+    Note over C,R0: 異なる f+1 台の<br/>結果が同じなら受け入れる
     R2-->>C: reply
-    Note over C,R0: f+1 個の同じ<br/>結果で受け入れる
     Note over R0,R3: R3 宛ての prepare と<br/>commit は省略
 ```
 
@@ -276,18 +276,18 @@ sequenceDiagram
     participant R3 as R3
     Note over R0: 停止中
     Note over R1,R3: タイマー切れ
-    R2->>R1: VIEW-CHANGE view 1<br/>prepared の証明
-    R3->>R1: VIEW-CHANGE view 1<br/>prepared の証明
-    Note over R1: 自分の分と合わせて<br/>2f+1 = 3 通
-    R1->>R2: NEW-VIEW<br/>証明 + pre-prepare
-    R1->>R3: NEW-VIEW<br/>証明 + pre-prepare
+    R2->>R1: VIEW-CHANGE view 1<br/>prepared の証明があれば添付
+    R3->>R1: VIEW-CHANGE view 1<br/>prepared の証明があれば添付
+    Note over R1: 自分を含む 2f+1 台<br/>R1、R2、R3 から 1 通ずつ
+    R1->>R2: NEW-VIEW<br/>集めた VIEW-CHANGE + pre-prepare
+    R1->>R3: NEW-VIEW<br/>集めた VIEW-CHANGE + pre-prepare
     Note over R1,R3: 引き継いだ番号から<br/>prepare を再開
     Note over R0,R3: VIEW-CHANGE は実際には<br/>全員に送る（図では省略）
 ```
 
-新しい primary は、自分の分と合わせて 2f+1 通の VIEW-CHANGE を集めると、新しい view の開始を告げる NEW-VIEW を送ります。NEW-VIEW には、集めた VIEW-CHANGE と番号ごとの pre-prepare を入れます。
+新しい primary は、自分を含む異なる 2f+1 台から VIEW-CHANGE を集めると、新しい view の開始を告げる NEW-VIEW を送ります。NEW-VIEW には、集めた VIEW-CHANGE と番号ごとの pre-prepare を入れます。
 
-prepared の証明がある番号では最も新しい view の証明にあるリクエストを出し直し、証明が無い番号には何もしないリクエスト（null request）を割り当てます。
+prepared の証明がある番号では最も新しい view の証明にあるリクエストを出し直し、引き継ぐ範囲で証明がない番号には何もしないリクエスト（null request）を割り当てます。
 
 証明を引き継ぐ理由は、前の view で確定したリクエストを消さないためです。あるリクエストが正直なノードの 1 台でも確定していれば、少なくとも f+1 台の正直なノードが prepared の証明を持っています。2f+1 通の VIEW-CHANGE には、その中の少なくとも 1 台が必ず含まれます。
 
@@ -297,7 +297,7 @@ NEW-VIEW の中身は添えられた VIEW-CHANGE から計算し直せるので�
 
 View Change を始めるきっかけは、タイマーという時間の仮定です。PBFT は「時刻 t に初めて送ったメッセージが届くまでの時間 delay(t) が、2 の t 乗より速く際限なく伸び続けはしない」という弱い仮定に、処理を進め続ける性質（liveness）でだけ頼ります。タイマーが早く切れすぎても、確定したリクエストは覆りません。
 
-遅延に上限が無いネットワークでは、1 台が止まり得るだけで、必ず終わる決定的な合意アルゴリズムを作れないことが [FLP Impossibility](/notes/distributed-systems/flp-impossibility/) として示されています。
+遅延に上限がないネットワークでは、1 台が止まり得るだけで、必ず終わる決定的な合意アルゴリズムを作れないことが [FLP Impossibility](/notes/distributed-systems/flp-impossibility/) として示されています。
 
 ---
 

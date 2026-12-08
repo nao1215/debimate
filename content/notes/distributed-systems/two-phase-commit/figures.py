@@ -95,8 +95,10 @@ def stuck_animation():
             r = min(now, b)
             d.rectangle([X(a), y * S, max(X(r), X(a) + 2 * S), (y + 30) * S], fill=fill, outline=outline,
                         width=2 * S)
-            if label and r - a > 1.2:
-                d.text((X(a) + 6 * S, (y + 4) * S), label, font=font(14), fill=color)
+            if label:
+                label_font = font(14)
+                if X(r) - X(a) >= d.textlength(label, font=label_font) + 12 * S:
+                    d.text((X(a) + 6 * S, (y + 4) * S), label, font=label_font, fill=color)
 
         # コーディネータ
         bar(0, e["coord_stop"], ys[0], GRAY_PALE, LINE)
@@ -111,7 +113,7 @@ def stuck_animation():
         bar(e["commit_orders"], T, ys[1], BLUE_PALE, BLUE, "コミット済み（注文 42 が見える）")
         # ポイントの DB
         bar(e["prep_points"], e["op_commit"], ys[2], RED_PALE, RED,
-            "準備済み: 接続は無いが、行のロックを持ち続ける", RED)
+            "準備済み: 接続はないが、行のロックを持ち続ける", RED)
         if now >= e["restart_start"]:
             rx = X(e["restart_start"])
             d.rectangle([rx, (ys[2] - 6) * S, X(min(now, e["restart_end"])) + 3 * S, (ys[2] + 36) * S],
@@ -125,7 +127,7 @@ def stuck_animation():
         bar(e["b1_start"], e["b1_fail"], ys[3], "#ffffff", RED, "ロックを待つ（pg_blocking_pids は {0}）", RED)
         if now >= e["b1_fail"]:
             d.text((X(e["b1_fail"]) - 120 * S, (ys[3] + 34) * S), "lock_timeout で失敗", font=font(14), fill=RED)
-        bar(e["b2_start"], e["b2_ok"], ys[3], "#ffffff", RED, "再び待つ", RED)
+        bar(e["b2_start"], e["b2_ok"], ys[3], "#ffffff", RED, "送り直して待つ", RED)
         if now >= e["b2_ok"]:
             d.text((X(e["b2_ok"]) - 70 * S, (ys[3] + 34) * S), "通った", font=font(14), fill=BLUE)
         # 今の時刻の線
@@ -180,7 +182,7 @@ def protocol_figure():
     arrow(310, lanes["a"] - 14, 400, lanes["coord"] + 2, None)
     arrow(340, lanes["b"] - 14, 420, lanes["coord"] + 2, None)
     d.rectangle([440 * S, (lanes["coord"] - 16) * S, 590 * S, (lanes["coord"] + 16) * S], fill=INK)
-    d.text((452 * S, (lanes["coord"] - 10) * S), "コミットと記録", font=font(14), fill="#ffffff")
+    d.text((452 * S, (lanes["coord"] - 10) * S), "コミット決定を記録", font=font(14), fill="#ffffff")
     arrow(600, lanes["coord"], 650, lanes["a"] - 14, None)
     arrow(618, lanes["coord"], 760, lanes["b"] - 14, None)
 
@@ -208,7 +210,7 @@ def protocol_figure():
 def vacuum_figure():
     text = (HERE / "lab" / "output_postgres.txt").read_text().split("== 3.")[1]
     rows = re.findall(r"tuples: (\d+) removed, (\d+) remain", text)
-    labels = ["準備済みが無い", "準備済みが 1 つ残る", "ROLLBACK PREPARED の後"]
+    labels = ["準備済みがない", "準備済みが 1 つ残る", "ROLLBACK PREPARED の後"]
     removed = [int(r[0]) for r in rows]
     remain = [int(r[1]) for r in rows]
     plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 10})
@@ -222,7 +224,7 @@ def vacuum_figure():
     ax.set_yticks(list(yy), labels)
     ax.set_xlim(0, 150000)
     ax.set_xticks([0, 50000, 100000], ["0", "50,000", "100,000"])
-    ax.set_xlabel("10 万行を消した直後の VACUUM（行）")
+    ax.set_xlabel("削除した 10 万行の内訳（行）")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, 1.32), ncol=2, frameon=False, fontsize=9)
@@ -240,7 +242,7 @@ def indoubt_figure():
     im = Image.new("RGB", (W * S, H * S), "#ffffff")
     d = ImageDraw.Draw(im)
     panels = [
-        (20, "コーディネータが記録を書く前に止まった", "ログ: 記録なし", "正しい決定: 中止"),
+        (20, "コーディネータが記録を書く前に止まった", "ログ: 記録なし", "復旧後、ログにコミットの記録がないことを確認して中止"),
         (510, "コーディネータが記録を書いた直後に止まった", "ログ: コミット", "正しい決定: コミット"),
     ]
     for x, title, log, answer in panels:

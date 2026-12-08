@@ -82,12 +82,14 @@ def overview_figure():
     for i, (y, name) in enumerate(((120, "A"), (200, "B"), (280, "C"))):
         s.circle(94, y, 28, OCHRE_F if i < 2 else "#ffffff", OCHRE if i < 2 else SUB)
         s.text(94, y + 9, name, 26)
-    s.text(94, 368, "チェーンの外で", 22, color=SUB)
-    s.text(94, 398, "ハッシュに署名", 22, color=SUB)
+    s.text(114, 368, "A・B がチェーンの外で", 18, color=SUB)
+    s.text(114, 398, "同じ送金内容の", 22, color=SUB)
+    s.text(114, 428, "ハッシュに署名", 22, color=SUB)
     # Relayer EOA.
     s.box(262, 150, 170, 100, GRAY_F, SUB, sw=2)
-    s.text(347, 192, "送信する EOA", 24)
-    s.text(347, 228, "手数料を払う", 22, color=SUB)
+    s.text(347, 178, "Safe を呼ぶ EOA", 21)
+    s.text(347, 205, "（通常のアカウント）", 16, color=SUB)
+    s.text(347, 235, "手数料を払う", 22, color=SUB)
     s.line(168, 200, 256, 200)
     s.text(212, 184, "署名 2 個", 20, color=SUB)
     # Proxy: storage (settings) and the ETH balance of the account.
@@ -101,18 +103,19 @@ def overview_figure():
     s.text(760, 298, "ETH の残高", 22)
     s.line(436, 200, 582, 200)
     s.text(509, 184, "execTransaction", 19, color=SUB)
+    s.text(509, 226, "を呼ぶ", 18, color=SUB)
     # Implementation (code only).
     s.box(590, 390, 340, 120, "#ffffff", BLUE, dash="8 6")
     s.text(760, 428, "実装（singleton）", 28)
     s.text(760, 464, "署名を数える（checkNSignatures）", 20, color=SUB)
-    s.text(760, 494, "トランザクションを実行する（コードだけ）", 15, color=SUB)
+    s.text(760, 494, "トランザクションを実行する共有コード", 16, color=SUB)
     s.line(760, 322, 760, 382, dash="6 6")
     s.text(775, 356, "delegatecall", 22, color=SUB, anchor="start")
     # Destination: the sender seen by the destination is the proxy.
     s.box(262, 410, 170, 80, "#ffffff", SUB, sw=2)
     s.text(347, 458, "宛先", 24)
     s.line(586, 310, 438, 420)
-    s.text(500, 296, "送金・呼び出し", 20, color=SUB, anchor="end")
+    s.text(500, 296, "署名の検査後、call で送金", 19, color=SUB, anchor="end")
     s.text(500, 322, "（送り主はプロキシ）", 20, color=SUB, anchor="end")
     s.save(HERE / "images" / "safe_overview.webp")
 
@@ -130,6 +133,7 @@ def operation_figure():
         s.text(cx, 116, "Safe のプロキシ（storage）", 22)
         s.box(cx - 160, 136, 320, 36, "#ffffff", BLUE, sw=1.5, rx=6)
         s.text(cx, 162, "実装のアドレス", 22)
+        s.text(cx, 197, "実装のコードを delegatecall で実行", 19)
         s.box(cx - 150, 290, 300, 90, "#ffffff", SUB, sw=2)
         s.text(cx, 330, "宛先のコントラクト", 22)
         s.text(cx, 362, "（攻撃者が用意できる）" if op == "delegatecall" else "（自分の storage を持つ）", 20, color=SUB)
@@ -140,7 +144,7 @@ def operation_figure():
     # the dangerous write: from the destination back to the implementation address
     s.parts.append('<path d="M840 290 C 900 250, 900 190, 884 160" fill="none" stroke="#e15759" '
                    'stroke-width="3" marker-end="url(#arrow)"/>')
-    s.text(886, 228, "上書き", 20, color="#e15759", anchor="end")
+    s.text(879, 233, "上書き", 20, color="#e15759", anchor="end")
     s.save(HERE / "images" / "safe_operation.webp")
 
 

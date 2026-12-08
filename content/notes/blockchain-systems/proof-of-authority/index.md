@@ -15,9 +15,9 @@ Proof of Authority（PoA）は、あらかじめ許可した署名者（authorit
 
 以下は、本記事で扱う 2 つの方式に共通する動きを署名者 4 人の例で描いたものです。
 
-{{< figure src="images/proof-of-authority_concept.webp" alt="左の枠に許可された署名者 A・B・C・D が並び、D には停止を表す赤い×が付いている。枠の外の E は一覧に加えられるまで署名できない。右では A・B・C が順番どおりに署名したブロックが並び、D の番だった 4 つ目のブロックは D の代わりに A が作っている" caption="署名者 4 人で 1 人が止まった時のブロックの並び（本記事で扱う Clique と QBFT の例）" align="center" >}}
+{{< figure src="images/proof-of-authority_concept.webp" alt="左の枠に許可された署名者 A・B・C・D が並び、D には停止を表す赤い×が付いている。枠の外の E が署名したブロックは受け入れられない。右では A・B・C が順番どおりに担当し、D の番だった 4 つ目は A が代わる。Clique では A が署名し、QBFT では A が提案して 3 人が投票する" caption="署名者 4 人で 1 人が止まった時のブロックの並び（本記事で扱う Clique と QBFT の例）" align="center" >}}
 
-署名者は A→B→C→D の順番でブロックを作ります。D が止まると、D の番のブロックは別の署名者（図では A）が代わりに作り、チェーンは進み続けます。代わりの決め方は方式ごとに違います。本記事で扱う Clique では動いている別の署名者が乱数で決まる短い時間だけ待ってから作り、QBFT では決めた時間だけ待ってから次の署名者がやり直します。一覧に無い E は署名できず、一覧に加えられるまで待つ必要があります。
+図の順番は A→B→C→D です。D が止まると、D の番のブロックは別の署名者（図では A）が代わりに作り、チェーンは進み続けます。代わりの決め方は方式ごとに違います。本記事で扱う Clique では動いている別の署名者が乱数で決まる短い時間だけ待ってから作り、QBFT では決めた時間だけ待って次の署名者が提案し、4 人中 3 人の票で確定します。各ノードは、一覧に加わる前の E が署名したブロックを受け入れません。
 
 PoA が使われるのは、参加する組織が互いに分かっている私設のチェーン、試験用の通貨で動く[テストネット](../mainnet-and-testnet/)、別のチェーンと資産をやり取りするサイドチェーンなどです。こうした場面では、ネットワークを作る人が、署名者の選び方と、何人止まると何が起きるかを決める必要があります。
 
@@ -50,9 +50,9 @@ PoA が使われるのは、参加する組織が互いに分かっている私�
 
 ### 1 人が署名する方式と投票する方式
 
-Ethereum 系の PoA は、ブロックの作り方で 2 つの系統に分かれます。1 つは 1 人の署名だけでブロックになる系統、もう 1 つは 1 人が提案したブロックに他の署名者が投票し、票が揃って初めてブロックになる系統です。本記事では、前者の例に Clique、後者の例に QBFT を使います。
+Ethereum 系の PoA は、ブロックの作り方で 2 つの系統に分かれます。1 つは 1 人の署名だけでブロックになる系統、もう 1 つは 1 人が提案したブロックに署名者が投票し、票が揃って初めてチェーンに入る系統です。本記事では、前者の例に Clique、後者の例に QBFT を使います。
 
-{{< figure src="images/proof-of-authority_families.webp" alt="左の枠は 1 人が署名する系統（Clique）。ブロックには作った A の署名だけが付き、チェーンが 2 つに分岐し得て、重い方を選ぶ。確定の定義は無い。右の枠は投票する系統（QBFT）。提案者 B が出したブロックに、B を含む B・C・D の 3 人の投票（commit seal）が付く。3 人に届かなければブロックを作らずに止まる。ブロックを入れた時点で確定する" caption="1 人の署名でブロックになる Clique と、投票を集めてブロックになる QBFT" align="center" >}}
+{{< figure src="images/proof-of-authority_families.webp" alt="左の枠は 1 人が署名する系統（Clique）。ブロックには作った A の署名だけが付き、チェーンが 2 つに分岐し得て、重い方を選ぶ。確定の定義はない。右の枠は投票する系統（QBFT）。提案者 B が出したブロックに、4 人のうち確定に同意した B・C・D の署名（commit seal）が付く。3 人に届かなければチェーンに入らない。ブロックを入れた時点で確定する" caption="1 人の署名でブロックになる Clique と、投票を集めてブロックが確定する QBFT" align="center" >}}
 
 左の Clique は、Ethereum のクライアント（ノードのソフトウェア）である [Go Ethereum（geth）](https://github.com/ethereum/go-ethereum)の開発者が、既存のクライアントに最小限の変更で入れられるように設計した方式です。仕様は、Ethereum の仕様の提案書である EIP（Ethereum Improvement Proposal）の 225 番、[EIP-225](https://eips.ethereum.org/EIPS/eip-225) にあります。
 
@@ -60,7 +60,7 @@ Ethereum 系の PoA は、ブロックの作り方で 2 つの系統に分かれ
 
 <br>
 
-右の QBFT は、嘘をつく参加者がいても合意できる[ビザンチン障害耐性（BFT）](/notes/distributed-systems/byzantine-fault-tolerance/)の合意で、ブロックを 1 つずつ決める方式です。提案されたブロックに署名者（QBFT では検証者と呼びます）が投票し、全体の約 2/3 の票が集まるとブロックになります。票は commit seal と呼ぶ署名としてブロックに入ります。票が揃ったブロックは、入れた時点で確定します。代わりに、票が集まらなければ止まります。
+右の QBFT は、嘘をつく参加者がいても合意できる[ビザンチン障害耐性（BFT）](/notes/distributed-systems/byzantine-fault-tolerance/)の合意で、ブロックを 1 つずつ決める方式です。提案されたブロックに署名者（QBFT では検証者と呼びます）が投票し、全体の 2/3 以上の票が集まるとチェーンに入ります。票は commit seal と呼ぶ署名としてブロックに入ります。票が揃ったブロックは、入れた時点で確定します。代わりに、票が集まらなければ止まります。
 
 ---
 
@@ -111,11 +111,12 @@ sequenceDiagram
     A-->>B: prepare
     C-->>B: prepare
     D-->>B: prepare
-    Note over B,D: prepare が quorum に揃ったら commit を送る
+    Note over B,D: 各検証者が自分で票を数える。投票の矢印は B に届く分だけ
+    Note over B: prepare が quorum に揃い、B が commit を送る
     C-->>B: commit
     D-->>B: commit
-    Note over B,D: B 自身を含めて commit が 3 個（quorum）揃った時点で、A の commit を待たずに進む
-    Note over B,D: 3 個の commit を commit seal としてブロックに付け、チェーンに入れる
+    Note over B,D: B は自分と C・D の計 3 個（quorum）の commit で、A の commit を待たずに進む
+    Note over B,D: B は 3 個の commit を commit seal としてブロックに付け、自分のチェーンに入れる
 ```
 
 commit の票が quorum の `⌈2N/3⌉` 個（⌈ ⌉ は切り上げ）に達すると、各検証者はその票を commit seal としてブロックに付けて、自分のチェーンに入れます。提案者自身の票も数に入り、N=4 なら quorum は 3 です。ブロックに付くのはこの commit seal で、Clique と違って提案者だけの署名は入りません（提案者はアドレスで記録されます）。
@@ -218,11 +219,11 @@ QBFT の仕様には先の round へ飛び移る規則がありますが、Besu 
 
 node3 が round 4 に入った時、他の 2 台も round 4 でしたが、round 4 の提案者は止まったままの node4 の番で、ブロックは出ませんでした。3 台が round 5 で揃い、提案者の node3 がブロックを出しました。
 
-最初の 4 回で最大 round が 4 の回と 5 の回に分かれたのも同じ理由と考えられます。出力の提案者の並びを見ると、round 4 で復帰した 2 回は最初のブロックを node1 か node2 が出し、round 5 で復帰した 2 回は node3 が出しています。提案者は round ごとに 1 つずつ進むので、round 5 で復帰した 2 回では round 4 の提案者が止まった node4 だったことになります。
+最初の 4 回で最大 round が 4 の回と 5 の回に分かれたのも同じ理由と考えられます。出力の提案者の並びを見ると、最大 round が 4 の 2 回は最初のブロックを node1 か node2 が出し、最大 round が 5 の 2 回は node3 が出しています。提案者は round ごとに 1 つずつ進むので、この 2 回で最初のブロックが round 5 だったとすれば、round 4 の提案者は止まった node4 です。
 
 倍々の待ち時間を round 0 から積むと、round 4 に入るまでが 4+8+16+32 = 60 秒、round 5 までが 124 秒です。再実行の node3 は、起動から 124.0 秒後に round 5 に入っています。以下は、この計算値と、最初の 4 回の実測を重ねた図です。
 
-{{< figure src="images/proof-of-authority_round_wait.webp" alt="横軸は次のブロックを作った round（1 から 5。最初の試みは round 0）、縦軸は次のブロックまでの秒数。計算値の棒は round 0 から待ち時間を積んだ 4・12・28・60・124 秒。round 4 の棒の横に 64.7 秒と 65.1 秒、round 5 の棒の横に 128.8 秒と 130.0 秒の実測の点がある" caption="QBFT の round の待ち時間の合計（計算値）と、復帰までの実測" align="center" >}}
+{{< figure src="images/proof-of-authority_round_wait.webp" alt="横軸は round（1 から 5。最初の試みは round 0）、縦軸は経過秒数。計算値の棒は round 0 から待ち時間を積んだ 4・12・28・60・124 秒。round 4 の棒の横に 64.7 秒と 65.1 秒、round 5 の棒の横に 128.8 秒と 130.0 秒の実測の点がある。点の round は node3 の再起動後に記録した区間最大値で、秒数はブロック番号の増加を最初に観測するまでの時間" caption="QBFT の round の待ち時間の合計（計算値）と、復帰までの実測" align="center" >}}
 
 実測は計算値の数秒後に並びます。実測には、コンテナが起動してからノードが動き出すまでの時間も入ります。ログで round の推移を追えたのは再実行の 1 回だけで、図の 4 回のログは残していません。
 
@@ -261,7 +262,7 @@ healed                         0 blocks  first new      -
 
 実験の 4 台では、Clique も QBFT も 3 台が動いていれば進み、2 台では止まりました。台数を変えるとこの境目がずれるので、規則だけを [Python](https://www.python.org/) で数えました。
 
-Clique は連続署名の制限（言い換えると「直近 ⌊N/2⌋ ブロックに署名していない署名者だけが署名できる」）で、何台が動いていればブロックを作り続けられるかを全て試します。QBFT は quorum の式 `⌈2N/3⌉` で計算します（クライアントは動かしていません）。
+Clique は連続署名の制限（言い換えると「直近 ⌊N/2⌋ ブロックに署名していない署名者だけが署名できる」）で、署名履歴が空の状態から 100 ブロック作れる最少の台数を N=1〜10 で調べます。QBFT は quorum の式 `⌈2N/3⌉` で計算します（クライアントは動かしていません）。
 
 <br>
 
@@ -312,7 +313,7 @@ for k in range(1, 5):
 
 以下は、N ごとに進み続けるのに必要な台数をグラフにしたものです。数値の全体は [limits_output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/limits_output.txt) にあります。
 
-{{< figure src="images/proof-of-authority_limits.webp" alt="横軸は署名者・検証者の数 N（1 から 10）、縦軸は進み続けるのに必要な台数。Clique の棒は ⌊N/2⌋+1 で 1・2・2・3・3・4・4・5・5・6、QBFT の棒は ⌈2N/3⌉ で 1・2・2・3・4・4・5・6・6・7。N が 5 と 7 以上では QBFT の方が多い" caption="N ごとに、Clique と QBFT が進み続けるのに必要な台数" align="center" >}}
+{{< figure src="images/proof-of-authority_limits.webp" alt="横軸は署名者・検証者の数 N（1 から 10）、縦軸は同じチェーンを伸ばすのに必要な最少台数。Clique の棒は ⌊N/2⌋+1 で 1・2・2・3・3・4・4・5・5・6、QBFT の棒は ⌈2N/3⌉ で 1・2・2・3・4・4・5・6・6・7。N が 5 と 7 以上では QBFT の方が多い" caption="同じチェーンを伸ばすのに必要な台数（Clique は 100 ブロック作れた最少台数、QBFT は quorum）" align="center" >}}
 
 N=5 では、Clique は 3 台で進めますが、QBFT は 4 台が必要です。動き続ける条件だけを見ると Clique の方が緩くなります。Clique はブロックごとに投票を集めず、その代わりに確定も約束しません。
 
@@ -385,7 +386,7 @@ node1 と node2 は自分のチェーンの直近 2 ブロックに署名して�
 
 最初は、負荷の高いノードが時間内に答えなかっただけかと疑いました（当時の集計は 2 秒で 1 回だけ問い合わせ、答えが無いことも食い違いに数えていました）。翌日に数回再実行し（最後まで動いたのは 3 回）、時間を延ばして問い合わせ直すと（[出力](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/output/clique_trial5.txt)）、食い違いは問い合わせの問題ではなく、ノードの中の状態でした。
 
-4 台がたどるチェーンの中身は揃っていて、一部のノードの「番号からブロックを引く索引」だけが、採用されなかったブロックを指したまま残っている、と読めます。表で「揃った」と書いたのは、チェーンの中身のことです。
+4 台とも高さ 19 の親は同じで、一部のノードの「番号からブロックを引く索引」だけが、高さ 18 で採用されなかったブロックを指したまま残っている、と読めます。表で「揃った」と書いたのは、チェーンの中身のことです。
 
 <br>
 
@@ -394,7 +395,7 @@ node1 と node2 は自分のチェーンの直近 2 ブロックに署名して�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryBorderColor":"#7aa6c2","lineColor":"#666666","textColor":"#1f1f1f"}}}%%
 flowchart LR
-    B17["17"] --> R18["18<br/>n3（順番外）"] --> B19["19 以降<br/>全ノードで一致"]
+    B17["17"] --> R18["18<br/>n3（順番外）"] --> B19["19〜55<br/>全ノードで一致"]
     B17 --> X18["18<br/>n4（順番）、不採用"]
     IDX["node3・node4 に<br/>番号 18 を問い合わせた答え"] -.-> X18
     classDef lost fill:#ffffff,stroke:#e15759,color:#1f1f1f
@@ -407,7 +408,7 @@ flowchart LR
 
 高さ 18 だけを見れば node4 の 18 の方が重いのですが、node4 が止まったのでその上には誰も積まず、node3 の 18 につながるチェーンが伸びて合計で上回ったと考えられます。どのノードがいつ node4 の 18 を受け取ったかは記録していません。
 
-この再実行（[出力](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/output/clique_trial5.txt)）では、node3 と node4 が、番号で 18 を問い合わせると node4 の 18 を返しました（図の点線）。ところが、同じノードの 19 の親は node3 の 18 で、19 以降のブロックは全ノードで一致しました。10 秒の時間切れで問い合わせ直しても（答えが無ければ 3 回まで）、全ノードが答えを返し、同じ食い違いが残りました。
+この再実行（[出力](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/proof-of-authority/lab/output/clique_trial5.txt)）では、node3 と node4 が、番号で 18 を問い合わせると node4 の 18 を返しました（図の点線）。ところが、同じノードの 19 の親は node3 の 18 で、番号で問い合わせた 19〜55 のブロックは全ノードで一致しました。10 秒の時間切れで問い合わせ直しても（答えが無ければ 3 回まで）、全ノードが答えを返し、同じ食い違いが残りました。
 
 Nethermind の不具合かどうかまでは確認していません。再実行では、最後まで動いた 3 回のうち 2 回で、同じ高さ 18 に食い違いが出ました（1 回は node4 だけ）。試行 1 は食い違った高さを記録していないので、同じ現象かは確定できません。以下は再実行の出力の抜粋です。
 

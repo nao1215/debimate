@@ -79,8 +79,8 @@ def fig_time_diff():
     ax.set_xlim(-8, 60)
     ax.set_xlabel('直前ブロックとの時刻差（分）', color=SUB)
     ax.set_ylabel('ブロックの数', color=SUB)
-    ax.annotate(f'直前ブロックより古い時刻\n{len(neg)} 個（{100 * len(neg) / len(d):.1f}%）、最も古いのは −372 秒',
-                xy=(-2.5, 14), xytext=(5, 118), color=RED, fontsize=12,
+    ax.annotate(f'直前ブロックより古い時刻\n{len(neg)} 個（{100 * len(neg) / len(d):.1f}%）、時刻差の最小値は −372 秒',
+                xy=(-2.5, 14), xytext=(11, 118), color=RED, fontsize=12,
                 arrowprops=dict(arrowstyle='->', color=RED, lw=1))
     over = sum(x > 60 for x in d)
     ax.text(59, 60, f'60 分を超える {over} 個は省略', ha='right', color=SUB, fontsize=10)
@@ -117,7 +117,7 @@ def fig_header_bytes():
         ax.text(x, -0.35, str(x), ha='center', va='top', color=SUB, fontsize=9)
     t = int.from_bytes(raw[68:72], 'little')
     when = datetime.fromtimestamp(t, timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
-    ax.text(0, -1.25, f'時刻の 4 バイト {raw[68:72].hex()} を小さい桁から読むと {t}（{when}）',
+    ax.text(0, -1.25, f'時刻の 4 バイト {raw[68:72].hex(" ")} を下位バイトから読むと {t}（{when}）',
             ha='left', va='center', color=RED, fontsize=11)
     import hashlib
     h = hashlib.sha256(hashlib.sha256(raw).digest()).digest()
@@ -246,7 +246,7 @@ def fig_time_window():
     ax.axvspan(max(low), 120, color='#f4f7f2')
     ax.scatter(low, [1 + rnd.uniform(-0.18, 0.18) for _ in low], s=5, color=OCHRE, alpha=0.6)
     ax.scatter(hdr, [0 + rnd.uniform(-0.18, 0.18) for _ in hdr], s=5, color=BLUE, alpha=0.6)
-    ax.text((max(low) + 120) / 2, 0.62, '全てのブロックで許される範囲\n（最も遅い下限〜上限）', ha='center', va='center', color=SUB, fontsize=10.5)
+    ax.text((max(low) + 120) / 2, 0.62, f'観測した {len(hdr):,} 個に共通する範囲\n（最も遅い下限〜上限）', ha='center', va='center', color=SUB, fontsize=10.5)
     ax.axvline(120, color=RED, linestyle='--', linewidth=1)
     ax.axvline(0, color=INK, linewidth=0.6)
     ax.text(118, 1.45, '上限: 受け取ったノードの時計 + 2 時間', ha='right', color=RED, fontsize=10.5)
@@ -309,7 +309,7 @@ def fig_size_weight():
 def fig_fork_steps():
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
     fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.8))
-    titles = ['1. 末尾が 2 本に分かれる', '2. B の後ろに次のブロックが付く', '3. B の列が選ばれ、t は mempool へ']
+    titles = ['1. 末尾が 2 本に分かれる', '2. B の後ろに次のブロックが付く', '3. B の列が選ばれる']
     W, H = 1.9, 1.15
 
     def block(ax, x, y, name, height, tx=False, gone=False):
@@ -338,7 +338,7 @@ def fig_fork_steps():
             block(ax, 5.0, 0.0, 'C', '高さ H+1')
             arrow(ax, 5.0, 0.57, 4.4, 0.57)
         if i == 0:
-            ax.text(4.7, 2.85, 't の承認数: 1', color=RED, fontsize=10.5, va='center')
+            ax.text(4.7, 2.85, 'A を採用したノード\nでは t の承認数は 1', color=RED, fontsize=10.5, va='center')
         if i == 1:
             ax.text(4.6, 2.85, 'B の列の方が\n計算量の合計が大きい', color=SUB, fontsize=10, va='center')
         if i == 2:
@@ -347,6 +347,7 @@ def fig_fork_steps():
             ax.text(6.05, 3.1, 'mempool', ha='center', va='center', color=INK, fontsize=10.5)
             ax.text(6.05, 2.65, '送金 t（承認数 0）', ha='center', va='center', color=RED, fontsize=10)
             arrow(ax, 4.4, 2.85, 4.85, 2.85, RED)
+            ax.text(4.65, 2.05, 't が検査を通れば戻る', ha='center', va='center', color=RED, fontsize=10)
     fig.tight_layout()
     save_plt(fig, 'block_fork_steps.webp')
 

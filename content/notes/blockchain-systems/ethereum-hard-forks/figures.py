@@ -77,7 +77,7 @@ def concept_figure():
         ("SELFDESTRUCT", [("コードを消す", False), ("コードを消す", False), ("コードを残す", True)]),
     ]
     s = Svg(W, H, "同じバイトコードのまま、フォークの境目で SLOAD のガスと SELFDESTRUCT の意味が変わる。"
-                  "更新しなかったノードは古い規則で別の列を伸ばす")
+                  "古い規則でブロックを作り続けると別の列が残る")
     for i, name in enumerate(forks):
         s.text(left + seg * i + seg / 2, 52, name, 26)
     for i in range(1, len(forks)):
@@ -100,8 +100,8 @@ def concept_figure():
     s.raw(f'<path d="M{split} 110 L{bx[0]} 215 L{bx[-1] + 40} 215" fill="none" stroke="{OCHRE}" stroke-width="3"/>')
     for x in bx:
         s.rect(x, 195, 40, 40, OCHRE_PALE, OCHRE, 2, 6, "5 4")
-    s.text(bx[-1] + 56, 210, "仮に更新しなかった", anchor="start", size=22, cls="sub")
-    s.text(bx[-1] + 56, 240, "ノードの列", anchor="start", size=22, cls="sub")
+    s.text(bx[-1] + 56, 210, "古い規則でブロックを", anchor="start", size=22, cls="sub")
+    s.text(bx[-1] + 56, 240, "作り続けた場合", anchor="start", size=22, cls="sub")
 
     s.rect(left + 8, 310, seg * 3 - 16, 46, GRAY_PALE, SUB, 1.5)
     s.text(left + seg * 1.5, 341, "デプロイ済みの同じバイトコード")
@@ -115,31 +115,34 @@ def concept_figure():
             else:
                 s.rect(x, y, seg - 24, 50, "#ffffff", SUB, 1.2)
             s.text(x + (seg - 24) / 2, y + 33, value)
+    s.text(16, 447, "同じ場所の初回 / 再読", 17, "start", "sub")
+    s.text(W / 2, 530, "SLOAD は参照先の事前指定なし。SELFDESTRUCT は作成とは別のトランザクションで実行", 18, cls="sub")
     s.save("ethereum-hard-forks_concept.webp")
 
 
 def rules_figure():
     """Soft fork narrows the valid set, hard fork adds blocks the old rules reject."""
     s = Svg(W, 500, "ソフトフォークは有効なブロックの範囲を狭め、古いノードも新しいブロックを受け入れる。"
-                    "ハードフォークは古い規則では無効なブロックを有効にするので、古いノードは新しいブロックを拒む")
+                    "ハードフォークでは、古い規則で無効と判定されるブロックも有効になる")
     for k, (title, hard) in enumerate([("ソフトフォーク", False), ("ハードフォーク", True)]):
         x0 = 30 + k * 470
         s.text(x0 + 210, 44, title, 28)
         # Old rules: gray box. New rules: blue box (inside, or sticking out).
-        s.rect(x0, 70, 420, 220, GRAY_PALE, SUB, 1.5, 10)
+        s.rect(x0, 70, 300 if hard else 420, 220, GRAY_PALE, SUB, 1.5, 10)
         s.text(x0 + 16, 102, "古い規則で有効", 22, "start", "sub")
         if hard:
             s.rect(x0 + 150, 150, 300, 120, BLUE_PALE, BLUE, 2.5, 10)
             s.text(x0 + 165, 182, "新しい規則で有効", 22, "start")
-            s.rect(x0 + 330, 200, 112, 56, OCHRE_PALE, OCHRE, 2, 6)
-            s.text(x0 + 386, 236, "PUSH0", 22)
+            s.rect(x0 + 310, 200, 132, 56, OCHRE_PALE, OCHRE, 2, 6)
+            s.text(x0 + 376, 223, "PUSH0 を実行", 17)
+            s.text(x0 + 376, 246, "したブロック", 17)
         else:
             s.rect(x0 + 110, 140, 250, 125, BLUE_PALE, BLUE, 2.5, 10)
             s.text(x0 + 235, 210, "新しい規則で有効", 22)
         # What the old node does with a new block.
         if hard:
-            s.text(x0 + 210, 336, "古いノードは新しいブロックを拒む", 24)
-            s.text(x0 + 210, 370, "（PUSH0 を含むブロックは範囲の外）", 22, cls="sub")
+            s.text(x0 + 210, 336, "旧規則で計算結果が合わないブロックは拒む", 20)
+            s.text(x0 + 210, 384, "黄土色は旧規則でブロックを作り続けた場合", 20, cls="sub")
         else:
             s.text(x0 + 210, 336, "古いノードも新しいブロックを受け入れる", 24)
             s.text(x0 + 210, 370, "（狭めた範囲は古い範囲の中）", 22, cls="sub")
@@ -222,7 +225,7 @@ def transfer_figure():
     s = Svg(W, H, "受け取る側の SLOAD 3 回に要るガスと、transfer が渡す 2300 ガス")
     x0, scale, top, rh = 230, 480 / 6300, 90, 92
     limit = x0 + 2300 * scale
-    s.text(W / 2, 46, "受け取る側の SLOAD 3 回に要るガス", 24, cls="sub")
+    s.text(W / 2, 46, "受け取る側が異なる 3 スロットを SLOAD で読むのに要るガス", 24, cls="sub")
     for i, (label, gas, st) in enumerate(rows):
         y = top + rh * i
         over = gas > 2300
@@ -233,6 +236,7 @@ def transfer_figure():
         s.text(W - 20, y + 44, "成功" if st == "1" else "失敗", 24, anchor="end", cls="" if st == "1" else "sub")
     s.line(f"{limit:.1f}", top - 6, f"{limit:.1f}", top + rh * 4, INK, 2, "8 6")
     s.text(limit, top + rh * 4 + 34, "transfer が渡す 2300 ガス", 24)
+    s.text(x0 - 16, top + rh * 3 + 71, f"{later[0]}–{later[-1]}", 19, anchor="end", cls="sub")
     s.save("ethereum-hard-forks_transfer.webp")
 
 
@@ -301,6 +305,7 @@ def solc_figure():
 def schedule_figure():
     """After Fusaka: BPO forks on mainnet, Glamsterdam on Sepolia, Hoodi paused, mainnet undecided."""
     s = Svg(W, 400, "Fusaka 以降の mainnet と、Glamsterdam のテストネットでの予定（2026 年 11 月 11 日時点）")
+    s.raw('<style>text{paint-order:stroke fill;stroke:white;stroke-width:6;stroke-linejoin:round}</style>')
     x0, per, start = 200, 680 / 12, (2025, 12)
     for label, date in (("2025-12", "2025-12-01"), ("2026-04", "2026-04-01"), ("2026-08", "2026-08-01"),
                         ("2026-12", "2026-12-01")):
@@ -321,12 +326,12 @@ def schedule_figure():
     s.text(today, 356, "11-11", 20)
     s.text(today - 10, 98, "Glamsterdam の日付は未定", 20, "end", "sub")
     x = month_x("2026-10-06", start, x0, per)
-    s.raw(f'<circle cx="{x:.1f}" cy="230" r="9" fill="{BLUE_PALE}" stroke="{BLUE}" stroke-width="2.5"/>')
-    s.text(x - 14, 208, "Glamsterdam 10-06", 20, "end")
+    s.raw(f'<circle cx="{x:.1f}" cy="230" r="9" fill="#ffffff" stroke="{SUB}" stroke-width="2.5"/>')
+    s.text(x - 14, 208, "Glamsterdam 10-06（Meta EIP の予定）", 20, "end")
     x = month_x("2026-10-26", start, x0, per)
     s.raw(f'<circle cx="{x:.1f}" cy="310" r="9" fill="{OCHRE_PALE}" stroke="{OCHRE}" stroke-width="2.5" stroke-dasharray="4 3"/>')
     s.text(x - 14, 300, "10-26 の予定を保留", 20, "end")
-    s.text(W / 2, 390, "青 = 有効になった　黄土色 = 予定を保留した　縦の点線 = 本記事の時点", 20, cls="sub")
+    s.text(W / 2, 390, "青 = 有効になった　白 = 予定　黄土色 = 予定を保留した　縦の点線 = 本記事の時点", 20, cls="sub")
     s.save("ethereum-hard-forks_schedule.webp")
 
 

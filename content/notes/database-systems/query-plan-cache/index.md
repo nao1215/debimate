@@ -11,11 +11,11 @@ topics: ["Query Processing"]
 
 Query Plan Cache（実行計画のキャッシュ）は、DB（データベース）が同じ形の SQL を受け取るたびに構文解析と実行計画の作成をやり直さず、前に作った解析結果と計画を使い回す仕組みです。実行計画（query plan）は、どの表をどの順に読み、どの索引を使うかという DB 内部の手順で、作り方は [Query Processing](/notes/database-systems/query-processing/) のノートで説明しています。
 
-使い回しの単位になるのが、プリペアドステートメント（prepared statement）です。`$1` のような値の穴を残した SQL を先に DB に渡しておき、実行時には値だけを送ります。以下は、[PostgreSQL](https://www.postgresql.org/) で `PREPARE` した文を繰り返し `EXECUTE` する時に、何回目に解析し、計画を作るかを示した図です。
+使い回しの単位になるのが、プリペアドステートメント（prepared statement）です。`$1` のような値の穴を残した SQL を先に DB に渡しておき、実行時には文の名前と値を指定します。以下は、[PostgreSQL](https://www.postgresql.org/) で `PREPARE` した文を繰り返し `EXECUTE` する時に、何回目に解析し、計画を作るかを示した図です。
 
-{{< figure src="images/query-plan-cache_concept.svg" alt="PREPARE の時に 1 回だけ解析する。計画は 1〜5 回目の EXECUTE では値ごとに作り、6 回目からは保存した計画 1 つを使い回す。generic plan の方が安く見積もられた場合の流れ" caption="PREPARE した文の解析と計画が行われる回" align="center" >}}
+{{< figure src="images/query-plan-cache_concept.svg" alt="既定の設定でパラメータ付きの文を PREPARE した時に 1 回だけ解析する。1〜5 回目の EXECUTE では値ごとに計画を作る。6 回目に generic plan を作って推定コストが custom plan の平均より安ければ採用し、7 回目から同じ計画を使い回す" caption="PREPARE した文の解析と計画が行われる回" align="center" >}}
 
-上記の図では、解析は `PREPARE` した時に 1 回だけです。計画は 2 通りで、1〜5 回目のように値を見て毎回作るのが custom plan、6 回目からのように値を見ずに作った計画を使い回すのが generic plan です。どちらを使うかを DB が途中で切り替えるので、同じ SQL が 6 回目から急に別の計画で動くことがあります。
+上記の図では、解析は `PREPARE` した時に 1 回だけです。計画は 2 通りで、1〜5 回目のように値を見て毎回作るのが custom plan、6 回目に値を見ずに作り、7 回目から使い回しているのが generic plan です。どちらを使うかを DB が途中で切り替えるので、同じ SQL が 6 回目から急に別の計画で動くことがあります。
 
 <br>
 
@@ -37,7 +37,7 @@ Query Plan Cache（実行計画のキャッシュ）は、DB（データベー�
 
 例えば、後の実験では、10 件だけ読む `EXECUTE` の実行時間が 0.063 ms でした。3 回の実験で見た `Planning Time` は、計画を作った時が 0.06〜0.64 ms、使い回した時が 0.01〜0.02 ms 程度でした。同じ形の SQL を毎秒数千回流すサーバーでは、この差が実行回数の分だけ積み上がります。
 
-値を別に送るので SQL インジェクション対策にもなりますが、本記事では性能の面だけを説明します。
+SQL と値を別に送れば SQL インジェクション対策にもなりますが、本記事では性能の面だけを説明します。
 
 ---
 
@@ -47,13 +47,13 @@ Query Plan Cache（実行計画のキャッシュ）は、DB（データベー�
 
 [PREPARE](https://www.postgresql.org/docs/17/sql-prepare.html) で作った文は、そのセッションが終わると消え、他の接続からは使えません。
 
-アプリが `PREPARE` と書かなくても、ドライバが [拡張問い合わせプロトコル](https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-EXT-QUERY)（extended query protocol）の Parse・Bind・Execute の 3 つのメッセージで同じことをしています。Parse で解析し、Bind で値を渡し、多くの場合 Bind を処理する時に計画が作られます。
+アプリが `PREPARE` と書かなくても、ドライバは [拡張問い合わせプロトコル](https://www.postgresql.org/docs/17/protocol-flow.html#PROTOCOL-FLOW-EXT-QUERY)（extended query protocol）の Parse・Bind・Execute の 3 つのメッセージで文を準備して実行できます。Parse で解析し、Bind で文を指定して値を渡し、多くの場合 Bind を処理する時に計画が作られます。
 
 PostgreSQL の手続き言語 [PL/pgSQL](https://www.postgresql.org/docs/17/plpgsql-implementation.html#PLPGSQL-PLAN-CACHING) で書いた関数に含めた SQL も、同じ仕組みで計画を使い回します。
 
 以下は、ドキュメントで確認できる範囲での比較です（2026 年 11 月時点）。
 
-| | PostgreSQL 17 | SQL Server 2022 以降 | Oracle Database 23 |
+| | PostgreSQL 17（パラメータ付き、既定設定） | SQL Server 2022 以降 | Oracle Database 23 |
 |---|---|---|---|
 | 計画を置く場所 | セッションごとのメモリ | サーバー全体のプランキャッシュ | 共有プールの shared SQL area |
 | 別の接続と共有するか | しない | する | する |
@@ -70,7 +70,7 @@ PostgreSQL は共有しない分、接続を 100 本張れば同じ SQL の計�
 
 PostgreSQL のプリペアドステートメントは、2 種類の計画のどちらかで実行されます。custom plan は、その回の値を埋め込んで作る計画で、`shop_id = 1` なら 1 の統計を見て選びます。generic plan は値を見ずに作る計画で、全ての回で同じものを使います。
 
-既定の [plan_cache_mode](https://www.postgresql.org/docs/17/runtime-config-query.html#GUC-PLAN-CACHE-MODE)（`auto`）では、次の順で選ばれます。
+既定の [plan_cache_mode](https://www.postgresql.org/docs/17/runtime-config-query.html#GUC-PLAN-CACHE-MODE)（`auto`）では、パラメータ付きの文を実行する時に、次の順で計画が選ばれます。
 
 1. 最初の 5 回は custom plan で実行し、それぞれの推定コストを記録する
 2. 6 回目に generic plan を 1 度作り、その推定コストを 5 回の平均と比べる
@@ -181,7 +181,7 @@ PostgreSQL 17 の generic plan は、1 つの文に 1 つです。
 
 保存した計画は、表の定義や統計が変わると古くなります。PostgreSQL は、文が参照する表や関数を記録しておき、それらが変わったという通知（キャッシュの無効化）を受けると、次に実行する前に解析と計画をやり直します。
 
-[PREPARE のドキュメント](https://www.postgresql.org/docs/17/sql-prepare.html)には、DDL（Data Definition Language、表や索引を定義する SQL）による定義の変更、統計の更新、`search_path` の変更が挙げられています。実験で確認した結果は以下の通りです。
+[PREPARE のドキュメント](https://www.postgresql.org/docs/17/sql-prepare.html)には、DDL（Data Definition Language、表や索引を定義する SQL）による定義の変更、統計の更新、`search_path` の変更が挙げられています。`search_path` は次に文を使う時に照合し、保存した探索パスと違えば解析し直します。実験で確認した結果は以下の通りです。
 
 | 変更 | 実験での結果 |
 |---|---|
@@ -189,7 +189,7 @@ PostgreSQL 17 の generic plan は、1 つの文に 1 つです。
 | `CREATE INDEX` | 次の `EXECUTE` で Index Scan に戻った |
 | `ALTER TABLE ... ADD COLUMN` | `SELECT *` の文が `cached plan must not change result type` で失敗した |
 | `SET search_path = archive` | `SELECT count(*) FROM orders` の文が `archive.orders` を数えた（100 万件 → 1 件） |
-| レコード数とページ数が変わらない `ANALYZE` | 作り直されなかった |
+| `ANALYZE` の前後でページ数（`relpages`）と推定レコード数（`reltuples`）が同じ | 作り直されなかった |
 | 1 件足してからの `ANALYZE` | 作り直された |
 
 `ADD COLUMN` のエラーは、文を解析し直した結果、`*` の展開で返すカラムが増えたからです。PostgreSQL は、プリペアドステートメントの結果の形が途中で変わることを許しません。実験では、`DEALLOCATE` して `PREPARE` し直すと、4 カラムの結果で動きました。
@@ -210,9 +210,9 @@ PostgreSQL 17 の generic plan は、1 つの文に 1 つです。
 
 `ANALYZE` は、レコード数やページ数などが前と同じなら `pg_class` を書き換えません（[vacuum.c の vac_update_relstats](https://github.com/postgres/postgres/blob/REL_17_11/src/backend/commands/vacuum.c#L1545)）。以下は、合図が出る変更と出ない変更を並べた図です。
 
-{{< figure src="images/query-plan-cache_invalidation.svg" alt="左の列は、DDL・search_path の変更とレコード数が変わる ANALYZE が pg_class などを更新し、青い矢印の無効化の通知で、次の実行の前に計画を作り直す。右の列は、値の分布だけが変わる ANALYZE が pg_statistic を更新するが、点線で通知は無く、黄土色の箱の古い計画のまま（rows=3891 の見積もり）" caption="計画を捨てる合図が出る更新と出ない更新" align="center" >}}
+{{< figure src="images/query-plan-cache_invalidation.svg" alt="左の列は、索引を追加・削除する DDL とレコード数が変わる ANALYZE が pg_class などを更新し、青い矢印が示す無効化の通知を受け、次に実行する前に計画を作り直す。右の列は、n_distinct = 2 を反映する ANALYZE が pg_statistic を更新するが、計画を捨てる通知はなく（点線）、黄土色の箱が示す古い計画のまま（rows=3891 の見積もり）" caption="計画を捨てる合図が出る更新と出ない更新" align="center" >}}
 
-書き込みのある表では、`ANALYZE` のたびにレコード数やページ数が少しずつ動くので、作り直されることが多い筈です。しかし、値の分布だけが変わった時には、古い計画が残る経路があります。
+書き込みのある表では、`ANALYZE` のたびにレコード数やページ数が少しずつ動くので、作り直されることが多い筈です。しかし、列の統計だけが変わった時には、古い計画が残る経路があります。
 
 ---
 
@@ -222,7 +222,7 @@ PostgreSQL 17 の generic plan は、1 つの文に 1 つです。
 
 サーバー側の 5 回は名前付きの文に切り替えた時点から数えるので、generic plan への切り替えはさらに後になる筈です（本記事では未検証）。どちらも、ORM（Object-Relational Mapping）越しに SQL を発行するアプリで起こり得ます。
 
-接続プールを挟むと、もう 1 つ問題が出ます。[PgBouncer](https://www.pgbouncer.org/) の transaction mode は、トランザクションが終わるたびにサーバー接続をプールに返します。プリペアドステートメントはサーバー側のセッションにあるので、次のトランザクションが別の接続に割り当てられると、その文は存在しません。
+接続プールを挟むと、もう 1 つ問題が出ます。[PgBouncer](https://www.pgbouncer.org/) の transaction mode は、トランザクションが終わるたびにサーバー接続をプールに返します。プリペアドステートメントはサーバー側のセッションにあるので、次のトランザクションが別の接続に割り当てられると、その接続に同じ文がない場合があります。
 
 PgBouncer は [1.21.0](https://www.pgbouncer.org/changelog.html)（2023 年 10 月）で、プロトコルの名前付きプリペアドステートメントに対応しました。[max_prepared_statements](https://www.pgbouncer.org/config.html#max_prepared_statements) が 0 以外なら、クライアントが作った文を追跡し、割り当てた接続に無ければその場で prepare します。
 
@@ -230,7 +230,7 @@ PgBouncer は [1.21.0](https://www.pgbouncer.org/changelog.html)（2023 年 10 �
 
 以下は、1.21 の前と後で、同じクライアントが続けて流した tx 1 と tx 2 が別の接続に割り当てられ、同じ文を使う時の動きです。
 
-{{< figure src="images/query-plan-cache_pgbouncer.svg" alt="上段の 1.21 より前では、tx 1 の Parse s1 が接続 A に s1 を作り、tx 2 の Execute s1 は接続 B に割り当てられて、赤い箱の s1 が無く失敗になる。下段の 1.21 以降（max_prepared_statements が 0 以外）では、同じ割り当てでも接続 B に s1 を作ってから実行する" caption="PgBouncer の transaction mode で文が別の接続に渡る時" align="center" >}}
+{{< figure src="images/query-plan-cache_pgbouncer.svg" alt="上段の 1.21 より前、または 1.21 以降で max_prepared_statements が 0 の場合は、tx 1 の Parse s1 が接続 A に s1 を作り、tx 2 で接続 B に s1 がないと、文を指定する Bind が失敗する（赤い箱）。下段の 1.21 以降（max_prepared_statements が 0 以外）では、同じ割り当てでも接続 B に文を作ってから実行する" caption="PgBouncer の transaction mode で文が別の接続に渡る時" align="center" >}}
 
 PgBouncer は文を接続ごとに prepare し直すので、「5 回」もサーバー接続ごと・文ごとに数えられる筈です。そのため、同じ API が時々だけ遅いという症状になり得ます（本記事では未検証）。
 
@@ -240,7 +240,7 @@ PgBouncer は文を接続ごとに prepare し直すので、「5 回」もサ�
 
 ### 利点
 
-- 短い SQL で、毎回の解析と計画の CPU 時間を省ける
+- 短い SQL で、毎回の解析にかかる CPU 時間を省け、計画を使い回す時は計画を作る時間も省ける
 - PostgreSQL では、custom plan で値ごとの計画を作るか、generic plan で計画を省くかを DB が自動で選ぶ
 - DDL や `search_path` の変更では、結果の形が変わらない限り、使う側が何もしなくても計画が作り直される
 

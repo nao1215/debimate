@@ -94,10 +94,10 @@ def concept_figure():
     # An outsider needs votes to get in.
     f.circle(190, 482, "E", SUB, "#ffffff", dash="7 6")
     f.arrow(190, 442, 190, 400, dash="7 6")
-    f.text(248, 476, "一覧に加えられる", 24, "start", "sub")
-    f.text(248, 508, "まで署名できない", 24, "start", "sub")
+    f.text(248, 476, "一覧に加わるまで、E の", 22, "start", "sub")
+    f.text(248, 508, "ブロックは受け入れられない", 22, "start", "sub")
 
-    f.text(655, 112, "順番に作られたブロック", 26)
+    f.text(655, 112, "各ブロックの担当者", 26)
     blocks = [("A", True), ("B", True), ("C", True), ("A", False)]
     bx, by, bw, bh, gap = 395, 230, 104, 104, 34
     for i, (k, in_turn) in enumerate(blocks):
@@ -112,14 +112,14 @@ def concept_figure():
     f.text(x4 + bw / 2, by - 50, "D の番", 24, cls="sub")
     f.text(bx + (3 * bw + 2 * gap) / 2, by + bh + 46, "順番どおり", 24, cls="sub")
     f.text(x4 + bw / 2, by + bh + 46, "D の代わり", 24, cls="sub")
-    f.text(700, 470, "止まった署名者の番は、", 24, cls="sub")
-    f.text(700, 502, "動いている別の署名者が埋める", 24, cls="sub")
+    f.text(746, 470, "Clique は A が署名", 24, cls="sub")
+    f.text(746, 502, "QBFT は A が提案し、3 人が投票", 24, cls="sub")
     f.save("proof-of-authority_concept.webp")
 
 
 def families_figure():
     """One seal per block (Clique) versus a proposal plus votes (QBFT)."""
-    f = Svg(1000, 470, "1 人の署名でブロックになる系統と、提案に投票を集めてブロックになる系統")
+    f = Svg(1000, 470, "1 人の署名でブロックになる系統と、提案に投票を集めて確定する系統")
     for x0, title in ((20, "1 人が署名する系統（Clique）"), (510, "投票する系統（QBFT）")):
         f.box(x0, 20, 470, 430, "#ffffff", "#cccccc", sw=2, rx=14)
         f.text(x0 + 235, 64, title, 26)
@@ -138,7 +138,7 @@ def families_figure():
     f.arrow(142, 322, 196, 344)
     f.text(290, 296, "分岐し得る", 22, "start", "sub")
     f.text(290, 352, "重い方を選ぶ", 22, "start", "sub")
-    f.text(255, 420, "確定の定義は無い", 24)
+    f.text(255, 420, "確定の定義はない", 24)
 
     # Right: proposer's block collects commit seals from the voters.
     f.box(560, 110, 170, 120, BLUE_PALE, BLUE)
@@ -148,11 +148,11 @@ def families_figure():
         cx = 800 + i * 58
         f.circle(cx, 170, k, OCHRE, OCHRE_PALE, r=24, size=24)
     f.arrow(780, 200, 736, 200)
-    f.text(858, 230, "提案者を含む 3 人の投票", 22, cls="sub")
+    f.text(858, 230, "4 人中 3 人の投票", 22, cls="sub")
     f.text(858, 258, "（commit seal）", 22, cls="sub")
     f.box(560, 296, 400, 76, NEUTRAL, "#cccccc", sw=2, rx=10)
     f.text(760, 328, "3 人に届かなければ", 22)
-    f.text(760, 358, "ブロックを作らずに止まる", 22)
+    f.text(760, 358, "チェーンに入らずに止まる", 22)
     f.text(745, 420, "ブロックを入れた時点で確定", 24)
     f.save("proof-of-authority_families.webp")
 
@@ -226,17 +226,19 @@ def round_wait_figure():
         cx = left + slot * (i + 0.5)
         f.raw(f'<rect x="{cx - 50:.1f}" y="{y(v):.1f}" width="100" height="{bottom - y(v):.1f}" '
               f'fill="{BLUE_PALE}" stroke="{BLUE}" stroke-width="2"/>')
+        f.box(cx - 42, y(v) - 38, 84, 32, "#ffffff", "none", rx=0)
         f.text(cx, y(v) - 12, f"{v} 秒", 24)
         f.text(cx, bottom + 34, f"round {r}", 24, cls="sub")
         for k, m in enumerate(measured.get(r, [])):
             f.raw(f'<circle cx="{cx + 72 + 22 * k:.1f}" cy="{y(m):.1f}" r="8" fill="{OCHRE}" stroke="{INK}" stroke-width="1"/>')
     f.raw(f'<line x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}" stroke="{SUB}" stroke-width="2"/>')
-    f.text(left - 14, top - 30, "次のブロックまでの秒数", 24, anchor="start", cls="sub")
+    f.text(left - 14, top - 30, "経過秒数", 24, anchor="start", cls="sub")
+    f.box(162, 103, 557, 82, "#ffffff", "none", rx=0)
     f.raw(f'<rect x="170" y="112" width="26" height="26" fill="{BLUE_PALE}" stroke="{BLUE}" stroke-width="2"/>')
-    f.text(208, 133, "計算値: round r に入るまでの待ち時間の合計（4+8+…）", 22, anchor="start")
+    f.text(208, 133, "計算値: round 0 から round r に入るまで（4+8+…）", 22, anchor="start")
     f.raw(f'<circle cx="183" cy="168" r="8" fill="{OCHRE}" stroke="{INK}" stroke-width="1"/>')
-    f.text(208, 176, "実測: 再起動から次のブロックまで（4 回）", 22, anchor="start")
-    f.text(515, 522, "次のブロックを作った round（最初の試みは round 0）", 24, cls="sub")
+    f.text(208, 176, "実測: 再起動後、番号の増加を観測するまで（4 回）", 22, anchor="start")
+    f.text(515, 522, "round（実測の点は再起動した区間の最大 round）", 24, cls="sub")
     f.save("proof-of-authority_round_wait.webp")
 
 
@@ -247,7 +249,7 @@ def limits_figure():
         cols = [c.strip() for c in line.split("|")]
         if len(cols) == 4 and cols[0].isdigit():
             rows.append((int(cols[0]), int(cols[2]), int(cols[3])))
-    f = Svg(960, 540, "署名者・検証者の数 N ごとに、Clique と QBFT が進み続けるのに必要な台数")
+    f = Svg(960, 540, "署名者・検証者の数 N ごとに、Clique と QBFT が同じチェーンを伸ばすのに必要な台数")
     left, right, top, bottom, ymax = 110, 930, 110, 440, 8
 
     def y(v):
@@ -264,7 +266,7 @@ def limits_figure():
                   f'fill="{fi}" stroke="{st}" stroke-width="2"/>')
         f.text(cx, bottom + 34, str(n), 24, cls="sub")
     f.raw(f'<line x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}" stroke="{SUB}" stroke-width="2"/>')
-    f.text(left - 14, 50, "進み続けるのに必要な台数", 24, anchor="start", cls="sub")
+    f.text(left - 14, 50, "同じチェーンを伸ばすのに必要な最少台数", 24, anchor="start", cls="sub")
     f.raw(f'<rect x="130" y="72" width="26" height="26" fill="{BLUE_PALE}" stroke="{BLUE}" stroke-width="2"/>')
     f.text(166, 93, "Clique  ⌊N/2⌋ + 1", 24, anchor="start")
     f.raw(f'<rect x="420" y="72" width="26" height="26" fill="{OCHRE_PALE}" stroke="{OCHRE}" stroke-width="2"/>')

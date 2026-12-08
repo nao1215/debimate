@@ -9,13 +9,13 @@ wrapTables: true
 topics: ["Transaction / Wallet"]
 ---
 
-マルチシグ（multisig、multi-signature）は、登録した n 個の鍵のうち m 個の署名が揃った時だけ資産を動かせるようにする仕組みです。「3 個のうち 2 個」なら 2-of-3 と書きます。1 個の鍵を盗まれても送金されず、1 個を失くしても残りの 2 個で資産を動かせます。
+マルチシグ（multisig、multi-signature）は、登録した n 個の鍵のうち m 個の署名が揃った時だけ資産を動かせるようにする仕組みです。「3 個のうち 2 個」なら 2-of-3 と書きます。1 個の秘密鍵を盗まれても送金されず、1 個を失くしても残りの 2 個で資産を動かせます。
 
 使われる場面の代表は、取引所や団体が大きな資産を預かる口座です。担当者 1 人の端末が乗っ取られただけで全額が動く構成は避けたいものの、全員の同意を必須にすると、1 人が鍵を失くした時に資産が動かせなくなります。個人でも、普段の端末・予備の端末・離れた場所の保管用に鍵を分ける用途があります。
 
-{{< figure src="images/multisig_concept.webp" alt="3 列の図。各列の上に署名者 A・B・C の丸が並ぶ。左の列 Bitcoin P2WSH では青いスクリプトの箱が 2-of-3 を検査し、チェーンに残るものは署名 2 個・鍵 3 個。中央の列 Ethereum Safe では黄土色のコントラクトの箱が必要数 2 を検査し、チェーンに残るものは署名 2 個・アドレス 3 個。右の列しきい値署名（MPC）では破線のオフチェーンの箱で署名者が協力し、チェーンに残るものは署名 1 個・鍵 1 個だけ" caption="3 つのやり方で、2-of-3 の規則を検査する場所とチェーンに残るもの" align="center" >}}
+{{< figure src="images/multisig_concept.webp" alt="3 列の図。各列の上に署名者 A・B・C の丸が並び、A と B から下の箱へ矢印が伸びる。左の列 Bitcoin P2WSH では青いスクリプトの箱が 2-of-3 を検査し、出力を使う時に署名 2 個・公開鍵 3 個が出る。中央の列 Ethereum Safe では黄土色のコントラクトの箱が必要数 2 を検査し、送金時の署名は 2 個、登録済みの所有者のアドレスは 3 個。右の列しきい値署名（MPC）では破線のオフチェーンの箱で A と B が協力し、チェーンに残るものは署名 1 個・公開鍵 1 個だけ" caption="3 つのやり方で、2-of-3 の規則を検査する場所とチェーンに残るもの" align="center" >}}
 
-上記の図の通り、同じ「3 人のうち 2 人で承認する」構成でも、規則を検査する場所とチェーンに残るものはやり方ごとに違います。Bitcoin の P2WSH では出力に付けたスクリプト（Script）が、Ethereum の Safe ではコントラクト（contract）が必要数（threshold）の署名を数えます。どちらもチェーンに署名 2 個と 3 人分の鍵（Safe では所有者のアドレス）が残ります。
+上記の図の通り、同じ「3 人のうち 2 人で承認する」構成でも、規則を検査する場所とチェーンに残るものはやり方ごとに違います。Bitcoin の P2WSH では出力を使う時に示すスクリプト（Script）が、Ethereum の Safe ではコントラクト（contract）が必要数（threshold）の署名を数えます。P2WSH では出力を使う時に署名 2 個と公開鍵 3 個がチェーンに出ます。Safe ではコントラクトに 3 人分の所有者アドレスを登録してあり、送金時に署名 2 個を渡します。
 
 しきい値署名（threshold signature）では、署名者がオフチェーン（off-chain）で協力して 1 個の署名を作るので、チェーンからは 1 人の送金と区別できません。全員の署名が必要な場合に限って同じことができる MuSig2 という手順もあります。
 
@@ -38,7 +38,7 @@ topics: ["Transaction / Wallet"]
 | 2-of-3 | 1 | 1 |
 | 3-of-5 | 2 | 2 |
 
-例えば、2 人が資金を預け合い、その中で送金を何度もやり取りする [Lightning Network](../lightning-network/) の口座（チャネル）は 2-of-2 です。2 人の合意が無ければ資金が動かないことが目的で、相手が応答しなくなった時の備えは、マルチシグとは別に用意します。
+例えば、2 人が資金を預け合い、その中で送金を何度もやり取りする [Lightning Network](../lightning-network/) の口座（チャネル）は 2-of-2 です。2 人の合意がなければ資金が動かないことが目的で、相手が応答しなくなった時の備えは、マルチシグとは別に用意します。
 
 <br>
 
@@ -50,7 +50,7 @@ topics: ["Transaction / Wallet"]
 
 Bitcoin の資産は、過去のトランザクションが作った、まだ使われていない出力（[UTXO](../utxo/)）として記録され、送金はその出力を使うトランザクションです。出力には、その出力を使うための条件が [Bitcoin Script](../bitcoin-script/) で書かれています。Script はスタック（後から積んだものを先に取り出す並び）で動く言語で、使う側が署名などを積み、条件の命令がそれを取り出して検査します。
 
-マルチシグは、この条件に署名を数える命令 OP_CHECKMULTISIG を使ったものです。[BIP-11](https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki)（BIP は Bitcoin Improvement Proposal、仕様変更の提案文書）が標準の形として定めた条件は、次の 1 行です。
+この例では、出力を使う条件に署名を数える命令 OP_CHECKMULTISIG を使います。[BIP-11](https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki)（BIP は Bitcoin Improvement Proposal、仕様変更の提案文書）が標準の形として定めた条件は、次の 1 行です。
 
 ```text
 2 <公開鍵A> <公開鍵B> <公開鍵C> 3 OP_CHECKMULTISIG
@@ -92,7 +92,7 @@ witness は txid の計算に含まれないので、ダミーを書き換えて
 
 P2WSH を定めた [BIP-141](https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki) では、出力に条件の本体（witnessScript）の 32 バイトの [SHA-256](/notes/security/sha-256/) を書き、条件の本体と署名は witness に置きます。
 
-{{< figure src="images/multisig_p2wsh.webp" alt="上に出力（scriptPubKey）の箱があり、0 と、条件の本体の SHA-256（32 バイト）が入っている。下に使う時の witness として、空のダミー、署名 A 71 バイト、署名 B 71 バイト、条件の本体 witnessScript 105 バイトの 4 つの箱が並ぶ。条件の本体の箱から出力のハッシュへ、SHA-256 が一致するかを確認する矢印が伸びる。下に、一致したら条件の本体（2 <公開鍵A> <公開鍵B> <公開鍵C> 3 OP_CHECKMULTISIG）を左の 3 個を積んだ状態で実行する、という注記" caption="2-of-3 の P2WSH の出力と、使う時の witness" align="center" >}}
+{{< figure src="images/multisig_p2wsh.webp" alt="上に受け取る時の出力（scriptPubKey）の箱があり、witness のバージョンを表す 0 と、条件の本体の SHA-256（32 バイト）が入っている。下にその出力を使う時の witness として、空のダミー、署名 A 71 バイト、署名 B 71 バイト、条件の本体 witnessScript 105 バイトの 4 つの箱が並ぶ。条件の本体の箱から出力のハッシュへ、SHA-256 が一致するかを確認する矢印が伸びる。下に、一致したら条件の本体（2 <公開鍵A> <公開鍵B> <公開鍵C> 3 OP_CHECKMULTISIG）を左の 3 個を積んだ状態で実行する、という注記" caption="2-of-3 の P2WSH の出力と、使う時の witness" align="center" >}}
 
 上記の図の通り、出力（scriptPubKey）に残るのは、witness のバージョンを表す 0 と、ハッシュ値だけです。使う時は、witness にダミー・署名 2 個・条件の本体を並べます。検証するノードは、条件の本体から計算したハッシュ値が出力のハッシュ値と一致することを確認してから、条件の本体を実行します。図のバイト数は、次に示す実験で記録した値です。
 
@@ -358,13 +358,13 @@ Taproot の出力では、Bitcoin が従来使ってきた ECDSA（[Digital Sign
 
 <br>
 
-MuSig2 で作れるのは、全員の署名が必要な n-of-n だけです。2-of-3 のように一部の人で署名したい時は、Taproot の出力が持てる予備の条件を使います。
+MuSig2 で作れるのは、全員の署名が必要な n-of-n だけです。2-of-3 のように一部の人で署名したい時は、Taproot の出力を作る時に予備の条件を組み込みます。
 
-{{< figure src="images/multisig_taproot.webp" alt="上に Taproot の出力があり、32 バイトの鍵 1 個だけが見える。左下は鍵で使う key path で、A・B・C から作る集約鍵への署名 1 個、全員が揃う時（MuSig2）。右下は破線の予備の条件で使う script path で、tapscript・control block・署名 2 個、揃わない時に使い、使った時だけ条件が出る。下に、予備の条件は出力の鍵に埋め込まれ普段は見えない、という注記" caption="Taproot の出力を使う 2 つの道（概念図）" align="center" >}}
+{{< figure src="images/multisig_taproot.webp" alt="上に 2-of-3 を予備の条件にした Taproot の出力があり、32 バイトの鍵 1 個だけが見える。左下は鍵で使う key path で、A・B・C の集約鍵から作った出力鍵への署名 1 個、全員が揃う時（MuSig2）。右下は破線の予備の条件で使う script path で、署名 2 個と署名しない人の空の値、tapscript、control block を出す。下に、予備の条件は出力を作る時に組み込み、script path を使った時だけ見える、という注記" caption="Taproot の出力を使う 2 つの道（2-of-3 を予備の条件にした概念図）" align="center" >}}
 
 上記の図の通り、Taproot の出力に見えるのは 32 バイトの鍵 1 個だけで、予備の条件はその鍵に埋め込まれています。
 
-全員が揃う時は鍵で使い（key path）、集約鍵への署名 1 個を出します。揃わない時は予備の条件で使い（script path）、条件の本体（tapscript）、それが出力の鍵に埋め込まれていることの証明（control block）、2 人の署名を出します。予備の条件がチェーンに出るのは、script path を使った時だけです。
+全員が揃う時は鍵で使い（key path）、集約鍵から作った出力鍵への署名 1 個を出します。2 人が揃えば予備の条件でも使えます（script path）。条件の本体（tapscript）、それが出力の鍵に埋め込まれていることの証明（control block）、2 人の署名と、署名しない人に対応する空の値を出します。予備の条件がチェーンに出るのは、script path を使った時だけです。
 
 <br>
 
@@ -372,7 +372,7 @@ MuSig2 で作れるのは、全員の署名が必要な n-of-n だけです。2-
 
 #### regtest で MuSig2 を試す
 
-Bitcoin Core 32.1 は、descriptor に [BIP-390](https://github.com/bitcoin/bips/blob/master/bip-0390.mediawiki) の `musig()` を書けます。前の実験と同じ 3 人の鍵で `tr(musig(a,b,c))`（Taproot の出力の鍵に a・b・c の集約鍵を使う記法）を作り、PSBT を 2 回往復させてトランザクションを完成させました。
+Bitcoin Core 32.1 は、descriptor に [BIP-390](https://github.com/bitcoin/bips/blob/master/bip-0390.mediawiki) の `musig()` を書けます。前の実験と同じ 3 人の鍵で `tr(musig(a,b,c))`（a・b・c の集約鍵から Taproot の出力鍵を作る記法）を作り、PSBT を 2 回往復させてトランザクションを完成させました。
 
 比べるために、1 個の鍵だけの Taproot の出力から、同じ形（入力 1 個、出力 2 個）の送金も作っています。MuSig2 の出力も単独鍵の出力も予備の条件を持たず、key path だけで使う形です。コードは上記の bitcoin_multisig.py の後半です。
 
@@ -412,7 +412,7 @@ MuSig2 との違いは、鍵の作り方です。MuSig2 では各自が独立に
 
 シェアは参加者が協力して作る方法（DKG、Distributed Key Generation）なら、鍵の全体は一度も存在しません（[FROST の原論文](https://eprint.iacr.org/2020/852)は DKG を含めて提案しています）。配布者が鍵を作って分ける方法もあり、この方法では一度は鍵の全体が存在します。比べると以下のようになります。
 
-| | Bitcoin P2WSH | [Safe](../safe-multisig/) | MuSig2 | MPC のしきい値署名 |
+| | Bitcoin P2WSH（`multi`） | [Safe](../safe-multisig/)（所有者が鍵で署名する場合） | MuSig2（key path） | MPC のしきい値署名 |
 | --- | --- | --- | --- | --- |
 | 規則を検査する場所 | スクリプト | コントラクト | オフチェーン（n-of-n） | オフチェーン（m-of-n） |
 | チェーンに出る署名 | m 個 | m 個 | 1 個 | 1 個 |
@@ -431,7 +431,7 @@ m 個の署名を要求しても、m 人の署名者が同じ偽の内容に署�
 
 <br>
 
-鍵以外に失うと困るものもあります。P2WSH は、使う時に公開鍵 3 個を全て含む条件の本体が必要です。秘密鍵 2 個があっても、3 個目の公開鍵が無いと条件の本体を組み立てられません。ウォレットは条件の本体のハッシュ値から自分の出力を探すので、出力を見つけることも使うこともできなくなります。秘密鍵とは別に、全員の公開鍵と条件を記録した descriptor のバックアップも、各署名者が持つ必要があります。
+鍵以外に失うと困るものもあります。P2WSH は、使う時に公開鍵 3 個を全て含む条件の本体が必要です。秘密鍵 2 個があっても、3 個目の公開鍵がないと条件の本体を組み立てられません。ウォレットは条件の本体のハッシュ値から自分の出力を探すので、出力を見つけることも使うこともできなくなります。秘密鍵とは別に、全員の公開鍵と条件を記録した descriptor のバックアップも、各署名者が持つ必要があります。
 
 ---
 

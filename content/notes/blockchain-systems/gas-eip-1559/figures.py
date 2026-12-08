@@ -76,12 +76,12 @@ class Svg:
 
 def concept():
     """How full the parent block is decides the next base fee (x1.125, x1, x0.875)."""
-    s = Svg("満杯のブロックの次は base fee が 1.125 倍、target ちょうどなら 1 倍、空なら 0.875 倍になる")
+    s = Svg("満杯のブロックの次は base fee が約 1.125 倍、target ちょうどなら 1 倍、空なら約 0.875 倍になる")
     top, bottom = 70, 400          # ブロックの箱（gas の上限）の上端と下端
     height = bottom - top
     mid = top + height / 2         # target（上限の半分）
     unit = 150                     # 今の base fee を表す棒の高さ
-    groups = [("満杯", 1.0, 1.125, "×1.125"), ("target ちょうど", 0.5, 1.0, "×1"), ("空", 0.0, 0.875, "×0.875")]
+    groups = [("満杯", 1.0, 1.125, "約 1.125 倍"), ("target ちょうど", 0.5, 1.0, "×1"), ("空", 0.0, 0.875, "約 0.875 倍")]
     for i, (label, used, ratio, tag) in enumerate(groups):
         x0 = 50 + i * 310
         # ブロックの箱と使った gas
@@ -97,10 +97,10 @@ def concept():
         bh = unit * ratio
         s.rect(bx, bottom - bh, 60, bh, OCHRE_PALE, OCHRE, rx=4)
         s.line(bx - 8, bottom - unit, bx + 68, bottom - unit, INK, 3, arrow=False, dash="0.1 7")
-        s.text(bx + 74, bottom - unit + 7, "今", 18, anchor="start", cls="sub")
+        s.text(bx + 74, bottom - unit + 7, "前", 18, anchor="start", cls="sub")
         s.text(bx + 30, min(bottom - max(bh, unit) - 16, mid - 36), tag, 26)
     s.text(50, top - 24, "灰の箱 = ブロックの gas 上限、青 = 使った gas、破線 = target（上限の半分）", 22, anchor="start", cls="sub")
-    s.text(480, 520, "黄土の棒 = 次の base fee、点線 = 今の base fee", 22, cls="sub")
+    s.text(480, 520, "黄土の棒 = 次の base fee、点線 = 前のブロックでの base fee", 22, cls="sub")
     s.save("gas-eip-1559_concept.webp")
 
 
@@ -126,9 +126,9 @@ def auction():
         s.rect(x, base_y - base, 48, base, OCHRE_PALE, OCHRE, rx=3)            # base fee
         s.rect(x, base_y - base - t, 48, t, BLUE_PALE, BLUE, rx=2)             # priority fee
     s.line(505, base_y - base, 858, base_y - base, OCHRE, 2, arrow=False, dash=True)
-    s.text(731, base_y - bids[2] - 12, "書いた上限（払わない）", 18, cls="sub")
+    s.text(731, base_y - bids[2] - 12, "単価の上限（白い部分は払わない）", 18, cls="sub")
     s.text(864, base_y - base + 8, "base fee", 22, anchor="start", cls="sub")
-    s.text(700, base_y + 40, "同じ base fee + 各自の tip", 24)
+    s.text(720, base_y + 40, "同じ base fee + 各自の priority fee（tip）", 22)
     s.text(700, base_y + 76, "base fee は焼却、tip は提案者へ", 22, cls="sub")
     s.line(480, 80, 480, 500, "#cccccc", 2, arrow=False)
     s.save("gas-eip-1559_auction.webp")
@@ -136,7 +136,7 @@ def auction():
 
 def limits():
     """Two ceilings: gasLimit stops one transaction, the block gas limit caps the sum of transactions."""
-    s = Svg("トランザクションは命令ごとの gas を積み上げ、送り主が書いた gasLimit に達すると実行を止める。"
+    s = Svg("トランザクションは命令ごとの gas を積み上げ、送り主が書いた gasLimit の範囲で次の命令に必要な gas が足りなければ実行を止める。"
             "ブロックはトランザクションの gas の合計を block gas limit まで詰める", h=430)
     x0, x1 = 210, 780
     # 上段: トランザクション 1 件
@@ -151,13 +151,13 @@ def limits():
         s.text(x + w / 2, y + 41, label, 20)
         x += w
     s.line(x1, y - 14, x1, y + 78, INK, 3, arrow=False)
-    s.text(x1 + 12, y + 40, "使い切ったら", 20, anchor="start")
-    s.text(x1 + 12, y + 66, "実行を止める", 20, anchor="start")
+    s.text(x1 + 12, y + 40, "次の命令に必要な", 18, anchor="start")
+    s.text(x1 + 12, y + 66, "gas が足りず停止", 18, anchor="start")
     s.text(x1, y + 106, "gasLimit（送り主がトランザクションに書く上限）", 20, anchor="end", cls="sub")
     # 下段: ブロック 1 つ
     y = 250
     s.text(40, y + 32, "ブロック 1 つ", 26, anchor="start")
-    s.text(40, y + 60, "1〜5 はトランザクション", 13, anchor="start", cls="sub")
+    s.text(40, y + 60, "1〜5 は各取引の使用 gas", 13, anchor="start", cls="sub")
     s.rect(x0, y, x1 - x0, 64, "#ffffff", SUB)
     x = x0
     for i, w in enumerate((120, 70, 150, 90, 100)):
@@ -172,13 +172,13 @@ def limits():
 
 def split():
     """How the per-gas price is split into base fee and priority fee, for three senders at base fee 4.11 gwei."""
-    s = Svg("base fee が 4.11 gwei のブロックで、3 人の送り主が 1 gas あたりに払う額。"
+    s = Svg("base fee が 4.11 gwei のブロックで、3 人のトランザクションを入れられるかと、入る場合の単価。"
             "上限 10 gwei なら base fee と tip 1 gwei を払う。上限 5 gwei なら tip は残りの 0.89 gwei に減る。"
             "上限 2 gwei は base fee に届かず、ブロックに入れられない。base fee は焼却、tip は提案者へ", w=1040, h=560)
     scale = 36          # 1 gwei あたりの高さ
     base_y = 440
     base = 4.11
-    cases = [("上限に余裕がある", 10.0, 1.0), ("上限に余裕が無い", 5.0, 1.0), ("上限が base fee 未満", 2.0, 1.0)]
+    cases = [("上限に余裕がある", 10.0, 1.0), ("上限に余裕がない", 5.0, 1.0), ("上限が base fee 未満", 2.0, 1.0)]
     for i, (title, max_fee, max_tip) in enumerate(cases):
         cx = 140 + i * 250
         x = cx - 45
@@ -190,7 +190,7 @@ def split():
             s.rect(x, base_y - base * scale, 90, base * scale, OCHRE_PALE, OCHRE, rx=3)
             s.rect(x, base_y - (base + tip) * scale, 90, tip * scale, BLUE_PALE, BLUE, rx=3)
             s.text(x + 104, base_y - (base + tip / 2) * scale + 7, f"tip {tip:.2f} gwei", 20, anchor="start")
-            s.text(cx, base_y + 36, f"払う額 {base + tip:.2f} gwei", 22)
+            s.text(cx, base_y + 36, f"単価 {base + tip:.2f} gwei/gas", 22)
         else:
             s.text(cx, base_y - max_fee * scale / 2 + 7, "届かない", 18, cls="sub")
             s.text(cx, base_y + 36, "ブロックに入れられない", 22)
@@ -204,7 +204,7 @@ def split():
     s.rect(815, 340, 215, 80, OCHRE_PALE, OCHRE)
     s.text(922, 374, "base fee", 22)
     s.text(922, 402, "焼却（誰にも渡らない）", 18)
-    s.text(520, 520, "tip = min(maxPriorityFeePerGas 1 gwei, maxFeePerGas − base fee)。点線の枠の残りは払わない",
+    s.text(520, 520, "ブロックに入る場合は tip = min(maxPriorityFeePerGas 1 gwei, maxFeePerGas − base fee)。点線の枠の残りは払わない",
            18, cls="sub")
     s.save("gas-eip-1559_split.webp")
 
@@ -212,7 +212,7 @@ def split():
 def pool():
     """What happens to a transaction whose max fee is below the base fee: Anvil 1.7.1 vs geth v1.17.10."""
     s = Svg("maxFeePerGas が base fee を下回ったトランザクションの扱い。Anvil 1.7.1 はブロックを作る時に検証して失敗したトランザクションを "
-            "mempool から取り除く。geth v1.17.10 はブロックの候補から外すだけで mempool に残し、base fee が下がれば候補に戻す",
+            "mempool から取り除く。geth v1.17.10 はブロックの候補から外すだけで mempool に残し、次のブロックでも候補を絞り込む",
             h=400)
     def box(x, y, w, label, sub="", fill=NEUTRAL, stroke=SUB):
         s.rect(x, y, w, 80, fill, stroke)
@@ -222,20 +222,20 @@ def pool():
     for y, name in ((60, "Anvil 1.7.1"), (250, "geth v1.17.10")):
         s.text(30, y + 48, name, 22, anchor="start")
     # Anvil
-    box(190, 60, 170, "mempool", "受け付けて置く")
+    box(162, 60, 198, "Alice の送金", "mempool で受付済み")
     s.line(360, 100, 404, 100)
-    box(406, 60, 270, "ブロックを作る時に検証", "maxFeePerGas < base fee で失敗")
+    box(406, 60, 270, "空きができたら検証", "maxFeePerGas < base fee で失敗")
     s.line(676, 100, 712, 100)
-    box(714, 60, 230, "無効として取り除く", "その後も戻らない", RED_PALE, RED)
+    box(714, 60, 230, "無効として取り除く", "自動では戻らない", RED_PALE, RED)
     # geth
     box(190, 250, 170, "mempool", "受け付けて置く")
     s.line(360, 290, 404, 290)
-    box(406, 250, 270, "候補から外す", "base fee で絞り込む")
+    box(406, 250, 270, "候補を絞り込む", "上限が base fee 未満なら外す")
     s.line(676, 290, 712, 290)
     box(714, 250, 230, "mempool に残る", "", GREEN_PALE, GREEN)
-    s.p.append(f'<path d="M829,250 C829,206 275,206 275,246" fill="none" stroke="{SUB}" stroke-width="2" '
+    s.p.append(f'<path d="M829,250 C829,206 541,206 541,246" fill="none" stroke="{SUB}" stroke-width="2" '
                'stroke-dasharray="8 6" marker-end="url(#ar)"/>')
-    s.text(552, 200, "base fee が下がれば、また候補になる", 18, cls="sub")
+    s.text(683, 200, "base fee が上限以下なら単価の条件を満たす", 18, cls="sub")
     s.text(480, 380, "どちらも、maxFeePerGas が base fee 未満のトランザクションをブロックに入れない点は同じ（プロトコルの規則）", 18,
            cls="sub")
     s.save("gas-eip-1559_pool.webp")
@@ -282,7 +282,7 @@ def measured():
     ax.annotate("16: Carol が入る", (16, fee16), (17.2, 4.25), color=INK, fontsize=10,
                 arrowprops={"arrowstyle": "-", "color": SUB, "lw": 1})
     ax.scatter([16], [2], marker="x", s=70, color=RED, lw=2, zorder=4)
-    ax.annotate("16: Alice が消える", (16, 2), (17.2, 1.35), color=INK, fontsize=10,
+    ax.annotate("16: mempool から Alice の送金を削除", (16, 2), (15.5, 0.35), ha="right", color=INK, fontsize=10,
                 arrowprops={"arrowstyle": "-", "color": SUB, "lw": 1})
     ax.set_ylim(0, 5.95)
     ax.set_ylabel("base fee（gwei）")

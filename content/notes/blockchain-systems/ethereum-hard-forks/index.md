@@ -9,11 +9,11 @@ wrapTables: true
 topics: ["Smart Contract"]
 ---
 
-[Ethereum](https://ethereum.org/) では、ネットワークに参加する多数のコンピュータ（ノード）が、利用者の送ったトランザクションを同じ規則で実行し、結果が一致したものだけをブロック（トランザクションをまとめた記録の単位）として受け入れます。
+[Ethereum](https://ethereum.org/) では、ネットワークに参加する多数のコンピュータ（ノード）が、利用者の送ったトランザクションを同じ規則で実行し、結果がブロック（トランザクションをまとめた記録の単位）に記録された値と合えば、そのブロックを受け入れます。
 
-この規則には、コントラクト（チェーンに置いたプログラム）を実行する仮想マシン [EVM](../evm/)（Ethereum Virtual Machine）の命令の一覧と、命令ごとの手数料が含まれます。手数料はガス（gas）という単位で数え、命令の重さに合わせて決まっています。
+この規則には、コントラクト（チェーンに置いたプログラム）を実行する仮想マシン [EVM](../evm/)（Ethereum Virtual Machine）の命令の一覧と、命令ごとのガス消費量が含まれます。ガス（gas）は手数料の計算に使う単位で、消費量は命令の重さに合わせて決まっています。
 
-ハードフォーク（hard fork）は、決めたブロックや時刻を境に、この規則を全てのノードで一斉に切り替える更新です。Ethereum は 2015 年から 20 回ほどハードフォークで規則を切り替え、更新ごとに Istanbul・Berlin・Cancun のような名前を付けています。
+ハードフォーク（hard fork）は、決めたブロックや時刻を境に、古い規則では無効なブロックも有効になる更新です。Ethereum は 2015 年から 20 回ほどハードフォークで規則を切り替え、更新ごとに Istanbul・Berlin・Cancun のような名前を付けています。
 
 <br>
 
@@ -23,11 +23,11 @@ topics: ["Smart Contract"]
 
 2 つ目は、デプロイ済みのコードで値段と意味が変わることです。次の図は、3 回の更新をまたいで同じバイトコード（コンパイル済みのコード）を実行した時の様子です。
 
-{{< figure src="images/ethereum-hard-forks_concept.webp" alt="上段は 1 本のブロックの列で、Istanbul・Berlin・Cancun の区間の境目に点線がある。Berlin の境目から、更新しなかったノードが古い規則で伸ばす黄土色の列が分かれている。中段は全区間に渡る「デプロイ済みの同じバイトコード」の帯。下段は区間ごとの値で、SLOAD は Istanbul で 800、Berlin と Cancun で 2100 / 100、SELFDESTRUCT は Istanbul と Berlin でコードを消し、Cancun ではコードを残す。直前の区間から値が変わった箱だけが青い（左端の Istanbul は基準）" caption="フォークの境目で、同じバイトコードの値段と意味が変わる" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_concept.webp" alt="上段は 1 本のブロックの列で、Istanbul・Berlin・Cancun の区間の境目に点線がある。Berlin の境目から、古い規則でブロックを作り続けた場合の黄土色の列が分かれている。中段は全区間に渡る「デプロイ済みの同じバイトコード」の帯。下段は区間ごとの値で、参照先を事前に指定せずに同じ場所を読む SLOAD は Istanbul で 800、Berlin と Cancun で初回 2100 / 再読 100 ガス。作成とは別のトランザクションで実行した SELFDESTRUCT は Istanbul と Berlin でコードを消し、Cancun ではコードを残す。直前の区間から値が変わった箱だけが青い（左端の Istanbul は基準）" caption="フォークの境目で、同じバイトコードの値段と意味が変わる" align="center" >}}
 
 ストレージ（コントラクトが持つ永続的な領域）を読む SLOAD 命令は、Istanbul では 800 ガスでしたが、Berlin からは、同じトランザクションの中で 1 回目に読む時が 2100、2 回目が 100 ガスになりました。コントラクトを消す SELFDESTRUCT 命令は、Cancun からコードを残すようになりました。
 
-黄土色の点線で描いた列は、仮に更新しなかったノードがあった場合に、そのノードが古い規則で伸ばす別の列です。実際の更新では全てのノードが切り替えるので、列は 1 本のままです（次の節で説明します）。
+黄土色の点線で描いた列は、更新しなかったノードが古い規則でブロックを作り続けた場合の列です。古い規則で作り続ける参加者がいなければ、列は 1 本のままです（次の節で説明します）。
 
 <br>
 
@@ -46,7 +46,7 @@ topics: ["Smart Contract"]
 
 ハードフォークと聞くと、チェーンが 2 つに割れて新しいコインが生まれる出来事を想像するかもしれません。しかし、Ethereum のハードフォークのほとんどは、開発者とノードの運用者が事前に合意した計画的な更新で、チェーンは 1 本のままです。[ethereum.org にある更新の一覧](https://ethereum.org/ethereum-forks/)に並ぶ更新の多くは、分岐を起こしていません。
 
-規則を変える時は、切り替える境目を先に決め、全てのノードが、新しい規則を実装したノードのソフトウェア（クライアント）を事前に入れておきます。境目の決め方は、時期によって次のように変わってきました。
+規則を変える時は、切り替える境目を先に決め、新しい規則に従うノードの運用者が、新しい規則を実装したノードのソフトウェア（クライアント）を事前に入れておきます。境目の決め方は、時期によって次のように変わってきました。
 
 | 時期 | 境目の決め方 | 例（[execution-specs の更新履歴](https://github.com/ethereum/execution-specs/blob/873ecb3e982ad4311a91cea5aaf2bbb83d306db1/docs/specs/protocol_history.md)） |
 | --- | --- | --- |
@@ -58,9 +58,9 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 <br>
 
-各ノードはブロックのトランザクションを自分で実行し、結果の状態がブロックに記録された値と合うかを確認します。そのため、境目で切り替えなかったノードは、新しいブロックを受け入れられません。古い規則では PUSH0 は無効な命令なので、PUSH0 を使うトランザクションを含むブロックは、トランザクションの結果として変わる残高やストレージ（まとめて状態と呼びます）が古い規則での計算と合わず、無効なブロックと判定されるからです。
+各ノードはブロックのトランザクションを自分で実行し、結果の状態がブロックに記録された値と合うかを確認します。そのため、境目で切り替えなかったノードは、新旧の規則で計算結果が違うブロックを受け入れられません。古い規則では PUSH0 は無効な命令なので、PUSH0 を使うトランザクションを含むブロックは、トランザクションの結果として変わる残高やストレージ（まとめて状態と呼びます）が古い規則での計算と合わず、無効なブロックと判定されるからです。
 
-{{< figure src="images/ethereum-hard-forks_rules.webp" alt="左はソフトフォーク。灰色の「古い規則で有効」の枠の中に、青い「新しい規則で有効」の枠が収まっていて、古いノードも新しいブロックを受け入れ、ブロックの列は 1 本。右はハードフォーク。青い枠が灰色の枠からはみ出し、はみ出した所に PUSH0 がある。古いノードは新しいブロックを拒み、ブロックの列が黄土色の列に分かれる" caption="ソフトフォークとハードフォークの違い" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_rules.webp" alt="左はソフトフォーク。灰色の「古い規則で有効」の枠の中に、青い「新しい規則で有効」の枠が収まっていて、古いノードも新しいブロックを受け入れ、ブロックの列は 1 本。右はハードフォーク。青い枠が灰色の枠からはみ出し、はみ出した所に PUSH0 を実行したブロックの例がある。古いノードは旧規則で計算結果が合わないブロックを拒み、旧規則でブロックを作り続けた場合は黄土色の列が分かれる" caption="ソフトフォークとハードフォークの違い" align="center" >}}
 
 上記の図で左に示したように、新しい規則が有効なブロックの範囲を狭めるだけなら、古いノードも新しいブロックを受け入れられます。この、古いノードとの互換性を保つ更新はソフトフォーク（soft fork）と呼ばれ、ハードフォークと区別されます（[ethereum.org の用語集](https://ethereum.org/glossary/#soft-fork)）。右のハードフォークでは、古い規則では無効だったブロックが有効になるので、古いノードはついていけません。
 
@@ -111,7 +111,7 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 上記の図のように、access list はガスを先払いして、呼び出し内の参照を全て warm にする仕組みです。合計はあまり変わりませんが（この例では 4,800 と 4,600）、呼び出しと読み出しのガスは 100 ずつで済みます。
 
-これは、次の `transfer` のように、使えるガスに上限がある呼び出しの中で、読み出しのガスを減らせます。後の実験では、この性質で、Berlin 以降に失敗するようになった送金を再び通します。
+これは、次の `transfer` のように、使えるガスに上限がある呼び出しの中で、読み出しのガスを減らせます。後の実験では、Istanbul から失敗するようになった送金が、Berlin 以降は access list を付けると再び通ります。
 
 #### 2300 ガスの transfer
 
@@ -182,7 +182,7 @@ Ethereum のアカウントには、秘密鍵で操作する通常のアカウ�
   body: 呼ぶ度に実行用コードを実行する。
 {{< /note-steps >}}
 
-初期化用コードに未対応の命令があればデプロイが失敗し、実行用コードだけにあればデプロイは成功して、関数を呼んだ時に失敗します。
+初期化用コードで未対応の命令を実行するとデプロイが失敗し、実行用コードだけにあればデプロイは成功して、関数の呼び出しでその命令を実行した時に失敗します。
 
 ソースに、新しい命令でしか書けない機能を使った場合は、もっと早く気付けます。例えば、トランザクションの終わりに消えるストレージ（transient storage）の変数は、cancun より古い evmVersion を指定するとコンパイルの時点でエラーになります。一方で、同じ処理を古い命令でも書ける場合は、エラーにならずに使う命令だけが変わります。
 
@@ -206,7 +206,7 @@ Ethereum には、規則の更新を決める管理者がいません。変更�
 - title: 公開テストネット
   body: 試験用のネットワーク（Sepolia・Hoodi など）で決めた時刻に有効にする。
 - title: mainnet
-  body: 時刻を設定したクライアントを全ノードが入れ、その時刻で切り替える。
+  body: 新しい規則に従うノードの運用者が、時刻を設定したクライアントを入れ、その時刻で切り替える。
 {{< /note-steps >}}
 
 devnet で試すのは、Ethereum には実装の異なるクライアントが複数あるからです。同じブロックから同じ状態を計算できなければ、更新の時点でノードの間に分岐が起きます。mainnet の時刻は、通常は[テストネット](../mainnet-and-testnet/#ハードフォークはテストネットから)（本番と同じソフトウェアで動く試験用のネットワーク）で問題が出なかったことを確認してから決めます。
@@ -505,7 +505,7 @@ osaka      |      2100 |       100
 
 送る側の [Sender.sol](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/Sender.sol) は `payable(to).transfer(msg.value)` を呼ぶだけで、全てのフォークで動くように evmVersion を petersburg にしてコンパイルしています。受け取る側が 3 か所を読むのに必要なガスは、以下の通りです。
 
-{{< figure src="images/ethereum-hard-forks_transfer.webp" alt="横棒グラフ。受け取る側の SLOAD 3 回のガスは、petersburg が 600 で成功、istanbul が 2,400 で失敗、berlin から osaka が 6,300 で失敗、access list を付けると 300 で成功。2300 の位置に transfer が渡すガスの点線がある" caption="SLOAD 3 回のガスと transfer が渡す 2300 ガス" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_transfer.webp" alt="横棒グラフ。受け取る側の SLOAD 3 回のガスは、petersburg が 600 で成功、istanbul が 2,400 で失敗、berlin から osaka が 6,300 で失敗、berlin 以降は 3 か所を access list に書くと 300 で成功。2300 の位置に transfer が渡すガスの点線がある" caption="SLOAD 3 回のガスと transfer が渡す 2300 ガス" align="center" >}}
 
 棒の長さは、上記で測った SLOAD のガスを 3 倍したものです。
 
@@ -546,7 +546,7 @@ cancun     | 0x33ff      | 0x33ff     | 0
 
 最後に、solc 0.8.28 で 3 つの evmVersion（PUSH0 より前の paris、shanghai、cancun）を指定し、[Copy.sol](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/Copy.sol) をコンパイルしました。Copy.sol は、受け取ったバイト列を `bytes.concat` で 2 回つなげて返す関数 `twice` だけを持つコントラクトです。できたバイトコードは、それぞれ london・shanghai・cancun の Anvil にデプロイしています。
 
-{{< figure src="images/ethereum-hard-forks_evmversion.webp" alt="行が evmVersion の paris・shanghai・cancun、列がデプロイ先の london・shanghai・cancun の 3 行 3 列。paris は PUSH0 0 個・MCOPY 0 個で全て成功。shanghai は PUSH0 38 個・MCOPY 0 個で london だけ失敗。cancun は PUSH0 37 個・MCOPY 1 個で london だけ失敗。下に、cancun 向けの MCOPY は呼び出し時に実行され、デプロイ時には実行されないとある" caption="同じ Copy.sol を 3 つの evmVersion でコンパイルし、3 つのフォークにデプロイした結果" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_evmversion.webp" alt="行が evmVersion の paris・shanghai・cancun、列がデプロイ先の london・shanghai・cancun の 3 行 3 列。paris は PUSH0 0 個・MCOPY 0 個で全て成功。shanghai は PUSH0 38 個・MCOPY 0 個で london だけ失敗。cancun は PUSH0 37 個・MCOPY 1 個で london だけ失敗。下に、cancun 向けの MCOPY は実行用コードにだけ入り、関数の呼び出しは試していないとある" caption="同じ Copy.sol を 3 つの evmVersion でコンパイルし、3 つのフォークにデプロイした結果" align="center" >}}
 
 同じソースでも、shanghai 向けには PUSH0 が 38 個入り、cancun 向けには実行用コードに MCOPY が 1 個入りました。PUSH0 は初期化用コードにも入るので、shanghai 向けと cancun 向けのコードは、london のノードではデプロイに失敗します。
 
@@ -583,7 +583,7 @@ blob は、L2 がデータを安く載せるためにトランザクションに
 
 名前の付いた次の更新は、実行レイヤーが Amsterdam、コンセンサス・レイヤーが Gloas で、通称は Glamsterdam です。下の図は、Fusaka 以降の動きと Glamsterdam の予定です。
 
-{{< figure src="images/ethereum-hard-forks_schedule.webp" alt="2025 年 12 月から 2026 年 12 月の時間軸に mainnet・Sepolia・Hoodi の 3 行。mainnet には Fusaka（2025-12-03）、BPO1（2025-12-09）、BPO2（2026-01-07）の青い点があり、Glamsterdam の日付は未定と書かれている。Sepolia には Glamsterdam（2026-10-06）の青い点。Hoodi には 2026-10-26 の予定を保留した黄土色の点線の点。2026-11-11 に本記事の時点を示す縦の点線" caption="Fusaka 以降の更新と、Glamsterdam の予定（2026 年 11 月 11 日時点）" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_schedule.webp" alt="2025 年 12 月から 2026 年 12 月の時間軸に mainnet・Sepolia・Hoodi の 3 行。mainnet には Fusaka（2025-12-03）、BPO1（2025-12-09）、BPO2（2026-01-07）の青い点があり、Glamsterdam の日付は未定と書かれている。Sepolia には Meta EIP に記された Glamsterdam の予定（2026-10-06）を示す白い点。Hoodi には 2026-10-26 の予定を保留した黄土色の点線の点。2026-11-11 に本記事の時点を示す縦の点線" caption="Fusaka 以降の更新と、Glamsterdam の予定（2026 年 11 月 11 日時点）" align="center" >}}
 
 Glamsterdam の Meta EIP の [EIP-7773](https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7773.md)（2026-10-22 のコミット）には、テストネットの [Sepolia](https://github.com/eth-clients/sepolia) で 2026-10-06、[Hoodi](https://github.com/eth-clients/hoodi) で 2026-10-26 に有効になる時刻が書かれ、mainnet の時刻は空欄です。
 

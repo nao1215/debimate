@@ -15,9 +15,9 @@ Partitioning（パーティショニング）は、あるカラムの値によ�
 
 例えば、アクセスログの表を `created_at` の月ごとに分けると、以下のようになります。
 
-{{< figure src="images/partitioning_concept.svg" alt="親表 events は枠だけでレコードを持たず、1 月から 6 月までの月ごとのパーティションが並ぶ。3 月の条件の問い合わせは 3 月だけを読み、ほかの月は刈り込みで読まない。古い 1 月はパーティションごと DROP で消す" caption="月ごとにパーティションを分けた events 表" align="center" >}}
+{{< figure src="images/partitioning_concept.svg" alt="親表 events は枠だけでレコードを持たず、1 月から 6 月までの月ごとのパーティションが並ぶ。created_at を 3 月の範囲で絞ると 3 月だけを読み、ほかの月は読み飛ばす（刈り込み）。古い 1 月はパーティションごと DROP で消す" caption="月ごとにパーティションを分けた events 表" align="center" >}}
 
-上記の図の親表 `events` は、どのキーの値がどのパーティションに入るかという定義だけを持ちます。3 月の条件で絞る問い合わせは 3 月のパーティションだけを読み、古い月はパーティションごと捨てられます。
+上記の図で、親表 `events` はレコードを持たず、どのキーの値がどのパーティションに入るかを定めます。`created_at` を 3 月の範囲で絞る問い合わせは 3 月のパーティションだけを読み、古い月はパーティションごと捨てられます。
 
 本記事のパーティションは、1 台の DB の中で表を分ける宣言的パーティショニングを指します。分散システムでは、データを複数台のサーバーに振り分ける sharding（シャーディング）の意味で同じ語を使うことがあり、振り分け方の一例は [Consistent Hashing](/notes/distributed-systems/consistent-hashing/) のノートにあります。
 
@@ -39,7 +39,7 @@ Partitioning（パーティショニング）は、あるカラムの値によ�
 
 表を分ける理由は、大きく以下の 3 つです。
 
-- 問い合わせが読む範囲を減らせる。直近 1 か月のレコードしか見ない画面なら、残りの月のパーティションは開く必要がない
+- 問い合わせが読む範囲を減らせる。直近 1 か月を `created_at` の範囲で指定する画面なら、その期間にかからない月は読む必要がない
 - 古いレコードは `DELETE` ではなく、パーティションごと `DROP TABLE` で消したり、`DETACH PARTITION` で親表から外したりできる
 - `VACUUM`（削除済みのレコードが占める領域を回収する処理）や索引の作り直しが、パーティション単位の小さな作業で済む
 
@@ -58,7 +58,7 @@ Time: 29.028 ms
 
 `DELETE` は 2.1 秒、`DROP TABLE` は 29 ミリ秒でした。時間はマシンで変わりますが、差の理由は変わりません。
 
-`DELETE` は 1 件ずつ削除の印を付けるので、印の付いたレコード（`n_dead_tup`）が 500 万件残り、削除後も表は 211 MB を占めています。
+`DELETE` は 1 件ずつ削除の印を付けるので、回収待ちの推定件数（`n_dead_tup`）は 500 万件で、削除後も表は 211 MB を占めています。
 
 削除済みのレコードが占める領域を回収するのは後で動く `VACUUM` で、その仕組みは [MVCC と VACUUM](/notes/database-systems/mvcc-vacuum/) のノートで扱っています。`DROP TABLE` はファイルごと捨てるので、回収する領域が残りません。一括の `DELETE` が生む `VACUUM` の負担を避けられる点は、[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/ddl-partitioning.html)でも利点に挙げられています。
 
@@ -82,7 +82,7 @@ PostgreSQL が組み込みで持つ分け方は、Range・List・Hash の 3 つ�
 - title: Hash（ハッシュ）
   body: キーのハッシュ値を MODULUS（割る数）で割った余りで分ける。
   items:
-  - 例：id を 3 で割った余り
+  - 例：id のハッシュ値を 3 で割った余り
   - 決まった順序の無いキーを均等に散らしたい時に向く
 {{< /note-panels >}}
 
@@ -158,9 +158,9 @@ EXPLAIN (...) EXECUTE q('2026-03-01', '2026-04-01');
 
 ### Hot Partition
 
-Hot Partition（ホットパーティション）は、書き込みや読み出しが 1 つのパーティションに集中する状態です。時刻の Range で分けた表では、新しいレコードは全て最新の月に入るので、この状態が自然に起きます。
+Hot Partition（ホットパーティション）は、書き込みや読み出しが 1 つのパーティションに集中する状態です。時刻の Range で分けた表では、現在時刻をキーにして書き込むと当月のパーティションに集まるので、この状態が自然に起きます。
 
-以下は、2026-11-10 の 1 日分（1 秒 1 件、86,400 件）の行き先を比べた結果です（[03_hot_partition.sql](lab/03_hot_partition.sql)）。同じレコードを月ごとの Range で分けた表と `id` の Hash で 3 つに分けた表の両方に入れ、パーティションごとの `INSERT` 件数と、刈り込めるかどうかを比べました。
+以下は、2026-11-10 の 1 日分（`created_at` が 1 秒刻みの 86,400 件）の行き先を比べた結果です（[03_hot_partition.sql](lab/03_hot_partition.sql)）。同じレコードを月ごとの Range で分けた表と `id` の Hash で 3 つに分けた表の両方に入れ、パーティションごとの `INSERT` 件数と、刈り込めるかどうかを比べました。
 
 {{< figure src="images/partitioning_hot.svg" alt="左は月ごとの Range で、11 月のパーティションに 86,400 件が入り、10 月と 12 月は 0 件。右は id の Hash で、余り 0・1・2 のパーティションに 29,032 件・28,937 件・28,431 件が入る" caption="1 日分の INSERT が、パーティションごとに入った件数" align="center" >}}
 
@@ -228,7 +228,7 @@ SELECT tableoid::regclass AS partition, id, created_at FROM orders ORDER BY crea
 
 月ごとに分けた表では、毎月の新しいパーティションの追加と、古いパーティションの削除が定常作業になります。この作業で気を付けるのは、親表に掛かるロックです。
 
-`CREATE TABLE ... PARTITION OF` で親表に直接パーティションを作ると、親表に最も強い `ACCESS EXCLUSIVE` ロックを取ります（[CREATE TABLE](https://www.postgresql.org/docs/17/sql-createtable.html)）。親表を読んでいる長い集計が 1 本でもあると、DDL はその終わりを待ちます。しかも、DDL の後から来た普通の `SELECT` も、DDL の後ろに並びます。以下は、その順序です。
+`CREATE TABLE ... PARTITION OF` で親表に直接パーティションを作ると、親表に最も強い `ACCESS EXCLUSIVE` ロックを取ります（[CREATE TABLE](https://www.postgresql.org/docs/17/sql-createtable.html)）。親表を読んでいる長い集計が 1 本でもあると、DDL は集計を実行したトランザクションの終了を待ちます。しかも、DDL の後から来た普通の `SELECT` も、DDL の後ろに並びます。以下は、その順序です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -239,11 +239,12 @@ sequenceDiagram
     participant C as SELECT C
     A->>T: 読み始める（ACCESS SHARE）
     B->>T: CREATE TABLE ... PARTITION OF<br/>ACCESS EXCLUSIVE を要求
-    Note over T,B: A の終わりを待つ
+    Note over T,B: A の COMMIT を待つ
     C->>T: SELECT count(*)
     Note over T,C: B の後ろに並ぶ
     A->>T: COMMIT
     T-->>B: DDL が進む
+    B->>T: COMMIT（ロックを解放）
     T-->>C: SELECT が進む
 ```
 
@@ -280,17 +281,17 @@ C_select finished after 0.1 s
 
 <br>
 
-`ATTACH PARTITION` にも注意点があります。繋ぐ表のレコードが全てパーティションの範囲に収まっているかを確認するために、表全体を走査します。この走査は、範囲と同じ条件の `CHECK` 制約（各レコードが満たすべき条件）を先に付けておくと省けます。手順は以下の通りです。
+`ATTACH PARTITION` にも注意点があります。繋ぐ表のレコードが全てパーティションの範囲に収まっているかを確認するために、表全体を走査します。この走査は、検証済みの `CHECK` 制約（各レコードが満たすべき条件）などで範囲に収まることを証明できれば省けます。手順は以下の通りです。
 
-{{< note-steps border="slate" caption="親表を止めずに、新しい月のパーティションを追加する手順。" >}}
+{{< note-steps border="slate" caption="DEFAULT パーティションがない親表で、通常の読み書きを止めずに新しい月のパーティションを追加する手順。" >}}
 - title: 表を作る
-  body: 親表の外で、CREATE TABLE ... (LIKE 親表 INCLUDING ALL) で同じ定義の表を作る。
+  body: 親表の外で、CREATE TABLE ... (LIKE 親表 INCLUDING ALL) で親表と同じ列を持つ表を作る。
 - title: データを入れる
   body: 必要なら先にレコードを入れ、索引も作っておく。
 - title: CHECK 制約を付ける
-  body: パーティションの範囲と同じ条件にする。
+  body: NOT NULL の created_at に、パーティションの範囲と同じ条件を付ける。
 - title: ATTACH する
-  body: 制約から範囲を証明できれば、走査を省く。
+  body: 検証済みの制約から範囲を証明できれば、走査を省く。
 - title: CHECK 制約を外す
   body: パーティションの制約と重複するので消して良い。
 {{< /note-steps >}}
@@ -318,7 +319,7 @@ ALTER TABLE metrics DETACH PARTITION metrics_2026_11 CONCURRENTLY;
 
 以下は、この 2 つの `ATTACH` と、前に見た `DELETE` と `DROP TABLE` の時間を対数軸に並べた図です。
 
-{{< figure src="images/partitioning_times.svg" alt="対数軸の横棒グラフ。1 か月分の DELETE は 2,129 ms、パーティションの DROP は 29 ms。CHECK 制約の無い ATTACH は 346 ms、ある ATTACH は 6 ms" caption="レコード単位の操作とパーティション単位の操作の時間" align="center" >}}
+{{< figure src="images/partitioning_times.svg" alt="対数軸の横棒グラフ。1 か月分の DELETE は 2,129 ms、パーティションの DROP は 29 ms。CHECK 制約の無い ATTACH は 346 ms、ある ATTACH は 6 ms" caption="DELETE と DROP TABLE の実行時間、事前に CHECK 制約を付けた場合と付けなかった場合の ATTACH 文の実行時間" align="center" >}}
 
 `DELETE` と `DROP TABLE` で約 70 倍、全レコードを走査する `ATTACH` と走査を省いた `ATTACH` で約 60 倍の差が出ています。
 
@@ -326,7 +327,7 @@ DEFAULT パーティションには落とし穴があります。2027-02 のレ�
 
 また、`ATTACH PARTITION` は DEFAULT パーティションにも `ACCESS EXCLUSIVE` ロックを取ります。DEFAULT 側に新しい範囲を除く `CHECK` 制約を付けて省けるのは、走査だけです。
 
-[06_lock_queue.sh](lab/06_lock_queue.sh) の手順に DEFAULT パーティションと両方の `CHECK` 制約を足すと（[07_default_lock.sh](lab/07_default_lock.sh)）、走査は省けてもロック待ちは `CREATE TABLE ... PARTITION OF` と同じでした。
+[06_lock_queue.sh](lab/06_lock_queue.sh) の手順に DEFAULT パーティションと両方の `CHECK` 制約を足すと（[07_default_lock.sh](lab/07_default_lock.sh)）、走査は省けても、DEFAULT を読んだ A を B が待ち、DEFAULT を読む C が B を待つ順番は `CREATE TABLE ... PARTITION OF` と同じでした。
 
 ```text
 DEBUG:  updated partition constraint for default partition "d_events_default" is implied by existing constraints
@@ -359,7 +360,7 @@ B_ddl    finished after 5.2 s
 
 - パーティションキーを含まない一意性は、PostgreSQL と MySQL ではパーティション化した表の制約で守れない
 - キーを関数で包んだ条件や、キー以外のカラムだけの条件では刈り込めず、全パーティションを読む
-- 時刻の Range では書き込みが最新のパーティションに集まり、Hash にすると範囲の検索で刈り込めない
+- 時刻の Range では現在時刻の書き込みが当月のパーティションに集まり、Hash にすると範囲の検索で刈り込めない
 - パーティションの事前作成・削除と、DEFAULT パーティションを作るならその監視が定常作業になる
 - パーティションが多いほど、プランを作る時間とメモリが増える
 

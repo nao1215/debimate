@@ -143,7 +143,7 @@ def layers_figure():
     s.text(348, 108, "write", 16, SUB)
     s.line(660, 125, 716, 125, arrow=True)
     s.text(688, 108, "fsync", 16, SUB)
-    s.text(40, 36, "成功を返す時に、コミットの記録がある所", 18, SUB, "start")
+    s.text(40, 36, "設定ごとに成功を返すまでに待つ位置", 18, SUB, "start")
     # 設定ごとに成功を返す位置
     for label, cx in [("synchronous_commit = off", 180), ("fsync = off", 520), ("既定（両方 on）", 860)]:
         s.line(cx, 194, cx, 222, SUB, 1.5, dash="3,4")
@@ -207,13 +207,13 @@ def async_animation():
         d.text((20 * S, 14 * S), "synchronous_commit = off で 1 行ずつ INSERT し、docker kill で止める",
                font=font(19), fill=INK)
         left = end - t
-        d.text((20 * S, 46 * S), f"止める {left:5.0f} ms 前（実測の時刻を {speed} 倍速で再生）"
+        d.text((20 * S, 46 * S), f"最後の成功応答まで {left:5.0f} ms（実測の時刻を {speed} 倍速で再生）"
                if kind == "run" else "止めた後（起動し直して数えた）", font=font(16), fill=SUB)
         # 時間の帯
         d.rectangle([X0 * S, 78 * S, X1 * S, 86 * S], fill=FILL)
         d.rectangle([X0 * S, 78 * S, (X0 + (X1 - X0) * (t - t0) / window) * S, 86 * S], fill=SUB)
         acked, written = state(t)
-        rows = [("成功が返った行", 120, acked, ACCENT), ("OS に渡した行", 210, written, INK)]
+        rows = [("成功が返った行", 120, acked, ACCENT), ("OS に渡した行（書き出し位置から推定）", 210, written, INK)]
         for label, y, upto, color in rows:
             d.text((X0 * S, (y - 4) * S), label, font=font(17), fill=INK)
             d.rectangle([X0 * S, (y + 24) * S, X1 * S, (y + 54) * S], outline="#cccccc", width=S)
@@ -227,11 +227,11 @@ def async_animation():
             lost = id1 - survived_last
             d.text((X0 * S, 300 * S),
                    f"成功が返ったのに消えた {lost:,} 行", font=font(18), fill=RED)
-            d.text((X0 * S, 330 * S), "消えた行は、OS に渡した位置より後ろの行と一致した",
+            d.text((X0 * S, 330 * S), "消え始めた位置と最後に観測した書き出し位置は、同じ 10 行の間にあった",
                    font=font(16), fill=SUB)
         else:
             gap = acked - written
-            d.text((X0 * S, 300 * S), f"成功を返したが、まだ PostgreSQL のメモリにしか無い行: {gap:,}",
+            d.text((X0 * S, 300 * S), f"成功が返った行と、書き出し位置から推定した行の差: {gap:,} 行",
                    font=font(16), fill=RED if gap else SUB)
         d.text((X0 * S, 268 * S), f"行番号 {id0:,}", font=font(13), fill=SUB)
         d.text(((X1 - 110) * S, 268 * S), f"行番号 {id1:,}", font=font(13), fill=SUB)
@@ -388,8 +388,8 @@ def positions_figure():
     s.box(x0, y, lw - x0, 56, FILL, "#999999", 1.5, rx=4)
     s.box(lw, y, hw - lw, 56, PALE, "#999999", 1.5, rx=0)
     s.box(hw, y, x1 - hw, 56, OCHRE_PALE, "#999999", 1.5, rx=4)
-    s.text((x0 + lw) / 2, y + 35, "消して良い", 16, SUB)
-    s.text((lw + hw) / 2, y + 35, "確定した。成功を返した記録はここに入る", 16)
+    s.text((x0 + lw) / 2, y + 35, "確定した。消して良い", 16, SUB)
+    s.text((lw + hw) / 2, y + 35, "確定した。まだ残す", 16)
     s.text((hw + x1) / 2, y + 35, "まだ確定していない。見せない", 16)
     marks = [(lw, "Low-Water Mark", "ここより前は消して良い", RED),
              (hw, "High-Water Mark", "確定した最後の位置", ACCENT),
@@ -425,12 +425,12 @@ def leader_change_figure():
     s.text(40, 274, "（元 Follower）", 20, SUB, anchor="start")
     hx = x0 + 3 * cell - 6
     s.line(hx, 40, hx, 320, INK, 5)
-    s.text(hx, 30, "High-Water Mark = 42", 20)
+    s.text(hx, 30, "交代時の High-Water Mark = 42", 20)
     s.box(40, 380, 420, 110, PALE, ACCENT, sw=3)
     s.text(250, 428, "43 は新 Leader にある", 22)
-    s.text(250, 464, "後から確定する", 20, SUB)
+    s.text(250, 464, "交代時は未確定。後で確定し得る", 20, SUB)
     s.box(500, 380, 420, 110, OCHRE_PALE, OCHRE, sw=3)
-    s.text(710, 428, "44・45 は新 Leader に無い", 22)
+    s.text(710, 428, "44・45 は新 Leader にない", 22)
     s.text(710, 464, "上書きされて消える", 20, SUB)
     s.save_webp("wal_leader_change.webp")
 

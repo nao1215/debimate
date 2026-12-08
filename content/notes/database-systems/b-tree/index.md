@@ -12,7 +12,7 @@ B-Tree は、1 つのノードに数百件のキーを並べることで、木�
 
 1 つのノードから伸びる枝の本数を分岐数（fanout）と呼びます。分岐数を増やすと、キーが 1 億件あっても根から葉まで数段しか降りずに済みます。
 
-{{< figure src="images/b-tree_levels_by_fanout.svg" alt="索引のキー件数と、根から葉までの段数の関係。分岐数 2 の二分探索木はキー 1 億件で 27 段になるのに対し、分岐数 100 なら 4 段、分岐数 500 なら 3 段で収まる" caption="分岐数ごとの、キー件数と根から葉までの段数" align="center" >}}
+{{< figure src="images/b-tree_levels_by_fanout.svg" alt="索引のキー件数と、根から葉までの段数の関係。キー 1 億件を収める最小段数は、分岐数 2 の二分探索木で 27 段。葉 1 枚に分岐数と同じ件数を入れられる場合、分岐数 100 なら 4 段、分岐数 500 なら 3 段で収まる" caption="分岐数ごとの、キー件数と根から葉までの段数（概算。二分探索木は 1 ノードにキー 1 個、分岐数 100・500 の木では葉 1 枚にそれぞれ最大 100・500 件）" align="center" >}}
 
 上記の図の縦軸（Levels from root to leaf）は、根から葉まで通過するノードの個数です。凡例の Fanout は分岐数です。
 
@@ -66,7 +66,7 @@ flowchart TB
 
 例えば、1,000 万件の注文が入った表から `user_id = 42` の注文だけを取り出すとします。ほかに使える手段が無ければ、DB は表の全てのレコードを読み、条件に合うかを 1 件ずつ確認します。読む量が表の大きさに比例するため、注文が積み上がるほど同じ問い合わせの応答時間が伸びます。
 
-索引は、この読み取りを必要なページだけに絞ります。ただし、索引もディスク上のデータ構造なので、索引を引くこと自体にも読み出しが発生します。条件に一致したレコードを集めるためのページの読み出しは、索引があっても無くなりません。B-Tree が減らすのは、その手前で索引の木を降りる時に読むページの枚数です。
+索引は、この読み取りを必要なページだけに絞ります。ただし、索引もディスク上のデータ構造なので、索引を引くこと自体にも読み出しが発生します。条件に一致したレコードを表から集める場合は、そのレコードがあるページを読みます。B-Tree を使うと、一致するレコードがない表ページを飛ばせます。
 
 ---
 
@@ -80,16 +80,16 @@ DB がストレージとやり取りする単位はページなので、1 バイ
 
 そこで、1 ページに入るだけキーを詰め、1 回の読み出しで、数百本の枝から進む先を 1 本に絞ります。分岐数を `f`、索引に入っているキーの件数を `n` とすると、根から葉まで通過するノードの個数はおよそ `log(n) / log(f)` になります。この個数が、ここで言う段数です。冒頭の図で 27 段と 3 段を分けていたのは、この式の `f` です。
 
-以下は、キー 1 億件で根から葉までに通るページの枚数を分岐数 2 と 500 で比べた図です。
+以下は、冒頭の図と同じ条件で、キー 1 億件の索引を根から最も深い葉までたどる時に通るページの枚数を分岐数 2 と 500 で比べた図です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    subgraph BST["二分探索木：1 ページにキー 1 個"]
+    subgraph BST["二分探索木（分岐数 2）：1 ページにキー 1 個"]
         direction TB
         B1["ページ 1<br/>比較 1 回"] --> B2["ページ 2<br/>比較 1 回"] --> B3["…"] --> B4["ページ 27<br/>比較 1 回"]
     end
-    subgraph BT["B-Tree：1 ページにキー数百件"]
+    subgraph BT["B-Tree（分岐数 500）：1 ページにキー数百件"]
         direction TB
         T1["ページ 1<br/>数百本から 1 本を選ぶ"] --> T2["ページ 2<br/>数百本から 1 本を選ぶ"] --> T3["ページ 3<br/>葉"]
     end
@@ -106,19 +106,19 @@ flowchart LR
 
 ### ノードに詰め込むキーとポインタ
 
-B-Tree のノードは、木の中の位置によって 3 種類に分かれます。一番上にある 1 つが根ノード、一番下に並ぶのが葉ノード、その間にあるのが内部ノードです。実装の一例として、[PostgreSQL のドキュメント](https://www.postgresql.org/docs/current/btree.html)には、葉が表のレコードを指す項目を持ち、内部ノードが 1 つ下の段を指す項目を持つと説明されています。
+B-Tree の一番上にあるノードを根ノードと呼びます。子を持つのが内部ノード、子を持たないのが葉ノードです。実装の一例として、[PostgreSQL のドキュメント](https://www.postgresql.org/docs/current/btree.html)には、葉が表のレコードを指す項目を持ち、内部ノードが 1 つ下の段を指す項目を持つと説明されています。
 
 同じ箇所には「Typically, over 99% of all pages are leaf pages.」（通常、全ページの 99% 超が葉ページになる）とあります。
 
-前提の節の図に並んでいた 30 や 60 が区切りキーで、根と内部ノードに並び、下の段のどのページに進むかを分けます。例えば、区切りキーが 30 と 60 の 2 個なら、30 未満・30 以上 60 未満・60 以上の 3 つの区間に分かれ、ポインタが 3 本伸びます。探しているキーがどの区間に入るかを決めれば、次に読むページが 1 枚に定まります。
+前提の節の図に並んでいた 30 や 60 が区切りキーで、内部ノードに並び、下の段のどのページに進むかを分けます。例えば、区切りキーが 30 と 60 の 2 個なら、30 未満・30 以上 60 未満・60 以上の 3 つの区間に分かれ、ポインタが 3 本伸びます。探しているキーがどの区間に入るかを決めれば、次に読むページが 1 枚に定まります。
 
-以下は、3 種類のノードが持つものを示した図です。
+以下は、内部ノードと葉ノードが持つものを示した図です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     subgraph UP["上の段：区切りキーとポインタ（道案内）"]
-        R["根"]
+        R["根（内部ノード）"]
         I1["内部"]
         I2["内部"]
     end
@@ -137,7 +137,7 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の葉に置く、レコードを見つけるための情報は実装で分かれます。例えば PostgreSQL の通常の B-tree 索引は、表の本体（ヒープ）に置かれたレコードへの参照を葉に持ちます。InnoDB では、主キーの順にレコードを並べたクラスタ化索引の葉にレコードデータが入り、それ以外のカラムに張るセカンダリ索引の葉には主キーの値が入ります。どの形でも、葉まで降りればその先で目的のレコードに辿り着けます。
+上記の図の葉に置く、レコードを見つけるための情報は実装で分かれます。例えば PostgreSQL の通常の B-tree 索引は、表の本体（ヒープ）に置かれたレコードへの参照を葉に持ちます。InnoDB では、主キーの順にレコードを並べたクラスタ化索引の葉にレコードデータが入り、それ以外のカラムに張るセカンダリ索引の葉には主キーの値が入ります。どの形でも、葉まで降りれば目的のレコードか、それを見つけるための情報が得られます。
 
 1 ノードに何件入るかは、ページの大きさとキーの長さで決まります。例えば、ページを 8KB、1 件あたりキー 8 バイトとポインタ 8 バイトの合計 16 バイトとして単純に割ると、1 ノードにおよそ 500 件が入ります。実際にはページのヘッダや 1 件ごとの管理用の領域も必要になるため、入る件数はこれより少なくなります。
 
@@ -149,7 +149,7 @@ flowchart TB
 
 探索は根から始まり、探すキーがどの区間に入るかを段ごとに 1 回ずつ判定しながら葉まで降ります。降りている間に木が書き換わらない限り、経路は 1 本に定まります。
 
-例えば、キー 42 を探す経路は次の図のようになります。区切りキーが 150, 220 の内部ノードより下は省いています。
+例えば、キー 42 が 1 件だけある索引で、そのキーを探す経路は次の図のようになります。区切りキーが 150, 220 の内部ノードより下は省いています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -157,16 +157,16 @@ flowchart TD
     R["根：100"]
     I1["内部ノード：30, 60"]
     I2["内部ノード：150, 220"]
-    L1["葉：1〜29"]
-    L2["葉：30, 42, 55"]
-    L3["葉：60〜99"]
-    T[("対象のレコード")]
+    L1["葉：1〜29 を担当"]
+    L2["葉：30, 42, 55<br/>レコードが葉にあればここで取得"]
+    L3["葉：60〜99 を担当"]
+    T[("表のレコード")]
     R -->|"42 は 100 未満"| I1
     R --> I2
     I1 --> L1
     I1 -->|"42 は 30 以上 60 未満"| L2
     I1 --> L3
-    L2 -->|"レコード、または<br/>レコードを見つける情報を得る"| T
+    L2 -->|"葉の参照や主キーを使う場合"| T
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -178,7 +178,7 @@ flowchart TD
 
 ---
 
-### 満杯のノードの分割による段数の維持
+### 満杯のノードを分割しても葉の深さは揃う
 
 キーを挿入していくと、いずれかの葉が満杯になります。B-Tree は、満杯になったノードを 2 つに分割して空きを作ります。
 
@@ -190,15 +190,15 @@ flowchart TB
     subgraph BEFORE["分割前：葉が満杯の状態でキー 48 が来る"]
         PB["親：60"]
         LB["葉：30, 42, 55"]
-        LB2["葉：60〜99"]
+        LB2["葉：60〜99 を担当"]
         PB --> LB
         PB --> LB2
     end
-    subgraph AFTER["分割後：葉が 2 枚になり、親に区切りキーが増える"]
+    subgraph AFTER["分割後：満杯だった葉が 2 枚に分かれ、親に区切りキーが増える"]
         PA["親：48, 60"]
         LA1["葉：30, 42"]
         LA2["葉：48, 55"]
-        LA3["葉：60〜99"]
+        LA3["葉：60〜99 を担当"]
         PA --> LA1
         PA --> LA2
         PA --> LA3
@@ -216,14 +216,17 @@ flowchart TB
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     subgraph BEFORE["分割前：連鎖が満杯の根まで届く"]
-        R0["根（満杯）"] --> A0["葉"]
-        R0 --> B0["葉"]
+        R0["根（満杯）：30, 60"] --> A0["葉：1〜29 を担当"]
+        R0 --> B0["葉：30, 42, 55<br/>ここに 48 を挿入"]
+        R0 --> C0["葉：60〜99 を担当"]
     end
     subgraph AFTER["分割後：新しい根が 1 つ上に作られる"]
-        NR["新しい根"] --> RA["割れた根の前半"]
-        NR --> RB["割れた根の後半"]
-        RA --> A1["葉"]
-        RB --> B1["葉"]
+        NR["新しい根：48"] --> RA["割れた根の前半：30"]
+        NR --> RB["割れた根の後半：60"]
+        RA --> A1["葉：1〜29 を担当"]
+        RA --> B1["葉：30, 42"]
+        RB --> C1["葉：48, 55"]
+        RB --> D1["葉：60〜99 を担当"]
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -298,7 +301,7 @@ flowchart TB
         BR --> BL1
         BR --> BL2
     end
-    subgraph BP["B+tree：上の段は区切りキーだけ"]
+    subgraph BP["B+tree：上の段は区切りキーと子へのポインタ"]
         PR["根：30"]
         PL1["葉：10, 20 + 値"]
         PL2["葉：30, 40, 55 + 値"]
@@ -308,7 +311,7 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の B-Tree では根にキー 30 の値が載るので、探索が途中で終わる場合があります。B+tree の根が持つのは区切りキーだけで、30 の値は葉に置かれます。
+上記の図の B-Tree では根にキー 30 の値が載るので、探索が途中で終わる場合があります。B+tree の図では根に区切りキーと子へのポインタがあり、30 の値は葉に置かれます。
 
 値を葉にだけ格納すると、内部ページに多くの区切りキーを格納できるため、分岐数を増やしやすくなります。加えて、どのキーの探索も葉で終わり、全ての葉は同じ深さにあるので、木を降りる回数はどのキーでも同じです。
 

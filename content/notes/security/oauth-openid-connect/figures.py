@@ -96,11 +96,11 @@ def concept_figure():
     f.text(765, 404, "写真アプリ", 24, weight="normal")
     f.text(310, 450, "access token", 24, anchor="end")
     f.arrow(325, 442, 700, 442, OCHRE, sw=6)
-    f.text(820, 450, "ログイン成功", 24, RED)
+    f.text(820, 450, "誤ってログインを許可", 22, RED)
     f.text(310, 502, "ID Token", 24, anchor="end")
     f.arrow(325, 494, 560, 494, ACCENT, sw=6, dash="10 8")
     f.cross(588, 494, 14, SUB)
-    f.text(780, 502, "aud で拒否", 24, SUB)
+    f.text(765, 502, "宛先（aud）が違うため拒否", 22, SUB)
 
     f.save(HERE / "images" / "oauth-openid-connect_concept.svg")
 

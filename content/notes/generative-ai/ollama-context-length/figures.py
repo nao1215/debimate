@@ -4,7 +4,7 @@
 - ollama-context-length_default.webp   : 既定の num_ctx が GPU のメモリで決まり、モデルの上限で頭打ちになる流れ
 - ollama-context-length_breakdown.webp : q4_K_M の size を KV キャッシュとそれ以外に分ける
 - ollama-context-length_truncate.webp  : num_ctx 2,048 で 3,084 トークンの入力を切り詰めた範囲
-- ollama-context-length_slot.webp      : スロットが 1 つの時に別の要求が挟まると、共通のプレフィックスだけが残る（cache.go の模式）
+- ollama-context-length_slot.webp      : スロットが 1 つの時に別の要求が挟まると、共通のプレフィックスだけを使い回せる（cache.go の模式）
 
 手書きの SVG を Chrome の headless で PNG にしてから WebP にする。images/ に SVG は残さない。
 
@@ -128,7 +128,7 @@ def truncate_figure():
     s.text(x0 + (keep + drop + (limit - keep) / 2) * sc, y + 45, f"残す {limit - keep:,}", 26)
     # 合言葉は先頭の文、質問は末尾
     s.line(x0 + 30, y + 70, x0 + 30, y + 110, INK, 2)
-    s.text(x0 + 16, y + 140, "合言葉の文（捨てられる）", 24, "start")
+    s.text(x0 + 16, y + 140, "合言葉の位置（推定）", 24, "start")
     xe = x0 + width - 20
     s.line(xe, y + 70, xe, y + 110, INK, 2)
     s.text(xe + 14, y + 140, "最後の質問（残る）", 24, "end")
@@ -137,13 +137,13 @@ def truncate_figure():
 
 
 def default_figure():
-    """GPU のメモリから既定の num_ctx が決まり、モデルの上限で頭打ちになる流れ（試した 2 つのモデル）。"""
+    """GPU のメモリから既定の num_ctx が決まり、モデルの上限で頭打ちになる流れ（同じ PC で読み込まれていた 2 つのモデル）。"""
     s = Svg(960, 420, "既定の num_ctx は GPU のメモリで決まり、モデルの上限で頭打ちになる")
     s.rect(30, 40, 900, 64, "#ffffff", SUB, 2)
     s.text(480, 82, "GPU のメモリ 94.7 GiB（48 GiB 以上）→ 既定の num_ctx は 262,144", 26)
     x0, scale = 290, 600 / 262144
     rows = (("Qwen3-1.7B", 40960, "上限 40,960 で頭打ち", 2 * 28 * 8 * 128 * 2),
-            ("Qwen3-4B", 262144, "上限 262,144 のまま", 2 * 36 * 8 * 128 * 2))
+            ("Qwen3-4B", 262144, "上限と同じ", 2 * 36 * 8 * 128 * 2))
     s.text(x0, 150, "読み込んだ num_ctx（点線は既定の 262,144）", 22, "start", "sub")
     for i, (name, ctx, note, per) in enumerate(rows):
         y = 175 + i * 110
@@ -163,9 +163,9 @@ def slot_figure():
     Ollama 0.22.1 の runner/ollamarunner/cache.go は、スロットに残ったトークン列と新しい入力を
     先頭から比べ、一致した数だけ使い回す。実測ではなく、コードの動きを描いた模式。
     """
-    s = Svg(960, 470, "スロットが 1 つの時に別のリクエストが挟まると、共通のプレフィックスだけが残る")
+    s = Svg(960, 470, "スロットが 1 つの時に別のリクエストが挟まると、共通のプレフィックスだけを使い回せる")
     s.rect(300, 28, 28, 28, PALE, ACCENT, 2.5)
-    s.text(338, 50, "枠から使い回す", 24, "start")
+    s.text(338, 50, "K・V を使い回す", 24, "start")
     s.rect(560, 28, 28, 28, OCHRE_PALE, OCHRE, 2.5)
     s.text(598, 50, "計算する", 24, "start")
     x0, unit = 340, 28

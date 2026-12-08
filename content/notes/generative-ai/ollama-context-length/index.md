@@ -9,13 +9,13 @@ wrapTables: true
 topics: ["LLM"]
 ---
 
-[Ollama](https://ollama.com/) は、自分の PC で LLM（Large Language Model、大規模言語モデル）を動かすソフトウェアです。Ollama でモデルを読み込む時には、モデルが一度に扱えるトークン数の上限（コンテキスト長）を `num_ctx` というオプションで決めます。トークンは、LLM が文章を読み書きする単位です（[トークナイザーのノート](../tokenizer/)）。
+[Ollama](https://ollama.com/) は、自分の PC で LLM（Large Language Model、大規模言語モデル）を動かすソフトウェアです。Ollama でモデルを読み込む時には、入力と出力を合わせて一度に扱えるトークン数の上限（コンテキスト長）を `num_ctx` というオプションで決めます。トークンは、LLM が文章を読み書きする単位です（[トークナイザーのノート](../tokenizer/)）。
 
 num_ctx は、Ollama が KV キャッシュのために用意する枠の数でもあります。KV キャッシュは、LLM が読んだトークンの計算結果（K と V と呼ばれる 2 種類のベクトル。以下 K・V）を取っておくメモリで、1 トークンにつき決まった大きさを使います（仕組みと大きさの計算は [KV キャッシュのノート](../kv-cache/)）。本記事では、この 1 トークン分の置き場所を枠と呼びます。
 
 以下は、同じモデル（Qwen3-1.7B の重みを主に 4 ビットに詰めた q4_K_M）を num_ctx 4,096 と、num_ctx を指定せずに読み込んだ時の `size` の内訳です。`size` は、Ollama が報告する、読み込んだモデルが使うメモリの量です。
 
-{{< figure src="images/ollama-context-length_breakdown.webp" alt="2 本の横棒。num_ctx 4,096 は計 1.89 GB で、青の重み・作業領域 1.42 GB と黄土の KV キャッシュ 0.47 GB。num_ctx 未指定（40,960 で読み込み）は計 6.21 GB で、青 1.51 GB と黄土の KV キャッシュ 4.70 GB。1.36 GB の位置にファイルの大きさを示す点線がある" caption="qwen3:1.7b-q4_K_M の size の内訳（KV キャッシュとそれ以外）" align="center" >}}
+{{< figure src="images/ollama-context-length_breakdown.webp" alt="2 本の横棒。num_ctx 4,096 は計 1.89 GB で、青の重み・作業領域 1.42 GB と黄土の KV キャッシュ 0.47 GB。num_ctx 未指定（40,960 で読み込み）は計 6.21 GB で、青 1.51 GB と黄土の KV キャッシュ 4.70 GB。1.36 GB の位置にファイルの大きさを示す点線がある" caption="qwen3:1.7b-q4_K_M の読み込み時のメモリ（合計は /api/ps の size、黄土は計算した KV キャッシュ容量、青はその差）" align="center" >}}
 
 青の部分は、モデルの重み（学習で決まった数値で、ファイルの大部分）と計算用の作業領域です。ファイルが 1.36 GB のモデルでも、num_ctx を指定しないと 6.21 GB のメモリを使いました。増えた分のほとんどは、短い質問では使われない KV キャッシュの枠です。
 
@@ -36,7 +36,7 @@ num_ctx は、Ollama が KV キャッシュのために用意する枠の数で�
 
 num_ctx を指定しない時の既定値は、2026 年 11 月時点の Ollama の[コンテキスト長のドキュメント](https://docs.ollama.com/context-length)によると、GPU のメモリの量で変わります。
 
-| GPU のメモリ | 既定の num_ctx |
+| GPU のメモリ（ドキュメント上の区分） | 既定の num_ctx |
 |---|---|
 | 24 GiB 未満 | 4k（4,096） |
 | 24 GiB 以上 48 GiB 未満 | 32k（32,768） |
@@ -49,15 +49,15 @@ num_ctx を指定しない時の既定値は、2026 年 11 月時点の Ollama �
 <details>
 <summary>FAQ との食い違いと、0.22.1 のコード</summary>
 
-同じ時点の [FAQ](https://docs.ollama.com/faq)（よくある質問のページ）には「既定は 4096 トークン」と書かれており、2 つのページは食い違っています。0.22.1 のコードでは、既定値は GPU のメモリの量で 4,096・32,768・262,144 から選ばれ（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go#L1887-L1896)）、モデルの上限より大きければ上限まで下げられます（[llm/server.go](https://github.com/ollama/ollama/blob/v0.22.1/llm/server.go#L165-L171)）。表の方がコードと合っています（コードの境目は、誤差を見込んで 47 GiB と 23 GiB）。
+同じ時点の [FAQ](https://docs.ollama.com/faq)（よくある質問のページ）には「既定は 4096 トークン」と書かれており、2 つのページは食い違っています。0.22.1 のコードでは、既定値は GPU のメモリの量で 4,096・32,768・262,144 から選ばれ（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go#L1887-L1896)）、モデルの上限より大きければ上限まで下げられます（[llm/server.go](https://github.com/ollama/ollama/blob/v0.22.1/llm/server.go#L165-L171)）。表の 3 通りの既定値はコードと合っています（コードの境目は、誤差を見込んで 47 GiB と 23 GiB）。
 
 </details>
 
 <br>
 
-実験に使った GPU は CPU とメモリを共有するタイプ（AMD の [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html) に内蔵された Radeon 8060S）で、Ollama は 94.7 GiB を GPU のメモリと見なしていました。そのため既定値は 262,144 になり、上限が 40,960 の Qwen3-1.7B は 40,960 で読み込まれました。冒頭の図の下の棒が、この場合です。以下は、この既定値で 2 つのモデルを読み込んだ結果を描いた図です。
+実験に使った GPU は CPU とメモリを共有するタイプ（AMD の [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html) に内蔵された Radeon 8060S）で、Ollama は 94.7 GiB を GPU のメモリと見なしていました。そのため既定値は 262,144 になり、上限が 40,960 の Qwen3-1.7B は 40,960 で読み込まれました。冒頭の図の下の棒が、この場合です。以下は、この既定値と、同じ PC で 2 つのモデルが読み込まれた長さを比べた図です。
 
-{{< figure src="images/ollama-context-length_default.webp" alt="上の枠に、GPU のメモリ 94.7 GiB（48 GiB 以上）なので既定の num_ctx は 262,144 と書かれている。下に 2 本の横棒。点線の枠が既定の 262,144 の長さを表す。Qwen3-1.7B は上限 40,960 で頭打ちになり、棒は点線の約 6 分の 1 で、KV キャッシュ 4.4 GiB。Qwen3-4B は上限 262,144 のままで、棒は点線いっぱいで、KV キャッシュ 36.0 GiB" caption="既定の num_ctx とモデルの上限（試した 2 つのモデル）" align="center" >}}
+{{< figure src="images/ollama-context-length_default.webp" alt="上の枠に、GPU のメモリ 94.7 GiB（48 GiB 以上）なので既定の num_ctx は 262,144 と書かれている。下に 2 本の横棒。点線の枠が既定の 262,144 の長さを表す。Qwen3-1.7B は上限 40,960 で頭打ちになり、棒は点線の約 6 分の 1 で、KV キャッシュ 4.4 GiB。Qwen3-4B は上限と同じ 262,144 で読み込まれており、棒は点線いっぱいで、KV キャッシュ 36.0 GiB" caption="既定の num_ctx とモデルの上限（同じ PC で読み込まれていた 2 つのモデル）" align="center" >}}
 
 図の GiB は 2 の 30 乗バイトで、Qwen3-1.7B の 4.4 GiB は、冒頭の図の 4.70 GB（10 の 9 乗バイト単位）と同じ量です。
 
@@ -71,7 +71,7 @@ Qwen3-4B は 36 層・KV ヘッド 8・ヘッドの次元 128 なので、[KV �
 
 冒頭の図の `size` は、実行中のモデルを返す [/api/ps](https://docs.ollama.com/api/ps)（`ollama ps` と同じ情報）の値です。KV キャッシュの部分は、1 トークンあたりの大きさ（Qwen3-1.7B では 114,688 バイト）に num_ctx を掛けて計算しました。
 
-KV キャッシュ以外の部分（重みと計算用の作業領域）は、num_ctx を 10 倍にしても 1.42 GB と 1.51 GB で、ほとんど変わりません。差の大部分は KV キャッシュの枠です。[量子化のノート](../quantization/)で見た「q4_K_M のファイルは 1.36 GB なのに、`ollama ps` は 6.2 GB」という差も、この枠の分です。
+KV キャッシュ以外の部分（重みと計算用の作業領域）は、num_ctx を 10 倍にしても 1.42 GB と 1.51 GB で、ほとんど変わりません。差の大部分は KV キャッシュの枠です。[量子化のノート](../quantization/)で見た「q4_K_M のファイルは 1.36 GB なのに、`ollama ps` は 6.2 GB」という差も、大部分はこの枠の分です。
 
 <br>
 
@@ -81,7 +81,7 @@ KV キャッシュ以外の部分（重みと計算用の作業領域）は、nu
 
 ### num_ctx を超えた入力
 
-Ollama 0.22.1 では、num_ctx より長い入力を送ると、既定ではエラーを返さずに入力の一部を捨てます（以下、切り詰めと呼びます）。リクエストに `"truncate": false` を付けた時だけ、エラーが返ります（[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L149-L152)。API のドキュメントには載っていません）。
+Ollama 0.22.1 では、num_ctx より長い入力を送ると、既定ではエラーを返さずに入力の一部を捨てます（以下、切り詰めと呼びます）。`/api/generate` のリクエストに `"truncate": false` を付けた場合、入力が上限を超えるとエラーを返す実装です（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go)・[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L149-L152)。API のドキュメントには載っておらず、この指定は実験で試していません）。
 
 qwen3:1.7b-q8_0（8 ビットの型）で、先頭に合言葉を置いた約 3,100 トークンの入力を作り、最後に合言葉を尋ね、num_ctx 2,048（足りない）と 8,192（足りる）で比べました。
 
@@ -160,13 +160,13 @@ num_ctx 2,048 では、レスポンスは `done_reason: stop` の正常な終わ
 
 num_ctx 8,192 では、同じ入力で `BLUE-FALCON-42` と答えました。以下は、ログの数から、どこが捨てられたかを描いた図です。
 
-{{< figure src="images/ollama-context-length_truncate.webp" alt="3,084 トークンの入力を表す横長の帯。左端の細い青は先頭の 4 トークン（keep=4）で残る。続く点線の白い部分は捨てる 1,036 トークンで、その左寄りに合言葉の文がある。右の青い部分は残す 2,044 トークンで、右端に最後の質問がある。下に、モデルに届くのは計 2,048 トークン（new=2048）、エラーは返らない" caption="num_ctx 2,048 で 3,084 トークンの入力を切り詰めた範囲" align="center" >}}
+{{< figure src="images/ollama-context-length_truncate.webp" alt="3,084 トークンの入力を表す横長の帯。左端の細い青は先頭の 4 トークン（keep=4）で残る。続く点線の白い部分は捨てる 1,036 トークンで、合言葉はこの範囲にあったと推定している。右の青い部分は残す 2,044 トークンで、右端に最後の質問がある。下に、モデルに届くのは計 2,048 トークン（new=2048）、エラーは返らない" caption="num_ctx 2,048 で 3,084 トークンの入力を切り詰めた範囲" align="center" >}}
 
-入力 3,084 トークンのうち、先頭の 4 トークン（`keep=4`。中身は確認していません）を残して、その後ろの 1,036 トークンが捨てられます（[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L154-L188)）。モデルに届いたトークン列は確認していませんが、ログの数とこの切り詰め方から、先頭の文にある合言葉は捨てた範囲に入ったと考えられます。最後の質問は残っているので、モデルは合言葉を知らないまま答えています。
+入力 3,084 トークンのうち、先頭の 4 トークン（`keep=4`。中身は確認していません）を残して、その後ろの 1,036 トークンが捨てられます（[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L154-L188)）。モデルに届いたトークン列は確認していませんが、ログの数とこの切り詰め方から、先頭の文にある合言葉は捨てた範囲に入ったと考えられます。最後の質問は残っているので、合言葉が届かなくてもモデルは質問に答えられます。
 
 API のレスポンスで気付ける手がかりは、`prompt_eval_count`（モデルに届いた入力のトークン数。切り詰めた後の数）が num_ctx と同じ 2,048 になっていることだけです。ただし、これは疑うきっかけで、確かな判定ではありません。入力がちょうど num_ctx の長さで切り詰められていない場合も、同じ値になります。
 
-[長い資料や長い会話](../long-context/)を渡す時は、入力のトークン数と num_ctx を比べてから送る必要があります。切り詰めを確実に知りたい時は、リクエストに `"truncate": false` を付けてエラーで返させるか、サーバーのログの `truncating input prompt` を見ます。
+[長い資料や長い会話](../long-context/)を渡す時は、入力のトークン数と num_ctx を比べてから送る必要があります。切り詰められたかを確かめる時は、送信時のサーバーログで `truncating input prompt` を見ます。
 
 ---
 
@@ -199,7 +199,7 @@ KV キャッシュの大きさは、1 トークンあたりの大きさ × num_c
 
 <br>
 
-そのため、0.22.1 でキャッシュが使われたかを見る時は、`prompt_eval_count` ではなく `prompt_eval_duration` を見ます。実験 3 では、同じプレフィックスを送り直した回で 2.6 秒から 0.016 秒に縮みました。
+そのため、0.22.1 でキャッシュが使われたかを見る時は、`prompt_eval_count` ではなく `prompt_eval_duration` を見ます。実験 3 では、質問まで含めて同じ入力を送り直した回で 2.6 秒から 0.016 秒に縮みました。
 
 2026 年 11 月時点の API のドキュメントには、キャッシュから読んだ数を返す `prompt_eval_cached_count` が載っており、このフィールドを返すバージョンなら、その値で確認できます。
 
@@ -207,7 +207,7 @@ KV キャッシュの大きさは、1 トークンあたりの大きさ × num_c
 
 並列数が 1 のサーバーでは、リクエスト 1 つ分のキャッシュを置くスロット（Ollama のコードでは cache slot）も 1 つだけです。以下は、複数のアプリや会話が交互に使うサーバーで、リクエスト A の間に、先頭のプレフィックス（同じシステムプロンプトなど）だけが共通するリクエスト B が挟まった時の模式図です（0.22.1 のコードから描きました）。
 
-{{< figure src="images/ollama-context-length_slot.webp" alt="3 本の帯。1 リクエスト A は、共通のプレフィックスと資料 A と質問の全てが黄土（計算する）。2 リクエスト B は、共通のプレフィックスが青（枠から使い回す）で、資料 B と質問が黄土。3 リクエスト A をもう一度は、共通のプレフィックスが青で、資料 A と質問が黄土。下に、3 の時、スロットには 2 のリクエスト B が入っているので資料 A の K・V は残っていない、並列数 1、Ollama 0.22.1 の cache.go の動きを描いた模式（実測ではない）と書かれている" caption="スロットが 1 つの時に別のリクエストが挟まると、共通のプレフィックスだけが残る（模式図）" align="center" >}}
+{{< figure src="images/ollama-context-length_slot.webp" alt="3 本の帯。1 リクエスト A は、共通のプレフィックスと資料 A と質問の全てが黄土（計算する）。2 リクエスト B は、共通のプレフィックスが青（K・V を使い回す）で、資料 B と質問が黄土。3 リクエスト A をもう一度は、共通のプレフィックスが青で、資料 A と質問が黄土。下に、3 の時、スロットには 2 のリクエスト B が入っているので資料 A の K・V は残っていない、並列数 1、Ollama 0.22.1 の cache.go の動きを描いた模式（実測ではない）と書かれている" caption="スロットが 1 つの時に別のリクエストが挟まると、再送した A は直前の B と共通のプレフィックスだけを使い回せる（模式図）" align="center" >}}
 
 別のリクエストが間に入ると、スロットの中身はそのリクエストのものに置き換わり、使い回せる部分は減ります。ただし、全てが消えるとは限りません。0.22.1 のコードは、スロットに残ったトークン列と新しい入力を先頭から比べ、一致した数だけ使い回すからです（[cache.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/cache.go) の `LoadCacheSlot`）。図の 3 で使い回せるのはリクエスト B と共通のプレフィックスだけで、資料 A の部分は計算し直しになります（本記事では実測していません）。
 
@@ -217,8 +217,8 @@ KV キャッシュの大きさは、1 トークンあたりの大きさ × num_c
 
 num_ctx は、大きくするほど長い入力を扱える代わりに、メモリを多く使う設定です。速さについて実験で確認したのは、num_ctx を固定したまま、実際に読ませた入力が長いほど遅くなることです（[KV キャッシュのノート](../kv-cache/)の実験 2）。num_ctx を大きくしただけで速さが変わるかは測っていません。決める時は、次の順で確認します。
 
-1. 送る入力と出力の長さを足したトークン数を見積もり、num_ctx をそれより少し大きくする。指定しないと、GPU のメモリが多い環境ではモデルの上限まで確保される。
+1. 送る入力と出力の長さを足したトークン数を見積もり、num_ctx をそれより少し大きくする。指定しないと、GPU のメモリから選ばれた既定値がモデルの上限以上なら、その上限まで確保される。
 2. 読み込んだ後に `/api/ps` の `size` と `context_length`（読み込んだ num_ctx）を見て、想定した num_ctx で読み込まれたかを確認する。
-3. レスポンスの `prompt_eval_count` が、読み込まれた num_ctx（`/api/ps` の `context_length`）と同じになっていたら、切り詰めを疑う。確認するには、`"truncate": false` を付けて送り直すか、サーバーのログの `truncating input prompt` を見る。
+3. レスポンスの `prompt_eval_count` が、読み込まれた num_ctx（`/api/ps` の `context_length`）と同じになっていたら、切り詰めを疑う。確認するには、送信時のサーバーログで `truncating input prompt` を見る。
 
 本記事の数字は 1.7B と 4B のモデルと、1 台の GPU での値です。自分が使うモデルでは、`/api/ps` の `size` とサーバーのログの `kv cache` の行を見て確認してください。

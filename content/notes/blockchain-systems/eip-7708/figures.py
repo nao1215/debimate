@@ -121,8 +121,8 @@ def calls_figure():
                 c.text(x + 130, y + 20, "（Wallet が出したイベント）", size=12, color=SUB, anchor="lm")
             y += 50
         if not any(l["kind"] == "ETH Transfer" for l in r["logs"]):
-            c.text(x, y + 6, "ETH の 2 回の動きは、どのログにも無い。", size=13, color=RED)
-            c.text(x, y + 28, "実行をたどる trace でだけ見える", size=13, color=RED)
+            c.text(x, y + 6, "ETH の 2 回の動きは、どちらもログに載らない。", size=13, color=RED)
+            c.text(x, y + 28, "alice → Wallet は value で読める。Wallet → bob を見るには trace が要る。", size=13, color=RED)
     c.rect(24, H - 34, 16, 16, BLUE_PALE, outline=BLUE)
     c.text(48, H - 34, "SYSTEM_ADDRESS（0xff…fe）が出す ETH の Transfer ログ。左の数字は logIndex", size=12, color=SUB)
     save_webp(c.final(), "calls.webp")
@@ -153,13 +153,13 @@ def sepolia_figure():
             c.text(lx + 22, y + 88, t, size=13, color=ink, anchor="lm")
             lx += 22 + c.width(t, 13) + 28
 
-    bar(56, f'topic が Transfer のログ {n["transfer_logs"]:,} 件', [
+    bar(56, f'topics[0] が Transfer を表すログ {n["transfer_logs"]:,} 件', [
         ("トークンのコントラクト", n["token_transfer_logs"], FILL, INK),
         ("ETH（トランザクションの value）", n["eth_tx_level"], BLUE_PALE, BLUE),
         ("ETH（実行の途中の CALL など）", n["eth_internal"], "#a9c6dc", BLUE),
     ], n["transfer_logs"])
-    bar(186, f'value が 0 でないトランザクション {n["value_txs"]:,} 件', [
-        ("ETH のログが出た", n["eth_tx_level"], BLUE_PALE, BLUE),
+    bar(186, f'value が 0 でないトランザクション {n["value_txs"]:,} 件（その value に対応するログの有無）', [
+        ("ログが出た", n["eth_tx_level"], BLUE_PALE, BLUE),
         ("失敗してログが出なかった", miss["failed"], RED_PALE, RED),
         ("自分宛てでログが出なかった", miss["self"], "#f3b9b9", RED),
     ], n["value_txs"])
@@ -183,9 +183,9 @@ def balance_figure():
     ins = [("トランザクションで受け取る", True, ""), ("コントラクトの CALL で受け取る", True, ""),
            ("ステーキングの引き出し（withdrawal）", False, ""),
            ("手数料の受取人として priority fee を受け取る", False, "")]
-    outs = [("value で送る", True, f"Wallet の例: {eth(r['value_calls_in_trace'][0]['wei'])}"),
-            ("手数料の基本料金（base fee、焼却される）", False, f"Wallet の例: {burn / 10**18:.8f} ETH"),
-            ("手数料の priority fee（受取人へ）", False, f"Wallet の例: {tip / 10**18:.8f} ETH")]
+    outs = [("value で送る", True, f"alice: {eth(r['value_calls_in_trace'][0]['wei'])}"),
+            ("手数料の基本料金（base fee、焼却される）", False, f"alice: {burn / 10**18:.8f} ETH"),
+            ("手数料の priority fee（受取人へ）", False, f"alice: {tip / 10**18:.8f} ETH")]
     for i, (label, logged, _) in enumerate(ins):
         y = 64 + i * 86
         col, pale = (BLUE, BLUE_PALE) if logged else (RED, RED_PALE)
@@ -200,7 +200,7 @@ def balance_figure():
         c.text(690, y + 18, label, size=13, anchor="lm")
         c.text(690, y + 40, ("ログに載る　" if logged else "ログに載らない　") + note, size=12, color=col, anchor="lm")
         c.arrow(602, 215, 674, y + 28, color=col)
-    c.text(24, H - 34, "失敗した呼び出し・0 ETH・自分宛ての送金もログに載らない。Wallet の例はローカルの Anvil（amsterdam）の値",
+    c.text(24, H - 34, "失敗した呼び出し・0 ETH・自分宛ての送金もログに載らない。右の金額はローカルの Anvil（amsterdam）で Wallet を呼んだ alice の支出",
            size=12, color=SUB)
     save_webp(c.final(), "balance.webp")
 

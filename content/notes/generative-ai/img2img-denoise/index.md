@@ -13,7 +13,7 @@ topics: ["Image Generation"]
 
 この値の名前から、denoise 0.6 は「絵の 6 割を描き直す」、1.0 は「下絵を捨てて描く」と読めるかもしれません。しかし、立った姿の下絵から座った絵を描かせると、0.8〜0.9 でも立った姿のまま残ります。逆に、仕上げのつもりで全体を 0.6 で描き直すと、小物の金貨が別の物体に化けることがあります。以下は、denoise が 0.6 の時に、生成の途中のどこから描き始めるかを描いた図です。
 
-{{< figure src="images/denoise_concept.svg" alt="左から右へ、ノイズの多い段からノイズが最小の段まで 46 本の棒が並ぶ。txt2img は左端から描く。denoise 0.6 は前の 18 段を飛ばし、19 段目に下絵とノイズを混ぜたものを置いて、残りの 28 段を描く" caption="denoise 0.6 で始まる段と、飛ばす段（28 ステップ）" align="center" >}}
+{{< figure src="images/denoise_concept.svg" alt="左から右へ、ノイズの多い段からノイズが最小の段まで 46 本の棒が並ぶ。左端は下絵なし（txt2img）で描き始める時のノイズ量。denoise 0.6 は前の 18 段を飛ばし、19 段目に下絵とノイズを混ぜたものを置いて、残りの 28 段を描く。各段のノイズ量に終点の 0 を加えた 29 個の値を使う" caption="ComfyUI で 28 ステップ、denoise 0.6 を指定した場合（46 段のうち先頭の 18 段を飛ばす）" align="center" >}}
 
 denoise は「何割を描き直すか」の割合ではなく、ノイズを取り除いていく段の列の「どこから始めるか」を指す値です。0.6 で始まる段にも、まだ多くのノイズが残っています。
 
@@ -35,7 +35,7 @@ denoise は「何割を描き直すか」の割合ではなく、ノイズを取
 
 [Stable Diffusion XL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)（SDXL）系の画像生成モデルは、ノイズだけの画像から、少しずつノイズを取り除いて絵を作る[拡散モデル](../diffusion-model/)です。1 回の除去をステップと呼び、例えば 28 ステップなら 28 回除去します。各ステップでノイズがどれだけ残っているかは、スケジューラーが決める数の列（sigma の列）で与えます。sigma はノイズの大きさで、列の先頭が最大、末尾が 0 です。
 
-SDXL は画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画素を縦横 8 分の 1 に縮めた潜在表現（latent）と呼ばれる数の配列の上でノイズを取り除きます。プロンプトだけから描く txt2img（text-to-image）は、空の潜在表現に最大のノイズを掛けて列の先頭から始めます。img2img は、下絵を VAE で潜在表現に変え、列の途中の大きさのノイズを足して、その段から始めます。
+SDXL は画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画素を縦横 8 分の 1 に縮めた潜在表現（latent）と呼ばれる数の配列の上でノイズを取り除きます。プロンプトだけから描く txt2img（text-to-image）は、空の潜在表現に最大の sigma に応じたノイズを足して列の先頭から始めます。img2img は、下絵を VAE で潜在表現に変え、列の途中の大きさのノイズを足して、その段から始めます。
 
 つまり、denoise が決めるのは、この開始の段です。開始の段のノイズが大きいほど、下絵の情報はノイズに埋もれ、モデルがプロンプトに従って描き直す余地が増えます。
 
@@ -59,7 +59,7 @@ def set_steps(self, steps, denoise=None):
             self.sigmas = sigmas[-(steps + 1):]
 ```
 
-denoise が 1 未満の時は、`steps / denoise` 段の長い列を作り、その末尾の `steps + 1` 個だけを使います。例えば 28 ステップで denoise 0.6 なら、`int(28 / 0.6) = 46` 段の列を作り、先頭の 18 段を飛ばします。冒頭の図は、この 46 段です。
+`0 < denoise <= 0.9999` なら `int(steps / denoise)` 段の列を作り、末尾の `steps + 1` 個を使います。例えば 28 ステップで denoise 0.6 なら、`int(28 / 0.6) = 46` 段の列を作り、先頭の 18 段を飛ばします。冒頭の図は、この 46 段です。
 
 開始の段のノイズを下絵に足すのは、[comfy/samplers.py の 993 行目](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L993)から呼ばれる [noise_scaling](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L39-L47) です。SDXL のようなノイズを予測するモデル（EPS）では、`下絵の潜在表現 + sigma × ノイズ` を作ります。開始の sigma が列の最大値の時（denoise 1.0。28 ステップなら `int(28 / d)` が 28 になる 0.97 以上も同じ）だけは `sqrt(1 + sigma²) × ノイズ` を足しますが、下絵の潜在表現を消す処理はありません。
 
@@ -270,7 +270,7 @@ txt2img (no sketch) vs crisp: ssim=0.400 edge_f1=0.232 dE= 27.4 chroma= 23.4 fla
 
 境目のはっきりした単色の面は、潜在空間でも「平らな面」という強い手掛かりになり、低い denoise ではモデルがそれを写し直すと考えられます。人物の絵でも、原色の図形を置いた下絵は半透明の板のように描かれ、下絵をぼかすと解消しました。
 
-2 つ目は、灰色の下絵では色が付かないことです。gray の彩度は 0.6 まで 1.0〜4.6 で、色の付いた下絵（24〜34）の 5 分の 1 以下でした。プロンプトに red apple や blue book と書いても、灰色の明暗が強く残る段からは色が出ません。
+2 つ目は、灰色の下絵では denoise が低いと色がくすむことです。gray の彩度は 0.6 まで 1.0〜4.6 で、色の付いた下絵（24〜34）の 5 分の 1 以下でした。プロンプトに red apple や blue book と書いても、0.6 までは壁と机が灰色のままでした。
 
 0.75 以上で色は付きましたが、今度はものの位置が下絵から外れ、`dE` も 15〜23 と大きくなっています。色は、どの塊が何かを伝える手掛かりでもあるので、抜くと配置が崩れます。
 
@@ -289,9 +289,9 @@ txt2img (no sketch) vs crisp: ssim=0.400 edge_f1=0.232 dE= 27.4 chroma= 23.4 fla
 <figure style="margin:0"><img src="images/coins_g_030.webp" alt="0.3。1 枚目とほぼ同じ。金貨は金色に光ったまま" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.3</figcaption></figure>
 <figure style="margin:0"><img src="images/coins_g_045.webp" alt="0.45。構図は同じ。金貨の光沢が消え、茶色の丸い粒になる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.45</figcaption></figure>
 <figure style="margin:0"><img src="images/coins_g_050.webp" alt="0.5。構図は同じ。宝箱の中と周りが、角ばった薄茶色の塊になる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.5</figcaption></figure>
-<figure style="margin:0"><img src="images/coins_g_060.webp" alt="0.6。構図は同じ。宝箱の中と周りが、薄茶色の木の棒の山になる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6</figcaption></figure>
+<figure style="margin:0"><img src="images/coins_g_060.webp" alt="0.6。構図は同じ。宝箱の中と周りが、薄茶色の木の棒の山になる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（短いプロンプト）</figcaption></figure>
 <figure style="margin:0"><img src="images/coins_g_075.webp" alt="0.75。宝箱も金貨もろうそくも消え、木の部屋に空の木の台が 1 つ置かれる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.75</figcaption></figure>
-<figure style="margin:0"><img src="images/coins_c_060.webp" alt="0.6、金貨を書いたプロンプト。構図は同じで、金貨は金色に光ったまま" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（金貨あり）</figcaption></figure>
+<figure style="margin:0"><img src="images/coins_c_060.webp" alt="0.6、金貨を書いたプロンプト。構図は同じで、金貨は金色に光ったまま" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（元のプロンプト）</figcaption></figure>
 </div>
 
 0.45 から 0.6 まで、宝箱・ろうそく・石の壁の構図は 1 枚目のままです。変わったのは、宝箱の中と周りの金貨だけでした。以下は、宝箱の口の部分を拡大したものです。
@@ -299,17 +299,17 @@ txt2img (no sketch) vs crisp: ssim=0.400 edge_f1=0.232 dE= 27.4 chroma= 23.4 fla
 <div class="denoise-strip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px;margin:1.5rem 0">
 <figure style="margin:0"><img src="images/coins_base_zoom.webp" alt="1 枚目の宝箱の口の拡大。金色の硬貨が重なる" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">1 枚目</figcaption></figure>
 <figure style="margin:0"><img src="images/coins_g_030_zoom.webp" alt="0.3 の拡大。金色の硬貨のまま" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.3</figcaption></figure>
-<figure style="margin:0"><img src="images/coins_g_045_zoom.webp" alt="0.45 の拡大。光沢の無い茶色の丸い粒" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.45</figcaption></figure>
+<figure style="margin:0"><img src="images/coins_g_045_zoom.webp" alt="0.45 の拡大。光沢のない茶色の丸い粒" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.45</figcaption></figure>
 <figure style="margin:0"><img src="images/coins_g_050_zoom.webp" alt="0.5 の拡大。角ばった薄茶色の塊" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.5</figcaption></figure>
-<figure style="margin:0"><img src="images/coins_g_060_zoom.webp" alt="0.6 の拡大。薄茶色の短い木の棒" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6</figcaption></figure>
-<figure style="margin:0"><img src="images/coins_c_060_zoom.webp" alt="0.6、金貨を書いたプロンプトの拡大。金色の硬貨のまま" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（金貨あり）</figcaption></figure>
+<figure style="margin:0"><img src="images/coins_g_060_zoom.webp" alt="0.6 の拡大。薄茶色の短い木の棒" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（短いプロンプト）</figcaption></figure>
+<figure style="margin:0"><img src="images/coins_c_060_zoom.webp" alt="0.6、金貨を書いたプロンプトの拡大。金色の硬貨のまま" width="420" height="300" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">0.6（元のプロンプト）</figcaption></figure>
 </div>
 
 化けたかどうかは、拡大した画像を目で見て判定しました（正解のラベルは自分で付けています）。0.3 は金貨のままで、0.45 で金属の光沢が消えて茶色の丸い粒に、0.5 で角ばった塊に、0.6 で木の棒になりました。
 
 判定の補助として、明るい金色の画素（HSV で色相 35〜60 度、彩度 0.5 以上、明度 0.75 以上）の割合と、1 枚目との SSIM を [lab/coins_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/coins_metrics.py) で数えました。
 
-{{< figure src="images/denoise_coins.svg" alt="条件ごとの金色の画素の割合の横棒グラフと、右に 1 枚目との SSIM。1 枚目 3.03%、0.3 で 2.16%（SSIM 0.850）、0.45 で 1.26%（0.740）、0.5 で 0.43%（0.689）、0.6 で 0.07%（0.611）、0.75 で 0.08%（0.406）。黄土色の 0.6 金貨ありは 1.86%（0.620）" caption="描き直しの条件ごとの金色の画素の割合と、1 枚目との SSIM" align="center" >}}
+{{< figure src="images/denoise_coins.svg" alt="条件ごとの金色の画素の割合の横棒グラフと、右に 1 枚目との SSIM。1 枚目 3.03%、0.3 で 2.16%（SSIM 0.850）、0.45 で 1.26%（0.740）、0.5 で 0.43%（0.689）、0.6 で 0.07%（0.611）、0.75 で 0.08%（0.406）。黄土色の棒は元のプロンプトで金貨を指定した 0.6 で、 1.86%（0.620）" caption="描き直しの条件ごとの金色の画素の割合と、1 枚目との SSIM" align="center" >}}
 
 <br>
 
@@ -331,15 +331,15 @@ coins_c_060  gold= 1.86%  ssim_vs_base=0.620
 
 <br>
 
-金色の画素は、0.3 で 2.16%、0.45 で 1.26%、0.6 で 0.07% と減りました。一方で、金貨を書いたプロンプトの 0.6 は 1.86% で、0.3 に近い値です。SSIM は 0.611 と 0.620 でほとんど同じなので、構図の崩れ方は同じで、金貨かどうかだけがプロンプトで分かれています。
+金色の画素は、0.3 で 2.16%、0.45 で 1.26%、0.6 で 0.07% と減りました。一方で、金貨を書いたプロンプトの 0.6 は 1.86% で、0.3 に近い値です。SSIM は 0.611 と 0.620 でほとんど同じですが、宝箱の中を見比べると、短いプロンプトでは木の棒、元のプロンプトでは金貨に見えます。
 
 <br>
 
 化ける理由は、仕組みの節の係数から次のように考えられます。0.6 の開始の段では、下絵の潜在表現に掛かる係数は 0.402 です。金貨のような小さなものが並ぶ所は、細かい明暗の模様としてしか残らず、ノイズと区別しにくくなるのだと考えられます。その模様を何として描くかは、残りの 28 ステップで、プロンプトと周りの絵を手掛かりにモデルが選びます。
 
-プロンプトに金貨が無ければ、宝箱と机に合いそうな別のもの（この実験では木の棒）が選ばれ、プロンプトに書けば金貨に戻ります。この実験では 0.45 で既に化けていて、前述のキャラクターの絵の 0.6 より低い値でした。プロンプトと絵が違うので、境目は絵ごとに確認する必要があります。
+0.6 では、金貨・宝箱・ろうそくの指定を外すと、宝箱と机に合いそうな木の棒が描かれ、元のプロンプトを使うと金貨が残りました。この実験では 0.45 で既に化けていて、前述のキャラクターの絵の 0.6 より低い値でした。プロンプトと絵が違うので、境目は絵ごとに確認する必要があります。
 
-0.3 は 1 枚目との SSIM が 0.850 で、描き直す範囲も小さくなります。しかし、崩れた所や淡い塗りを直したい描き直しで denoise を下げると、直したい所も元のままになります。化けない値と、直したい所が直る値の間に、使える幅があるとは限りません。その場合は、化けるものをプロンプトに書くか、描き直す範囲を inpaint で限ります。
+0.3 は 1 枚目との SSIM が 0.850 で、見た目の変化も小さくなりました。しかし、崩れた所や淡い塗りを直したい描き直しで denoise を下げると、直したい所も元のままになります。化けない値と、直したい所が直る値の間に、使える幅があるとは限りません。その場合は、化けるものをプロンプトに書くか、描き直す範囲を inpaint で限ります。
 
 ---
 
@@ -391,7 +391,7 @@ seed 20261190: white b* +1.25 -> +0.76 (47000 px)  sharpness 46.6 -> 118.7  face
 seed 20261193: white b* -1.99 -> -0.67 (5768 px)  sharpness 57.4 -> 116.3  face(150 px) 342.2 -> 628.7  face diff 17.27
 ```
 
-細かさは、画面全体で 2.0〜2.5 倍、顔で 1.8 倍になりました。顔の高さは 1 段目で 140〜150 px で、この大きさでは hires fix で描き込みが増えています。
+明るさのラプラシアンの分散は、画面全体で 2.0〜2.5 倍、顔で 1.8 倍になりました。顔の高さは 1 段目で 140〜150 px で、この大きさでは hires fix で描き込みが増えています。
 
 しかし、seed 20261190 では目の色が青みがかった灰色から茶色に変わり、顔に髪の毛の線も足されました（顔の範囲の画素の差は平均 17.5）。denoise 0.45 は低い値に見えるかもしれませんが、小さな所は「細部の描き込み」ではなく描き直しになります。顔だけを拡大して描き直す方法と、hires fix を同じ絵で比べた結果は [Face Redraw のノート](../face-redraw/)にあります。
 
@@ -406,7 +406,7 @@ seed 20261193: white b* -1.99 -> -0.67 (5768 px)  sharpness 57.4 -> 116.3  face(
 ### img2img の利点
 
 - プロンプトではなく下絵で、構図・配置・色を指定できる。プロンプトで書きにくい物体の位置や大きさも渡せる
-- denoise 1 つで、下絵をどこまで残すかを連続的に変えられる
+- denoise 1 つで、下絵をどこまで残すかを変えられる
 - 描き上がった絵を元に、拡大（hires fix）や仕上げの描き直しができる
 - 下絵は、図形を塗っただけの単純なものでも使える。実験 1 の下絵は、Pillow で長方形と楕円を塗っただけ
 
@@ -418,8 +418,8 @@ img2img は、下絵の潜在表現にノイズを足して、途中の段から
 
 - 「何割描き直すか」を直接は指定できない。実験 1 では、0.6 と 0.75 の間で平らな図形から写実的な絵に急に変わった
 - 下絵は 1.0 でも消えない（ComfyUI v0.35.0 で確認）。色の塊は残り、下絵と違う姿勢や配置にしにくい
-- プロンプトに無い小さなものは、高い denoise で別のものに化ける。下げると、直したい所も直らない
-- 下絵の作り方に左右される。くっきりした単色の図形は平らな板のまま残り、灰色の下絵では色が付かない
+- プロンプトにない小さなものは、高い denoise で別のものに化ける。下げると、直したい所も直らない
+- 下絵の作り方に左右される。くっきりした単色の図形は平らな板のまま残り、灰色の下絵では低い denoise で色がくすむ
 - hires fix の 2 段目は、1 段目より時間が掛かる。実験 3 では 1 枚が 2.8 倍になった
 
 ---
@@ -428,4 +428,4 @@ img2img は、下絵の潜在表現にノイズを足して、途中の段から
 
 - 姿勢や物体の配置を下絵から大きく変えたい場合。下絵の色の塊が残るので、目的の姿勢や配置の下絵を描き直すか、下絵を使わない
 - 下絵の一部だけを直したい場合。全体の img2img では、直さなくて良い所まで描き直され、小物が化ける。範囲を限る inpaint の方が向く
-- 形だけを渡して、色はモデルに任せたい場合。灰色の下絵では、色が出ないか、出る値では配置が崩れた
+- 形だけを渡して、色はモデルに任せたい場合。灰色の下絵では、0.6 まで壁と机が灰色のままで、0.75 以上では色が付いたものの配置が崩れた

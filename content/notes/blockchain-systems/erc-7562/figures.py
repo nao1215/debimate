@@ -96,7 +96,7 @@ def flow_figure():
         f.text(x + 88, 300, what, 22, SUB)
         if i < 2:
             f.arrow(x + 178, 245, x + 198, 245)
-    f.text(518, 385, "ERC-7562 の規則で、ここの結果をチェーンでも保つ", 22, SUB)
+    f.text(518, 385, "ERC-7562 は、検証で使える命令と slot を制限する", 22, SUB)
     # On chain.
     f.arrow(828, 245, 916, 245)
     f.text(874, 282, "handleOps", 16, SUB)
@@ -113,10 +113,10 @@ def flow_figure():
 
 
 def concept_figure():
-    """Validation reads only what the simulation can pin; the environment is fenced off."""
-    f = Svg("検証は自分の storage と関連する slot だけを読み、時刻や他のコントラクトの storage は柵の外に置く",
+    """Opcodes and storage slots available to an account during validation."""
+    f = Svg("検証は自分の storage と関連する slot だけを読み、時刻や関連しない storage は原則として読めない",
             960, 540)
-    f.text(150, 100, "ブロックまでに変わる値", 24, SUB)
+    f.text(150, 100, "原則として読めない値", 24, SUB)
     env = [("TIMESTAMP", 150), ("NUMBER", 250), ("関連しない storage", 350)]
     for label, y in env:
         f.box(40, y, 220, 64, OCHRE_PALE, OCHRE)
@@ -170,9 +170,9 @@ def paid_figure():
 
 
 def roles_figure():
-    """ERC-4337 roles and who pays: the bundler pays gas, EntryPoint refunds only validated ops."""
+    """ERC-4337 roles and who pays: the bundler pays gas, EntryPoint settles fees after executing the bundle."""
     f = Svg("利用者が UserOperation を Bundler に送り、Bundler が handleOps を EntryPoint に送る。"
-            "EntryPoint はアカウントの validateUserOp を呼び、通った分だけ deposit から Bundler に払い戻す", 1000, 470)
+            "EntryPoint はアカウントの validateUserOp を呼び、全件の検証と実行の後に deposit から指定先（図では Bundler）に払い戻す", 1000, 470)
     boxes = [(20, "利用者", "UserOperation を作る", NEUTRAL, SUB),
              (270, "Bundler", "自分の EOA で送る", BLUE_PALE, BLUE),
              (520, "EntryPoint", "コントラクト", OCHRE_PALE, OCHRE),
@@ -187,11 +187,11 @@ def roles_figure():
     f.text(490, 112, "handleOps", 17, SUB)
     f.text(490, 136, "ガス代は Bundler", 17, SUB)
     f.arrow(712, 210, 766, 210)
-    f.text(740, 135, "検証→実行", 17, SUB)
+    f.text(740, 135, "全件を検証→実行", 17, SUB)
     # Refund arrow from EntryPoint back to the bundler.
     f.parts.append(f'<path d="M615 272 C 615 360, 365 360, 365 276" fill="none" stroke="{OCHRE}" '
                    f'stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)"/>')
-    f.text(490, 385, "アカウントか Paymaster の deposit から払い戻す（検証を通った分だけ）", 21)
+    f.text(490, 385, "全件を実行した後、アカウントか Paymaster の deposit から指定先（図では Bundler）に払い戻す", 20)
     f.text(500, 430, "チェーンの外: 利用者・Bundler　　チェーンの上: EntryPoint・アカウント", 20, SUB)
     f.save("erc-7562_roles.webp")
 
@@ -202,7 +202,7 @@ def one_write_figure():
             "各自の slot だけを読むと 1 回の書き換えで無効になるのは 1 件", 1000, 470)
     f.text(250, 50, "全員が同じ slot を読む", 24)
     f.text(750, 50, "各自の slot だけを読む", 24)
-    f.parts.append(f'<line x1="500" y1="30" x2="500" y2="440" stroke="#d0d0d0" stroke-width="2"/>')
+    f.parts.append(f'<line x1="500" y1="30" x2="500" y2="410" stroke="#d0d0d0" stroke-width="2"/>')
     # Left: one shared switch.
     f.box(170, 90, 160, 60, OCHRE_PALE, OCHRE)
     f.text(250, 128, "Gate.isOpen", 22)
@@ -224,7 +224,7 @@ def one_write_figure():
     f.text(548, 92, "1 回", 18, SUB)
     f.text(750, 340, "1 件だけ無効", 24)
     f.text(750, 380, "全員を止めるには件数分の書き換えが要る", 20, SUB)
-    f.text(500, 450, "□ は UserOperation（赤は無効になったもの）", 18, SUB)
+    f.text(500, 450, "10 アカウントが各 1 件の UserOperation（□）を送る例。赤は無効になったもの", 18, SUB)
     f.save("erc-7562_one_write.webp")
 
 
@@ -248,7 +248,7 @@ def attacks_figure():
         f.line(290, y, xc - 24, y, arrow=False, sw=2)
         if xc == 845:
             f.cross(xc, y, 12)
-            f.text(xc, y + 45, "検証の後なので見つからない", 19, RED)
+            f.text(xc, y + 45, "送信前の検証では見つからない", 19, RED)
         else:
             f.parts.append(f'<circle cx="{xc}" cy="{y}" r="16" fill="none" stroke="{BLUE}" stroke-width="4"/>')
             f.text(xc + 30, y + 8, "ここで見つかる", 20, SUB, anchor="start")
@@ -259,7 +259,7 @@ def associated_figure():
     """Solidity puts balanceOf[A] at keccak(A || p): an associated slot of A inside the token contract."""
     f = Svg("トークンのコントラクトの storage。slot p は mapping 自体、keccak(A||p) は A の残高で A に関連する slot、"
             "keccak(B||p) は B の残高で A には関連しない", 1000, 420)
-    f.text(500, 50, "トークンのコントラクトの storage（mapping balanceOf の slot 番号を p とする）", 22)
+    f.text(500, 50, "トークンの storage（A・B は 32 バイトにそろえたアドレス、p は mapping balanceOf の slot 番号）", 20)
     rows = [("keccak(A || p)", "balanceOf[A]", "A に関連する slot", BLUE_PALE, BLUE, INK),
             ("keccak(B || p)", "balanceOf[B]", "A には関連しない", NEUTRAL, SUB, SUB),
             ("p 以外の固定の番号", "totalSupply など", "A には関連しない", NEUTRAL, SUB, SUB)]
@@ -272,19 +272,19 @@ def associated_figure():
         f.box(350, y, 240, 60, "#ffffff", stroke, rx=6)
         f.text(470, y + 38, val, 22)
         f.text(620, y + 38, note, 22, color, anchor="start")
-    f.text(500, 400, "A の検証は、他人のコントラクトの中でも A に関連する slot なら読める", 21, SUB)
+    f.text(500, 400, "作成済みの A は、主体でないトークンコントラクトにある A に関連する slot を読める", 21, SUB)
     f.save("erc-7562_associated.webp")
 
 
 def entities_figure():
-    """A UserOperation names up to four entities; staked ones get wider storage and are tracked."""
-    f = Svg("UserOperation に関わる主体は、送り主のアカウント、Factory、Paymaster、Aggregator。"
-            "stake した主体は EntryPoint に ETH を 1 日以上ロックし、広い storage を読める代わりに reputation で見張られる",
+    """Storage access for staked factories and paymasters, and the scope of reputation tracking."""
+    f = Svg("UserOperation に関わる主体は、stake した送り主のアカウント、Factory、Paymaster、Aggregator。"
+            "stake した Factory と Paymaster は広い storage を読める。解除から引き出しまで 1 日以上待つ",
             1000, 460)
     f.box(30, 150, 220, 160, NEUTRAL, SUB)
     f.text(140, 215, "UserOperation", 22)
     f.text(140, 255, "に関わる主体", 20, SUB)
-    ents = [("送り主のアカウント", "検証する本人"), ("Factory", "アカウントを作る"),
+    ents = [("stake したアカウント", "検証する送り主本人"), ("Factory", "アカウントを作る"),
             ("Paymaster", "手数料を肩代わり"), ("Aggregator", "署名をまとめて検証")]
     for i, (head, sub) in enumerate(ents):
         y = 40 + i * 100
@@ -295,11 +295,14 @@ def entities_figure():
     f.box(680, 120, 290, 220, OCHRE_PALE, OCHRE, rx=14)
     f.text(825, 165, "stake した場合", 24)
     f.text(825, 210, "EntryPoint に ETH を預け", 20, SUB)
-    f.text(825, 240, "1 日以上ロック", 20, SUB)
-    f.text(825, 295, "広い storage を読める", 20)
-    f.arrow(594, 230, 676, 230)
-    f.text(825, 390, "失敗の多さ（reputation）は", 19, SUB)
-    f.text(825, 418, "stake の有無に関わらず数える", 19, SUB)
+    f.text(825, 240, "解除から引き出しまで 1 日以上", 18, SUB)
+    f.text(825, 285, "Factory と Paymaster は", 20)
+    f.text(825, 314, "広い storage を読める", 20)
+    f.arrow(594, 180, 676, 220)
+    f.arrow(594, 280, 676, 240)
+    f.text(825, 377, "reputation を数える対象", 19, SUB)
+    f.text(825, 405, "stake した主体と", 19, SUB)
+    f.text(825, 433, "stake していない Paymaster", 19, SUB)
     f.save("erc-7562_entities.webp")
 
 

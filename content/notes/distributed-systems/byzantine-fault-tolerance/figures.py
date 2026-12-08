@@ -45,7 +45,7 @@ def write_svg(name, width, height, body):
 def crash_vs_byzantine():
     """Left: A stops. Right: A tells B commit and C abort."""
     body = []
-    for ox, title in ((0, "Crash fault（停止）"), (360, "Byzantine fault（二枚舌）")):
+    for ox, title in ((0, "Crash fault（停止）"), (360, "Byzantine fault の例（二枚舌）")):
         body.append(f'<rect x="{ox + 10}" y="10" width="340" height="250" rx="3" '
                     f'fill="{LIGHT}" stroke="{SUB}" stroke-width="1"/>')
         body.append(text(ox + 180, 40, title, 18))
@@ -54,7 +54,7 @@ def crash_vs_byzantine():
     body.append(text(90, 195, "何も送らない", 15, SUB))
     body.append(node(270, 90, "B"))
     body.append(node(270, 190, "C"))
-    body.append(text(180, 240, "B と C に届く値は食い違わない", 15, SUB))
+    body.append(text(180, 240, "B にも C にも A から値が届かない", 15, SUB))
     # Byzantine: A equivocates.
     body.append(node(450, 140, "A", RED))
     body.append(node(630, 90, "B"))
@@ -63,7 +63,7 @@ def crash_vs_byzantine():
     body.append(arrow(474, 150, 604, 182, RED, "r"))
     body.append(text(535, 100, "commit", 16, RED))
     body.append(text(535, 196, "abort", 16, RED))
-    body.append(text(540, 240, "B と C は違う値を正しいと信じる", 15, SUB))
+    body.append(text(540, 240, "B は commit、C は abort を受け取る", 15, SUB))
     write_svg("bft_crash_vs_byzantine.svg", 720, 270, body)
 
 
@@ -84,7 +84,8 @@ def quorum_overlap():
         xs = [ox + 40 + gap * (i + 0.5) for i in range(len(names))]
         y = 150
         # Q1 above, Q2 below (solid / dashed brackets).
-        for (lo, hi), label, by, dash in ((q1, "Q1", 95, ""), (q2, "Q2", 205, ' stroke-dasharray="6 4"')):
+        label1, label2 = ("Q1: commit", "Q2: abort") if len(names) == 3 else ("Q1", "Q2")
+        for (lo, hi), label, by, dash in ((q1, label1, 95, ""), (q2, label2, 205, ' stroke-dasharray="6 4"')):
             x1, x2 = xs[lo] - 30, xs[hi] + 30
             tick = 10 if by < y else -10
             body.append(f'<path d="M{x1},{by + tick} L{x1},{by} L{x2},{by} L{x2},{by + tick}" '
@@ -98,7 +99,7 @@ def quorum_overlap():
 
 
 def one_round():
-    """3 nodes split or halt, 4 nodes neither: the one-round results of lab/output.txt."""
+    """Show split and nobody_prepared counts from lab/output.txt."""
     import re
     out = (pathlib.Path(__file__).parent / "lab" / "output.txt").read_text(encoding="utf-8")
     res = {}
@@ -106,7 +107,7 @@ def one_round():
             r"n=(\d) quorum=(\d) faulty=(\w+)\s+cases=\s*(\d+) split=\s*(\d+) nobody_prepared=\s*(\d+)", out):
         res[(int(n), int(q), who)] = (int(cases), int(split), int(halt))
     ochre, ochre_pale, red_pale = "#d4a24c", "#f8eed8", "#fbe3e3"
-    body = [text(420, 70, "嘘をつく primary", 26), text(770, 70, "黙る・嘘をつく backup", 26)]
+    body = [text(420, 70, "黙る・嘘をつく primary", 26), text(770, 70, "黙る・嘘をつく backup", 26)]
     rows = [(3, 2, "3 台・2 票で判断"), (3, 3, "3 台・3 票で判断"), (4, 3, "4 台・3 票で判断")]
     for r, (n, q, label) in enumerate(rows):
         y = 100 + r * 130
@@ -115,19 +116,15 @@ def one_round():
             cases, split, halt = res[(n, q, who)]
             x = 260 + c * 340
             if split:
-                fill, stroke, main, sub = red_pale, RED, "割れる", f"{cases} 通り中 {split} 通り"
+                fill, stroke = red_pale, RED
             elif who == "backup" and halt:
-                fill, stroke, main, sub = ochre_pale, ochre, "止まる", f"{cases} 通り中 {halt} 通り"
-            elif who == "primary":
-                fill, stroke, main = "#ffffff", SUB, "割れない"
-                sub = f"{halt} 通りは View Change へ" if n == 4 else ""
+                fill, stroke = ochre_pale, ochre
             else:
-                fill, stroke, main, sub = "#ffffff", SUB, "全通りで進む", ""
+                fill, stroke = "#ffffff", SUB
             body.append(f'<rect x="{x}" y="{y}" width="320" height="110" rx="8" fill="{fill}" '
                         f'stroke="{stroke}" stroke-width="2.5"/>')
-            body.append(text(x + 160, y + (48 if sub else 64), main, 28))
-            if sub:
-                body.append(text(x + 160, y + 86, sub, 24, SUB))
+            body.append(text(x + 160, y + 48, f"split: {split}/{cases}", 28))
+            body.append(text(x + 160, y + 86, f"nobody_prepared: {halt}/{cases}", 24, SUB))
     body.append(text(480, 518, "嘘つきは 1 台で、送り先ごとの振る舞いを全通り試した結果", 24, SUB))
     write_svg("bft_one_round.svg", 960, 540, body)
 

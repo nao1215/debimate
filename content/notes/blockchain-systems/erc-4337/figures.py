@@ -88,27 +88,31 @@ def concept_figure():
     s = Svg(960, 540, "UserOperation はチェーンの外で Bundler に渡り、チェーンに載るのは Bundler の普通のトランザクション 1 件だけ")
     # Off-chain layer: dashed outline, no fill.
     s.box(16, 16, 928, 248, "none", SUB, sw=2, dash="8 6")
-    s.text(36, 54, "チェーンの外（UserOperation の mempool）", size=24, color=SUB, anchor="start")
+    s.text(36, 54, "チェーンの外", size=24, color=SUB, anchor="start")
+    s.text(180, 82, "UserOperation の mempool", size=19, color=SUB)
     for i in range(3):  # stacked UserOperation cards
         s.box(52 + i * 14, 92 + i * 14, 236, 92, BLUE_F, BLUE)
     s.text(198, 152, "UserOperation", size=26)
     s.text(198, 186, "署名の形式は自由", size=22, color=SUB)
     s.line(320, 150, 430, 150, INK, arrow="ink")
-    s.box(440, 96, 220, 108, OCHRE_F, OCHRE)
-    s.text(550, 142, "Bundler", size=28)
-    s.text(550, 180, "EOA・ガス代を払う", size=22, color=SUB)
+    s.box(440, 96, 344, 108, OCHRE_F, OCHRE)
+    s.text(612, 128, "Bundler", size=28)
+    s.text(612, 160, "EOA・ガス代を払う", size=22, color=SUB)
+    s.text(612, 190, "標準の mempool で検証規則を確認", size=19, color=SUB)
     # On-chain layer: gray fill = the protocol, unchanged.
     s.box(16, 284, 928, 240, GRAY_F)
     s.text(36, 322, "チェーンの上（プロトコルは従来のまま）", size=24, color=SUB, anchor="start")
     s.line(500, 208, 500, 350, INK, arrow="ink")
     s.text(488, 244, "handleOps のトランザクション", size=22, anchor="end")
-    s.line(610, 350, 610, 214, OCHRE, dash="10 8", arrow="ochre")
-    s.text(626, 244, "手数料を ETH で返す", size=22, anchor="start")
+    s.line(606, 354, 668, 315, OCHRE, dash="10 8", arrow="ochre")
+    s.text(652, 318, "手数料（ETH）", size=19, anchor="end")
+    s.box(676, 292, 248, 44, GRAY_F, SUB)
+    s.text(800, 322, "受取先（beneficiary）", size=22)
     s.box(36, 356, 600, 148, "#ffffff", INK, sw=2)
     s.text(70, 390, "EntryPoint", size=26, anchor="start")
     s.box(56, 408, 260, 80, BLUE_F, BLUE)
     s.text(186, 444, "1. 検証", size=26)
-    s.text(186, 476, "使える処理に制限", size=22, color=SUB)
+    s.text(186, 476, "署名などを確認", size=22, color=SUB)
     s.line(324, 448, 354, 448, INK, arrow="ink")
     s.box(362, 408, 256, 80, GREEN_F, GREEN)
     s.text(490, 444, "2. 実行", size=26)
@@ -146,13 +150,15 @@ def loops_figure():
     s.text(220, y1 + 66, "1 件でも検証に失敗すると", size=20)
     s.text(220, y1 + 96, "handleOps 全体が取り消し（FailedOp など）", size=20)
     s.text(220, y1 + 128, "前払いも戻り、ガス代は Bundler の損", size=20, color=SUB)
-    s.text(740, y1 + 66, "実行が失敗しても、使ったガスの", size=20, color=SUB)
-    s.text(740, y1 + 96, "手数料はアカウントか Paymaster が払う", size=20, color=SUB)
+    s.text(740, y1 + 66, "個々の操作が失敗しても残りは実行", size=20, color=SUB)
+    s.text(740, y1 + 96, "使った分はアカウントか Paymaster が払う", size=20, color=SUB)
+    s.text(740, y1 + 128, "トランザクション全体のガスが足りなければ", size=19, color=SUB)
+    s.text(740, y1 + 155, "全体が取り消され、Bundler が払う", size=19, color=SUB)
     s.save("erc-4337_loops.webp")
 
 
 def payflow_figure():
-    s = Svg(960, 500, "手数料の ETH は、アカウントの残高か Paymaster の deposit から EntryPoint を経て Bundler に渡る")
+    s = Svg(960, 500, "手数料の ETH は、アカウントか Paymaster の deposit から Bundler が指定した受取先に渡る")
     # Sources.
     s.box(20, 60, 220, 110, BLUE_F, BLUE)
     s.text(130, 104, "アカウントの残高", size=24)
@@ -173,13 +179,13 @@ def payflow_figure():
     s.text(306, 82, "検証の中で", size=18, color=SUB)
     s.text(306, 108, "不足分を前払い", size=18, color=SUB)
     s.line(242, 355, 392, 355, INK, sw=3, arrow="ink")
-    # Bundler.
+    # Fee recipient selected by the bundler.
     s.box(730, 180, 210, 120, GRAY_F, SUB)
-    s.text(835, 226, "Bundler", size=26)
-    s.text(835, 264, "beneficiary", size=20, color=SUB)
+    s.text(835, 226, "beneficiary", size=26)
+    s.text(835, 264, "Bundler が指定した宛先", size=17, color=SUB)
     s.line(642, 150, 722, 215, OCHRE, sw=3, arrow="ochre")
     s.line(642, 350, 722, 270, OCHRE, sw=3, arrow="ochre")
-    s.text(835, 340, "実際に使った分を払う", size=20, color=SUB)
+    s.text(835, 340, "請求した手数料を払う", size=20, color=SUB)
     s.text(835, 368, "余りは deposit に残る", size=20, color=SUB)
     s.text(480, 484, "Paymaster を指定した UserOperation は、Paymaster の deposit から払う", size=20, color=SUB)
     s.save("erc-4337_payflow.webp")
@@ -210,16 +216,16 @@ def load_summary():
 def fees_figure():
     *_, fees, _ = load_summary()
     s = Svg(960, 540, "UserOperation ごとの手数料の出どころと、Bundler 自身のトランザクションのガス代")
-    legend = [(BLUE_F, BLUE, "アカウントが払う"), (OCHRE_F, OCHRE, "Paymaster が払う"),
-              (GRAY_F, SUB, "Bundler のガス代")]
+    legend = [(BLUE_F, BLUE, "受取額（アカウント払い）"), (OCHRE_F, OCHRE, "受取額（Paymaster 払い）"),
+              (GRAY_F, SUB, "支払額（Bundler のガス代）")]
     for i, (face, edge, label) in enumerate(legend):
         x = 40 + i * 290
         s.box(x, 30, 32, 26, face, edge, rx=4)
-        s.text(x + 44, 52, label, size=22, anchor="start")
+        s.text(x + 44, 52, label, size=19, anchor="start")
     names = {"op1 initCode, self-paid": ("op1", "作成・自分で払う"),
              "op2 self-paid": ("op2", "自分で払う"),
              "op3 paymaster": ("op3", "Paymaster")}
-    scale = 420 / max(max(a, p, t) for _, a, p, t, _r in fees)
+    scale = 400 / max(max(a, p, t) for _, a, p, t, _r in fees)
     x0 = 260
     for i, (name, by_account, by_pm, tx_fee, _received) in enumerate(fees):
         y = 110 + i * 136
@@ -231,7 +237,7 @@ def fees_figure():
         s.box(x0, y + 8, charged * scale, 34, face, edge, rx=3)
         s.text(x0 + charged * scale + 14, y + 35, f"{charged:,}", size=22, anchor="start")
         s.box(x0, y + 52, tx_fee * scale, 34, GRAY_F, SUB, rx=3)
-        s.text(x0 + tx_fee * scale + 14, y + 79, f"{tx_fee:,}（差 +{_received - tx_fee:,}）", size=22, color=SUB, anchor="start")
+        s.text(x0 + tx_fee * scale + 14, y + 79, f"{tx_fee:,}（収支 +{_received - tx_fee:,}）", size=22, color=SUB, anchor="start")
     s.text(930, 520, "単位は gwei", size=22, color=SUB, anchor="end")
     s.save("erc-4337_fees.webp")
 
@@ -240,11 +246,11 @@ def gas_figure():
     *_, gas = load_summary()
     s = Svg(960, 500, "1 件のトランザクションのガスの内訳と、EOA の送金との比較")
     legend = [(OCHRE_F, OCHRE, "アカウントの作成"), (BLUE_F, BLUE, "検証（アカウント＋Paymaster）"),
-              (GREEN_F, GREEN, "実行"), (GRAY_F, SUB, "EntryPoint・呼び出しデータ・基本料")]
+              (GREEN_F, GREEN, "実行"), (GRAY_F, SUB, "残り（EntryPoint・呼び出しデータ・基本料など）")]
     for i, (face, edge, label) in enumerate(legend):
-        x, y = 40 + (i % 2) * 440, 24 + (i // 2) * 40
+        x, y = 40 + (i % 2) * 420, 24 + (i // 2) * 40
         s.box(x, y, 30, 24, face, edge, rx=4)
-        s.text(x + 42, y + 21, label, size=20, anchor="start")
+        s.text(x + 42, y + 21, label, size=19, anchor="start")
     names = {"op1 initCode, self-paid": "op1：作成・自分で払う", "op2 self-paid": "op2：自分で払う",
              "op3 paymaster": "op3：Paymaster", "EOA transfer (baseline)": "EOA の送金"}
     x0, scale = 260, 560 / 300_000
@@ -262,9 +268,10 @@ def gas_figure():
             if width:
                 s.box(left, y + 4, width * scale, 40, face, edge, sw=2, rx=2)
             left += width * scale
-        s.text(left + 12, y + 32, f"{tx:,}", size=21, anchor="start")
+        label = f"{tx:,}（基本料）" if len(nums) == 1 else f"{tx:,}"
+        s.text(left + 12, y + 32, label, size=21, anchor="start")
     s.line(x0, 120, x0, 450, SUB, sw=2)
-    s.text(x0 + 280, 486, "トランザクションが使ったガス", size=20, color=SUB)
+    s.text(x0 + 280, 486, "トランザクションが使ったガス（tx gas）", size=20, color=SUB)
     s.save("erc-4337_gas.webp")
 
 

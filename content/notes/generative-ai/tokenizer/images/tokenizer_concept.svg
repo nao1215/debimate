@@ -2,7 +2,7 @@
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f} .sub{fill:#666666} .mono{font-family:'DejaVu Sans Mono','Menlo','Consolas',monospace}</style>
 <rect width="960" height="540" fill="#ffffff"/>
 <text x="930" y="24" font-size="24" text-anchor="end" class="sub">cl100k_base</text>
-<text x="30" y="24" font-size="24" text-anchor="start">日本語</text>
+<text x="30" y="24" font-size="24" text-anchor="start">日本語（黄土色は文字の途中で切れたトークン）</text>
 <text x="150" y="73" font-size="24" text-anchor="end" class="sub">文字</text>
 <text x="150" y="143" font-size="24" text-anchor="end" class="sub">バイト</text>
 <text x="150" y="199" font-size="24" text-anchor="end" class="sub">トークン</text>
@@ -86,7 +86,7 @@
 <text x="930" y="143" font-size="26" text-anchor="end">33</text>
 <text x="930" y="199" font-size="26" text-anchor="end">13</text>
 <line x1="30" y1="266" x2="930" y2="266" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="30" y="294" font-size="24" text-anchor="start">英語</text>
+<text x="30" y="294" font-size="24" text-anchor="start">英語（␣ は空白）</text>
 <text x="150" y="343" font-size="24" text-anchor="end" class="sub">文字</text>
 <text x="150" y="413" font-size="24" text-anchor="end" class="sub">バイト</text>
 <text x="150" y="469" font-size="24" text-anchor="end" class="sub">トークン</text>
@@ -173,13 +173,13 @@
 <rect x="172.0" y="436" width="121.0" height="48" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="232.5" y="470" font-size="24" text-anchor="middle" class="mono">Store</text>
 <rect x="297.0" y="436" width="96.0" height="48" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="345.0" y="470" font-size="24" text-anchor="middle" class="mono">the</text>
+<text x="345.0" y="470" font-size="24" text-anchor="middle" class="mono">␣the</text>
 <rect x="397.0" y="436" width="196.0" height="48" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="495.0" y="470" font-size="24" text-anchor="middle" class="mono">private</text>
+<text x="495.0" y="470" font-size="24" text-anchor="middle" class="mono">␣private</text>
 <rect x="597.0" y="436" width="96.0" height="48" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="645.0" y="470" font-size="24" text-anchor="middle" class="mono">key</text>
+<text x="645.0" y="470" font-size="24" text-anchor="middle" class="mono">␣key</text>
 <rect x="697.0" y="436" width="171.0" height="48" rx="4" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="782.5" y="470" font-size="24" text-anchor="middle" class="mono">safely</text>
+<text x="782.5" y="470" font-size="24" text-anchor="middle" class="mono">␣safely</text>
 <text x="930" y="343" font-size="26" text-anchor="end">28</text>
 <text x="930" y="413" font-size="26" text-anchor="end">28</text>
 <text x="930" y="469" font-size="26" text-anchor="end">5</text>

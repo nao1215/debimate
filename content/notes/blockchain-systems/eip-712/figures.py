@@ -70,48 +70,50 @@ def concept_figure():
     s.text(480, 52, "この列全体の keccak256 ＝ 鍵が署名する 32 バイト", 26)
 
     y0, bh = 92, 96
-    s.box(40, y0, 90, bh, SUB, GRAY_PALE)
-    s.text(85, y0 + 58, "1901", 26, cls="mono")
-    s.box(130, y0, 390, bh, OCHRE, OCHRE_PALE)
-    s.text(325, y0 + 44, "domain separator", 28)
-    s.text(325, y0 + 78, "署名の領域（どこ向けか）", 22, cls="sub")
+    s.box(40, y0, 140, bh, SUB, GRAY_PALE)
+    s.text(110, y0 + 58, "0x19 0x01", 22, cls="mono")
+    s.box(180, y0, 340, bh, OCHRE, OCHRE_PALE)
+    s.text(350, y0 + 44, "domain separator", 28)
+    s.text(350, y0 + 78, "署名の領域（どこ向けか）", 22, cls="sub")
     s.box(520, y0, 400, bh, BLUE, BLUE_PALE)
     s.text(720, y0 + 44, "hashStruct(message)", 28)
     s.text(720, y0 + 78, "メッセージのハッシュ（中身）", 22, cls="sub")
 
     top = 238
     s.box(150, top, 350, 220, OCHRE, "#ffffff", sw=2)
+    s.text(176, top + 34, "この例で使う項目", 22, anchor="start")
     for i, f in enumerate(["name", "version", "chainId", "verifyingContract"]):
-        s.text(176, top + 44 + 48 * i, f, 26, anchor="start", cls="mono")
-    s.line(325, y0 + bh, 325, top - 4)
+        s.text(176, top + 74 + 42 * i, f, 24, anchor="start", cls="mono")
+    s.line(350, top, 350, y0 + bh + 5)
     # One changed field: the same signature no longer matches.
-    s.box(410, top + 115, 76, 40, RED, RED_PALE, sw=2, rx=6)
-    s.text(448, top + 144, "≠", 28, fill=RED)
+    s.box(300, top + 129, 184, 40, RED, RED_PALE, sw=2, rx=6)
+    s.text(392, top + 157, "31337 ≠ 31338", 21, cls="mono", fill=RED)
 
     s.box(530, top, 390, 220, BLUE, "#ffffff", sw=2)
-    s.text(556, top + 44, "型の名前と項目名", 24, anchor="start")
+    s.text(556, top + 44, "型の名前と項目名（typeHash の入力）", 19, anchor="start")
     s.text(556, top + 80, "Permit(address owner,…)", 24, anchor="start", cls="sub mono")
+    s.text(556, top + 122, "各項目の値", 22, anchor="start")
     for i, f in enumerate(["owner / spender", "value / nonce / deadline"]):
-        s.text(556, top + 140 + 46 * i, f, 24, anchor="start", cls="mono")
-    s.line(720, y0 + bh, 720, top - 4)
+        s.text(556, top + 162 + 38 * i, f, 24, anchor="start", cls="mono")
+    s.line(720, top, 720, y0 + bh + 5)
 
-    s.text(480, 510, "chainId やコントラクトが違う → 別の 32 バイト → 署名が通らない", 24, cls="sub")
+    s.text(480, 510, "chainId や verifyingContract の値が違う → 別の 32 バイト → 署名が通らない", 22, cls="sub")
     s.save("eip-712_concept.webp")
 
 
 def prefix_figure():
     """The first byte of what gets signed: transactions vs EIP-191 data."""
-    s = Svg("署名するバイト列の先頭 1 バイト。型付きトランザクションは 0x01〜0x04、旧来のトランザクションは 0xc0 以上、EIP-191 は 0x19", h=400)
+    s = Svg("署名前にハッシュするバイト列の先頭 1 バイト。型付きトランザクションは 0x01〜0x04、旧来のトランザクションは 0xc0 以上、EIP-191 は 0x19", h=400)
     x0, x1, y = 60, 900, 190
 
     def xpos(b):
         return x0 + (x1 - x0) * b / 256
 
-    s.text(480, 50, "署名するバイト列の先頭 1 バイト（0x00〜0xff）", 26)
+    s.text(480, 50, "署名前にハッシュするバイト列の先頭 1 バイト（0x00〜0xff）", 26)
     s.box(x0, y, x1 - x0, 50, GRAY, GRAY_PALE, sw=2, rx=4)
     # Typed transactions 0x01..0x04 (blue), EIP-191 0x19 (ochre), legacy RLP list 0xc0..0xff (blue).
     s.box(xpos(1), y, xpos(5) - xpos(1), 50, BLUE, BLUE_PALE, sw=2, rx=2)
-    s.box(xpos(0x19), y, xpos(0x1a) - xpos(0x19) + 4, 50, OCHRE, OCHRE_PALE, sw=2, rx=2)
+    s.box(xpos(0x19), y, xpos(0x1a) - xpos(0x19), 50, OCHRE, OCHRE_PALE, sw=2, rx=2)
     s.box(xpos(0xc0), y, x1 - xpos(0xc0), 50, BLUE, BLUE_PALE, sw=2, rx=2)
     for b, label in [(0, "0x00"), (0x80, "0x80"), (0xc0, "0xc0"), (0x100, "0xff")]:
         s.text(xpos(b), y + 80, label, 22, cls="sub mono")
@@ -120,20 +122,20 @@ def prefix_figure():
     s.text(xpos(3) - 10, y - 82, "型付きトランザクションの種類 0x01〜0x04", 22, anchor="start")
     s.line(xpos(0x19) + 2, y + 110, xpos(0x19) + 2, y + 56)
     s.text(xpos(0x19) - 10, y + 140, "0x19：EIP-191（personal_sign・EIP-712）", 22, anchor="start", fill="#8a6418")
-    s.text(x1, y - 22, "旧来のトランザクション（RLP のリスト）", 22, anchor="end")
-    s.text(480, 380, "トランザクションと EIP-191 のデータは、先頭の 1 バイトで重ならない", 22, cls="sub")
+    s.text(x1, y - 22, "RLP のリスト（旧来のトランザクションを含む）", 22, anchor="end")
+    s.text(480, 380, "旧来のトランザクションと型 1〜4 は、EIP-191 と先頭の 1 バイトが重ならない", 22, cls="sub")
     s.save("eip-712_prefix.webp")
 
 
 def replay_figure():
-    """One permit signature handed to three tokens (experiment 2 of lab/run.py)."""
-    s = Svg("同じ permit の署名を 3 つのトークンに渡すと、ドメインが違う 2 つでは別人のアドレスが復元される")
+    """Signer recovery with SigCheck and two permit calls (experiment 2 of lab/run.py)."""
+    s = Svg("同じ署名から SigCheck は owner を復元し、ドメインが違う 2 つのトークンは permit を拒否する")
     s.box(30, 200, 230, 140, BLUE, BLUE_PALE)
     s.text(145, 255, "1 つの署名", 28)
     s.text(145, 298, "owner 0x7099…", 24, cls="sub mono")
 
     rows = [
-        (40, BLUE, BLUE_PALE, "chain ID 31337 のトークン", "署名したドメイン", "0x7099…（owner）を復元"),
+        (40, BLUE, BLUE_PALE, "chain ID 31337 の SigCheck", "署名時のドメインで計算したハッシュ", "0x7099…（owner）を復元"),
         (200, GRAY, GRAY_PALE, "chain ID 31338 の同じアドレス", "chainId が違う", "0x099c… を復元"),
         (360, GRAY, GRAY_PALE, "chain ID 31337 の別のトークン", "verifyingContract が違う", "0x0eEA… を復元"),
     ]
@@ -148,7 +150,7 @@ def replay_figure():
     s.raw(f'<path d="M795,250 H812 V450 H795" fill="none" stroke="{SUB}" stroke-width="2"/>')
     s.box(822, 318, 120, 64, RED, RED_PALE, sw=2, rx=6)
     s.text(882, 360, "revert", 26)
-    s.text(480, 528, "owner と違う：同じ署名が別人の署名として読まれる", 24, cls="sub")
+    s.text(480, 528, "下の 2 件は、復元したアドレスが owner と違うので permit が失敗", 24, cls="sub")
     s.save("eip-712_replay.webp")
 
 
@@ -163,8 +165,9 @@ def scam_figure():
     s.line(260, 240, 330, 240)
 
     # The wallet's signing screen.
-    s.box(340, 20, 590, 435, SUB, "#ffffff", sw=2)
-    s.text(365, 62, "署名するメッセージの項目（Permit の例）", 24, anchor="start", cls="sub")
+    s.box(340, 20, 590, 447, SUB, "#ffffff", sw=2)
+    s.text(365, 62, "ドメイン（ERC-2612 の例）", 24, anchor="start", cls="sub")
+    s.text(365, 249, "Permit のメッセージ", 24, anchor="start", cls="sub")
     rows = [
         ("verifyingContract", "本物のトークン", False),
         ("chainId", "操作するつもりのチェーン", False),
@@ -173,7 +176,7 @@ def scam_figure():
         ("deadline", "遠い将来", True),
     ]
     for i, (k, v, bad) in enumerate(rows):
-        y = 90 + 70 * i
+        y = 78 + 66 * i + (54 if i >= 2 else 0)
         s.box(360, y, 550, 56, RED if bad else OCHRE, RED_PALE if bad else OCHRE_PALE, sw=2, rx=6)
         s.text(380, y + 37, k, 22, anchor="start", cls="mono")
         s.text(890, y + 37, v, 22, anchor="end", fill=RED if bad else None)

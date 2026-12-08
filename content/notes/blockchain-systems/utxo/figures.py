@@ -15,6 +15,7 @@ import io
 import json
 from pathlib import Path
 
+
 import matplotlib
 
 matplotlib.use('Agg')
@@ -105,7 +106,7 @@ def tx_shape():
     ax.add_patch(FancyArrowPatch((6.05, 0.7), (8.0 - r2 - 0.05, -0.25), arrowstyle='-|>', mutation_scale=16, color=ACCENT, lw=1.6))
     ax.text(4.9, 0.1, f"入力 − 出力 = {comma(p['fee_sat'])} sat\nこの差が手数料", ha='center', va='top', fontsize=10.5, color=OCHRE,
             bbox=dict(boxstyle='round,pad=0.35', facecolor=OCHRE_PALE, edgecolor=OCHRE))
-    ax.text(5.0, 2.3, '使った出力は消え、新しい出力 2 つが UTXO になる', ha='center', va='top', fontsize=12)
+    ax.text(5.0, 2.3, '元の出力は使用済みになり、新しい出力 2 つが UTXO になる', ha='center', va='top', fontsize=12)
     save(fig, 'utxo_tx_shape.webp')
 
 
@@ -145,20 +146,24 @@ def small_coins():
     best = [r['send_max']['received'] if r['send_max'] else 0 for r in s['curve']]
     fig, ax = plt.subplots(figsize=(7.6, 4.0))
     ax.axhline(s['balance'], color=SUB, ls='--', lw=1.2)
-    ax.text(30, s['balance'] + 3000, f"表示上の残高 {comma(s['balance'])} sat", ha='right', color=SUB, fontsize=10)
+    label_box = dict(facecolor='white', edgecolor='none', pad=1)
+    ax.text(30, s['balance'] + 3000, f"表示上の残高 {comma(s['balance'])} sat", ha='right', color=SUB, fontsize=10,
+            bbox=label_box)
     ax.axhline(0, color=INK, lw=0.8)
-    ax.plot(rates, allin, color=SUB, lw=1.6, marker='o', ms=4, ls=':', label='100 個すべてを入力にした時')
-    ax.plot(rates, best, color=RED, lw=2.4, marker='o', ms=4, label='受け取れる額（赤字の UTXO を外した時）')
+    ax.plot(rates, allin, color=SUB, lw=1.6, marker='o', ms=4, ls=':', label='全 100 個の残高 − 手数料')
+    ax.plot(rates, best, color=RED, lw=2.4, marker='o', ms=4, label='赤字の入力を除く（0 は送金不可）')
     be = s['break_even_rate']
     ax.axvline(be, color=OCHRE, lw=1.4)
-    ax.text(be - 0.4, -75_000, f'{be:.1f} sat/vB\n1 個の額 = 1 個を\n使う手数料', color=OCHRE, fontsize=10, ha='right')
+    ax.text(be - 0.4, -75_000, f'{be:.1f} sat/vB\n1 個の額 = 1 個を\n使う手数料', color=OCHRE, fontsize=10, ha='right',
+            bbox=label_box)
     ax.set_xlim(0, 30.5)
     ax.set_ylim(-110_000, 115_000)
     ax.set_xlabel('手数料率（sat/vB）')
-    ax.set_ylabel('送り先が受け取る額（sat）')
+    ax.set_ylabel('入力の合計 − 手数料（sat）')
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: comma(int(v))))
     ax.set_title('1,000 sat の UTXO 100 個を 1 つの出力にまとめて送る', fontsize=12)
-    ax.legend(loc='upper right', bbox_to_anchor=(1.0, 0.86), fontsize=10, frameon=False)
+    ax.legend(loc='upper right', bbox_to_anchor=(1.0, 0.86), fontsize=10,
+              frameon=True, facecolor='white', edgecolor='none', framealpha=1)
     ax.spines[['top', 'right']].set_visible(False)
     ax.grid(color=GRID)
     ax.set_axisbelow(True)
@@ -180,14 +185,15 @@ def fee_history():
     ax.text(times[-1], be * 1.25, f'{be:.1f} sat/vB（1,000 sat の UTXO が赤字になる境目）', ha='right', color=OCHRE, fontsize=10)
     peak = max(range(len(med)), key=med.__getitem__)
     ax.annotate(f'{times[peak]:%Y-%m-%d}\n{comma(med[peak])} sat/vB', (times[peak], med[peak]), xytext=(25, -8),
-                textcoords='offset points', fontsize=10, arrowprops=dict(arrowstyle='-', color=SUB))
+                textcoords='offset points', fontsize=10, bbox=dict(facecolor='white', edgecolor='none', pad=1),
+                arrowprops=dict(arrowstyle='-', color=SUB))
     ax.set_yscale('log')
     ax.set_ylim(0.8, 3000)
     ax.set_yticks([1, 10, 100, 1000])
     ax.set_yticklabels(['1', '10', '100', '1,000'])
-    ax.set_ylabel('手数料率（ブロックごとの中央値、sat/vB）')
+    ax.set_ylabel('手数料率（sat/vB、対数目盛）')
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
-    ax.set_title('2023-11 から 2026-11 までの手数料率（mempool.space の API、約 12 時間ごとの平均）', fontsize=11)
+    ax.set_title('2023-11〜2026-11（mempool.space API、ブロックごとの中央値を約 12 時間ごとに平均）', fontsize=11)
     ax.spines[['top', 'right']].set_visible(False)
     ax.grid(axis='y', color=GRID)
     fig.tight_layout()

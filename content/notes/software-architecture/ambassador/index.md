@@ -9,13 +9,13 @@ wrapTables: true
 topics: ["Container Patterns"]
 ---
 
-アプリの設定を開くと [Redis](https://redis.io/) の宛先が `127.0.0.1:6380` で、同じ Kubernetes の [Pod](https://kubernetes.io/docs/concepts/workloads/pods/) には [HAProxy](https://www.haproxy.org/) のコンテナが動いている。
+アプリの設定を開くと [Redis](https://redis.io/) の宛先が `127.0.0.1:6380` で、Kubernetes ではアプリと同じ [Pod](https://kubernetes.io/docs/concepts/workloads/pods/) で [HAProxy](https://www.haproxy.org/) のコンテナがその接続を受けます。
 
 Redis は、書き込みを受け付ける 1 台の master と、その複製を持ち読み取りだけを受ける replica に分けて組めます。この localhost のプロキシは、master が落ちて別のサーバーに切り替わった時、アプリの書き込みをどこまで守ってくれるのでしょうか。
 
-ローカルで Redis 3 台と、master の死活を見て replica の 1 台を master に切り替える [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) 3 台を動かし、100ms ごとに 1 回書くアプリを 4 通りの繋ぎ方で並べました。master のコンテナを止め、20 秒後に戻した結果が次の図です。
+ローカルで Redis 3 台と、master の死活を見て replica の 1 台を master に切り替える [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) 3 台を動かし、通常は 100ms ごとに 1 回書くアプリを 4 通りの繋ぎ方で並べました。master のコンテナを止め、20 秒後に戻した結果が次の図です。
 
-{{< figure src="images/ambassador_stop.webp" alt="横軸は master の redis-a を止めてからの秒で、4 つのアプリの結果を 100ms ごとのマスで並べた図。直接 IP に繋ぐアプリは 0.2 秒から 20.8 秒まで失敗し続け、a が戻った後の約 10 秒は成功と返るが 99 件すべてが消え、その後は READONLY で拒否される。ライブラリ（Sentinel）は 2.4 秒、ambassador（接続を保つ）は 1.7 秒、ambassador（毎回繋ぐ）は 2.2 秒で書けるようになる。ただし毎回繋ぐアプリは、a が戻ってから replica にされるまでの間、成功と消えたが交互に並び、48 件が消える" caption="master の redis-a を止めて 20 秒後に戻した時の、繋ぎ方ごとの書き込みの結果" align="center" >}}
+{{< figure src="images/ambassador_stop.webp" alt="横軸は master の redis-a を止めてからの秒で、4 つのアプリの結果を書き込み 1 回ごとのマスで並べた図。直接 IP に繋ぐアプリは 0.2 秒から 20.8 秒まで失敗し続け、a が戻った後の約 10 秒は成功と返るが 99 件すべてが消え、その後は READONLY で拒否される。ライブラリ（Sentinel）は 2.4 秒、ambassador（接続を保つ）は 1.7 秒、ambassador（毎回繋ぐ）は 2.2 秒で新しい master への最初の書き込みに成功する。ただし毎回繋ぐアプリは、a が送り先に戻ってから replica にされるまでの間、成功した書き込みは最後に残ったものと消えたものが交互に並び、48 件が消える" caption="master の redis-a を止めて 20 秒後に戻した時の、繋ぎ方ごとの書き込みの結果。ライブラリは Sentinel に宛先を聞き、ambassador の 2 段は同じ HAProxy に繋ぐ。赤は成功と返った通し番号が実験終了時の master に残っていなかった書き込み" align="center" >}}
 
 図の `READONLY` は、replica が書き込みを拒否した時のレスポンスです。図の ambassador は localhost のプロキシで、これを通した 2 つのアプリは、ライブラリと同じく約 2 秒で書けるようになりました。
 
@@ -39,7 +39,7 @@ Redis は、書き込みを受け付ける 1 台の master と、その複製を
 
 以下は、実験の構成を描いた図です。点線の枠は、ネットワークを共有するコンテナの単位で、Kubernetes では Pod がこの単位です。
 
-{{< figure src="images/ambassador_concept.webp" alt="点線の枠の中にアプリと ambassador（HAProxy）の 2 つの箱がある。アプリの宛先は 127.0.0.1:6380 で、localhost の矢印で ambassador に繋がる。ambassador からは書き込みの実線が master の redis-a へ、1 秒ごとの role:master の確認の点線が redis-a・b・c の 3 台へ伸びる。右の Sentinel × 3 は 3 台の Redis を見て、落ちたと決めて昇格させる" caption="アプリと ambassador がネットワークを共有し、localhost の先で master を選ぶ構成" align="center" >}}
+{{< figure src="images/ambassador_concept.webp" alt="点線の枠の中にアプリと ambassador（HAProxy）の 2 つの箱がある。アプリの宛先は 127.0.0.1:6380 で、localhost の矢印で ambassador に繋がる。ambassador からは書き込みの実線が master の redis-a へ、1 秒ごとの role:master の確認の点線が redis-a・b・c の 3 台へ伸びる。右の Sentinel × 3 は 3 台の Redis を監視し、master が落ちたと決めると replica の 1 台を昇格させる" caption="アプリと ambassador がネットワークを共有し、localhost の先で HAProxy が新しい接続の送り先を選ぶ構成" align="center" >}}
 
 同じ Pod のコンテナは、Linux が IP アドレスやポートを分ける単位であるネットワーク名前空間を共有します。そのため、アプリは `127.0.0.1` で隣の ambassador に届きます。
 
@@ -61,7 +61,7 @@ ambassador の強みは最後の列です。Go と Python と Ruby のアプリ�
 
 追随するかどうかは、ambassador の実装と設定で決まります。追随しない実装でも、宛先を書き換える場所はアプリから ambassador の設定に移るので、アプリのコードには触れずに済みます。
 
-一方で、どれが master かを選ぶ根拠は、ambassador の health check に移ります。実験の HAProxy は、各 Redis に `INFO replication` を送り、レスポンスに `role:master` が含まれるサーバーにだけ送ります。
+一方で、どれが master かを選ぶ根拠は、ambassador の health check に移ります。実験の HAProxy は、各 Redis に `INFO replication` を送り、レスポンスに `role:master` が含まれるサーバーを新しい接続の送り先にします。
 
 ```text
 backend redis_master
@@ -112,7 +112,7 @@ ambassador の HAProxy は `network_mode: "service:writer-ambassador"` でアプ
     volumes: ["./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
 ```
 
-アプリは、通し番号を 100ms ごとに 1 回 `RPUSH` するだけの Python のプログラムで、`MODE` で繋ぎ方を変えます。redis-py が既定で掛ける再試行は切り、1 回の失敗をそのまま 1 マスに数えます。
+アプリは、通し番号を最短 100ms 間隔で `RPUSH` するだけの Python のプログラムで、`MODE` で繋ぎ方を変えます。redis-py が既定で掛ける再試行は切り、1 回の失敗をそのまま 1 マスに数えます。
 
 ```python
 import json, os, time
@@ -207,11 +207,11 @@ HAProxy は、送り先が 2 台あれば新しい接続を順に振り分けま
 
 次は redis-a を止めず、Sentinel に `SENTINEL FAILOVER` を送って、手で master を切り替えました。メンテナンスで master を移す時の操作です。以下は、各 Redis の役割と HAProxy の送り先、消えた書き込みの数を時刻に沿って再生した図です。
 
-{{< figure src="images/ambassador_failover_anim.webp" alt="動く図。0 秒で切り替えを指示すると、0.3 秒で redis-b が master になるが、redis-a も master のまま書き込みを受け付ける。Sentinel が知らせる master は 6.2 秒まで a のまま。HAProxy の送り先は 1.3 秒から a と b の 2 台になり、13.1 秒で b だけになる。redis-a は 11.3 秒で replica にされ、それまでに成功と返った書き込みのうち、直接 IP・ライブラリ・接続を保つ ambassador の 3 つは約 110 件、毎回繋ぐ ambassador は 60 件が消える" caption="止めずに master を切り替えた時の、役割と消えた書き込みの数（実測の時刻を等倍速で再生）" align="center" >}}
+{{< figure src="images/ambassador_failover_anim.webp" alt="動く図。0 秒で切り替えを指示すると、0.3 秒で Sentinel は redis-b の昇格を確認する段階に入るが、redis-a も master のまま書き込みを受け付ける。Sentinel が master を a から b に切り替えたと記録するのは 6.2 秒。HAProxy が新しい接続を送る先は 1.3 秒から a と b の 2 台になり、13.1 秒で b だけになる。11.3 秒に redis-a への直接の書き込みが初めて READONLY になり、それまでに成功と返った書き込みのうち、直接 IP・ライブラリ・接続を保つ ambassador の 3 つは約 110 件、毎回繋ぐ ambassador は 60 件が消える" caption="止めずに master を切り替えた時の、各 Redis の役割と、各時刻までに成功して実験終了時の master に残っていなかった書き込みの数（実測の時刻を等倍速で再生）。図で redis-b の表示を master に変える目安は、Sentinel が昇格の確認を待ち始めた 0.3 秒。昇格を確認したのは 1.2 秒" align="center" >}}
 
-今度はライブラリも含めて、redis-a に繋がっていた 3 つのアプリが、11.3 秒までに約 110 件を失いました。redis-b は 0.3 秒で master になりましたが、redis-a は自分がもう master ではないことを知らされず、書き込みを受け付け続けます。Sentinel が redis-a を replica にして、つないでいたクライアントを切ったのは 11.3 秒です。
+今度はライブラリも含めて、redis-a に繋がっていた 3 つのアプリが、11.3 秒までに約 110 件を失いました。Sentinel が redis-b に昇格を指示し、0.3 秒に確認を待ち始めた後も、redis-a は自分がもう master ではないことを知らされず、書き込みを受け付け続けます。Sentinel が redis-a を replica にして、つないでいたクライアントを切った時刻の目安は、直接 IP に繋ぐアプリが初めて `READONLY` を受けた 11.3 秒です。
 
-ライブラリが助けにならなかったのは、redis-py が Sentinel に master を聞き直すのが、接続が切れた時と `READONLY` を受けた時だけだからです。Redis が示す[クライアントの指針](https://redis.io/docs/latest/develop/reference/sentinel-clients/)も、master を Sentinel に聞くのは繋ぎ直す時としていて、構成が変わった時は Sentinel がクライアントの接続を切って聞き直させます。この実験では、その切断が 11.3 秒まで来ませんでした。redis-a がエラーを返さずに受け付ける限り、どの繋ぎ方でも書き込みは redis-a に届きます。
+ライブラリが助けにならなかったのは、redis-py が Sentinel に master を聞き直すのが、接続が切れた時と `READONLY` を受けた時だけだからです。Redis が示す[クライアントの指針](https://redis.io/docs/latest/develop/reference/sentinel-clients/)も、master を Sentinel に聞くのは繋ぎ直す時としていて、構成が変わった時は Sentinel がクライアントの接続を切って聞き直させます。この実験では、その切断が 11.3 秒まで来ませんでした。redis-a がエラーを返さずに受け付ける限り、接続を保っていた 3 つのアプリからの書き込みは redis-a に届きます。
 
 #### READONLY のまま戻らない ambassador
 
@@ -237,11 +237,11 @@ redis-a が replica にされた時、Sentinel は redis-a に繋がる接続を
 
 止めずに切り替える実験を設定ごとに繰り返した結果が、次の図です。
 
-{{< figure src="images/ambassador_failover.webp" alt="止めずに切り替えた時の書き込みの結果を設定ごとに 3 段に並べた図。HAProxy の設定のままでは、3 つのアプリが約 110 件、毎回繋ぐ ambassador が 60 件を失い、接続を保つ ambassador は 11.3 秒以降 READONLY のまま。on-marked-down shutdown-sessions を付けると、接続を保つ ambassador は 11.3 秒以降も書けるが、消えた数は変わらない。min-replicas-to-write 1 では、消えた数は 4 つとも 9 件になり、代わりに約 1.3 秒から最大 11 秒の間、NOREPLICAS で拒否される" caption="止めずに切り替えた時の、設定ごとの書き込みの結果" align="center" >}}
+{{< figure src="images/ambassador_failover.webp" alt="止めずに切り替えた時の書き込みの結果を設定ごとに 3 段に並べた図。どちらの設定も加えないと、3 つのアプリが約 110 件、毎回繋ぐ ambassador が 60 件を失い、接続を保つ ambassador は 11.3 秒以降 READONLY のまま。HAProxy にだけ on-marked-down shutdown-sessions を付けた回では、接続を保つ ambassador は 11.3 秒以降も書けるが、消えた数は変わらない。Redis にだけ min-replicas-to-write 1 を付けた回では、消えた数は 4 つとも 9 件になり、代わりに約 1.3 秒から NOREPLICAS で拒否される。接続を保つ ambassador は 11 秒過ぎに READONLY に変わる" caption="止めずに切り替えた時の、設定ごとの書き込みの結果" align="center" >}}
 
-shutdown-sessions を付けると、接続を保つ ambassador は redis-a が replica にされた後も書けるようになりました。ただし、消えた数は 110 件のままです。切れた接続を張り直す先が正しくなるだけで、redis-a が master のふりを続けた 11 秒の書き込みは守れません。
+shutdown-sessions を付けた回では、接続を保つ ambassador は redis-a が replica にされた後も書けるようになりました。ただし、消えた数は 110 件のままです。この設定は送り先から外したサーバーへの接続を切るだけで、redis-a が master として書き込みを受け付けた 11 秒間の分は守れません。
 
-min-replicas-to-write 1 を付けると、消えた数は 4 つのアプリとも 9 件に減りました。切り替えで replica が redis-a から離れると、redis-a は replica を 1 台も持たない master になり、書き込みを `NOREPLICAS` で拒否するからです。残った 9 件は、新しい master が書き込みを受け始めた 0.3 秒から、残りの replica も redis-a から離れるまでの約 1 秒に書いたものです。
+min-replicas-to-write 1 を付けると、消えた数は 4 つのアプリとも 9 件に減りました。切り替えで replica が redis-a から離れると、redis-a は replica を 1 台も持たない master になり、書き込みを `NOREPLICAS` で拒否するからです。それでも消えた 9 件は、切り替え開始から 0.3 秒を過ぎ、残りの replica が redis-a から離れて書き込みが拒否されるまでの約 1 秒に書いたものです。
 
 ライブラリと接続を保つ ambassador に絞って、3 回の結果を並べると次の通りです。
 
@@ -271,7 +271,7 @@ ambassador の設定で直せたのは、接続の張り直しだけでした。
 
 アプリでは、接続を使い回すのか、リクエストのたびに繋ぐのかを見ます。同じ ambassador でも、冒頭の図では使い回すアプリが 0 件、繋ぎ直すアプリが 48 件を失いました。どちらが安全かは場面で入れ替わり、止めずに切り替えた時は、使い回すアプリの方が `READONLY` のまま戻りませんでした。
 
-書き込みを失って良いかも決めます。キャッシュなら、消えても次の読み込みで作り直せます。消えて困るなら、ambassador ではなく Redis に `min-replicas-to-write` を付け、切り替えの間は書き込みが失敗として返ることを受け入れます。
+書き込みを失って良いかも決めます。キャッシュなら、消えても次の読み込みで作り直せます。消失を減らすなら、ambassador ではなく Redis に `min-replicas-to-write` を付け、切り替えの間は書き込みが失敗として返ることを受け入れます。
 
 実験で付けた設定は、HAProxy と Redis でそれぞれ次の通りです。
 

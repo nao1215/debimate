@@ -144,9 +144,9 @@ def concept_figure():
     body += [
         jtext(c1 + 20, 66, "古い月は DROP", 26, INK),
         arrow(c1, 82, 170, OCHRE, "arrow-ochre"),
-        jtext(c3 + 40, 66, "3 月の条件で読む", 26, INK),
+        jtext(c3 + 40, 66, "3 月の範囲を指定", 26, INK),
         arrow(c3, 82, 170, INK, "arrow-ink"),
-        jtext(480, 472, "ほかの月は刈り込みで読まない", 26, GRAY),
+        jtext(480, 472, "検索時にほかの月を読み飛ばす（刈り込み）", 26, GRAY),
     ]
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" '
            f'height="{h}" role="img"><title>月ごとのパーティションと刈り込み・DROP</title>'
@@ -222,7 +222,7 @@ def save_svg(name, title, body, w=960, h=540):
 def pruning_figure():
     """Which monthly partitions each of the three queries in 02_pruning.sql scanned."""
     rows = [("== (1) 範囲で書いた条件", "(1) 範囲で書いた条件", "プランの段階で外す"),
-            ("== (2) 関数で包んだ条件", "(2) 関数で包んだ条件", "全て読み、捨てる"),
+            ("== (2) 関数で包んだ条件", "(2) 関数で包んだ条件", "全て読み、3 月だけ数える"),
             ("== (3) パラメータを後から渡す generic plan", "(3) generic plan", "実行の開始時に外す")]
     body = []
     x0, cw, gap = 346, 88, 9
@@ -276,7 +276,7 @@ def hot_figure():
                                  stroke=OCHRE if hot else ACCENT, sw=2.5))
             body.append(jtext_at(x + 50, base - h - 14, f"{n:,}", 24, INK))
             body.append(jtext_at(x + 50, base + 36, label, 24, GRAY))
-    body.append(jtext_at(480, 512, "1 秒 1 件で 1 日分（86,400 件）を入れた時の件数", 24, GRAY))
+    body.append(jtext_at(480, 512, "時刻が 1 秒刻みの 1 日分（86,400 件）を入れた時の件数", 24, GRAY))
     save_svg("partitioning_hot.svg", "1 日分の INSERT が入ったパーティション", body)
 
 

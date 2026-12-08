@@ -108,6 +108,7 @@ def concept_figure():
     # Only the attacker's way in is red; the words stay black.
     f.text(xs[3] + 40, 515, "攻撃者", 26, INK, weight="normal", anchor="end")
     f.line(xs[3] + 60, 500, xs[3] + 60, floor - 36, RED, sw=6, arrow=True)
+    f.text(xs[3] + 36, 458, "氏名と生年月日だけで Password を再発行", 24, anchor="end")
     f.text(60, 458, "アカウントの強さは", 26, anchor="start")
     f.text(60, 500, "最も弱い扉で決まる", 26, INK, weight="normal", anchor="start")
 
@@ -167,12 +168,12 @@ def revocation_figure():
     """
     f = Svg(960, 540, "ログアウトの後に盗まれた値が使われた時の、2 つの検証方式の違い")
     x0, xo, xs, xe = 300, 500, 640, 880  # issue, logout, stolen use, expiry
-    for y, label, token in ((140, "記録を引く", False), (360, "値の中だけ", True)):
+    for y, label, token in ((140, "発行記録を引く", False), (360, "個別の失効なし", True)):
         f.text(40, y + 10, label, 26, anchor="start")
         f.box(x0, y - 22, xo - x0, 44, PALE, ACCENT, rx=8)
         f.text((x0 + xo) / 2, y + 9, "利用者が使う", 24)
         f.line(xo, y - 46, xo, y + 46, SUB, sw=3)
-        f.text(xo, y + 78, "ログアウト", 24, SUB)
+        f.text(xo, y + 78, "ログアウト" if token else "ログアウトで発行記録を削除", 24, SUB)
         f.text(xs, y - 78, "盗んだ値", 24)
         f.line(xs, y - 70, xs, y - 26, INK, sw=3)
         if token:
@@ -192,5 +193,5 @@ def revocation_figure():
 
 if __name__ == "__main__":
     concept_figure()
-    otp_guessing_figure()
     revocation_figure()
+    otp_guessing_figure()

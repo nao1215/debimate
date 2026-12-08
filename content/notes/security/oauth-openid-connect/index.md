@@ -9,15 +9,15 @@ wrapTables: true
 topics: ["Authentication / Identity", "Authorization"]
 ---
 
-写真アプリが「access token を受け取り、その持ち主としてログインさせる」API を持っていたとします。利用者が以前、同じアカウントでクイズアプリにも連携していた場合、クイズアプリの運営者は手元にある access token を写真アプリに送るだけで、その利用者として写真アプリにログインできます。token は本物で期限も切れていないので、写真アプリのサーバーには攻撃を見分ける材料がありません。
+写真アプリが「API を呼ぶための access token を受け取り、その token に対応する利用者としてログインさせる」API を持っていたとします。利用者が以前、同じアカウントでクイズアプリにも連携していた場合、クイズアプリの運営者は手元にある access token を写真アプリに送るだけで、その利用者として写真アプリにログインできます。token は本物で期限も切れていませんが、token に対応する利用者名だけでは、写真アプリに token を送った人がその利用者かは分かりません。
 
-[OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749.html) は、利用者の資源へのアクセスを第三者のアプリに委ねるための認可の枠組みです。[OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)（OIDC）は、その上に「誰が、どのアプリにログインしたか」を伝える ID Token を足した認証の層です。上記の事故は、アクセスの委譲のために発行された access token をログインの証明として扱ったことで起きます。
+[OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749.html) は、利用者の資源へのアクセスを第三者のアプリに委ねるための認可の枠組みです。[OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)（OIDC）は、その上に、どの利用者を認証したかを対象のアプリに伝える ID Token を足した認証の層です。上記の事故は、アクセスの委譲のために発行された access token をログインの証明として扱ったことで起きます。
 
 登場するのは、利用者・利用者の代わりに API を呼ぶアプリ（client）・token を発行する authorization server・API を提供する resource server の 4 者です。2 種類の token は、宛先が違います。
 
 以下は、2 種類の token がどこで止まるかを示した図です。
 
-{{< figure src="images/oauth-openid-connect_concept.svg" alt="authorization server が発行した ID Token は client の中で止まり、access token は client を通り抜けて resource server に届く。下段では、クイズアプリが写真アプリに持ち込んだ access token はログインに通り、ID Token は aud の確認で拒否される。" caption="client で止まる ID Token と、resource server まで届く access token" align="center" >}}
+{{< figure src="images/oauth-openid-connect_concept.svg" alt="authorization server が発行した ID Token は client の中で止まり、access token は client を通り抜けて resource server に届く。下段では、写真アプリはクイズアプリから持ち込まれた access token で誤ってログインを許し、ID Token は宛先（aud）が違うため拒否する。" caption="client で止まる ID Token と、resource server まで届く access token" align="center" >}}
 
 上記の図で、client は access token を運ぶだけで、その宛先ではありません。client が自分宛てとして検証して良いのは ID Token の方です。下段は、後半の実験の (d) の結果です。
 
@@ -27,7 +27,7 @@ topics: ["Authentication / Identity", "Authorization"]
 
 - 認可の access token と、認証の ID Token は何が違うのか。
 - なぜ authorization server は、token ではなく code を先に返すのか。
-- PKCE は、横取りされた code をどうやって無効にするのか。
+- PKCE は、code を横取りした相手による交換をどうやって防ぐのか。
 - redirect URI・state・nonce は、それぞれ何を確認しているのか。
 - 2025 年以降の推奨では、どのやり方を使わないのか。
 
@@ -51,13 +51,13 @@ sequenceDiagram
     participant AS as authorization server
     Note over Q: 利用者 alice の<br/>access token を持つ
     Q->>P: alice の access token で<br/>ログインを要求
-    P->>AS: この token の持ち主は?
+    P->>AS: この token に対応する利用者は?
     AS-->>P: alice
     P-->>Q: alice としてログイン成功
-    Note over P,AS: token はクイズアプリ向けに<br/>発行されたもの
+    Note over P,AS: クイズアプリが API を呼ぶために<br/>受け取った token
 ```
 
-上記の図の authorization server は、token の持ち主を正しく答えています。誤りは、写真アプリが「持ち主を教えてもらえた」ことを「alice が今ここでログインした」と解釈した所にあります。
+上記の図で、authorization server は token に対応する利用者名を正しく答えています。誤りは、写真アプリが「利用者名を教えてもらえた」ことを「alice が今ここでログインした」と解釈した所にあります。
 
 access token は refresh token から利用者のいない所で発行し直すこともできるので、持っているだけではログインの証明になりません。この壊れ方は、前述の解説で access token の注入と audience restriction（宛先の制限）の欠如として説明されており、token substitution とも呼ばれます。
 
@@ -67,7 +67,7 @@ OIDC の ID Token は、この穴を埋めるために client 宛てに発行さ
 
 ### Authorization Code Flow
 
-Authorization Code Flow は、authorization server がまず短命の authorization code（以下 code）を返し、client が別の経路で code を token と交換するやり方です。OIDC のログインでは、このリクエストの `scope` に `openid` を含め、交換のレスポンスで ID Token も受け取ります。流れは以下の通りです。
+Authorization Code Flow は、authorization server がまず短命の authorization code（以下 code）を返し、client が別の経路で code を token と交換するやり方です。OIDC のログインでは、認可リクエストの `scope` に `openid` を含め、交換のレスポンスで ID Token も受け取ります。流れは以下の通りです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -76,12 +76,12 @@ sequenceDiagram
     participant C as client
     participant AS as authorization server
     participant RS as resource server
-    C->>B: /authorize へリダイレクト<br/>client_id, redirect_uri, state
+    C->>B: /authorize へリダイレクト<br/>client_id, redirect_uri, state<br/>scope=openid
     B->>AS: 認可のリクエスト
     AS->>B: ログインと同意の画面
     AS-->>B: redirect_uri へ戻す<br/>code と state
     B->>C: code と state を届ける
-    Note over B,C: ここまでは URL に載る<br/>フロントチャネル
+    Note over B,C: code と state は戻り先の URL に載る<br/>フロントチャネル
     C->>AS: /token に code を送る
     AS-->>C: access token と ID Token
     C->>RS: access token を添えて API を呼ぶ
@@ -93,13 +93,13 @@ sequenceDiagram
 
 code にも制約があります。[RFC 6749 §4.1.2](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2) は、code の有効期限を短くし（最大 10 分を推奨）、1 度しか使えないようにすることを求めています。さらに、client が自分のシークレットを持てる場合は、交換の時に authorization server が client を認証します。
 
-しかし、client の全てがシークレットを持てるわけではありません。RFC 6749 §2.1 では、サーバーで動きシークレットを守れる client を confidential client、スマートフォンのアプリや SPA（Single Page Application、ブラウザの中で動くアプリ）のように配布物の中身を読まれる client を public client と呼んで区別しています。public client では、code と `client_id` さえあれば誰でも交換できてしまいます。
+しかし、client の全てがシークレットを持てるわけではありません。RFC 6749 §2.1 では、サーバーで動きシークレットを守れる client を confidential client、スマートフォンのアプリや SPA（Single Page Application、ブラウザの中で動くアプリ）のように配布物の中身を読まれる client を public client と呼んで区別しています。public client の場合、code と `client_id` だけでは交換を求めた相手が正規の client か確認できません。
 
 ---
 
 ### PKCE
 
-[PKCE](https://www.rfc-editor.org/rfc/rfc7636.html)（Proof Key for Code Exchange）は、事前にシークレットを登録しなくても、code を発行させた client と交換しに来た client が同じだと確認できる拡張です。[RFC 7636 §1](https://www.rfc-editor.org/rfc/rfc7636.html#section-1) が想定する攻撃は、正規のアプリと同じ独自の URL スキーム（`com.example.app:/callback` のような形）を悪意のあるアプリが登録し、OS がそのアプリに code を渡してしまうものです。
+[PKCE](https://www.rfc-editor.org/rfc/rfc7636.html)（Proof Key for Code Exchange）は、事前にシークレットを登録しなくても、交換時に届いた乱数（code_verifier）が、code を要求したときに client が作ったものかを確認できる拡張です。[RFC 7636 §1](https://www.rfc-editor.org/rfc/rfc7636.html#section-1) が想定する攻撃は、正規のアプリと同じ独自の URL スキーム（`com.example.app:/callback` のような形）を悪意のあるアプリが登録し、OS がそのアプリに code を渡してしまうものです。
 
 PKCE では、client がログインを始めるたびに code_verifier（43〜128 文字の乱数）を作ります。最初の `/authorize` には、そのハッシュである code_challenge だけを載せます。
 
@@ -166,7 +166,7 @@ def login_with_id_token(self, session, id_token):
 
 (a) と (b) は、alice のログインで返った code を攻撃者が横取りして `/token` に送るケース、(c) は攻撃者 mallory が自分のアカウントで code を取り、交換する前に、ログインを始めた被害者のブラウザにその code を含む URL を開かせるケースです。
 
-(d) は冒頭の事故で、クイズアプリが受け取った alice の token を写真アプリに持ち込みます。access token を受け付ける `login_with_access_token()` は、`/userinfo` が返した持ち主をそのままログインさせます。
+(d) は冒頭の事故で、クイズアプリが受け取った alice の token を写真アプリに持ち込みます。access token を受け付ける `login_with_access_token()` は、`/userinfo` が返した利用者名でログインを許します。
 
 ```sh
 python3 lab/run.py

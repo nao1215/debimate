@@ -15,15 +15,15 @@ topics: ["Transaction / Wallet"]
 
 EntryPoint は、トランザクションに含まれる全ての UserOperation についてアカウントの `validateUserOp`（検証）を呼び、全件が通ってから中身を実行します。検証の中身はアカウントのコードが決めるので、署名の確かめ方などを自由に書けます。
 
-{{< figure src="images/erc-7562_roles.webp" alt="左から利用者、Bundler、EntryPoint、スマートアカウントの箱が矢印でつながる。利用者から Bundler へ UserOperation、Bundler から EntryPoint へ handleOps（ガス代は Bundler）、EntryPoint からアカウントへ検証から実行。EntryPoint から Bundler へ破線の矢印が戻り、アカウントか Paymaster の deposit から払い戻す（検証を通った分だけ）とある。下に、チェーンの外は利用者と Bundler、チェーンの上は EntryPoint とアカウントとある" caption="ERC-4337 の登場人物と、手数料の流れ" align="center" >}}
+{{< figure src="images/erc-7562_roles.webp" alt="左から利用者、Bundler、EntryPoint、スマートアカウントの箱が矢印でつながる。利用者から Bundler へ UserOperation、Bundler から EntryPoint へ handleOps（ガス代は Bundler）、EntryPoint からアカウントへ全件を検証してから実行する矢印。EntryPoint から Bundler へ破線の矢印が戻り、全件を実行した後、アカウントか Paymaster の deposit から指定先（図では Bundler）に払い戻すとある。下に、チェーンの外は利用者と Bundler、チェーンの上は EntryPoint とアカウントとある" caption="ERC-4337 の登場人物と、手数料の流れ" align="center" >}}
 
 上記の図で、利用者と Bundler はチェーンの外、EntryPoint とアカウントはチェーンの上にいます。`handleOps` のトランザクションでは、ガス代はネットワークに払うもので、送った Bundler の EOA から出ます。
 
 ここで、[トランザクションの手数料](../gas-eip-1559/)を先に払うのは、UserOperation の送り主ではなく Bundler です。Ethereum では、途中で失敗して取り消されたトランザクションでも、使った分の手数料はトランザクションを送った側が払います。
 
-EntryPoint は、検証を通った UserOperation についてだけ、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を Bundler へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前にローカルで検証をシミュレーションします。
+EntryPoint は、全件の検証が通り、実行が終わると、アカウント（または、手数料を肩代わりするコントラクトの Paymaster）が EntryPoint に預けた ETH（deposit）から手数料を指定先（図では Bundler）へ払い戻します。参照実装の EntryPoint では、チェーン上で 1 件でも検証が失敗するとバンドル全体が取り消され、その手数料は全て Bundler の損になります。そのため Bundler は、送る前にローカルで検証をシミュレーションします。
 
-{{< figure src="images/erc-7562_flow.webp" alt="左の灰色の箱は送り主の UserOperation。中央の破線の枠は Bundler がローカルで行うシミュレーションで、青い箱が 3 つ並ぶ。1 つ目は受け取った時に 1 件だけ検証して規則に合うかを見る。2 つ目はバンドルの前に 1 件ずつ検証して状態の変化を見る。3 つ目は送る直前にバンドル全体を検証して組み合わせを見る。枠の下に、ERC-7562 の規則でここの結果をチェーンでも保つとある。右の黄土色の箱はチェーンの EntryPoint で、検証から実行へ進む。下に、ここで検証が失敗すると手数料は Bundler が払うとある" caption="Bundler が 1 件の UserOperation を送るまでの 3 回の検証" align="center" >}}
+{{< figure src="images/erc-7562_flow.webp" alt="左の灰色の箱は送り主の UserOperation。中央の破線の枠は Bundler がローカルで行うシミュレーションで、青い箱が 3 つ並ぶ。1 つ目は受け取った時に 1 件だけ検証して規則に合うかを見る。2 つ目はバンドルの前に 1 件ずつ検証して状態の変化を見る。3 つ目は送る直前にバンドル全体を検証して組み合わせを見る。枠の下に、ERC-7562 は検証で使える命令と slot を制限するとある。右の黄土色の箱はチェーンの EntryPoint で、検証から実行へ進む。下に、ここで検証が失敗すると手数料は Bundler が払うとある" caption="Bundler が 1 件の UserOperation を送るまでの 3 回の検証" align="center" >}}
 
 上記の図にある 3 回の検証は、どれもチェーンにトランザクションを出さずに、ノードに実行だけをさせる呼び出し（`eth_call` など）を使います。1 回目は受け取った時に 1 件だけを検証し、規則に合うかを確認します。
 
@@ -31,7 +31,7 @@ EntryPoint は、検証を通った UserOperation についてだけ、アカウ
 
 シミュレーションで通っても、右端のチェーン上で検証が失敗すれば、手数料を払うのは Bundler です。ERC-7562 の規則で検証から読めるのは、原則として、1 回書き換えても影響がそのアカウントの UserOperation だけに留まる値です。多数の UserOperation を無効にするにはアカウントの数だけ書き換えが必要なので、シミュレーションの結果をチェーンの上で覆す攻撃が割に合わなくなります。
 
-{{< figure src="images/erc-7562_one_write.webp" alt="左右の比較。左は全員が同じ slot を読む場合で、Gate.isOpen の箱を 1 回書き換える（赤い ×）と、そこから線が伸びた 10 個の UserOperation が全て赤（無効）になる。右は各自の slot だけを読む場合で、10 個の slot がそれぞれ 1 つの UserOperation とつながり、1 つの slot を 1 回書き換えると 1 件だけが赤になる" caption="1 回の書き換えで無効にできる UserOperation の数" align="center" >}}
+{{< figure src="images/erc-7562_one_write.webp" alt="10 アカウントが各 1 件の UserOperation を送る例。左は全員が同じ slot を読む場合で、Gate.isOpen の箱を 1 回書き換える（赤い ×）と、そこから線が伸びた 10 個の UserOperation が全て赤（無効）になる。右は各自の slot だけを読む場合で、10 個の slot がそれぞれ 1 つの UserOperation とつながり、1 つの slot を 1 回書き換えると 1 件だけが赤になる" caption="1 回の書き換えで無効にできる UserOperation の数" align="center" >}}
 
 上記の図で、左は多数のアカウントが 1 つのコントラクトの開閉スイッチ（後の実験で使う `Gate.isOpen`）を読む場合です。右のように、各自の slot だけを読ませれば、全員を止めるにはアカウントの数だけ書き換えが必要です。
 
@@ -54,7 +54,7 @@ UserOperation の中身、手数料を肩代わりする Paymaster、アカウ�
 
 Bundler も、受け取った UserOperation を自分の mempool に溜めます。しかし、Bundler は無効になった UserOperation の検証で計算を失うだけでなく、チェーン上で失敗すれば自分の ETH も失います。
 
-さらに、UserOperation の検証はアカウントのコードが決めます。コードがブロックの時刻や、他のコントラクトが持つ storage を読むと、無関係なトランザクションや時間の経過で結果が変わります。以下は、検証が `block.timestamp`（ブロックの時刻）を読み、期限を過ぎていたら失敗するアカウントで起きる流れです。t+46 は後の実験で出た値で、46 秒後の期限ちょうどのブロックです。
+さらに、UserOperation の検証はアカウントのコードが決めます。コードがブロックの時刻や、他のコントラクトが持つ storage を読むと、無関係なトランザクションや時間の経過で結果が変わります。以下は、検証が `block.timestamp`（ブロックの時刻）を読み、期限に達したら失敗するアカウントで起きる流れです。t+46 は後の実験で出た値で、46 秒後の期限ちょうどのブロックです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f8eed8","noteBorderColor":"#d4a24c","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -65,11 +65,11 @@ sequenceDiagram
     U->>B: UserOperation
     B->>B: 時刻 t でシミュレーション（成功）
     B->>E: handleOps（Bundler の EOA が送る）
-    E->>E: 時刻 t+46 で検証（AA23 で revert）
+    E->>E: 時刻 t+46 秒（期限）で検証に失敗（status 0）
     Note over B,E: 手数料は Bundler の EOA が払う<br/>送り主の負担は 0
 ```
 
-上記の図にある `AA23` は、アカウントの検証が revert（処理を取り消して失敗）した時に EntryPoint が返すエラーです。送り主の deposit から手数料を受け取る処理は、検証を通った後にしか動きません。検証は、Web のアプリで言えば認可に当たり、通るまではアカウントの資金を使って良いと言えないからです。検証で revert したトランザクションは、Bundler が手数料を払っただけで終わります。
+アカウントの検証が revert（処理を取り消して失敗）した時に EntryPoint が返すエラーは `AA23` です。送り主の deposit から Bundler が手数料を受け取れるのは、全件の検証と実行が終わった後です。検証は、Web のアプリで言えば認可に当たり、通るまではアカウントの資金を使って良いと言えないからです。検証で revert したトランザクションは、Bundler が手数料を払っただけで終わります。
 
 <br>
 
@@ -79,7 +79,7 @@ sequenceDiagram
 2. 1 件ずつなら有効で、同じバンドルに入ると無効になる UserOperation を送る（3 回目で見つかる）
 3. 有効な UserOperation の前に、それを無効にする状態の変更を割り込ませる（3 回検証した後に起きるので、検証では見つからない）
 
-{{< figure src="images/erc-7562_attacks.webp" alt="上に、受け取った時、バンドルの前、送る直前の 3 回の検証と、ブロックの中の箱が左から並ぶ。下の 3 行で、方法 1（後で失敗する）はバンドルの前の検証で丸が付き見つかる。方法 2（一緒だと失敗する）は送る直前の検証で見つかる。方法 3（前に割り込む）はブロックの中まで線が伸びて赤い × があり、検証の後なので見つからないとある" caption="大量無効化の 3 つの方法が見つかる場所" align="center" >}}
+{{< figure src="images/erc-7562_attacks.webp" alt="上に、受け取った時、バンドルの前、送る直前の 3 回の検証と、ブロックの中の箱が左から並ぶ。下の 3 行で、方法 1（後で失敗する）はバンドルの前の検証で丸が付き見つかる。方法 2（一緒だと失敗する）は送る直前の検証で見つかる。方法 3（前に割り込む）はブロックの中まで線が伸びて赤い × があり、送信前の検証では見つからないとある" caption="大量無効化の 3 つの方法が見つかる場所" align="center" >}}
 
 3 つ目の割り込みは、ブロックに入るトランザクションの順序はブロックを作る側が手数料の単価などで決める、という性質を使います。攻撃者は Bundler のトランザクションを見てから、より高い単価のトランザクションを送り、[前に入れさせます](../mev/)。
 
@@ -95,11 +95,11 @@ EntryPoint のコントラクトは、時刻を読む検証もそのまま実行
 
 ### 検証が読める値
 
-ERC-7562 の規則は、命令の規則と storage の規則に大きく分かれます。どちらも、シミュレーションした時とブロックに入った時で変わり得る値を検証から締め出す規則です。
+ERC-7562 の規則は、命令の規則と storage の規則に大きく分かれます。どちらも、シミュレーションした時とブロックに入った時で検証結果が変わりにくいよう、使える命令と slot を制限する規則です。
 
-{{< figure src="images/erc-7562_concept.webp" alt="左に黄土色の箱が 3 つ（TIMESTAMP、NUMBER、関連しない storage）並び、上にブロックまでに変わる値とある。3 本の線は中央の青い枠（検証、ERC-7562 の規則（原則））の手前で赤い × に止められる。青い枠の中には自分の storage と自分に関連する他の slot の白い箱があり、下に書き換えの影響はそのアカウントだけとある。青い枠から右の破線の灰色の箱（実行、任意のコード）に矢印が伸びる" caption="検証が読める値と、柵の外に置かれる値" align="center" >}}
+{{< figure src="images/erc-7562_concept.webp" alt="左に黄土色の箱が 3 つ（TIMESTAMP、NUMBER、関連しない storage）並び、上に原則として読めない値とある。3 本の線は中央の青い枠（検証、ERC-7562 の規則（原則））の手前で赤い × に止められる。青い枠の中には自分の storage と自分に関連する他の slot の白い箱があり、下に書き換えの影響はそのアカウントだけとある。青い枠から右の破線の灰色の箱（実行、任意のコード）に矢印が伸びる" caption="検証が読める値と、柵の外に置かれる値" align="center" >}}
 
-上記の図で左にある値は、時刻の経過や他人のトランザクションで、ブロックに入るまでに変わり得るので、検証からは読めません。中央の 2 つは、書き換えて影響を受けるのがそのアカウントの UserOperation だけの値です。「自分に関連する他の slot」の決まり方は、「触って良い storage」の節で説明します。制限が掛かるのは検証だけで、右の実行では任意のコードが動きます。
+上記の図で左にある値は、時刻の経過や他人のトランザクションで変わり、多数のアカウントに影響し得るので、原則として検証からは読めません。中央の 2 つは、書き換えて影響を受けるのがそのアカウントの UserOperation だけの値です。「自分に関連する他の slot」の決まり方は、「触って良い storage」の節で説明します。制限が掛かるのは検証だけで、右の実行では任意のコードが動きます。
 
 仕様は個々の規則に、命令なら OP-011、storage なら STO-021 のような番号を振っています。後の実験でも、出力はこの番号で違反を示します。
 
@@ -146,7 +146,7 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 命令の制限だけでは、他のコントラクトが持つ storage を読む検証を止められません。冒頭で 1 回の書き換えを示した図の左のように、多数のアカウントが 1 つのコントラクトの開閉スイッチを読むと、スイッチを 1 回切り替えるだけで、全ての UserOperation が無効になります。そのため、ERC-7562 は検証で触れる storage を原則としてそのアカウントに紐づくものに限ります。
 
-アカウントに関連する storage（associated storage）は、どのコントラクトにある [slot](../evm/#データ領域と寿命) でも、次のどちらかを満たすものです。A はアカウントのアドレスです。
+アカウントに関連する storage（associated storage）は、どのコントラクトにある [slot](../evm/#データ領域と寿命) でも、次のどちらかを満たすものです。A は先頭を 0 で埋めて 32 バイトにしたアカウントのアドレスです。
 
 - slot の番号が A に等しい
 - slot の番号が `keccak(A || x) + n`（x は 32 バイトの値、n は 0〜128）
@@ -155,9 +155,9 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 例えば、[Solidity](https://soliditylang.org/) の `mapping(address => uint256) balanceOf` は、`balanceOf[A]` を `keccak(A || p)` の slot に置きます（p は mapping 自体の slot 番号）。そのため、残高をこの mapping で持つ [ERC-20](../erc-20/) のトークンでは、自分の残高はアカウントに関連する storage です。n の幅があるので、mapping の値が複数の slot を占める構造体でも含まれます。
 
-{{< figure src="images/erc-7562_associated.webp" alt="トークンのコントラクトの storage の表。mapping balanceOf の slot 番号を p とする。slot の番号 keccak(A || p) の値は balanceOf[A] で、A に関連する slot として青く塗られている。keccak(B || p) の値は balanceOf[B]、p 以外の固定の番号の値は totalSupply などで、どちらも A には関連しない（灰色）。下に、A の検証は他人のコントラクトの中でも A に関連する slot なら読めるとある" caption="トークンの storage で A に関連する slot" align="center" >}}
+{{< figure src="images/erc-7562_associated.webp" alt="トークンのコントラクトの storage の表。A・B は 32 バイトにそろえたアドレス、mapping balanceOf の slot 番号を p とする。slot の番号 keccak(A || p) の値は balanceOf[A] で、A に関連する slot として青く塗られている。keccak(B || p) の値は balanceOf[B]、p 以外の固定の番号の値は totalSupply などで、どちらも A には関連しない（灰色）。下に、作成済みの A は、主体でないトークンコントラクトにある A に関連する slot を読めるとある" caption="トークンの storage で A に関連する slot" align="center" >}}
 
-アカウントの検証が触れるのは、自分の storage と、他のコントラクトにある関連する slot です（STO-010・STO-021）。次の節で扱う stake をした主体には、もう少し広い範囲が認められます。`TLOAD`・`TSTORE` で扱う一時的な storage（[EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)）も、同じ規則で判定します（OP-070）。
+作成済みのアカウントが検証で触れるのは、自分の storage と、主体でない他のコントラクトにある関連する slot です（STO-010・STO-021）。次の節で扱う stake をした主体には、もう少し広い範囲が認められます。`TLOAD`・`TSTORE` で扱う一時的な storage（[EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)）も、同じ規則で判定します（OP-070）。
 
 <br>
 
@@ -188,9 +188,9 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 UserOperation は、アカウントのほかに、手数料を肩代わりする Paymaster や、まだ無いアカウントを作る Factory を指定できます。Paymaster や Factory は多くのアカウントから共通に使われ、利用者ごとの残高の管理のように、自分の storage を読みたい場面があります。
 
-ERC-7562 は、stake した主体（entity）にだけ広い storage を認め、その代わりに失敗の多い主体を止めます。主体は、UserOperation に関わる Factory・Paymaster・Aggregator（複数の署名をまとめて検証するコントラクト）と、stake したアカウントです。
+ERC-7562 は、stake した Paymaster と Factory に広い storage を認め、受け付けた件数に比べてチェーンに載った件数が少ない主体（entity）を制限します。主体は、UserOperation に関わる Factory・Paymaster・Aggregator（複数の署名をまとめて検証するコントラクト）と、stake したアカウントです。
 
-{{< figure src="images/erc-7562_entities.webp" alt="左の UserOperation に関わる主体の箱から、送り主のアカウント（検証する本人）、Factory（アカウントを作る）、Paymaster（手数料を肩代わり）、Aggregator（署名をまとめて検証）の 4 つの箱へ矢印が伸びる。右の黄土色の箱は stake した場合で、EntryPoint に ETH を預け 1 日以上ロック、広い storage を読めるとある。箱の下に、失敗の多さ（reputation）は stake の有無に関わらず数えるとある" caption="UserOperation に関わる主体と、stake した場合" align="center" >}}
+{{< figure src="images/erc-7562_entities.webp" alt="左の UserOperation に関わる主体の箱から、stake したアカウント（検証する送り主本人）、Factory（アカウントを作る）、Paymaster（手数料を肩代わり）、Aggregator（署名をまとめて検証）の 4 つの箱へ矢印が伸びる。Factory と Paymaster から右の黄土色の箱に矢印が伸びる。EntryPoint に ETH を預けると解除から引き出しまで 1 日以上待ち、stake した Factory と Paymaster は広い storage を読める。箱の下に、reputation を数える対象は stake した主体と stake していない Paymaster とある" caption="UserOperation に関わる主体と、stake した場合" align="center" >}}
 
 stake は、EntryPoint の `addStake` で ETH を預け、引き出しに待ち時間を設ける仕組みです。標準の mempool は、`MIN_STAKE_VALUE`（チェーンごとに決める値で、仕様の目安は 1,000 ドル相当）以上の ETH を 1 日（`MIN_UNSTAKE_DELAY` = 86,400 秒）以上の待ち時間で預けた主体を staked と見なします。
 
@@ -992,7 +992,7 @@ Gate を閉じた後に検証し直すと、10 件の UserOperation は全て無
 - 外部の価格や、他のコントラクトにあるアカウントに関連しない slot に頼るアカウントの検証は、標準の mempool では受け付けられない
 - 規則を当てるには `debug_traceCall` で検証の命令と slot を記録する必要があり、Bundler を動かすノードを選ぶ
 - 命令が増えるたびに一覧の更新が必要で、仕様と実装の間に遅れが出る
-- reputation は Bundler ごとの数え方なので、同じ主体の扱いが Bundler で一時的にずれ得る
+- Bundler ごとに観測した件数が異なり、同じ主体の reputation が一時的にずれ得る
 
 ---
 

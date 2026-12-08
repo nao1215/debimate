@@ -87,8 +87,9 @@ def panel(c, y0, title, actions, with_acl):
     fan_x = x0 + 130
     if with_acl:
         c.box(x0 + 160, mid - 74, 140, 148, fill=PALE, outline=ACCENT, width=3)
-        c.text(x0 + 230, mid - 42, "ACL", 20, ACCENT, "mm")
-        c.text(x0 + 230, mid - 8, "translate()", 15, SUB, "mm", mono=True)
+        c.text(x0 + 230, mid - 52, "ACL", 20, ACCENT, "mm")
+        c.text(x0 + 230, mid - 26, "translate()", 15, SUB, "mm", mono=True)
+        c.text(x0 + 230, mid, "対応表にない値", 16, INK, "mm")
         c.text(x0 + 230, mid + 26, "→ 確認中", 18, INK, "mm")
         c.text(x0 + 230, mid + 54, "ログに 1 行", 14, SUB, "mm")
         c.arrow(fan_x, mid, x0 + 158, mid)
@@ -114,7 +115,7 @@ def panel(c, y0, title, actions, with_acl):
 def cover_figure():
     c = Canvas(880, 860)
     c.text(24, 18, "status が REVIEW の支払い 1 件を、4 か所がどう扱ったか（lab/run.py の実測）", 16, SUB)
-    panel(c, 60, "A: ACL なし（4 か所が上流の値をそのまま読む）", no_acl_actions(REVIEW), False)
+    panel(c, 60, "A: ACL なし（4 か所が決済サービスの status をそのまま読む）", no_acl_actions(REVIEW), False)
     c.line([(24, 452), (856, 452)], "#d0d0d0", 2)
     panel(c, 474, "C: ACL あり（知らない値は「確認中」に翻訳）", acl_actions(REVIEW), True)
     c.save_webp("acl_review_cover.webp")
@@ -166,7 +167,7 @@ def else_figure():
 def placement_figure():
     """ACL を置く位置。左が決済サービスの語、右が通販の語で、境目に translate() を置く。"""
     c = Canvas(1100, 430)
-    c.text(24, 18, "実験のコードに当てはめた、ACL と業務規則を置く位置", 17, SUB)
+    c.text(24, 18, "ACL と業務規則を置く位置。実験では API の JSON を直接読み、SDK を使う場合は SDK の型を読む", 17, SUB)
     c.box(20, 60, 330, 340, fill=FILL, outline=LINE, width=2, r=12)
     c.text(185, 88, "決済サービスの語", 20, SUB, "mm")
     c.box(500, 60, 580, 340, fill=PALE, outline=ACCENT, width=2, r=12)
@@ -185,6 +186,8 @@ def placement_figure():
     c.text(455, 232, "ACL", 20, ACCENT, "mm")
     c.text(455, 262, "translate()", 16, INK, "mm", mono=True)
     c.text(455, 292, "語を置き換える", 15, SUB, "mm")
+    c.line([(310, 155), (345, 155), (345, 230)], ACCENT, 3)
+    c.arrow(345, 230, 378, 230, ACCENT, 3)
     c.arrow(310, 285, 378, 285, ACCENT, 3)
     # 下流側
     c.box(570, 210, 170, 100, fill=WHITE)

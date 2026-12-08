@@ -19,11 +19,11 @@ Ethereum のアカウントには、秘密鍵で署名してトランザクシ�
 
 ERC-4337 では、利用者はトランザクションの代わりに UserOperation という依頼を作ります。Bundler と呼ぶ第三者がそれを集め、自分の EOA から普通のトランザクション 1 件として送ります。そのトランザクションの宛先は、スマートアカウントが共有する EntryPoint というコントラクトです。
 
-UserOperation は、普通のトランザクションとは別の置き場（UserOperation の mempool）で Bundler どうしの間を配られます。EntryPoint は依頼ごとにアカウントの検証と実行を呼び、使った分の手数料は、アカウントか、手数料を肩代わりする Paymaster の預け金（deposit）から Bundler に返します。
+Bundler は、検証を通った UserOperation を普通のトランザクションとは別の置き場（UserOperation の mempool）に保管します。EntryPoint は全ての依頼でアカウントの検証を呼んでから操作を実行させ、依頼ごとの手数料は、アカウントか、手数料を肩代わりする Paymaster の預け金（deposit）から Bundler が指定した受取先に払います。
 
-{{< figure src="images/erc-4337_concept.webp" alt="上段は破線で囲んだチェーンの外の層で、青い UserOperation のカード（署名の形式は自由）が黄土色の Bundler（EOA・ガス代を払う）に渡る。Bundler から handleOps のトランザクションが下段の灰色の層（チェーンの上、プロトコルは従来のまま）に下り、EntryPoint の中で 1. 検証（使える処理に制限）→ 2. 実行（任意のコード）の順に処理し、スマートアカウントと、使う場合は Paymaster を呼ぶ。EntryPoint から Bundler へ、手数料を ETH で返す破線の矢印が戻る" caption="チェーンの外の UserOperation と、チェーンに載る 1 件のトランザクション" align="center" >}}
+{{< figure src="images/erc-4337_concept.webp" alt="上段は破線で囲んだチェーンの外の層で、青い UserOperation のカード（署名の形式は自由）が黄土色の Bundler（EOA からガス代を払い、標準の mempool で検証規則を確認）に渡る。Bundler から handleOps のトランザクションが下段の灰色の層（チェーンの上、プロトコルは従来のまま）に下り、EntryPoint の中で 1. 検証（署名などを確認）→ 2. 実行（任意のコード）の順に処理し、スマートアカウントと、使う場合は Paymaster を呼ぶ。下段の EntryPoint から受取先（beneficiary）へ、ETH で払う手数料を示す破線の矢印が伸びる" caption="チェーンの外で渡す UserOperation と、チェーンに載る 1 件のトランザクション" align="center" >}}
 
-上記の図では、上段がチェーンの外、灰色の下段はチェーンの上です。下段は従来の Ethereum と何も変わらず、チェーンに送られるのは、Bundler の EOA が EntryPoint の `handleOps` という関数を呼ぶ普通のトランザクションだけです。
+上記の図では、上段がチェーンの外、灰色の下段はチェーンの上です。下段でも Ethereum のプロトコルは従来のままで、チェーンに送られるのは、Bundler の EOA が EntryPoint の `handleOps` という関数を呼ぶ普通のトランザクションだけです。
 
 <br>
 
@@ -74,7 +74,7 @@ UserOperation を受け取ってからチェーンに載るまでには、次の
 | Factory | まだ無いアカウントを作るコントラクト |
 | Paymaster | 手数料を肩代わりするかを判断するコントラクト |
 | Aggregator | 複数の UserOperation について、署名をまとめて 1 回で検証するコントラクト（本記事では扱いません） |
-| UserOperation mempool | Bundler どうしが UserOperation を交換する P2P のネットワーク |
+| UserOperation mempool | Bundler が UserOperation を保管する場所。Bundler どうしは P2P で依頼を交換できる |
 
 以下は、1 件の UserOperation がチェーンに載るまでの流れです。
 
@@ -85,12 +85,14 @@ sequenceDiagram
     participant B as Bundler
     participant E as EntryPoint
     participant A as スマートアカウント
+    participant R as 受取先（beneficiary）
+    W->>W: UserOperation に署名
     W->>B: eth_sendUserOperation
-    B->>B: 検証をシミュレーション
-    B->>E: handleOps（普通のトランザクション）
-    E->>A: validateUserOp（検証）
+    B->>B: 送信前に検証をシミュレーション
+    B->>E: handleOps（依頼 1 件を入れた普通のトランザクション）
+    E->>A: validateUserOp（チェーン上で検証）
     E->>A: callData を実行
-    E->>B: deposit から手数料を払う
+    E->>R: アカウントか Paymaster の deposit から手数料を払う
 ```
 
 上記の図にある `eth_sendUserOperation` は、Bundler が受け付ける JSON-RPC のメソッドです。ウォレットが Bundler に渡すのはトランザクションではありません。チェーンに載るトランザクションの送り主は Bundler で、UserOperation はその呼び出しデータの中に入ります。
@@ -99,9 +101,9 @@ sequenceDiagram
 
 ### 検証と実行の分離
 
-EntryPoint の `handleOps` は、ループを 2 回回します。1 回目は全ての UserOperation を検証する回で、必要ならアカウントを作り、`validateUserOp` を呼び、手数料の前払いを受け取ります。2 回目で、検証を通った UserOperation の `callData` を実行します。
+EntryPoint の `handleOps` は、ループを 2 回回します。1 回目は全ての UserOperation を検証する回で、必要ならアカウントを作り、`validateUserOp` を呼び、手数料の前払いを受け取ります。全件が検証を通ったら、2 回目で各 UserOperation の `callData` を実行します。
 
-{{< figure src="images/erc-4337_loops.webp" alt="EntryPoint の handleOps（Bundler が送る 1 件のトランザクション）。見出しの下に、検証は全て、どの実行よりも前に終わる（実行で他の検証の結果が変わらない）とある。左の青い枠「1 回目のループ：検証」（アカウントの作成・署名の確認・前払い）と右の緑の枠「2 回目のループ：実行」（callData を実行）が並び、それぞれに UserOperation 1〜3 の箱がある。全て通ったら左から右へ進む。左の枠から赤い矢印が下に伸び、1 件でも検証に失敗すると handleOps 全体が取り消し（FailedOp など）、前払いも戻り、ガス代は Bundler の損とある。右の枠の下には、実行が失敗しても使ったガスの手数料はアカウントか Paymaster が払うとある" caption="handleOps の 2 つのループと、失敗した時に損をする側" align="center" >}}
+{{< figure src="images/erc-4337_loops.webp" alt="EntryPoint の handleOps（Bundler が送る 1 件のトランザクション）。見出しの下に、検証は全て、どの実行よりも前に終わる（実行で他の検証の結果が変わらない）とある。左の青い枠「1 回目のループ：検証」（アカウントの作成・署名の確認・前払い）と右の緑の枠「2 回目のループ：実行」（callData を実行）が並び、それぞれに UserOperation 1〜3 の箱がある。全て通ったら左から右へ進む。左の枠から赤い矢印が下に伸び、1 件でも検証に失敗すると handleOps 全体が取り消し（FailedOp など）、前払いも戻り、ガス代は Bundler の損とある。右の枠の下には、個々の操作が失敗しても残りは実行し、使ったガスの手数料はアカウントか Paymaster が払うとある。トランザクション全体のガスが足りなければ全体が取り消され、Bundler が払う" caption="handleOps の 2 つのループと、失敗した時に損をする側" align="center" >}}
 
 上記の図のように、参照実装の EntryPoint では、検証で 1 件でも失敗すると、`handleOps` は `FailedOp` などのエラーでトランザクションごと取り消されます。検証の中で受け取った前払いも取り消しで戻るので、手数料は誰からも入らず、そのトランザクションのガス代は Bundler の損です。一方、検証を通った後なら、実行が失敗しても前払いから使った分の手数料が払われます（Bundler がトランザクションに積んだガスが足りない場合を除く）。
 
@@ -111,7 +113,7 @@ EntryPoint の `handleOps` は、ループを 2 回回します。1 回目は全
 
 損を避けるため、Bundler は送る前に検証をローカルでシミュレーションし、通ったものだけを載せます。しかし、検証のコードがブロックの時刻（`block.timestamp`）のような値や、多数のアカウントが共通に読む値を使うと、シミュレーションで通った検証がブロックの中では失敗し得ます。これを悪用すれば、Bundler に手数料を損させ続けられます。
 
-そこで [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562) が、検証の段階で使える命令と読める値を制限しています（2026 年 11 月時点で、仕様の状態は意見募集中の Review）。制限が掛かるのは検証だけで、実行の段階では任意のコードが動きます。規則の中身と、それが防ぐ攻撃の流れは [ERC-7562](../erc-7562/) のノートで説明します。
+そこで Bundler は、標準の mempool に受け入れる時に、検証で使う命令と読む値が [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562) の規則に従うかを確認します（2026 年 11 月時点で、仕様の状態は意見募集中の Review）。制限が掛かるのは検証だけで、実行の段階では任意のコードが動きます。規則の中身と、それが防ぐ攻撃の流れは [ERC-7562](../erc-7562/) のノートで説明します。
 
 ---
 
@@ -119,9 +121,9 @@ EntryPoint の `handleOps` は、ループを 2 回回します。1 回目は全
 
 ETH を持たないアカウントの UserOperation でも、チェーンに載る以上はガス代が掛かります。チェーンに載るのは Bundler のトランザクションなので、[ガス代](../gas-eip-1559/)はまず Bundler の EOA が ETH で払います。
 
-Bundler の負担は、EntryPoint が後で返します。EntryPoint は、アカウントか Paymaster ごとに預かった ETH の残高（deposit）を持っています。そこから使った分を引き、`handleOps` の引数 `beneficiary`（Bundler が指定する受取先）に払います。
+UserOperation の手数料は、EntryPoint が後で精算します。EntryPoint は、アカウントか Paymaster ごとに預かった ETH の残高（deposit）を持っています。そこから使った分を引き、`handleOps` の引数 `beneficiary`（Bundler が指定する受取先）に払います。
 
-{{< figure src="images/erc-4337_payflow.webp" alt="左にアカウントの残高（ETH）と Paymaster の箱。アカウントの残高から、検証の中で不足分を前払いする矢印が EntryPoint の中のアカウントの deposit へ伸びる。Paymaster から前もって預ける矢印が Paymaster の deposit へ伸びる。2 つの deposit から黄土色の矢印が右の Bundler（beneficiary）へ伸び、実際に使った分を払う、余りは deposit に残るとある。下に、Paymaster を指定した UserOperation は Paymaster の deposit から払うとある" caption="手数料の ETH の出どころと行き先" align="center" >}}
+{{< figure src="images/erc-4337_payflow.webp" alt="左にアカウントの残高（ETH）と Paymaster の箱。アカウントの残高から、検証の中で不足分を前払いする矢印が EntryPoint が持つアカウントの deposit へ伸びる。Paymaster から前もって預ける矢印が Paymaster の deposit へ伸びる。2 つの deposit から黄土色の矢印が右の受取先（Bundler が指定する beneficiary）へ伸び、請求した手数料を払う、余りは deposit に残るとある。下に、Paymaster を指定した UserOperation は Paymaster の deposit から払うとある" caption="手数料をどの deposit から誰に ETH で払うか" align="center" >}}
 
 上記の図で左上にある前払いは、検証の時点で、使い得る最大の手数料に deposit が足りない分です。アカウントは `validateUserOp` の中で、その分の ETH を EntryPoint に送ります。払う側は次のどちらかです。
 
@@ -195,7 +197,7 @@ Bundler のソフトウェアと UserOperation の mempool は使いません。
 
 以下は、UserOperation を作って署名し、`handleOps` を送る部分の抜粋です。`cast` は Foundry の CLI、`call` は読み取りの呼び出し、`send` はトランザクションの送信、`entry_point` と `sender` はデプロイ済みの EntryPoint と、これから作るアカウントのアドレスです。
 
-`u128x2` は 2 つの値を 32 バイトに詰める補助関数で、v0.7 以降の EntryPoint（バージョンの違いは付録）はガスの上限 2 つと手数料の単価 2 つをこの形で受け取ります。`OP_TYPE` と `op_tuple` は構造体の型と値を `cast` に渡す文字列、`handle_ops` は `handleOps` の呼び出しデータを作る関数、`o` は署名済みの UserOperation です。
+`u128x2` は 2 つの値を 32 バイトに詰める補助関数で、v0.7 以降の EntryPoint（バージョンの違いは付録）はガスの上限 2 つと手数料の単価 2 つをこの形で受け取ります。`OP_TYPE` と `op_tuple` の戻り値は構造体の型と値を `cast` に渡す文字列、`handle_ops` は `handleOps` の呼び出しデータを作る関数、`o` は署名済みの UserOperation です。
 
 ```python
 def user_op(nonce, to, init=b'', pm='0x'):
@@ -550,13 +552,13 @@ op1 の後、同じアドレスに 141 バイトのコード（OpenZeppelin の 
 
 以下は、3 段目で送った UserOperation の手数料と、Bundler 自身が払ったトランザクションのガス代を並べたグラフです。手数料の棒は、払った主体で色を分けています。
 
-{{< figure src="images/erc-4337_fees.webp" alt="op1・op2・op3 の 3 組の横棒。上の棒は UserOperation の手数料で、op1 は 597,632、op2 は 248,598 で青（アカウントが払う）、op3 は 241,398 で黄土色（Paymaster が払う）。下の灰色の棒は Bundler 自身のトランザクションのガス代で、585,516・234,634・228,528。単位は gwei" caption="op1〜op3 の手数料の出どころと Bundler の出費（gwei）" align="center" >}}
+{{< figure src="images/erc-4337_fees.webp" alt="op1・op2・op3 の 3 組の横棒。上の棒は UserOperation の手数料で、op1 は 597,632、op2 は 248,598 で青（アカウントが払う）、op3 は 241,398 で黄土色（Paymaster が払う）。下の灰色の棒は Bundler 自身のトランザクションのガス代で、585,516・234,634・228,528。単位は gwei" caption="op1〜op3 で手数料を払った主体と Bundler の受取額・支払額（gwei）" align="center" >}}
 
-上の棒が示す額は、そのまま EntryPoint が Bundler に払った額です。どの行も、Bundler は自分が送るトランザクションのガス代（図では灰色の棒）を ETH で払い、それより 12,000〜14,000 gwei ほど多い額を受け取っています。差額は、実験で `preVerificationGas` に置いた 50,000 が、EntryPoint の測れない部分より大きかったからです。
+上の棒が示す額は、そのまま EntryPoint が Bundler に払った額です。どの行も、Bundler は自分が送るトランザクションのガス代（図では灰色の棒）を ETH で払い、それより 12,000〜14,000 gwei ほど多い額を受け取っています。実験では、EntryPoint が測れない分の `preVerificationGas` を 50,000 gas に固定し、差額の内訳は測っていません。
 
 以下は、4 段目のガスを処理ごとに分けたグラフです。
 
-{{< figure src="images/erc-4337_gas.webp" alt="トランザクションのガスを横棒で比べた図。op1（作成・自分で払う）は 292,758 で、アカウントの作成が 141,089 を占める。op2（自分で払う）は 117,317、op3（Paymaster）は 114,264 で、どちらも検証・実行・EntryPoint などの残りに分かれる。EOA の送金は 21,000" caption="トランザクション 1 件に掛かるガスの内訳と、EOA の送金との比較" align="center" >}}
+{{< figure src="images/erc-4337_gas.webp" alt="トランザクションのガスを横棒で比べた図。op1（作成・自分で払う）は 292,758 で、アカウントの作成が 141,089 を占める。op2（自分で払う）は 117,317、op3（Paymaster）は 114,264 で、どちらも検証・実行・EntryPoint などの残りに分かれる。EOA の送金は 21,000" caption="未使用のアドレスへ 0.01 ETH を送った時のガス内訳（tx gas）。UserOperation を 1 件ずつ送った場合と EOA から直接送った場合" align="center" >}}
 
 作成を含まない op2 でも、EOA で送金する場合の約 5.6 倍、op3 で約 5.4 倍です。実行の 35,768 には、使われていないアドレスに ETH を送る `CALL`（別のアドレスを呼ぶ命令）の追加分 25,000 が含まれます。EOA がトランザクションで同じ送金をする時には、この追加分は掛かりません。op3 の検証が op2 より軽いのは、アカウントが EntryPoint に前払いの ETH を送らないからです。
 
@@ -592,7 +594,7 @@ Bundler は、UserOperation に付いた委任の承認（委任を許す EOA �
 - 同じ送金でも、EOA より多くのガスを使う（実験では作成なしで約 5.4〜5.6 倍）
 - チェーンの外にある Bundler と mempool に頼る。肩代わりには Paymaster も必要
 - EntryPoint の欠陥が、それを信頼する全てのアカウントに及ぶ
-- 検証のコードに ERC-7562 の制限が掛かる。ブロックの時刻は直接読めず、有効期間を EntryPoint に返す形でしか条件にできない（詳細は ERC-7562 のノート）。他のコントラクトが持つ状態を広く読むには、ETH をステーク（stake）として預ける必要がある
+- 標準の mempool では、検証のコードに ERC-7562 の制限が掛かる。ブロックの時刻は直接読めず、有効期間を EntryPoint に返す形でしか条件にできない（詳細は ERC-7562 のノート）。他のコントラクトが持つ状態を広く読むには、ETH をステーク（stake）として預ける必要がある
 
 ---
 

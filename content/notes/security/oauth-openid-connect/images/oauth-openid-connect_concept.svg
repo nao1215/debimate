@@ -20,10 +20,10 @@
 <text x="765" y="404" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">写真アプリ</text>
 <text x="310" y="450" font-size="24" font-weight="normal" text-anchor="end" style="fill:#1f1f1f">access token</text>
 <line x1="325" y1="442" x2="700" y2="442" stroke="#d4a24c" stroke-width="6" stroke-linecap="round" marker-end="url(#arrowO)"/>
-<text x="820" y="450" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#e15759">ログイン成功</text>
+<text x="820" y="450" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#e15759">誤ってログインを許可</text>
 <text x="310" y="502" font-size="24" font-weight="normal" text-anchor="end" style="fill:#1f1f1f">ID Token</text>
 <line x1="325" y1="494" x2="560" y2="494" stroke="#7aa6c2" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8" marker-end="url(#arrowA)"/>
 <line x1="574" y1="480" x2="602" y2="508" stroke="#666666" stroke-width="6" stroke-linecap="round"/>
 <line x1="574" y1="508" x2="602" y2="480" stroke="#666666" stroke-width="6" stroke-linecap="round"/>
-<text x="780" y="502" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">aud で拒否</text>
+<text x="765" y="502" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#666666">宛先（aud）が違うため拒否</text>
 </svg>

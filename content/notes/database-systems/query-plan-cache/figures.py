@@ -2,7 +2,7 @@
 
 concept_figure() draws the cover diagram as a hand-written SVG (stdlib only):
 the statement is parsed once at PREPARE, executions 1-5 build a custom plan
-each time, and from execution 6 one saved generic plan is reused.
+each time, and execution 6 builds the generic plan reused from execution 7.
 
 times_figure() plots Execution Time of executions 1, 6 and 7 from the three
 saved runs (lab/output.txt, output-2.txt, output-3.txt). Executions 2-5 run
@@ -82,19 +82,19 @@ def concept_figure():
     # Executions 1-5: a custom plan built each time with the value.
     for x in xs[:5]:
         f.box(x - 32, rows["計画"] - 32, 64, 64, PALE, ACCENT, sw=3)
-    f.text((xs[0] + xs[4]) / 2, rows["計画"] - 50, "値ごとに作る", 24, SUB)
-    # From execution 6: one saved generic plan reused.
+    f.text((xs[0] + xs[4]) / 2, rows["計画"] - 50, "値ごとに作る custom plan", 24, SUB)
+    # Execution 6 builds the generic plan reused from execution 7.
     f.box(cut + 10, rows["計画"] - 32, 930 - cut - 10, 64, OCHRE_PALE, OCHRE, sw=3)
-    f.text((cut + 930) / 2, rows["計画"] + 9, "保存した計画", 24)
-    f.text((cut + 930) / 2, rows["計画"] - 50, "使い回す", 24, SUB)
+    f.text((cut + 930) / 2, rows["計画"] + 9, "7 回目から使い回す", 24)
+    f.text((cut + 930) / 2, rows["計画"] - 50, "6 回目に作る generic plan", 24, SUB)
     for i, x in enumerate(xs, start=1):
         f.parts.append(f'<circle cx="{x}" cy="{rows["実行"]}" r="28" fill="#ffffff" '
                        f'stroke="{SUB}" stroke-width="2.5"/>')
         f.text(x, rows["実行"] + 9, str(i), 26)
     f.text(xs[-1] + 74, rows["実行"] + 9, "…", 26, SUB)
     f.line(cut, 92, cut, 430, INK, sw=3, dash="8 7")
-    f.text(cut, 72, "6 回目で切り替わる", 26, INK)
-    f.text(510, 490, "EXECUTE の回数（generic plan の方が安く見積もられた場合）", 24, SUB)
+    f.text(cut, 72, "6 回目に推定コストを比較", 26, INK)
+    f.text(510, 490, "EXECUTE の回数（パラメータ付き・既定設定で generic plan の方が安い場合）", 24, SUB)
     f.save(HERE / "images" / "query-plan-cache_concept.svg")
 
 
@@ -148,8 +148,8 @@ def times_figure():
 
 def invalidation_figure():
     f = Svg(960, 540, "保存した計画を捨てる合図が出る変更と、出ない変更")
-    cols = [(40, "DDL・search_path", "レコード数が変わる ANALYZE", "pg_class などを更新"),
-            (500, "値の分布だけが変わる", "ANALYZE", "pg_statistic を更新")]
+    cols = [(40, "DDL（索引の追加・削除など）", "レコード数が変わる ANALYZE", "pg_class などを更新"),
+            (500, "n_distinct = 2 を反映する", "ANALYZE", "pg_statistic を更新")]
     for i, (x, a, b, c) in enumerate(cols):
         cx = x + 210
         f.box(x, 40, 420, 104, FILL, SUB)
@@ -166,7 +166,7 @@ def invalidation_figure():
             f.text(cx, 476, "計画を作り直す", 26)
         else:
             f.line(cx, 284, cx, 340, SUB, dash="6 8")
-            f.text(cx + 16, 346, "通知なし", 24, SUB, anchor="start")
+            f.text(cx + 16, 346, "計画の無効化なし", 24, SUB, anchor="start")
             f.box(x + 40, 400, 340, 96, OCHRE_PALE, OCHRE, sw=3)
             f.text(cx, 440, "古い計画のまま", 26)
             f.text(cx, 476, "rows=3891 の見積もり", 24, SUB)
@@ -175,12 +175,12 @@ def invalidation_figure():
 
 def pgbouncer_figure():
     f = Svg(960, 540, "PgBouncer の transaction mode とプリペアドステートメント")
-    panels = [(0, "1.21 より前", False),
+    panels = [(0, "1.21 より前、または 1.21 以降で max_prepared_statements = 0", False),
               (270, "1.21 以降（max_prepared_statements が 0 以外）", True)]
     for top, label, tracked in panels:
         f.text(40, top + 40, label, 26, anchor="start")
-        for j, (tx, conn) in enumerate((("tx 1: Parse s1", "接続 A に s1"),
-                                         ("tx 2: Execute s1", "接続 B"))):
+        for j, (tx, conn) in enumerate((("tx 1: Parse s1", "接続 A に文を準備"),
+                                         ("tx 2: Bind で s1 を指定", "接続 B"))):
             y = top + 70 + j * 90
             f.box(40, y, 300, 60, FILL, SUB)
             f.text(190, y + 39, tx, 24)
@@ -191,10 +191,10 @@ def pgbouncer_figure():
         f.line(656, y + 30, 698, y + 30, SUB, arrow="sub")
         if tracked:
             f.box(704, y, 226, 60, PALE, ACCENT, sw=3)
-            f.text(817, y + 39, "s1 を作って実行", 24)
+            f.text(817, y + 39, "文を作って実行", 24)
         else:
             f.box(704, y, 226, 60, "#fbe3e3", RED, sw=3)
-            f.text(817, y + 39, "s1 が無く失敗", 24)
+            f.text(817, y + 39, "s1 がなく失敗", 24)
     f.line(40, 262, 920, 262, "#cccccc", sw=2)
     f.save(HERE / "images" / "query-plan-cache_pgbouncer.svg")
 
