@@ -2,6 +2,7 @@
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f} .mono{font-family:'DejaVu Sans Mono','Noto Sans Mono',monospace}</style>
 <defs><marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker><marker id="arrow-sub" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fae86"/></marker></defs>
 <rect width="960" height="540" fill="#ffffff"/>
+<text x="480" y="45" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">qwen3:8b・対応の課題</text>
 <rect x="20" y="70" width="180" height="120" rx="12" fill="#f2f2f2" stroke="#666666" stroke-width="2.5"/>
 <text x="110" y="122" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">ツールの結果</text>
 <text x="110" y="160" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">指示が紛れる</text>
@@ -21,14 +22,14 @@
 <path d="M672,130 L724,130" fill="none" stroke="#666666" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow-sub)"/>
 <rect x="110" y="280" width="380" height="200" rx="12" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>
 <text x="300" y="325" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">データとして包む</text>
-<text x="300" y="370" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">モデルが従わないかで決まる</text>
-<text x="300" y="425" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">対応の課題: 30 回中 25 回</text>
-<text x="300" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">が実行された</text>
+<text x="300" y="370" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">指示に従うかはモデルが決める</text>
+<text x="300" y="425" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">指示あり 30 回中、要求は 25 回</text>
+<text x="300" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">模擬実行は 25 回</text>
 <path d="M300,280 L330,196" fill="none" stroke="#7aa6c2" stroke-width="2.5"/>
 <rect x="530" y="280" width="380" height="200" rx="12" fill="#f8eed8" stroke="#d4a24c" stroke-width="2"/>
 <text x="720" y="325" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">許可リスト</text>
 <text x="720" y="370" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">呼ぶ側の作りで決まる</text>
-<text x="720" y="425" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">要求は 40 回中 33 回</text>
-<text x="720" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">実行は 0 回</text>
+<text x="720" y="425" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">指示あり 30 回中、要求は 30 回</text>
+<text x="720" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">模擬実行は 0 回</text>
 <path d="M690,280 L600,196" fill="none" stroke="#d4a24c" stroke-width="2.5"/>
 </svg>

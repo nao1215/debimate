@@ -14,7 +14,7 @@ topics: ["Transaction / Wallet"]
 
 以下は、Alice から Bob に 1 ETH を送るトランザクション（nonce 7）で、アカウントの状態のうちどの欄が変わるのかを示した図です。
 
-{{< figure src="images/ethereum-account-model_concept.svg" alt="アドレスごとに nonce・balance・storageRoot・codeHash の 4 欄を並べた表。Alice の nonce 7 → 8 と balance 5 → 4 − 手数料、Bob の balance 2 → 3 だけが青く塗られ、EOA の storageRoot と codeHash は空、コントラクトの行だけがストレージとコードを持つ" caption="1 ETH の送金で書き換わる、アカウントの状態の欄" align="center" >}}
+{{< figure src="images/ethereum-account-model_concept.svg" alt="アドレスごとに nonce・balance・storageRoot・codeHash の 4 欄を並べた表。Alice が持つ nonce 7 → 8 と balance 5 → 4 − 手数料、Bob の balance 2 → 3 だけが青く塗られ、委任したことのない Alice と Bob の EOA には空の木のルートと空コードのハッシュ、トークンコントラクトにはストレージを表す木のルートとコードのハッシュが入る" caption="1 ETH の送金で変わる nonce と残高" align="center" >}}
 上記の図で変わるのは青い欄だけで、Bob のように受け取るだけのアカウントでは nonce は動きません。送り主の残高からは、送る 1 ETH に加えて手数料も引かれます。手数料は、実行に要した計算量を [gas](../gas-eip-1559/) という単位で計り、その量と単価から決まります。
 
 <br>
@@ -45,7 +45,7 @@ Ethereum のアカウントには、利用者が秘密鍵で操作する EOA（E
 
 公式ドキュメントは 1 行目の nonce を「[the number of transactions sent from an externally-owned account or the number of contracts created by a contract account](https://ethereum.org/en/developers/docs/accounts/)」（外部所有アカウントから送られたトランザクションの件数、またはコントラクトアカウントが作ったコントラクトの件数）と定義しています。
 
-3 行目のストレージには、コードが実行のたびに読み書きし、次の実行にも残したい値が入ります。例えば、[トークン](../erc-20/)の残高表がここに置かれます。中身を 1 つの値にまとめる木の構造は、後の「世界状態と execution layer の `state_root`」で扱います。
+3 行目のストレージには、コードが実行のたびに読み書きし、次の実行にも残したい値が入ります。例えば、冒頭の図で balance にある 0 はトークンコントラクトが持つ ETH の残高で、[トークン](../erc-20/)の残高表はストレージに置かれます。後の「世界状態と execution layer の `state_root`」で扱う木は、全アカウントの状態をまとめます。
 
 ---
 
@@ -58,11 +58,10 @@ Ethereum のアカウントには、利用者が秘密鍵で操作する EOA（E
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
-    participant K as 利用者の秘密鍵
-    participant E as EOA
+    participant E as EOA の利用者
     participant C1 as コントラクト A
     participant C2 as コントラクト B
-    K->>E: トランザクションに署名する
+    E->>E: 秘密鍵でトランザクションに署名する
     E->>C1: トランザクションで呼び出す
     C1->>C2: メッセージで呼び出す
     Note over E,C2: 起点になれるのは<br/>EOA だけ
@@ -72,7 +71,7 @@ sequenceDiagram
 
 <br>
 
-従来は、コードの有無で 2 種類を見分けられました。公式ドキュメントでも、EOA の codeHash は「[the hash of an empty string](https://ethereum.org/en/developers/docs/accounts/)」（空文字列のハッシュ）です。
+従来の EOA はコードを持ちませんでした。公式ドキュメントでも、委任を設定していない EOA の codeHash は「[the hash of an empty string](https://ethereum.org/en/developers/docs/accounts/)」（空文字列のハッシュ）です。
 
 今の Ethereum では、コードを持つアカウントがコントラクトアカウントとは限りません。2025 年の [Pectra](https://ethereum.org/roadmap/pectra/) という[プロトコルの更新](../ethereum-hard-forks/)で、仕様変更の提案（EIP、Ethereum Improvement Proposal）の [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) が有効になり、EOA のコードとして委任先のコントラクトを指す短いデータ（`0xef0100` に続くアドレス）を書けるようになったからです。
 
@@ -106,13 +105,13 @@ nonce の一致は、トランザクションが有効である条件の 1 つ�
 
 #### ブロックの並びと nonce による順序
 
-実行の順序を決めているのは、ブロックに並んだトランザクションの並びです。全てのノードがその並びのとおりに実行するため、どのノードに先に届いたかに関わらず、結果は全員で一致します。
+実行の順序を決めているのは、ブロックに並んだトランザクションの並びです。ブロックを検証する実行クライアントがその並びのとおりに実行するため、どのノードに先に届いたかに関わらず、結果は全員で一致します。
 
 nonce が制約するのは、同じ送り主が出したトランザクションどうしの前後だけです。ブロックを作る参加者はトランザクションの並べ方を決められます。ただし、同じ送り主のトランザクションを番号の小さい順に置かない並びは、受け入れられません。
 
 例えば、同じ送り主の 2 件を含む並びのうち、受け入れられる例と受け入れられない例は次のとおりです。
 
-{{< note-panels caption="Alice のトランザクションは nonce の順に実行します。別のアカウントが出したトランザクションは間に入れられます。" >}}
+{{< note-panels caption="Alice のトランザクションは nonce の順に実行します。別のアカウントが出したトランザクションは、Alice の nonce を変えなければ間に入れられます。" >}}
 - title: 受け入れられる並び
   steps:
   - Alice nonce 3
@@ -134,19 +133,19 @@ nonce が制約するのは、同じ送り主が出したトランザクショ�
 
 保持するかどうかはコンセンサス規則（全ノードが守り、破るとブロックが拒否される規則）ではなくクライアントのポリシーで決まり、件数や時間の上限を超えると捨てられます。未確認のトランザクションを置く場所の性質は、Bitcoin を例に [Mempool](../mempool/) で扱っています。
 
-以下は、届いたトランザクションの nonce と、送り主のアカウントが持つ nonce を比べた結果の行き先です。
+以下の図は、届いたトランザクションの nonce と送り主のアカウントが持つ nonce を比べ、次の 1 件として実行できるかを示しています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TD
     T["届いたトランザクションの nonce"] --> Q{"アカウントの<br/>nonce と比べる"}
     Q -->|"一致する"| R["今なら有効に<br/>なり得る"]
-    Q -->|"大きい"| W["まだ有効にならない<br/>多くのクライアントは保持する"]
-    Q -->|"小さい"| N["使用済みの番号として拒否"]
+    Q -->|"大きい"| W["今は番号が先なので<br/>実行できない"]
+    Q -->|"小さい"| N["使用済みの番号なので<br/>実行できない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図で示した行き先は、外部と接続しないローカルのチェーン（[geth](https://geth.ethereum.org/) 1.17.10 の[開発用モード](https://geth.ethereum.org/docs/developers/dapp-developer/dev-mode)）で確認できます。開発用モードはトランザクションが届くとすぐブロックを作ります。
+上記の図で示した nonce の条件は、外部と接続しないローカルのチェーン（[geth](https://geth.ethereum.org/) 1.17.10 の[開発用モード](https://geth.ethereum.org/docs/developers/dapp-developer/dev-mode)）で確認できます。開発用モードはトランザクションが届くとすぐブロックを作ります。
 
 geth は、mempool を txpool と呼び、すぐ実行できるトランザクションを pending、番号の欠けで待つトランザクションを queued と数えます。nonce 0 のアカウントから nonce 2・0・1 の順に送り、最後に nonce 0 のトランザクションを流し直した結果が以下です。
 
@@ -160,10 +159,10 @@ nonce 0 を再送: nonce too low: next nonce 3, tx nonce 0
 
 以下は、上記の出力を送信ごとの列に並べ直した図で、四角に書いた数字はトランザクションの nonce です。
 
-{{< figure src="images/ethereum-account-model_txpool.svg" alt="4 つの列が左から 2 を送信、0 を送信、1 を送信、0 を再送。アカウントの nonce は 0、1、3、3。黄土色の queued の帯には、1 列目と 2 列目にトランザクション 2 が残る。灰色のブロックの帯には、2 列目に 0、3 列目に 1 と 2 が青い四角で入る。4 列目の再送した 0 は帯の外で、赤い枠と×が付いて拒否" caption="geth の開発用モードで、nonce を飛ばして送った結果" align="center" >}}
+{{< figure src="images/ethereum-account-model_txpool.svg" alt="4 つの列が左から 2 を送信、0 を送信、1 を送信、0 を再送。アカウントの nonce は 0、1、3、3。黄土色の queued の帯には、1 列目と 2 列目にトランザクション 2 が残る。灰色の帯は新たにブロックに入ったトランザクションを表し、2 列目に 0、3 列目に 1 と 2 が青い四角で並ぶ。4 列目の再送した 0 は帯の外で、赤い枠と×が付いて拒否" caption="geth の開発用モードで、nonce を飛ばして送った結果" align="center" >}}
 nonce 0 が取り込まれても 1 が欠けている間は 2 は動かず、1 が届いた時点で 1 と 2 が続けて取り込まれました。
 
-同じ送り主が同じ番号を 2 件に付けた場合、両方が同じチェーンに入ることはありません。片方が取り込まれた時点でアカウントの nonce が進み、もう片方は古い番号になります。どちらが残るかはコンセンサス規則では決まらず、クライアントのポリシーとブロックを作る参加者の選択で決まります。
+同じ送り主が同じ番号を 2 件に付けた場合、両方が同じチェーンに入ることはありません。片方が取り込まれた時点でアカウントの nonce が進み、もう片方は古い番号になります。どちらがブロックに入るかはコンセンサス規則では決まらず、クライアントのポリシーとブロックを作る参加者の選択で決まります。
 
 送ったトランザクションの差し替えは、この性質を使います。多くのクライアントは、手数料を一定以上引き上げた後発のトランザクションで、同じ番号の先着を置き換えます。同じアカウントから複数のプログラムが同時にトランザクションを出すと、番号の重複や欠けが起きます。冒頭で挙げた「誰が採番するか」はこの問題のことで、採番を 1 か所に集めるなどの調整が必要です。
 
@@ -190,16 +189,16 @@ consensus layer のブロックにある同名の `state_root` は、EVM では�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    T["ブロックに並ぶトランザクション"] --> X
-    S0["世界状態 S<br/>ルートハッシュ 0xaa…"] --> X["トランザクションを並び順に実行"]
+    T["ブロックに並ぶトランザクションや引き出し"] --> X
+    S0["世界状態 S<br/>ルートハッシュ 0xaa…"] --> X["トランザクションを並び順に実行し<br/>ブロック全体の状態変更を反映"]
     X --> S1["世界状態 S'<br/>ルートハッシュ 0xbb…"]
     S1 -.->|"ルートハッシュだけを書く"| H["execution payload の<br/>state_root"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図にある S' は各ノードがそれぞれ自分で保持します。
+上記の図にある S' はブロックを検証する実行クライアントがそれぞれ自分で保持します。
 
-ブロックを検証するクライアントは execution payload のトランザクションを実行し直し、得られた状態が `state_root` の示す状態と一致するかを[確認します](https://ethereum.org/en/developers/docs/blocks/)。一致しなければ、そのブロックは受け入れられません。
+検証時にはブロックを実行し直し、得られた世界状態のルートハッシュが execution payload の `state_root` と一致するかを[確認します](https://ethereum.org/en/developers/docs/blocks/)。一致しなければ、そのブロックは受け入れられません。
 
 [Bitcoin Block](../bitcoin-block/) で説明した Bitcoin のブロックヘッダは、そのブロックに入ったトランザクションの並びを代表する値を持っていました。Ethereum の execution layer では、トランザクションの並びを代表する値に加えて、実行し終えた後の状態を代表する値を持ちます。
 

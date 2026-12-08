@@ -141,7 +141,9 @@ def failover_figure():
         cut = t >= t_cut
         f.line(lx + sw, y + 90, fx, y + 90, RED if cut else INK, 4, dash=cut)
         f.text((lx + sw + fx) / 2, y + 56, "WAL を送る", 16, SUB, anchor="ma")
-        if t >= t_kill:
+        if t >= t_restart:
+            f.text((lx + sw + fx) / 2, y + 104, "複製なし", 18, RED, anchor="ma")
+        elif t >= t_kill:
             f.text((lx + sw + fx) / 2, y + 104, "Leader 停止", 18, RED, anchor="ma")
         elif cut:
             f.text((lx + sw + fx) / 2, y + 104, "切断", 18, RED, anchor="ma")
@@ -160,7 +162,7 @@ def failover_figure():
             server(f, fx, y, sw, sh, "Follower", "100 行", "up", "")
         else:
             server(f, fx, y, sw, sh, "新しい Leader（昇格した Follower）", "100 行", "leader",
-                   "id=101〜110 が無い")
+                   "id=101〜110 がない")
         # 出来事の記録
         log = [(et, m) for et, m in evs if et <= t + 1e-9][-3:]
         for i, (et, m) in enumerate(log):
@@ -177,7 +179,7 @@ def failover_figure():
     server(f, 560, 170, 380, 250, "新しい Leader（昇格した Follower）", "101 行", "leader",
            "id=500 の v=2 で COMMIT")
     f.text(500, 452, "Leader が 2 台になり、同じ id=500 に別の値が入った", 20, RED, anchor="ma")
-    f.text(500, 490, "id=101〜110 は、COMMIT が返ったのに新しい Leader には無い", 18, INK, anchor="ma")
+    f.text(500, 490, "id=101〜110 は、COMMIT が返ったのに新しい Leader にはない", 18, INK, anchor="ma")
     frames.append(f.image())
     durations.append(3500)
     save_anim(frames, durations, "leader-and-followers_failover.webp")
@@ -347,7 +349,7 @@ def stale_read_figure():
     ax.set_yticklabels([labels[n] for n in names], fontsize=12)
     ax.set_xlim(0, 160)
     ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_xlabel("COMMIT の直後に Follower が古い値を返した割合（%）")
+    ax.set_xlabel("COMMIT 後に Follower が古い値を返した割合（%）")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_bounds(0, 100)
@@ -369,8 +371,8 @@ def paxos_figure():
                                     fc=BLUE_PALE if key == "acc" else "#ffffff", ec=BLUE if key == "acc" else INK, lw=1.4))
         ax.text(x, 5.05, label, ha="center", va="center", fontsize=12, color=INK)
         ax.plot([x, x], [0.75, 4.7], color=LINE, lw=1.2, zorder=0)
-    steps = [("p1", "番号 1 で提案", None), ("p2", "番号 2 で提案", "番号 1 は選ばれない"),
-             ("p1", "番号 3 で提案", "番号 2 も選ばれない"), ("p2", "番号 4 で提案", "番号 3 も選ばれない")]
+    steps = [("p1", "番号 1 で約束を求める", None), ("p2", "番号 2 で約束を求める", "番号 1 は選ばれない"),
+             ("p1", "番号 3 で約束を求める", "番号 2 も選ばれない"), ("p2", "番号 4 で約束を求める", "番号 3 も選ばれない")]
     for i, (who, label, note) in enumerate(steps):
         y = 4.25 - i * 0.9
         x0 = cols[who]
@@ -380,7 +382,7 @@ def paxos_figure():
         if note:
             ax.text(cols["acc"], y - 0.32, note, ha="center", va="center", fontsize=11, color=RED,
                     bbox=dict(boxstyle="round,pad=0.25", fc=RED_PALE, ec="none"))
-    ax.text(4.5, 0.45, "番号を出し合う限り、何も選ばれないまま続く", ha="center", va="center", fontsize=12, color=RED)
+    ax.text(4.5, 0.45, "値を受け入れる前に過半数が次の番号に約束すると、何も選ばれないまま続く", ha="center", va="center", fontsize=12, color=RED)
     _save(fig, "leader-and-followers_paxos.webp")
 
 
@@ -395,7 +397,7 @@ def overwrite_figure():
               ("段階 2", "任期 3 の E が自分に書く", [2, 2, None, None, 3]),
               ("段階 3", "任期 4 の A が C に配る", [2, 2, 2, None, 3]),
               ("段階 4", "任期 5 の E が上書き", [3, 3, 3, 3, 3])]
-    notes = ["", "", "任期 2 が過半数に届く", "任期 2 が消える"]
+    notes = ["", "", "過半数に届いても\n未コミット", "任期 2 のエントリが消える"]
     for k, (head, desc, terms) in enumerate(stages):
         ox = 0.15 + k * 2.5
         ax.text(ox + 1.15, 5.55, head, ha="center", va="center", fontsize=12, color=SUB)

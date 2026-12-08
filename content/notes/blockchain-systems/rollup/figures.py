@@ -1,11 +1,11 @@
 """Generate the figures of the Rollup note (hand-written SVG -> WebP).
 
 concept_figure()   L2 executes many transactions; only a state root and the
-                   transaction data reach the rollup contract on L1.
+                   transaction data reach L1.
 bisection_figure() A dispute is narrowed down to the one step where the two
                    claims first differ, and only that step is executed on L1.
 withdraw_figure()  The steps of a withdrawal to L1, Optimistic vs ZK.
-retention_figure() Blob retention (4096 epochs) against the challenge periods.
+retention_figure() Blob retention (4096 epochs) against the periods relevant to withdrawals.
 
 Run: python3 content/notes/blockchain-systems/rollup/figures.py
 Needs google-chrome (headless, to render the SVG) and Pillow.
@@ -101,27 +101,25 @@ def concept_figure():
     for row in range(5):
         for col in range(9):
             f.circle(769 + col * 11, 154 + row * 11, 3.6, ACCENT)
-    f.text(813, 254, "batch（まとめ）", 24)
+    f.text(813, 260, "batch（まとめ）", 24)
 
-    # L1: the state root goes to the contract, the data goes into the block.
+    # L1: the L2 state root goes to the contract, the batch data is published.
     f.box(24, 316, 912, 200, FILL, rx=16)
     f.text(56, 360, "L1（Ethereum）", 28, anchor="start")
-    f.line(790, 264, 790, 350, SUB, sw=4)
-    f.line(790, 350, 480, 350, SUB, sw=4)
-    f.line(480, 350, 480, 384, SUB, sw=4, arrow="sub")
-    f.line(840, 264, 840, 384, SUB, sw=4, arrow="sub")
+    f.line(480, 290, 480, 384, SUB, sw=4, arrow="sub")
+    f.line(840, 270, 840, 384, SUB, sw=4, arrow="sub")
     f.box(330, 392, 300, 104, "#ffffff", SUB, sw=3)
     f.text(480, 428, "rollup のコントラクト", 24, SUB)
     f.box(352, 448, 28, 28, ACCENT, rx=4)
-    f.text(392, 472, "state root", 24, anchor="start")
+    f.text(392, 472, "state root（状態の要約）", 20, anchor="start")
     f.box(650, 392, 270, 104, "#ffffff", SUB, sw=3)
-    f.text(785, 428, "L1 のブロック", 24, SUB)
+    f.text(785, 428, "L1 で公開", 24, SUB)
     f.box(672, 452, 28, 20, ACCENT, rx=3)
     f.text(712, 472, "トランザクションデータ", 18, anchor="start")
     # The checker is a second actor on L1 (ochre), not a failure.
     f.box(40, 396, 248, 96, OCHRE_PALE, OCHRE, sw=3)
-    f.text(164, 434, "異議 または", 24)
-    f.text(164, 468, "validity proof", 24)
+    f.text(164, 434, "異議（出た場合）", 24)
+    f.text(164, 468, "または validity proof", 24)
     f.line(292, 444, 322, 444, OCHRE, sw=4, arrow="ochre")
     f.save("rollup_concept.webp")
 
@@ -175,37 +173,37 @@ def _steps(f, y, steps):
 
 
 def withdraw_figure():
-    f = Svg("L1 に戻す出金の手順。Optimistic Rollup は challenge 期間を待ち、"
+    f = Svg("L1 に戻す出金の手順。OP Mainnet は出金の証明後に待ち、"
             "ZK Rollup は証明の検証を待つ", height=420)
     f.text(40, 44, "Optimistic Rollup（OP Mainnet の例）", 24, anchor="start")
     _steps(f, 64, [(["L2 で", "出金を送る"], 140, "#ffffff", SUB),
                    (["batch を", "L1 に提出"], 140, "#ffffff", SUB),
-                   (["L1 で出金", "を証明"], 140, "#ffffff", SUB),
-                   (["challenge 期間", "（7 日）"], 210, OCHRE_PALE, OCHRE),
+                   (["出金記録を", "L1 で証明"], 140, "#ffffff", SUB),
+                   (["証明後の待機", "（最低 7 日）"], 210, OCHRE_PALE, OCHRE),
                    (["L1 で", "受け取る"], 140, "#ffffff", SUB)])
-    f.text(40, 236, "ZK Rollup", 24, anchor="start")
+    f.text(40, 236, "ZK Rollup（batch の実行を示す validity proof）", 24, anchor="start")
     _steps(f, 256, [(["L2 で", "出金を送る"], 140, "#ffffff", SUB),
                     (["batch を", "L1 に提出"], 140, "#ffffff", SUB),
-                    (["validity proof を", "作り、L1 が検証"], 210, PALE, ACCENT),
+                    (["証明者が作成", "L1 が検証"], 210, PALE, ACCENT),
                     (["L1 で", "受け取る"], 140, "#ffffff", SUB)])
     f.text(480, 400, "箱の幅は時間の長さを表していない", 22, SUB)
     f.save("rollup_withdraw.webp")
 
 
 def retention_figure():
-    """Blob retention (4096 epochs) against the withdrawal challenge periods."""
+    """Blob retention (4096 epochs) against the periods relevant to withdrawals."""
     blob_days = 4096 * 32 * 12 / 86400
     arbitrum_days = 45818 * 12 / 86400
     rows = [("blob の保持", blob_days, PALE, ACCENT, f"約 {blob_days:.0f} 日以上（4096 epoch）"),
-            ("OP Mainnet", 7, OCHRE_PALE, OCHRE, "7 日"),
-            ("Arbitrum One", arbitrum_days, OCHRE_PALE, OCHRE, f"約 {arbitrum_days:.1f} 日")]
-    f = Svg("blob の保持期間約 18 日の内側に、約 1 週間の challenge 期間が収まる", height=500)
+            ("OP Mainnet", 7, OCHRE_PALE, OCHRE, "出金証明後の最低 7 日"),
+            ("Arbitrum One", arbitrum_days, OCHRE_PALE, OCHRE, f"異議を出せる期間 約 {arbitrum_days:.1f} 日")]
+    f = Svg("blob の最低保持期間と、各 L2 の出金に関わる期間の長さ", height=500)
     x0, per_day, top = 250, 30, 70
     for d in range(0, 21, 5):
         x = x0 + d * per_day
         f.line(x, top - 10, x, 400, "#dddddd", sw=2)
         f.text(x, 435, f"{d}", 24, SUB)
-    f.text(x0 + 10 * per_day, 478, "日", 24, SUB)
+    f.text(x0 + 10 * per_day, 478, "期間の長さ（日）", 24, SUB)
     for i, (label, days, fill, stroke, value) in enumerate(rows):
         y = top + i * 105
         f.text(x0 - 20, y + 45, label, 24, anchor="end")
@@ -214,6 +212,8 @@ def retention_figure():
         if end + 14 + 20 * len(value) > 940:  # no room on the right: write inside
             f.text(end - 16, y + 47, value, 24, anchor="end")
         else:
+            # Keep the vertical grid lines clear of the two withdrawal labels.
+            f.box(end + 8, y + 18, 300, 38, "#ffffff", rx=0)
             f.text(end + 14, y + 47, value, 24, anchor="start")
     f.save("rollup_retention.webp")
 

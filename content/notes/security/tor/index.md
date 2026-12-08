@@ -13,9 +13,9 @@ Tor は、通信を複数のリレー（中継役のサーバー）に順に通�
 
 例えば、自社の情報が無断で転載されていないかを Web サイトで確認したい時、普通の HTTP クライアントで接続すると、相手のサーバーには調査する側の IP アドレスが見えます。
 
-以下は、各リレーが知る範囲と、リレーを通るたびに暗号の層が 1 枚ずつ剥がれる様子を示した図です。
+以下は、各リレーが直接通信する相手と、送信時にリレーを通るたびに暗号の層が 1 枚ずつ剥がれる様子を示した図です。
 
-{{< figure src="images/tor_concept.svg" alt="各リレーが知る範囲は前後の隣だけを覆う帯で、どの帯も Client と Web サーバーの両方には届かない。通信は Client を出る時に 3 層で包まれ、リレーごとに 1 層ずつ剥がれて、Exit から Web サーバーまでは Tor の層が無い。" caption="各リレーが知る範囲と、リレーごとに剥がれる暗号化の層" align="center" >}}
+{{< figure src="images/tor_concept.svg" alt="各帯はリレーが直接通信する相手を示し、どの帯も Client と Web サーバーの両方には届かない。通信は Client を出る時に 3 層で包まれ、リレーごとに 1 層ずつ剥がれる。Exit から Web サーバーまでは Tor の層がなく、HTTPS なら中身は暗号文のまま。" caption="各リレーが直接通信する相手と、送信時にリレーごとに剥がれる暗号化の層" align="center" >}}
 
 上記の図のどの帯も、Client と Web サーバーの両方には届きません。Tor の名前は The Onion Router に由来し、クライアントがリレーごとに別の鍵で通信を包む構造から付いています。
 
@@ -56,7 +56,7 @@ ISP（Internet Service Provider、契約している回線業者）と経路上�
 
 ### Onion Routing と各リレーに見える範囲
 
-Onion Routing は、通信を複数の中継役に順に通し、どの 1 台も[直前と直後しか知らない](https://svn-archive.torproject.org/svn/projects/design-paper/tor-design.html)状態を作る方式です。
+Onion Routing は、通信を複数の中継役に順に通し、各リレーが[回線上で直前と直後の相手とだけ直接通信する](https://svn-archive.torproject.org/svn/projects/design-paper/tor-design.html)方式です。
 
 Tor クライアントは、まずリレーの一覧を取得します。一覧はディレクトリ権威（directory authority）と呼ばれる複数の運用者が署名した文書として配られ、クライアントはその中から選んだリレーを繋いで回線（circuit）を作ります。回線上の位置には呼び名が付きます。
 
@@ -79,7 +79,7 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-| 地点 | 利用者の IP | 最終的な接続先 | 通信の中身 |
+| 地点 | 利用者の IP | 最終的な接続先 | 通信の中身（HTTP / HTTPS） |
 | --- | --- | --- | --- |
 | 利用者と Guard を結ぶ区間の ISP・装置 | 見える | 見えない | 見えない |
 | Guard Relay | 見える | 見えない | 見えない |
@@ -93,7 +93,7 @@ flowchart TB
 
 1 台目について、クライアントはほかの 2 台と違い、回線を作るたびにネットワーク全体から選び直さず、[Tor の guard 仕様](https://spec.torproject.org/guard-spec/index.html)に従って少数の候補を使い続けます。1 台目と、接続先に近い端（通常は Exit Relay）の両方を攻撃者が持つと、時刻と通信量を突き合わせて接続元と接続先を結び付けられます（後述の Traffic correlation）。
 
-毎回選び直す構成では、作り直すたびにこの組み合わせを引く機会が生まれます。候補を使い続ければ、最初に攻撃者のリレーを引かなかった利用者は、その後も 1 台目で観測されません。候補は永久に固定されず、入れ替えも起こります。
+毎回選び直す構成では、作り直すたびにこの組み合わせを引く機会が生まれます。最初に攻撃者のリレーを引かなかった利用者は、同じ Guard を使い続ける間は攻撃者の Guard に観測されません。候補は永久に固定されず、入れ替えも起こります。
 
 この差をシミュレーションで確認します。攻撃者が Guard と Exit の帯域のそれぞれ割合 c を持ち、リレーは帯域に比例して選ばれ、Guard と Exit の選択は互いに独立とします。
 
@@ -113,7 +113,7 @@ for i in range(1, CIRCUITS + 1):
 
 以下は、利用者ごとに作った回線の本数と、両端を握られた回線が 1 本以上ある利用者の割合です。
 
-{{< figure src="images/tor_guard_exposure.svg" alt="回線を作った本数を横軸、両端を攻撃者に握られた回線が 1 本以上ある利用者の割合を縦軸にしたグラフ。Guard を毎回選び直すと c = 0.05 でも 1,000 本で 92% に達するが、Guard を固定すると c = 0.05 で 5%、c = 0.10 で 10% の所で頭打ちになる" caption="Guard を選び直す場合と固定する場合の、両端を握られた利用者の割合（シミュレーション）" align="center" >}}
+{{< figure src="images/tor_guard_exposure.svg" alt="回線を作った本数を横軸、両端を攻撃者に握られた回線が 1 本以上ある利用者の割合を縦軸にしたグラフ。Guard を毎回選び直すと c = 0.05 でも 1,000 本で約 92% に達するが、Guard を固定すると理論値は c = 0.05 で 5%、c = 0.10 で 10% に近づく" caption="Guard を選び直す場合と固定する場合の、両端を握られた利用者の割合（線は理論値、丸はシミュレーション）" align="center" >}}
 
 <br>
 
@@ -135,7 +135,7 @@ c=0.10 fixed guard   C=    1:  0.94% (exact  1.00%)  C=   10:  6.49% (exact  6.5
 
 <br>
 
-選び直す構成（図の re-pick Guard every circuit）では、回線を作り続けるほど、ほぼ全員がいつかは両端を握られます。固定すると（図の keep one Guard）割合は c で止まります。ただし、攻撃者の Guard を引いた c の利用者は、Exit も攻撃者になった回線を繰り返し観測されます。
+選び直す構成（図の re-pick Guard every circuit）では、回線を作り続けるほど、ほぼ全員がいつかは両端を握られます。固定すると（図の keep one Guard）、回線の本数が増えるほど理論上の割合は c に近づきます。ただし、攻撃者の Guard を引いた割合 c の利用者は、Exit も攻撃者になった回線を繰り返し観測される可能性があります。
 
 ---
 
@@ -143,7 +143,7 @@ c=0.10 fixed guard   C=    1:  0.94% (exact  1.00%)  C=   10:  6.49% (exact  6.5
 
 各リレーが自分の層だけを開けて次のリレーに渡せるのは、クライアントがリレーごとに別の鍵を作るからです。クライアントは回線を 1 台ずつ伸ばしながら、各リレーとの handshake（相手と値をやり取りして、2 者だけが知る鍵を作る手順）を通じて、そのリレーとの通信に使う鍵材料をそれぞれ導出します。
 
-最初に Guard Relay との間で鍵を導出し、その鍵で暗号化した通信の中を通して Middle Relay と handshake します。次に、Guard と Middle の鍵で 2 重に暗号化した通信を通して、Exit Relay と handshake します。鍵を[入れ子](https://support.torproject.org/about-tor/how-tor-works/key-management/)で作るため、Guard Relay は Middle Relay 以降の鍵を知りません。
+最初に Guard Relay との間で鍵を導出し、その鍵で暗号化した通信の中を通して Middle Relay と handshake します。次に、Guard と Middle の鍵で 2 重に暗号化した通信を通して、Exit Relay と handshake します。各リレーと別々に鍵を作るため、通信を[入れ子](https://support.torproject.org/about-tor/how-tor-works/key-management/)に暗号化しても、Guard Relay は Middle Relay 以降の鍵を知りません。
 
 以下は、包み方と剥がし方です。図の K1・K2・K3 は 1 リレーにつき 1 つの鍵として書いた概念上の表記で、実際には送信と受信の方向などに応じた鍵が導出されます。
 
@@ -158,7 +158,7 @@ flowchart LR
 
 ---
 
-### Exit Relay 以降の暗号化されない区間
+### Exit Relay で終わる Tor の暗号化
 
 層は Exit Relay で全部剥がれます。そのため、Exit Relay から Web サーバーまでの区間には、Tor による暗号化が残りません。
 
@@ -167,7 +167,7 @@ flowchart LR
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    C["Client"] -- "Tor の層状暗号" --> G["Guard"] --> M["Middle"] --> E["Exit"] -- "Tor の保護は無い" --> W["Web サーバー"]
+    C["Client<br/>HTTPS ならここで暗号化"] -- "Tor の層状暗号<br/>3 層" --> G["Guard"] -- "2 層" --> M["Middle"] -- "1 層" --> E["Exit"] -- "Tor の層なし<br/>HTTPS なら暗号文" --> W["Web サーバー<br/>ここで HTTPS を終端する例"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -175,11 +175,11 @@ flowchart LR
 
 [Tor Project の案内](https://support.torproject.org/faq/staying-anonymous/)も、機微な情報を渡す相手については、アドレス欄の錠前か onion のアイコン、URL の https://、サイトの名前を確かめるよう注意しています。
 
-Tor だけを使う場合と、HTTPS を併用する場合の違いを次に示します。
+Tor 経由で HTTP を使う場合と、HTTPS を使う場合の違いを次に示します。
 
-| | Tor のみ | Tor と HTTPS |
+| | Tor と HTTP | Tor と HTTPS |
 | --- | --- | --- |
-| 接続元と接続先の結び付き | Tor が隠す | Tor が隠す |
+| 接続元と接続先の結び付き | リレー 1 台の経路情報からは分からない | リレー 1 台の経路情報からは分からない |
 | 通信の中身 | Exit Relay 以降は平文 | Client から暗号化を終端する地点まで暗号化される |
 | Exit Relay から見えるもの | 接続先と平文の中身 | 接続先と暗号文 |
 
@@ -206,20 +206,22 @@ sequenceDiagram
     Note over C,S: 矢印は全て<br/>Tor の回線を経由する
     S->>I: 取り次ぎ役を依頼
     S->>D: descriptor を載せる
-    C->>D: descriptor を取得し正当性を検証
-    C->>R: 待ち合わせ役を依頼
-    C->>I: 待ち合わせ先と一度限りの合言葉
+    C->>D: descriptor を取得
+    Note right of C: descriptor の署名を検証
+    C->>R: 待ち合わせ役を依頼し、一度限りの合言葉を渡す
+    C->>I: 待ち合わせ先と合言葉をサービス宛てに暗号化
     I->>S: 依頼を転送
-    S->>R: 待ち合わせ先に接続
+    S->>R: 待ち合わせ先に接続し、合言葉を渡す
+    Note right of R: 双方の合言葉を照合
     C-->>R: 以降のやり取り
     R-->>S: 中身を読まずに転送
 ```
 
 上記の図にある Rendezvous Point は、クライアントが選んだ待ち合わせ役で、クライアントが張った回線で 3 台目に当たるリレーです。クライアントとサービスはそれぞれ自分の回線を張った先で落ち合うので、Rendezvous Point から見えるのは両方の回線で自分の直前にいるリレーだけです。クライアントとサービスのどちらの IP アドレスも分かりません。
 
-接続はクライアント側 3 台とサービス側 3 台の、合計 6 台を経由します。既定の構成では、クライアントとサービスも互いの IP アドレスを知らないまま通信できます。
+通常、接続は待ち合わせ役を含めてクライアントが選ぶ 3 台と、サービスが別に選ぶ 3 台の、合計 6 台を経由します。既定の構成では、クライアントとサービスも互いの IP アドレスを知らないまま通信できます。
 
-[Tor Project の案内](https://support.torproject.org/tor-browser/features/onion-services/)によると、Tor ユーザーと onion service が交わす通信は全て End-to-End に暗号化されるので、HTTPS で接続するかどうかを気にする必要はありません。
+[Tor Project の案内](https://support.torproject.org/tor-browser/features/onion-services/)によると、Tor ユーザーから Onion Service 側の Tor までの通信は、HTTP で接続しても End-to-End に暗号化されます。
 
 守られるのはクライアントとサービスを結ぶ転送路で、繋いだ先が意図した相手かどうかは別の問題です。`.onion` のアドレスは長い文字列なので、似せたアドレスに誘導される余地は残ります。
 
@@ -235,7 +237,7 @@ Tor が防がない攻撃を次に示します。
 | --- | --- | --- |
 | Global passive adversary | 全ての通信路を観測される | 設計上の想定外 |
 | Traffic correlation | 両端の時刻と通信量のパターンを突き合わせられる | 最小限しか隠せないと論文が明言 |
-| Malicious exit relay | HTTPS でない通信の中身を読まれる | 回線の構造として残る |
+| Malicious exit relay | HTTP で平文のまま送った中身を読まれる | 回線の構造として残る |
 | Browser fingerprinting | ブラウザの特徴の組み合わせで利用者が結び付けられる | Tor Browser 側の対処 |
 | Application layer leak | Tor を通さない通信や、利用者が入力した情報が出る | Tor の外側 |
 
@@ -248,11 +250,11 @@ flowchart TB
     subgraph P["Tor の回線"]
         G["Guard"] --> M["Middle"] --> X["Exit"]
     end
-    X --> S["接続先"]
+    X --> S["接続先<br/>Tor 経由でも入力した氏名は届く"]
     APP["Tor を<br/>通さない<br/>アプリケーション"] -.-> S
     BF["Browser<br/>fingerprinting<br/>ブラウザの特徴で<br/>結び付ける"]:::note
-    ME["Malicious<br/>exit relay<br/>HTTPS でない<br/>中身を読む"]:::note
-    AL["Application<br/>layer leak<br/>回線に入る前に<br/>出る"]:::note
+    ME["Malicious<br/>exit relay<br/>HTTP で送った<br/>平文を読む"]:::note
+    AL["Application<br/>layer leak<br/>Tor を通さず<br/>接続先に送る"]:::note
     TC["Traffic<br/>correlation<br/>両端の時刻と<br/>通信量を<br/>突き合わせる"]:::note
     BF -.- BR
     ME -.- X
@@ -270,9 +272,9 @@ flowchart TB
 
 descriptor を預かる役は、descriptor を載せに来た回線と取りに来た回線に、relay と relay early という 2 種類の cell の並びで Onion Service の名前を書き込みました。
 
-{{< figure src="images/tor_relay_early.svg" alt="利用者から Guard、Middle、HSDir（descriptor を預かる役）へ回線が伸び、Guard と HSDir は黄土色の攻撃者のリレー。HSDir から利用者の方向へ点線が戻り、その上に relay と relay early の cell が並んだ印が乗る。点線は Guard に届き、Guard が印を読む。左下の赤い枠に、接続元の IP アドレスと Onion Service が結び付く" caption="2014 年の攻撃で、cell の並びに書いた印が Guard に届くまで" align="center" >}}
+{{< figure src="images/tor_relay_early.svg" alt="descriptor の登録時はサービスから、取得時はクライアントから Guard、Middle、HSDir（descriptor を預かる役）へ回線が伸び、Guard と HSDir は黄土色の攻撃者のリレー。HSDir から接続元の方向へ点線が戻り、その上に relay と relay early の cell が並んだ印が乗る。点線は Guard に届き、Guard が印を読む。左下の赤い枠は、接続元の IP アドレスと Onion Service を結び付けられることを示す。" caption="2014 年の攻撃で、cell の並びに書いた印が Guard に届くまで" align="center" >}}
 
-relay early の cell は通常クライアントの方向には流れないので、同じ攻撃者の Guard Relay はこの印を見付けられます。その結果、接続元の IP アドレスと、その人が載せた、または探した Onion Service が結び付きました。
+relay early の cell は通常クライアントの方向には流れないので、同じ攻撃者の Guard Relay はこの印を見付けられます。その結果、攻撃者は、descriptor を登録したサービスや取得したクライアントの IP アドレスと、対象の Onion Service を結び付けられました。
 
 表の Traffic correlation が両端の時刻と通信量を見比べるのに対し、この攻撃は片方の端で印を付け、もう片方の端で読む能動的な形でした。Tor Project は 7 月 4 日にこれらのリレーを外し、relay early の cell を印に使えなくするバージョン（0.2.4.23 など）を出しました。
 
@@ -303,9 +305,9 @@ Application layer leak について、Tor Project の案内は「[Tor only prote
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
     A["アプリケーション"] --> T["tornago"]
-    T -- "SOCKS5" --> D["tor デーモン"]
+    T -- "SOCKS5" --> D["tor デーモン<br/>回線の構築と層状の暗号化"]
     T -- "ControlPort<br/>ADD_ONION" --> D
-    D --> N["Tor ネットワーク<br/>回線の構築と層状の暗号化"]
+    D --> N["Tor ネットワーク"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 

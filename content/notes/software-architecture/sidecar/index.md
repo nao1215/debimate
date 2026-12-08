@@ -9,9 +9,9 @@ wrapTables: true
 topics: ["Container Patterns"]
 ---
 
-Kubernetes の Job（完了したら終わるバッチ処理）に、ログを送るコンテナを 1 つ足しただけで、Job が終わらなくなることがあります。処理のコンテナは 5 秒で終わっているのに、`kubectl get jobs` で見ると完了の数は 0 のままです。以下は、ローカルの Kubernetes v1.34.0 で、同じ処理の Job を 3 通りの置き方で動かした結果です。
+Kubernetes の Job（完了したら終わるバッチ処理）に、ログを送るコンテナを 1 つ足しただけで、Job が終わらなくなることがあります。処理のコンテナは 5 秒で終わっているのに、`kubectl get jobs` で見ると完了の数は 0 のままです。以下は、ローカルの Kubernetes v1.34.0 で、同じ処理の Job を 3 通りの構成で動かした結果です。
 
-{{< figure src="images/sidecar_jobs.webp" alt="3 つの Job の時間の流れ。普通のコンテナとして同居させると、main は 5 秒で終わるが log-shipper（sidecar）は動き続け、30 秒後も Job は未完了。Sidecar Containers にすると Job は完了するが、sidecar が SIGTERM を無視すると main の終了の約 30 秒後に強制終了され（exit 137）、完了まで 42 秒。SIGTERM で止まる sidecar なら main の 1 秒後に終わり、12 秒で完了する" caption="同じ Job を 3 通りの置き方で動かした時の、main と sidecar の終わり方" align="center" >}}
+{{< figure src="images/sidecar_jobs.webp" alt="3 つの Job の時間の流れ。普通のコンテナとして同居させると、main は 5 秒で終わるが log-shipper（sidecar）は動き続け、30 秒後も Job は未完了。Sidecar Containers にすると Job は完了するが、sidecar が SIGTERM を無視すると main の終了の約 30 秒後に強制終了され（exit 137）、完了まで 42 秒。SIGTERM で止まる sidecar なら main の 1 秒後に終わり、12 秒で完了する" caption="同じ Job を 3 通りの構成で動かした時の、main と sidecar の終わり方" align="center" >}}
 
 足したコンテナのように、主となるアプリケーションと同じ実行単位に置き、ログの転送や通信の仲介のような共通の機能を足す補助コンテナを Sidecar と呼びます。実行単位とは、同じマシンにまとめて置かれ、まとめて作られ消されるコンテナの集まりで、Kubernetes の [Pod](https://kubernetes.io/docs/concepts/workloads/pods/) や Amazon ECS の Task です。
 
@@ -43,11 +43,11 @@ Kubernetes の Job（完了したら終わるバッチ処理）に、ログを�
 | sidecar | 1 | コンテナごと | sidecar のイメージ | Pod ごとに 1 つ |
 | ノードごとに 1 つ | 1 | コンテナごと | そのコンテナだけ | ノードごとに 1 つ |
 
-表の「同じコンテナに同梱」は、1 つのコンテナの中で 2 つのプロセスを動かす方式です。「ノードごとに 1 つ」は、マシン（Kubernetes ではノード）ごとに 1 つ置く方式で、Kubernetes では [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) で置きます。資源の上限は CPU とメモリの上限で、sidecar のイメージを入れ替える時は、Pod の作り直しが必要です。
+表の「同じコンテナに同梱」は、1 つのコンテナの中で 2 つのプロセスを動かす方式です。「ノードごとに 1 つ」は、マシン（Kubernetes ではノード）ごとに 1 つ置く方式で、Kubernetes では [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) で置きます。資源の上限は CPU とメモリの上限で、例えば Istio で注入した sidecar のイメージを入れ替える時は Pod を作り直します。
 
 sidecar の強みは「実装の数」と「資源の上限」の列です。実装は 1 つで済み、言語を問わず同じイメージを付けられます。
 
-資源の上限もコンテナごとに分かれます。転送先が止まってログ転送のプロセスがメモリを使い切り、そのコンテナの上限に達すると、[OOM Killer](/notes/computer-systems/oom-killer/) がプロセスを止めます。止められるのはログ転送のコンテナだけで、上限を共有していないアプリケーションまでは及びません。同梱の方式では、2 つのプロセスが 1 つの上限を分け合います。cgroup v2 で動く Kubernetes の既定では、上限を超えるとコンテナで動くプロセスがまとめて止められるので、原因はログの転送なのにアプリケーションも止まります。資源を用途ごとに区切って、1 つの用途の失敗を他に広げない考え方は、[Bulkhead](/notes/software-architecture/bulkhead/) と同じです。
+コンテナごとに上限を設定した例です。転送先が止まってログ転送のプロセスがメモリを使い切り、そのコンテナの上限に達すると、[OOM Killer](/notes/computer-systems/oom-killer/) がプロセスを止めます。止められるのはログ転送のコンテナだけで、上限を共有していないアプリケーションまでは及びません。同梱の方式では、2 つのプロセスが 1 つの上限を分け合います。cgroup v2 で動く Kubernetes の既定では、上限を超えるとコンテナで動くプロセスがまとめて止められるので、原因はログの転送なのにアプリケーションも止まります。資源を用途ごとに区切って、1 つの用途の失敗を他に広げない考え方は、[Bulkhead](/notes/software-architecture/bulkhead/) と同じです。
 
 一方で、「動く数」の列が弱みです。Pod を 100 個動かせば sidecar も 100 個動き、それぞれに確保しておく CPU とメモリの量（requests）を指定すれば、その枠が Pod の数だけ予約されます。
 
@@ -67,11 +67,11 @@ Kubernetes の文脈では、Brendan Burns 氏が 2015 年 6 月に公開した�
 
 sidecar が隣のアプリケーションに機能を足せるのは、同じ Pod のコンテナが一部の資源を共有するからです。以下は、Web サーバーのログを転送する構成の図です。
 
-{{< figure src="images/sidecar_concept.webp" alt="実行単位の枠の中で main（Web サーバー）と sidecar（log-shipper）の 2 つの箱が重なり、重なった領域に共有の volume とネットワークが 1 つずつある。コンテナイメージと資源の上限は重ならない部分にそれぞれ別々に置かれ、クライアントは main を呼び、sidecar はログを外のストレージに送る" caption="main と sidecar が共有するものと分けるもの" align="center" >}}
+{{< figure src="images/sidecar_concept.webp" alt="実行単位の枠の中で main（Web サーバー）と sidecar（log-shipper）の 2 つの箱が重なり、重なった領域に双方がマウントした volume と共有のネットワークが 1 つずつある。コンテナイメージと資源の上限は重ならない部分にそれぞれ別々に置かれ、クライアントは main を呼び、sidecar は main が volume に書いたログを読んで外のストレージに送る" caption="main と sidecar が共有するものと分けるもの（資源の上限を個別に設定した例）" align="center" >}}
 
 Kubernetes の Pod では、コンテナはネットワークを共有するので、互いを `localhost` とポート番号で呼べます。ファイルは volume で共有します。volume は Pod に宣言するファイルの置き場で、双方のコンテナがマウントすれば同じ内容が見えます。Web サーバーはログをファイルに書くだけで、転送先も再試行も知りません。
 
-イメージと資源の上限は、図のようにコンテナごとに分かれます。異常終了したコンテナの再起動も、コンテナごとです。何をどこまで分けられるかは実行基盤ごとに違い、既定が分離とは限りません。Amazon ECS には、コンテナの停止を Task の全体に波及させるかを決める `essential` という設定があり、[公式ドキュメント](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html)によると既定は true です。そのままでは sidecar が止まると Task ごと止まるので、切り離したい sidecar は明示的に false にします。
+図では、イメージと資源の上限をコンテナごとに分けています。異常終了したコンテナの再起動も、コンテナごとです。何をどこまで分けられるかは実行基盤ごとに違い、既定が分離とは限りません。Amazon ECS には、コンテナの停止を Task の全体に波及させるかを決める `essential` という設定があり、[公式ドキュメント](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html)によると既定は true です。そのままでは sidecar が止まると Task ごと止まるので、切り離したい sidecar は明示的に false にします。
 
 ---
 
@@ -112,7 +112,7 @@ main: {"terminated":{"exitCode":0,"finishedAt":"2026-11-11T14:11:24Z","reason":"
 
 #### Sidecar Containers で直る箇所
 
-Kubernetes の [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) は、1.29 以降は既定で使え、1.33 で正式な機能になりました。`initContainers` は本来、`main` より前に順に動いて終わる準備用のコンテナを書く所です。そこに `restartPolicy: Always` を付けて置くと、終わらずに動き続ける sidecar として扱われます。Kubernetes は sidecar を `main` より先に起動し、`main` が終わったら sidecar を止めに行くので、sidecar が Pod の完了を妨げません。冒頭の図で `main` の棒が 7 秒まで伸びているのは、sidecar の起動を待つ分だけ遅れて始まるからです。先ほどのマニフェストとの違いは、`log-shipper` を `initContainers` に移し、`restartPolicy: Always` を付けたことです。
+Kubernetes の [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) は、1.29 以降は既定で使え、1.33 で正式な機能になりました。`initContainers` は本来、`main` より前に順に動いて終わる準備用のコンテナを書く所です。そこに `restartPolicy: Always` を付けて置くと、終わらずに動き続ける sidecar として扱われます。Kubernetes は sidecar を `main` より先に起動し、`main` が終わったら sidecar を止めに行くので、sidecar が Pod の完了を妨げません。冒頭の図では、下の 2 段とも Job が始まってから `main` が終わるまでに 7 秒掛かっています。先ほどのマニフェストとの違いは、`log-shipper` を `initContainers` に移し、`restartPolicy: Always` を付けたことです。
 
 ```yaml
       initContainers:
@@ -158,7 +158,7 @@ log-shipper: finished 2026-11-11T14:12:39Z exit 0
 
 ### 起動の直後に通信が失敗する理由
 
-止める時と同じく、起動する時にも、どちらが先かを決める者がいないと問題が起きます。普通のコンテナとして並べたコンテナは、隣が待ち受けの準備を終えたかを待たずに起動します。通信を仲介するプロキシを sidecar に置き、アプリケーションは `localhost` のプロキシ経由で外と通信する構成では、プロキシが待ち受けを始める前にアプリケーションが接続すると失敗します。
+プロキシを先に起動しても、待ち受けが始まるまでは接続できません。普通のコンテナとして並べたコンテナは、隣が待ち受けの準備を終えたかを待たずに起動します。通信を仲介するプロキシを sidecar に置き、アプリケーションは `localhost` のプロキシ経由で外と通信する構成では、プロキシが待ち受けを始める前にアプリケーションが接続すると失敗します。
 
 実験では、`main` が起動するとすぐ `localhost:8080` に接続し、プロキシ役のコンテナは待ち受けを始めるまで 3 秒掛かるようにしました。2 つを普通のコンテナとして並べると、次の通りでした。
 
@@ -171,9 +171,9 @@ wget: can't connect to remote host (127.0.0.1): Connection refused
 
 `main` は接続を拒否されて落ち、2 回再起動した後で繋がりました。以下は、Pod の作成からの時刻で、この結果と、次に試す置き方を並べた図です。
 
-{{< figure src="images/sidecar_startup.webp" alt="動く図。上の段は普通のコンテナとして並べた場合で、0 秒と約 1 秒に main が接続を拒否されて落ち、proxy は 1 秒後に起動して 4 秒で待ち受けを始める。それでも main は再起動を待たされ（back-off、赤い破線）、17 秒でやっと接続する。下の段は Sidecar Containers と startupProbe の場合で、proxy が 0 秒に起動して 3 秒で待ち受けを始め、main は 4 秒後に起動して 1 回目で接続する" caption="プロキシの置き方ごとの、Pod の作成から接続まで（コンテナの開始と接続は実測、待ち受けの開始は sleep 3 から計算。2 倍速で再生）" align="center" >}}
+{{< figure src="images/sidecar_startup.webp" alt="動く図。上の段は普通のコンテナとして並べた場合で、0 秒と約 1 秒に起動した main は接続に失敗し、proxy は 1 秒後に起動して Pod 作成から約 4 秒で待ち受けを始める。main は再起動を待たされ（back-off、赤い破線）、17 秒に再起動した回で接続する。下の段は Sidecar Containers と startupProbe の場合で、proxy が 0 秒に起動して約 3 秒で待ち受けを始め、main は 4 秒後に起動して 1 回目で接続する" caption="プロキシの置き方ごとの、Pod の作成から接続に成功した main の起動まで（開始時刻は実測、接続成功はログの connected で確認。待ち受けの開始は sleep 3 からの概算。2 倍速で再生）" align="center" >}}
 
-プロキシは 1 秒後に起動し、マニフェストにある `sleep 3` の分を足すと 4 秒後には待ち受けていたはずです。それでも `main` が繋がったのは 17 秒後でした。失敗を繰り返したコンテナは、再起動の前に待たされるからです。この待ちを back-off と呼びます。同じ Pod で隣にあるコンテナの起動が遅れただけで、アプリケーションが再起動する回数と起動にかかる時間が増えます。監視では「起動直後にだけ時々落ちるアプリ」に見えます。
+プロキシは 1 秒後に起動し、マニフェストにある `sleep 3` の分を足すと、待ち受けを始めたのは約 4 秒後です。それでも `main` が繋がったのは、17 秒後に再起動した回でした。失敗を繰り返したコンテナは、再起動の前に待たされるからです。この待ちを back-off と呼びます。同じ Pod で隣にあるコンテナの起動が遅れただけで、アプリケーションが再起動する回数と起動にかかる時間が増えます。監視では「起動直後にだけ時々落ちるアプリ」に見えます。
 
 <br>
 
@@ -211,7 +211,7 @@ service mesh は、サービス間の通信をプロキシで仲介し、暗号�
 
 ### sidecar をやめる構成
 
-sidecar の弱みは、表の「動く数」でした。Pod ごとに 1 つ動くので、Pod の数だけ資源を予約し、sidecar を入れ替えるには Pod を作り直す必要があります。以下は、プロキシを Pod ごとに置く場合と、ノードごとに 1 つ置く場合を並べた図です。
+sidecar の弱みは、表の「動く数」でした。Pod ごとに 1 つ動くので、requests を指定すれば Pod の数だけ資源を予約します。Istio では、注入した sidecar を入れ替える時に Pod を作り直します。以下は、プロキシを Pod ごとに置く場合と、ノードごとに 1 つ置く場合を並べた図です。
 
 {{< figure src="images/sidecar_per_node.webp" alt="左はノードの中の Pod 4 つのそれぞれに proxy がある。右は同じ 4 つの Pod が、ノードに 1 つだけ置いた proxy を共有する" caption="プロキシを Pod ごとに置く場合と、ノードごとに 1 つ置く場合" align="center" >}}
 
@@ -229,7 +229,7 @@ ambient mode は、暗号化のような基本の処理をノードごとに 1 �
 
 ### sidecar を足す前に確認すること
 
-Job やバッチのように終わる処理に足すなら、Kubernetes 1.29 以降では Sidecar Containers で、`initContainers` に `restartPolicy: Always` を付けて置きます。そのうえで、sidecar が SIGTERM を受けて止まるかを確認します。止まらなければ、Job は完了しても、終わるたびに既定では 30 秒待たされます。
+Job やバッチのように終わる処理に足すなら、Kubernetes 1.29 以降では Sidecar Containers で、`initContainers` に `restartPolicy: Always` を付けて置きます。そのうえで、sidecar が SIGTERM を受けて止まるかを確認します。止まらなかった例でも Job は完了しましたが、既定の猶予時間（約 30 秒）を待ちました。
 
 通信を仲介する sidecar なら、待ち受けを始めたことを startupProbe や `dependsOn` で実行基盤に伝えます。伝えないと、この実験の `main` のように起動の直後に接続を拒否されたアプリケーションが落ち、再起動の回数が増えます。
 

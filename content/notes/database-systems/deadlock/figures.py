@@ -155,13 +155,14 @@ def rate_figure():
             rows.setdefault((int(f[0]), f[1]), []).append((int(f[2]), float(f[5])))
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.0))
     for ax, n, top in zip(axes, (10, 100), (60, 0.6)):
-        for order, color, mk, label in (("random", RED, "o", "arrival order"),
+        for order, color, mk, label in (("random", RED, "o", "source first"),
                                         ("ordered", ACCENT, "s", "id order")):
             xs, ys = zip(*rows[(n, order)])
             ax.plot(xs, ys, color=color, marker=mk, lw=2.4, ms=6, label=label)
         ax.set_xscale("log", base=2)
         ax.set_xticks([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"])
         ax.set_ylim(-top / 30, top)
+        ax.yaxis.set_major_formatter("{x:g}%")
         ax.set_title(f"{n} accounts", fontsize=11)
         ax.set_xlabel("Concurrent clients")
         ax.spines[["top", "right"]].set_visible(False)

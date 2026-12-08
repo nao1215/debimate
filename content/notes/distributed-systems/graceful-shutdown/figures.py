@@ -1,7 +1,7 @@
 """Graceful Shutdown のノートの図（WebP）を作る。
 
 rolling_figure()・exit_figure()・rolling_animation() は lab/results/*.csv と *_events.txt
-（lab/rolling の 3 回目）を読む。動く WebP は実測の時刻を 0.25 倍速で再生し、何も起きない 4.6〜7.3 秒は削る。
+（lab/rolling の 3 回目）を読む。動く WebP は実測の時刻を 0.25 倍速で再生し、drain で Shutdown を呼ぶ前の 4.6〜7.3 秒は削る。
 stream_figure() は lab/stream_output.txt の値と、lab/stream/main.go の設定（200 ms ごとに送る、
 0.5 秒に普通のリクエスト、1 秒後に Shutdown、上限 5 秒）から描く。
 order_figure()・k8s_figure() は Go の server.go と Kubernetes の Pod の終了の説明をもとにした概念図。
@@ -87,7 +87,7 @@ def rolling_figure():
     ax.set_yticks([3, 2, 1, 0], [m[1] for m in modes])
     ax.set_xlim(0, 9.0)
     ax.set_ylim(-1.2, 3.8)
-    ax.set_xlabel("負荷をかけ始めてからの秒数（A に振られたリクエストだけを、送った時刻に置く）")
+    ax.set_xlabel("負荷をかけ始めてからの秒数（A に振られた利用者のリクエスト だけを送信時刻に置く）")
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, 1.13), ncol=4, frameon=False, fontsize=8, handletextpad=0.3,
@@ -216,7 +216,7 @@ def k8s_figure():
     # リクエストの流れ
     _arrow(ax, 19.6, 2.8, 20.6, 8.4, color=SUB)
     ax.text(20.4, 5.4, "リクエスト", fontsize=8, color=SUB, ha="left")
-    ax.text(12.8, 6.2, "変更が伝わる前に届いた\nリクエストは拒否される", fontsize=8.5, color=RED, va="center", ha="left")
+    ax.text(12.8, 6.2, "除外前に待ち受けを閉じると\n新しい接続は拒否される", fontsize=8.5, color=RED, va="center", ha="left")
     # 自分でヘルスチェックをするロードバランサー
     _box(ax, 22.6, 0.6, 7.6, 3.0, "クラウドのロードバランサー\n（EndpointSlice を見ず、\n自分で /healthz を呼ぶ場合）", "#ffffff",
          ec=SUB, ls="--", fs=8)
@@ -288,7 +288,7 @@ def budget_figure():
     ax.barh(y1, 7, left=23, height=0.5, color="#ffffff", edgecolor="#bbbbbb", ls="--")
     ax.text(26.5, y1, "使わずに\n残る余裕", ha="center", va="center", fontsize=8.2, color=SUB)
     ax.plot([23], [y1 + 0.33], marker="v", color=GREEN, ms=7)
-    ax.text(23, y1 + 0.42, "長くてもここで終わる", ha="center", va="bottom", fontsize=8.2, color=GREEN)
+    ax.text(23, y1 + 0.42, "終了の見込み", ha="center", va="bottom", fontsize=8.2, color=GREEN)
     ax.plot([5], [y1 + 0.33], marker="v", color=INK, ms=6)
     ax.text(5, y1 + 0.42, "SIGTERM", ha="center", va="bottom", fontsize=8.2)
     # preStop が終わらない例
@@ -320,7 +320,7 @@ def rolling_animation():
     ink, sub, red, green, blue, ochre = map(hexc, (INK, SUB, RED, GREEN, BLUE, OCHRE))
     pale_red, pale_green, pale_blue, grey = hexc("#f6e3e3"), hexc("#e3eee6"), hexc("#eaf1f5"), hexc("#bbbbbb")
     t0, t1, step, travel = 2.2, 7.8, 0.1, 0.3
-    # 何も起きない 4.6〜7.3 秒は削る（早送りはしない）
+    # drain で Shutdown を呼ぶ前の 4.6〜7.3 秒は削る（早送りはしない）
     times = [round(2.2 + 0.1 * i, 2) for i in range(25)] + [round(7.3 + 0.1 * i, 2) for i in range(6)]
     lanes = []
     for mode, name in [("shutdown", "shutdown（SIGTERM ですぐ Shutdown）"),
@@ -382,7 +382,7 @@ def rolling_animation():
             for c in checks:
                 if c <= t < c + 0.45 and t >= sig:
                     msg = "ヘルスチェック: 接続を拒否" if mode == "shutdown" else "ヘルスチェック: 503"
-                    T(d, (380, ay - 30), msg + ("（1 回目）" if c == checks[0] else "（2 回目、外す）"), f_small, red, anchor="ma")
+                    T(d, (380, ay - 30), msg + ("（1 回目、時刻は推定）" if c == checks[0] else "（2 回目、外す）"), f_small, red, anchor="ma")
             # リクエストの点
             x0, x1 = lbx[2], ax0
             for s_, l_, b_, st, e in rows:
@@ -402,7 +402,7 @@ def rolling_animation():
         # 凡例
         T(d, (20, H - 22), "● 送ったリクエスト　× 接続を拒否されたリクエスト（502）", f_small, sub)
         if t >= 7.3:
-            T(d, (940, H - 22), "4.6〜7.3 秒は何も起きないので省略", f_small, ochre, anchor="ra")
+            T(d, (940, H - 22), "drain で Shutdown を呼ぶ前の 4.6〜7.3 秒は省略", f_small, ochre, anchor="ra")
         frames.append(im.resize((W, H), Image.LANCZOS))
         durs.append(400)
     durs[-1] = 3000

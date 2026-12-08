@@ -2,8 +2,8 @@
 
 concept_figure() draws the world state as a table (address -> nonce, balance,
 storageRoot, codeHash) as a hand-written SVG (stdlib only). It shows which
-cells are empty for an EOA and which cells change when Alice sends Bob 1 ETH
-with nonce 7.
+hashes represent empty storage and code in the two example EOAs and which
+cells change when Alice sends Bob 1 ETH with nonce 7.
 
 Run: python3 content/notes/blockchain-systems/ethereum-account-model/figures.py
 """
@@ -60,17 +60,17 @@ class Svg:
         path.write_text("\n".join(self.parts + ["</svg>"]) + "\n", encoding="utf-8")
 
 
-COLS = [("アドレス", 170), ("nonce", 150), ("balance（ETH）", 250),
+COLS = [("アドレス", 170), ("現在の nonce", 150), ("balance（ETH）", 250),
         ("storageRoot", 160), ("codeHash", 160)]
 # (name, kind, cells); a cell is (text, style) with style in
 # "plain" / "change" / "empty" / "code".
 ROWS = [
     ("Alice", "EOA", [("7 → 8", "change"), ("5 → 4 − 手数料", "change"),
-                      ("空", "empty"), ("空", "empty")]),
+                      ("空の木の\nルート", "empty"), ("空コードの\nハッシュ", "empty")]),
     ("Bob", "EOA", [("0", "plain"), ("2 → 3", "change"),
-                    ("空", "empty"), ("空", "empty")]),
+                    ("空の木の\nルート", "empty"), ("空コードの\nハッシュ", "empty")]),
     ("トークン", "コントラクト", [("1", "plain"), ("0", "plain"),
-                                 ("ストレージ", "code"), ("コード", "code")]),
+                                 ("木のルート", "code"), ("コードの\nハッシュ", "code")]),
 ]
 STYLE = {
     "plain": ("#ffffff", SUB, INK, "normal"),
@@ -82,7 +82,7 @@ STYLE = {
 
 def concept_figure():
     f = Svg(960, 540, "Alice から Bob への送金で世界状態のどの欄が変わるか")
-    f.text(480, 56, "Alice から Bob に 1 ETH を送るトランザクション（nonce 7）", 28, weight="normal")
+    f.text(480, 56, "Alice から Bob に 1 ETH を送る（トランザクションに書く nonce は 7）", 28, weight="normal")
     x0, top, hh, rh = 35, 88, 52, 84
     xs = [x0]
     for _, w in COLS:
@@ -97,10 +97,13 @@ def concept_figure():
         for (s, style), x, (_, w) in zip(cells, xs[1:], COLS[1:]):
             fill, stroke, color, weight = STYLE[style]
             f.box(x + 6, y, w - 12, rh, fill, stroke, sw=2.5, rx=8)
-            f.text(x + w / 2, y + rh / 2 + 9, s, 24, color, weight)
+            lines = s.split("\n")
+            baseline = y + rh / 2 + 9 - 15 * (len(lines) - 1)
+            for j, label in enumerate(lines):
+                f.text(x + w / 2, baseline + 30 * j, label, 24, color, weight)
     ly = 482
     for x, fill, stroke, label in ((40, ACCENT, ACCENT, "このトランザクションで変わる欄"),
-                                   (400, FILL, SUB, "EOA では空のまま"),
+                                   (400, FILL, SUB, "この例では中身が空"),
                                    (660, OCHRE_PALE, OCHRE, "コントラクトが使う")):
         f.box(x, ly - 22, 30, 30, fill, stroke, sw=2, rx=4)
         f.text(x + 40, ly, label, 20, INK, anchor="start")
@@ -117,7 +120,7 @@ def txpool_figure():
         ("1 を送信", "3", [], ["1", "2"], []),
         ("0 を再送", "3", [], [], ["0"]),
     ]
-    rows = [(120, "アカウントの nonce"), (230, "queued（待ち）"), (370, "ブロック")]
+    rows = [(120, "アカウントの nonce"), (230, "queued（待ち）"), (370, "新たに収録")]
     for y, label in rows:
         f.text(20, y + 9, label, 24, SUB, anchor="start")
     f.box(left - 10, 180, col * 3 + 4, 100, OCHRE_PALE, OCHRE, sw=2)

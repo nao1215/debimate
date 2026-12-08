@@ -22,7 +22,7 @@ topics: ["Scaling"]
 
 ローカルの regtest（自分の PC だけで動かす Bitcoin のテスト用チェーン）で、Lightning の実装である [LND](https://github.com/lightningnetwork/lnd) を 3 台動かして試すと、どれも成り立ちませんでした。下の図は、容量 1,000,000 sat のチャネルを開いた直後と、10,000 sat を受け取った直後に測った値です。sat（satoshi）は 1 億分の 1 BTC を表す単位です。
 
-{{< figure src="images/ln_cover.webp" alt="容量 1,000,000 sat のチャネル。開いた直後の alice はチャネルの残高 996,530 sat に対して送れる額は 982,000 sat、受け取れる額は 0 sat。10,000 sat を受け取った bob はチャネルの残高 10,000 sat に対して送れる額は 0 sat" caption="チャネルの残高と、送れる額・受け取れる額（regtest の LND で実測）" align="center" >}}
+{{< figure src="images/ln_cover.webp" alt="容量 1,000,000 sat のチャネル。開いた直後の alice は自分の残高 996,530 sat に対して送れる額は 982,000 sat、受け取れる額は 0 sat。10,000 sat を受け取った bob は自分の残高 10,000 sat に対して送れる額は 0 sat" caption="各自の残高と、送れる額・受け取れる額（左右で棒の縮尺は異なる。regtest の LND で実測）" align="center" >}}
 
 チャネルを開いた alice は 982,000 sat までしか送れず、受け取れる額は 0 でした。10,000 sat を受け取った bob は、1 sat も送り返せません。
 
@@ -49,10 +49,10 @@ Lightning で支払いを受け付けようとする開発者は、ノードを�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
 flowchart LR
-    F["開設トランザクション<br/>2-of-2 に 1,000,000 sat"]:::chain --> S1["状態 1（失効）<br/>alice 996,530 / bob 0"]
-    S1 -->|支払い| S2["状態 2（失効）<br/>alice 986,530 / bob 10,000"]
+    F["開設トランザクション<br/>2-of-2 に 1,000,000 sat"]:::chain --> S1["状態 1（更新後に失効）<br/>alice 996,530 / bob 0"]
+    S1 -->|支払い| S2["状態 2（更新後に失効）<br/>alice 986,530 / bob 10,000"]
     S2 -->|支払い| S3["状態 3（最新）"]
-    S3 --> C["閉じるトランザクション"]:::chain
+    S3 --> C["合意して閉じるトランザクション"]:::chain
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
     classDef chain fill:#f2f2f2,stroke:#666666,color:#1f1f1f;
     classDef note fill:#f7f1e5,stroke:#c5b99b,color:#403c32;
@@ -66,15 +66,15 @@ flowchart LR
 
 ---
 
-### 受け取れる額は相手の残高で決まる
+### チャネルで受け取れる額
 
 alice が bob へ 1,000,000 sat のチャネルを開いた直後、bob から alice へ 1 sat を払うと、`FAILURE_REASON_INSUFFICIENT_BALANCE` で失敗しました。
 
-チャネルでの支払いは、状態の上で払う側の残高を減らし、受け取る側の残高を増やす操作です。開いた直後の状態は「alice 996,530 / bob 0」なので、bob の残高から alice へ動かせる額はありません。alice が受け取れる額は、相手である bob の残高で決まります。
+チャネルでの支払いは、状態の上で払う側の残高を減らし、受け取る側の残高を増やす操作です。開いた直後の状態は「alice 996,530 / bob 0」なので、bob の残高から alice へ動かせる額はありません。alice がこのチャネルで受け取れるのは、bob が送れる額までです。
 
-自分の残高で送れる額を outbound liquidity、相手の残高で受け取れる額を inbound liquidity と呼びます。本記事では英語のまま使います。自分でチャネルを開くと outbound liquidity だけが増え、inbound liquidity は 0 から始まります。
+自分の残高で送れる額を outbound liquidity、相手の残高で受け取れる額を inbound liquidity と呼びます。本記事では英語のまま使います。自分だけが資金を預け、相手に初期残高を渡さずにチャネルを開くと outbound liquidity だけが増え、inbound liquidity は 0 から始まります。
 
-支払いを受け付けるお店やサービスにとっては、売上の上限が inbound liquidity で決まることになります。増やす方法は、どれも相手側に残高を作る操作です。
+支払いを受け付けるお店やサービスにとっては、その時点で受け取れる額の上限が inbound liquidity で決まることになります。増やす方法は、どれも相手側に残高を作る操作です。
 
 | 増やす方法 | 相手側に残高ができる理由 |
 | --- | --- |
@@ -128,11 +128,11 @@ bob 側のチャネルリザーブも 10,000 sat です。alice から 10,000 sa
 
 ---
 
-### 直接チャネルが無い相手への支払い
+### 直接チャネルがない相手への支払い
 
 チャネルを開いた相手にしか払えないなら、支払う相手ごとにチャネルが必要です。Lightning では、他のノードが持つチャネルを順に経由して払えます。経由するノードをルーティングノードと呼びます。
 
-途中のノードが受け取った分を持ち逃げしないように、各チャネルで条件付きの支払いを使います。HTLC（Hashed Time-Locked Contract）と呼ばれる条件で、「ある値を示せば受け取れる。期限を過ぎたら払った側に戻る」というものです。この値をプリイメージ（preimage）と呼び、受取人が[インボイス（invoice、請求書）](https://github.com/lightning/bolts/blob/master/11-payment-encoding.md)を作る時に[乱数](../../security/random-number/)で選びます。インボイスに載せるのは、プリイメージから [SHA-256](../../security/sha-256/) で求めた[ハッシュ値](../hash-function/)である payment_hash だけです。
+途中のノードが受け取った分を持ち逃げしないように、各チャネルで条件付きの支払いを使います。HTLC（Hashed Time-Locked Contract）と呼ばれる条件で、「ある値を示せば受け取れる。期限を過ぎたら払った側に戻る」というものです。この値をプリイメージ（preimage）と呼び、受取人が[インボイス（invoice、請求書）](https://github.com/lightning/bolts/blob/master/11-payment-encoding.md)を作る時に[乱数](../../security/random-number/)で選びます。インボイスには、プリイメージの代わりに、そこから [SHA-256](../../security/sha-256/) で求めた[ハッシュ値](../hash-function/)である payment_hash を載せます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -145,7 +145,7 @@ sequenceDiagram
     B->>C: HTLC：プリイメージを示せば 150,000 sat
     C->>B: プリイメージを示して受け取る
     B->>A: 同じプリイメージを示して受け取る
-    Note over A,C: bob の残高は 1 sat の手数料だけ増える
+    Note over A,C: 金額は整数 sat 表示。bob の残高は手数料の分だけ増える（1 sat）
 ```
 
 carol がプリイメージを示して受け取ると bob はその値を知り、同じ値を alice に示して受け取れます。bob が carol へ払わなければ carol はプリイメージを明かさないので、bob は alice からも受け取れません。
@@ -156,11 +156,11 @@ carol がプリイメージを示して受け取ると bob はその値を知り
 
 <br>
 
-次の図は、bob が carol へ 500,000 sat のチャネルを開いた後、alice が bob 経由で carol へ 150,000 sat ずつ 4 回払った時の、2 つのチャネルの残高です。
+次の図は、bob が carol へ 500,000 sat のチャネルを開いた後、alice が bob 経由で carol へ 150,000 sat ずつ 4 回支払いを試した時の、2 つのチャネルの残高です。
 
-{{< figure src="images/ln_route.webp" alt="alice と bob のチャネルでは支払いのたびに bob 側が 150,001 sat ずつ増え、bob と carol のチャネルでは bob 側が 150,000 sat ずつ減る。3 回目の後に bob と carol のチャネルで bob 側は 46,530 sat になり、4 回目の 150,000 sat は届かない" caption="alice から bob 経由で carol へ 150,000 sat ずつ払った時の残高" align="center" >}}
+{{< figure src="images/ln_route.webp" alt="alice と bob のチャネルでは支払いのたびに bob 側が 150,001 sat ずつ増え、bob と carol のチャネルでは bob 側が 150,000 sat ずつ減る。3 回目の後に bob と carol のチャネルで bob 側は 46,530 sat になり、4 回目の 150,000 sat は届かない" caption="alice から bob 経由で carol へ 150,000 sat ずつ支払いを試した時の残高（整数 sat 表示）" align="center" >}}
 
-1 回の支払いで、2 つのチャネルの境目が同時に動きます。alice と bob のチャネルでは bob 側が増え、bob と carol のチャネルでは bob 側が減ります。bob の手数料は、基本料 1,000 msat（1 sat）に金額の 100 万分の 1 を足す設定だったので、150,000 sat の支払いで 1 sat でした。手数料の設定は、各ノードが [BOLT #7](https://github.com/lightning/bolts/blob/master/07-routing-gossip.md#the-channel_update-message) の channel_update で公開します。1 回の支払いに掛かった時間は、lncli の実行を含めて 0.36〜0.48 秒です。
+1 回の支払いで、2 つのチャネルの境目が同時に動きます。alice と bob のチャネルでは bob 側が増え、bob と carol のチャネルでは bob 側が減ります。bob の手数料は、基本料 1,000 msat（1 sat）に金額の 100 万分の 1 を足す設定だったので、150,000 sat の支払いでは計算上 1.15 sat、整数で記録した `fee_sat` は 1 sat でした。手数料の設定は、各ノードが [BOLT #7](https://github.com/lightning/bolts/blob/master/07-routing-gossip.md#the-channel_update-message) の channel_update で公開します。1 回の支払いに掛かった時間は、lncli の実行を含めて 0.36〜0.48 秒です。
 
 4 回目は `FAILURE_REASON_NO_ROUTE` で失敗しました。run.py が記録した 4 回目の結果は次の通りです。
 
@@ -181,7 +181,7 @@ carol がプリイメージを示して受け取ると bob はその値を知り
 
 alice は、bob と carol を結ぶチャネルの容量が 500,000 sat であることを知っていました。ノードはチャネルの存在と容量を互いに知らせ合いますが、どちら側にいくらあるかは知らせないからです。
 
-3 回目の後、bob 側には 46,530 sat しか残っておらず、そこから容量 500,000 sat の 1% で決まる bob 側のチャネルリザーブ 5,000 sat も引かれます。容量の数字だけを見ると届きそうな支払いでも、経路上で一番少ない残高が上限になります。払う側は、それを試して失敗するまで知ることができません。
+3 回目の後、bob 側には 46,530 sat しか残っておらず、そこから容量 500,000 sat の 1% で決まる bob 側のチャネルリザーブ 5,000 sat も引かれます。容量の数字だけを見ると届きそうな支払いでも、その経路で届く額は、各チャネルで次のノードへ送れる額のうち最も少ない額を超えません。払う側は、それを試して失敗するまで知ることができません。
 
 <br>
 
@@ -199,7 +199,7 @@ LND v0.18.4 の既定では、1 回の支払いを最大 16 個に分けて送�
 
 比べるために、carol から alice へ 200,000 sat のチャネルを新たに開きました。そのうえで bob が carol とのチャネルを強制クローズし、同時に carol が alice とのチャネルを協調クローズしました。閉じる指示を出してから、それぞれの資金がオンチェーンの残高に入るまでのブロック数は次の通りです。
 
-{{< figure src="images/ln_close.webp" alt="閉じる指示を出してからオンチェーンの残高に入るまで、carol の協調クローズは 1 ブロック、bob の強制クローズで carol が受け取る相手の分は 3 ブロック、強制クローズした bob 自身の分は 146 ブロック" caption="閉じ方と立場ごとに、資金を使えるまでのブロック数" align="center" >}}
+{{< figure src="images/ln_close.webp" alt="閉じる指示を出してからオンチェーンの残高に入るまで、carol の協調クローズは 1 ブロック、bob の強制クローズで carol が受け取る分は 3 ブロック、強制クローズした bob 自身の分は 146 ブロック" caption="閉じ方と立場ごとに、ウォレットのオンチェーン残高に反映されるまでのブロック数" align="center" >}}
 
 強制クローズした bob 自身の分は、146 ブロック待ちました。Bitcoin のブロックは平均 10 分に 1 つなので、本番なら約 1 日です。
 
@@ -207,7 +207,7 @@ LND v0.18.4 の既定では、1 回の支払いを最大 16 個に分けて送�
 
 今回の値は 144 ブロックで、コミットメントトランザクションがブロックに入るまでの 1 ブロックと、待ち明けに LND がウォレットへ移すトランザクションの 1 ブロックを足して 146 になりました。
 
-一方、受け取る側の carol は 3 ブロックで使えました。今回のチャネルは anchor outputs という形式で、相手の分にも 1 ブロックの待ちが付き、LND がウォレットへ移す分を足して 3 ブロックです。長く待たされるのは、自分の状態を出した側だけです。
+一方、受け取る側の carol は 3 ブロックでウォレットの残高が増えました。今回のチャネルは anchor outputs という形式で、相手の分にも 1 ブロックの待ちが付き、LND がウォレットへ移す分を足して 3 ブロックです。長く待たされるのは、自分の状態を出した側だけです。
 
 <br>
 
@@ -300,7 +300,7 @@ alice がペナルティトランザクションを出せたのは、144 ブロ�
 | 受け取る前の準備 | アドレスを渡すだけ | inbound liquidity が要る | アカウントを作る |
 | チェーンへの記録 | 支払いごと | チャネルの開閉だけ | 事業者の帳簿 |
 | 支払いが届くまで | ブロックを待つ | 今回は 1 秒未満 | 事業者の中で即時 |
-| 常に動かすノード | 不要 | 要る（watchtower も可） | 不要 |
+| 常に動かすノード | 不要 | 支払いの受付には必要（チェーンの監視は watchtower に頼める） | 不要 |
 | バックアップ | 復元フレーズ | 復元フレーズとチャネルの情報 | 事業者に任せる |
 | 資金を動かせる人 | 自分 | 自分 | 事業者 |
 
@@ -316,7 +316,7 @@ Ethereum の L2 である [Rollup](../rollup/) も、支払いをチェーンの
 
 ### 受け付ける前に決めること
 
-冒頭の図に出た 0 は、どれもチャネルの仕組みから来ていました。受け取れる額は相手の残高で決まり、送れる額はチャネルリザーブと手数料の分だけ少なく、経路では一番少ない残高が上限になります。テストの支払いが失敗したら、まず `lncli listchannels` で自分と相手の残高とチャネルリザーブを見ます。次は、10,000 sat を受け取った後の bob で、送れる額が 0 だった時に出た値を抜粋したものです。
+冒頭の図に出た 0 は、どれもチャネルの仕組みから来ていました。受け取れるのは相手がそのチャネルで送れる額までで、送れる額は残高よりチャネルリザーブと手数料の分だけ少なく、1 本の経路で届く額も各チャネルで次のノードへ送れる額を超えません。テストの支払いが失敗したら、まず `lncli listchannels` で自分と相手の残高とチャネルリザーブを見ます。次は、10,000 sat を受け取った後の bob で、送れる額が 0 だった時に出た値を抜粋したものです。
 
 ```json
 {
@@ -329,7 +329,7 @@ Ethereum の L2 である [Rollup](../rollup/) も、支払いをチェーンの
 }
 ```
 
-`local_balance` が自分の残高、`local_chan_reserve_sat` が自分に求められたチャネルリザーブで、送れる額はおおよそ前者から後者を引いた額より少なくなります。`csv_delay` は、強制クローズした時に待つ to_self_delay です。
+`local_balance` が自分の残高、`local_chan_reserve_sat` が自分に求められたチャネルリザーブで、送れるのは残高からリザーブを引いて残る分までで、残らなければ 0 sat です。`csv_delay` は、強制クローズした時に待つ to_self_delay です。
 
 Lightning で支払いを受け付けるなら、ノードを立てる前に次の 4 つを決めておきます。どれも、本記事の実験で見た失敗に対応しています。
 
@@ -337,7 +337,7 @@ Lightning で支払いを受け付けるなら、ノードを立てる前に次�
 | --- | --- |
 | inbound liquidity をどこから用意するか | 開いた直後の alice は 1 sat も受け取れない |
 | 1 回で受け付ける最大の額 | 容量 500,000 sat の経路で、4 回目の 150,000 sat が届かない |
-| 誰が to_self_delay の間チェーンを見張るか | 古い状態は 144 ブロック以内に見つけないと取り戻せない |
+| 誰が to_self_delay の間チェーンを見張るか | 今回、alice は 144 ブロックの待ち時間中に bob の分を回収した |
 | バックアップの方法 | 古い `channel.db` で閉じた bob は 0 sat |
 
 出金するまでに受け取る見込みの額が、相手側にある残高の合計より大きければ、途中から受け取れなくなります。経路が何本あっても、払う側の outbound liquidity の合計と、受取人の inbound liquidity の合計を超える額は、マルチパス・ペイメントでどう分けても届きません。経路上の残高は払う側から見えないので、大きな額ほど失敗しやすくなります。

@@ -2,7 +2,7 @@
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f}</style>
 <defs><marker id="arrow-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7aa6c2"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e15759"/></marker></defs>
 <rect width="960" height="540" fill="#ffffff"/>
-<text x="480" y="42" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">上限に達した mempool（手数料率の高い順）</text>
+<text x="480" y="42" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">上限に達した mempool（同じサイズで依存関係のない例）</text>
 <rect x="60" y="110" width="684" height="290" rx="8" fill="#ffffff" stroke="#666666" stroke-width="2"/>
 <rect x="80" y="140.0" width="44" height="240.0" rx="3" fill="#f2f2f2" stroke="#666666" stroke-width="2"/>
 <rect x="136" y="164.0" width="44" height="216.0" rx="3" fill="#f2f2f2" stroke="#666666" stroke-width="2"/>
@@ -23,5 +23,5 @@
 <text x="744" y="92" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">上限</text>
 <text x="814" y="280.68545693839997" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">取り除く</text>
 <text x="400" y="440" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">高い　←　手数料率　→　低い</text>
-<text x="480" y="500" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">最低の手数料率は、取り除いたトランザクションの率 + 0.1 sat/vB まで上がる</text>
+<text x="480" y="500" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">取り除いたトランザクションの率 + 0.1 sat/vB（v30.0 の既定値）が下限を上回れば更新</text>
 </svg>

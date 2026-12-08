@@ -92,8 +92,8 @@ def cover_figure():
     pg = {m.group(1): int(m.group(2)) for m in re.finditer(r"width_bucket\(([^)]*)\) = (\d+)", lines)}
     w, h = 1100, 470
     s = Svg(w, h)
-    s.text(40, h - 22, "青い区画は範囲を 5 等分した番号。点線は範囲の外で、実際の関数は 6 番にまとめる"
-           "（ミュータントは範囲の中だと計算するので、式の値がそのまま返る）", 13, SUB, anchor="start")
+    s.text(40, h - 22, "青い区画は範囲を 5 等分した番号。上限以上の入力には 6 を返す。点線は区画番号にない値"
+           "（下段の入力 15 は範囲内なので、ミュータントは式の値 13 を返す）", 13, SUB, anchor="start")
     x0, unit = 90, 62            # 範囲の割合 0〜1 を 5 区画にした目盛り（1 区画 = unit px）
     cases = [("公式文書の例: width_bucket(5.35, 0.024, 10.06, 5)", (5.35, 0.024, 10.06, 5), 70),
              ("下限を 10 にした例: width_bucket(15, 10, 20, 5)", (15, 10, 20, 5), 255)]
@@ -117,7 +117,7 @@ def cover_figure():
         if b_mu == b_ok:
             s.text(mu_x + 8, base + 58, f"ミュータント（x + low）: {b_mu} 番", 15, RED, anchor="start")
         else:
-            s.text(mu_x - 8, base + 58, f"ミュータント（x + low）: {b_mu} 番", 15, RED, anchor="end")
+            s.text(mu_x - 8, base + 58, f"ミュータント（x + low）の返り値: {b_mu}", 15, RED, anchor="end")
         if b_mu == b_ok:
             s.text(w - 40, y, "同じ番号になり、テストは通る", 17, SUB, anchor="end")
         else:
@@ -165,7 +165,7 @@ def packages_figure():
             x += bw
         kk, ll = per[p]["KILLED"], per[p]["LIVED"]
         s.text(x + 10, y + 22, f"キル率 {100 * kk / (kk + ll):.1f}%", 14, SUB, anchor="start")
-    s.text(20, h - 36, f"全体: キル {k}・生き残り {lv}・未カバー {nc}。キル率はキル ÷（キル + 生き残り）", 13, SUB, anchor="start")
+    s.text(20, h - 36, f"全体: キル {k}・生き残り {lv}・未カバー {nc}。キル率（Test efficacy）は青 ÷（青 + 赤）", 13, SUB, anchor="start")
     s.text(20, h - 16, "ミュータントが 10 個に満たない 2 つのパッケージと、最上位の dialect.go は図から外した", 13, SUB, anchor="start")
     render_svg(s.done(), w, h, "packages.webp")
 
@@ -208,7 +208,7 @@ def gleam_figure():
             if v:
                 s.box(cx - 20, y + 3, 40, rowh - 6, ACCENT, stroke=ACCENT, rx=3)
                 s.text(cx, y + 16, str(v), 13, "#ffffff")
-    s.text(20, h - 18, "数字は、そのミュータントで落ちたテスト関数の数（gleam test 1 回分）", 13, SUB, anchor="start")
+    s.text(20, h - 18, "数字は落ちたテスト関数の数（gleam test 1 回分）。赤は 0 件。括弧内はコードと別の実験で調べた理由", 13, SUB, anchor="start")
     render_svg(s.done(), w, h, "gleam.webp")
 
 

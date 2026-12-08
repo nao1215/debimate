@@ -11,20 +11,21 @@ topics: ["Secret Management"]
 
 Timelock Encryption は、Timed-release Cryptography（時限公開暗号）とも呼ばれ、将来の条件が成立するまで、あらかじめ作成した暗号文を復号できないようにする仕組みです。方式の前提が守られ、平文や鍵を手元に残さなければ、暗号化した本人も条件成立前には復号できません。
 
-例えば[封印入札](/notes/blockchain-systems/commit-reveal/)（締切まで入札内容を非公開にする方式）では、締切前に主催者が内容を読むと、後から届く入札に影響します。各入札者が締切を条件に入札を暗号化しておけば、締切後は誰でも復号できるので、入札者が開封の場にいる必要もありません。
+例えば[封印入札](/notes/blockchain-systems/commit-reveal/)（締切まで入札内容を非公開にする方式）では、締切前に主催者が内容を読むと、後から届く入札に影響します。後述の tlock では、各入札者が締切以後に始まる回を指定して入札を暗号化できます。その回の署名が公開されれば、暗号文を持つ人は誰でも復号できるので、入札者が開封の場にいる必要もありません。
 
-Timelock Encryption は、利用者が復号鍵を最初から持ち、プログラムだけが待機する構成とは違います。暗号文を受け取った側は、公開後も条件が成立するまで、復号に必要な値や計算結果を得られません。
+Timelock Encryption は、利用者が復号鍵を最初から持ち、プログラムだけが待機する構成とは違います。暗号文を受け取った側は、条件が成立するまで、復号に必要な値や計算結果を得られません。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
     subgraph N["普通の時刻チェック"]
         direction LR
-        N1["今：復号鍵を持つ"] --> N2["プログラムが<br/>時刻まで待機"] --> N3["分岐を外すと<br/>復号できる"]
+        N1["今：復号鍵を持つ"] --> N2["プログラムが<br/>時刻まで待機"]
+        N1 --> N3["分岐を外すと<br/>待たずに復号できる"]
     end
     subgraph T["Timelock"]
         direction LR
-        T1["公開後：解く側は<br/>復号に必要な値を<br/>まだ得られない"] --> T2["将来の条件が成立"] --> T3["初めて復号できる"]
+        T1["暗号文の公開後：解く側は<br/>復号に必要な値を<br/>まだ得られない"] --> T2["将来の条件が成立"] --> T3["初めて復号できる"]
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -56,7 +57,7 @@ flowchart TB
 sequenceDiagram
     participant U as 利用者
     participant C as ローカル時計
-    participant P as プログラム
+    participant P as 利用者のプログラム
     U->>P: 復号を要求
     P->>C: 現在時刻を読む
     C-->>P: 解禁前
@@ -65,7 +66,7 @@ sequenceDiagram
     U->>P: 再び復号を要求
     P->>C: 現在時刻を読む
     C-->>P: 解禁後
-    P-->>U: 鍵で復号
+    P-->>U: 鍵で復号した内容を返す
 ```
 
 sleep も、待機処理を消せば待たずに復号できます。鍵を時刻サーバー 1 台に預けると、運用者が予定より早く鍵を渡せる一方で、サーバーが停止すれば鍵を受け取れません。
@@ -87,14 +88,14 @@ sequenceDiagram
     participant P as 公開する puzzle
     participant S as 解く人
     A->>A: p と q から n と φ(n) を作る
-    A->>A: φ(n) を使って結果を短時間で計算
-    A->>P: n・a・t・包んだ鍵・暗号文
+    A->>A: φ(n) を使って b を短時間で計算
+    A->>P: n・a・t・包んだ鍵 (K + b) mod n・暗号文
     A->>A: 近道や復号に使える<br/>秘密状態を全て消す
     S->>P: puzzle を取得
     loop t 回
         S->>S: 直前の値を 2 乗して mod n
     end
-    S->>S: 共通鍵を取り出して復号
+    S->>S: 求めた b で共通鍵 K を取り出して復号
 ```
 
 解く人は n、a、t、包んだ鍵、暗号文を受け取りますが、p と q は知りません。逐次 2 乗を大幅に高速化する方法がないという仮定の下では、解く人は repeated squaring（繰り返し 2 乗）で t 回 2 乗します。この逐次性は、素因数分解困難性だけから証明されているわけではありません。
@@ -102,7 +103,7 @@ sequenceDiagram
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    X0["x0 = a"] --> X1["x1 = x0^2 mod n"] --> X2["x2 = x1^2 mod n"] --> X3["…"] --> XT["xt = a^(2^t) mod n"]
+    X0["x0 = a"] --> X1["x1 = x0^2 mod n"] --> X2["x2 = x1^2 mod n"] --> X3["…"] --> XT["xt = a^(2^t) mod n = b"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -154,9 +155,9 @@ LCS35 の t を同じ速度で解くと: 30.1 年
 
 最後の 2 行は、この速度のまま LCS35 を解くと 30 年かかるという外挿です。同じ PC で再実行すると 40.4 年になり、他の処理による負荷で揺れます。
 
-### コアを増やしても縮まないことの実測
+### コア数と 2 乗の所要時間
 
-コアを増やしても 1 つの puzzle が早く解けないことも実測します。各ワーカーを別の物理コアに固定し、200,000 回の 2 乗の鎖を解かせて、最初の 1 つが解けるまでの時間を測りました。比較として、互いに依存しない 200,000 回の 2 乗をワーカーに等分した時間も測っています。他の処理が動いている PC なので、5 回のうち最速の値を採りました。
+コアを増やすと 2 乗にかかる時間がどう変わるかを実測します。各ワーカーを別の物理コアに固定し、それぞれに別の初期値から 200,000 回の 2 乗の鎖を解かせて、各ワーカーが測ったループ時間の最小値を採りました。比較として、互いに依存しない 200,000 回の 2 乗をワーカーに等分し、親プロセスが全件の終了を待った時間も測っています。他の処理が動いている PC なので、5 回のうち最速の値を採りました。
 
 以下は、測った 2 つの計算の抜粋です（全体は [lab/squaring_time.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/timelock-encryption/lab/squaring_time.py)）。
 
@@ -179,7 +180,7 @@ def independent(args):  # 依存の無い 2 乗を count 回
 
 以下が実行結果のグラフです。
 
-{{< figure src="images/timelock_squaring_measured.svg" alt="左は 2 乗の回数を横軸、1 コアでの時間を縦軸にした実測で、点は毎秒約 12 万回の直線に乗る。右はワーカー数を横軸にした実測で、2 乗の鎖は 16 コアでも約 1.4 秒から縮まないが、依存の無い 2 乗は 1.81 秒から 0.19 秒まで縮む" caption="2 乗の回数・ワーカー数と時間（1 台の PC での実測）" align="center" >}}
+{{< figure src="images/timelock_squaring_measured.svg" alt="左は 2 乗の回数を横軸、1 コアでの時間を縦軸にした実測で、点に当てはめた直線は毎秒約 12 万回に相当する。右はワーカー数を横軸にした実測で、鎖を解く最短ループ時間は 16 コアでも約 1.4 秒で、独立した 2 乗を全件終えるまでの時間は 1.81 秒から 0.19 秒まで縮む" caption="2 乗の回数・ワーカー数と時間（1 台の PC での実測）" align="center" >}}
 
 <br>
 
@@ -206,7 +207,7 @@ part 2: t=200,000, wall time until one result
 
 <br>
 
-時間は t に比例し、鎖（図の one chain of 200k squarings）はコアを 16 個使っても 1.4 秒前後のままでした。増えたコアは別の puzzle を同時に解くのに使えるだけです。前述の Python より速いのは、プロセスを物理コアに固定したためと考えられます。固定しないプログラムを同じ PC で動かした時は、毎秒約 7 万回でした。
+時間は t に比例し、鎖を解く最短ループ時間はコアを 16 個使っても 1.4 秒前後のままでした。増えたコアは別の puzzle を同時に解くのに使えるだけです。前述の Python より速いのは、プロセスを物理コアに固定したためと考えられます。固定しないプログラムを同じ PC で動かした時は、毎秒約 7 万回でした。
 
 [LCS35](https://people.csail.mit.edu/rivest/pubs/Riv99b.lcs35-puzzle-description.txt) は、Rivest 氏が 1999 年に MIT の LCS（Laboratory for Computer Science）の 35 周年に合わせて作った puzzle です。1999 年に毎秒 3,000 回の 2 乗から始め、毎年最速の計算機に買い替えて 35 年かかるように、t を約 80 兆回に決めていました。
 
@@ -218,7 +219,7 @@ part 2: t=200,000, wall time until one result
 
 一般化すると、puzzle が指定できるのは 2 乗の回数 t だけで、公開から何秒後に解けるかは、解く人の計算速度（図の faster hardware）と、計算を始めた時刻（later start）で決まります。
 
-{{< figure src="images/timelock_puzzle_unlock_time.svg" alt="横軸が公開からの経過時間、縦軸が終えた 2 乗の回数を表す概念図。想定した速度で公開直後に始めた線は T の位置で必要な回数 t に届き、速いハードウェアの線はそれより手前で、開始が遅れた線はそれより後ろで t に届く。軸には絶対的な目盛りが無い" caption="計算の速さと開始時刻で、解ける時刻がずれる（概念図）" align="center" >}}
+{{< figure src="images/timelock_puzzle_unlock_time.svg" alt="横軸が公開からの経過時間、縦軸が終えた 2 乗の回数を表す概念図。想定した速度で公開直後に始めた線は T の位置で必要な回数 t に届き、速いハードウェアの線はそれより手前で、開始が遅れた線はそれより後ろで t に届く。軸には絶対的な目盛りがない" caption="計算の速さと開始時刻で、解ける時刻がずれる（概念図）" align="center" >}}
 
 上記の図は傾向だけを示す概念図で、傾きの比も含めて数値には意味がありません。つまり Time-lock Puzzle は絶対時刻を保証せず、できるのは、公開直後から計算を始める想定で「およそ何時間後」を狙うことまでです。
 
@@ -232,7 +233,7 @@ drand の停止や遅延があれば、その round の署名がまだ公開さ�
 
 セットアップでは DKG（Distributed Key Generation、分散鍵生成。ノード間のやり取りで鍵を分けて持つ手順）を実行し、各ノードが秘密鍵 Share を得ます。全体の秘密鍵を 1 人で作って配る dealer はおらず、どのノードも全体の秘密鍵を単独では知りません。
 
-round の時刻になると各ノードが部分 BLS（Boneh-Lynn-Shacham）署名を出し、threshold 個から 1 つの署名を合成します。BLS 署名は、同じ鍵とメッセージからは常に同じ値になる署名です。
+round の時刻になると各ノードが部分 BLS（Boneh-Lynn-Shacham）署名を出し、署名の合成に必要な数（threshold）の部分署名が集まると、1 つの署名を合成します。BLS 署名は、同じ鍵とメッセージからは常に同じ値になる署名です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -242,17 +243,17 @@ sequenceDiagram
     participant C as ノード C
     participant G as 署名復元処理
     participant P as 公開 API
-    Note over A,C: round r の開始時刻
+    Note over A,C: round r の開始時刻<br/>部分署名を出すノードのうち threshold 個を示す
     A->>G: round r の部分署名
     B->>G: round r の部分署名
     C->>G: round r の部分署名
     G->>G: threshold 個の部分署名を補間して<br/>BLS 署名を合成
-    G->>P: 完成した署名と乱数を公開
+    G->>P: 完成した署名と乱数を公開<br/>tlock は署名を復号に使う
 ```
 
 [threshold 未満の秘密鍵 Share](https://docs.drand.love/docs/cryptography/) からは、将来の署名を予測できません。この構成は [Shamir's Secret Sharing](../shamir-secret-sharing/) と同じ多項式補間を使いますが、全体の秘密鍵を復元せずに部分署名を合成します。
 
-round と時刻の対応は決定的なので、暗号化時に将来の round を指定できます。ただし、解禁を決めるのは単独ノードの時計ではなく、threshold 個の正しい部分署名が集まった時に生成される署名です。
+round と時刻の対応は決定的なので、暗号化時に将来の round を指定できます。ただし、解禁を決めるのは単独ノードの時計ではなく、threshold 個の有効な部分署名から合成した署名を入手できるかどうかです。
 
 ---
 
@@ -274,7 +275,7 @@ flowchart TB
     end
     subgraph D["tlock と drand"]
         D1["group public key"]
-        D2["round から決まる identity"]
+        D2["round 番号から決まる署名対象メッセージ"]
         D3["round の BLS 署名"]
     end
     I1 --- D1
@@ -283,7 +284,7 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-暗号化時に必要なのは group public key と round 番号だけです。tlock は本文をランダムな共通鍵で暗号化し、その小さな鍵を round の identity に対する IBE で包みます。この構成を hybrid encryption と呼び、[tlock の実装](https://github.com/drand/tlock)では本文の暗号化に [age](https://age-encryption.org/) を使います。
+対象の round 番号を決めれば、group public key を使って署名の公開前に暗号化できます。tlock は本文をランダムな共通鍵で暗号化し、その小さな鍵を round の identity に対する IBE で包みます。この構成を hybrid encryption と呼び、[tlock の実装](https://github.com/drand/tlock)では本文の暗号化に [age](https://age-encryption.org/) を使います。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -291,11 +292,12 @@ sequenceDiagram
     participant E as 暗号化する人
     participant D as drand
     participant R as 復号する人
-    E->>E: 将来時刻を round r に変換
+    E->>E: 締切以後に始まる最初の round r を選ぶ
     E->>E: group public key と r で<br/>共通鍵を包む
     E->>E: 共通鍵で本文を暗号化
+    E-->>R: 包んだ共通鍵と本文の暗号文
     Note over E,D: 暗号化した人は<br/>以降オンラインでなくて良い
-    Note over D,R: round r まで<br/>署名は公開されない
+    Note over D,R: round r の署名が公開されるまで待つ
     D-->>R: round r の BLS 署名
     R->>R: 署名で共通鍵を取り出し<br/>本文を復号
 ```
@@ -319,7 +321,7 @@ Time-lock Puzzle と tlock では、予定より早く復号される障害と�
 | 暗号仮定が破られる | 素因数分解、または逐次性に関する仮定が破られると近道を得られる | いずれかの暗号方式が破られると秘匿性を失う |
 | 量子計算機 | RSA 型の仮定が崩れる | BLS と IBE が依拠するペアリング暗号の仮定が崩れる |
 
-threshold 未満のノードを侵害しても[将来の beacon](https://docs.drand.love/docs/security-model/) は導出できませんが、threshold 以上を侵害すると導出できます。後者の場合、攻撃者は乱数を好きな値に変えられなくても、tlock の暗号文を予定より早く開けます。
+threshold 未満のノードを侵害しても[将来の round に対する署名](https://docs.drand.love/docs/security-model/) は導出できませんが、threshold 以上を侵害すると導出できます。後者の場合、攻撃者は乱数を好きな値に変えられなくても、tlock の暗号文を予定より早く開けます。
 
 drand のネットワークが停止しても早期復号は起きず、復旧して対象 round の署名を出せば復号できます。公開済みの署名は保持または取得できる限り使えますが、drand が対象の署名を作らないまま、残った秘密鍵 Share が threshold 個に満たなくなれば、その round の暗号文は復号できません。
 

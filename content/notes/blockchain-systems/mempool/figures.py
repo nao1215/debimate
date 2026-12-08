@@ -99,7 +99,7 @@ def concept_figure():
     tx(f, 262, 286, "b", RED, "#ffffff")
     f.text(262, 344, "2 sat/vB", 24, INK)
     tx(f, 700, 286, "c", SUB, "#ffffff")
-    f.text(480, 516, "b は B の最低手数料率に届かず、A だけが持つ", 24, INK)
+    f.text(480, 516, "b は B の下限に届かず、A だけが持つ。c が A にない理由は手数料率だけでは分からない", 24, INK)
     f.save(HERE / "images" / "mempool_concept.svg")
 
 
@@ -111,7 +111,7 @@ def _plt(salt):
     import matplotlib.pyplot as plt
     sys.path.insert(0, str(HERE / "lab"))
     plt.rcParams.update({
-        "font.size": 11, "axes.edgecolor": SUB, "axes.labelcolor": INK,
+        "font.family": ["DejaVu Sans", "Noto Sans CJK JP"], "font.size": 11, "axes.edgecolor": SUB, "axes.labelcolor": INK,
         "xtick.color": INK, "ytick.color": INK, "text.color": INK,
         "svg.fonttype": "path", "svg.hashsalt": salt,
         "figure.facecolor": "#ffffff", "axes.facecolor": "#ffffff",
@@ -132,20 +132,20 @@ def rolling_min_fee_figure():
     fig, (top, bottom) = plt.subplots(2, 1, figsize=(7.2, 5.0), sharex=True)
     top.plot(hours, [s[1] / 1e6 for s in samples], color=ACCENT, lw=2.4)
     top.axhline(LIMIT / 1e6, color=SUB, ls="--", lw=1.2)
-    top.text(HOURS - 0.5, LIMIT / 1e6 + 0.12, "limit", color=SUB, ha="right")
-    top.set_ylabel("Mempool (million vB)")
+    top.text(HOURS - 0.5, LIMIT / 1e6 + 0.12, "上限", color=SUB, ha="right")
+    top.set_ylabel("生成直前の保持量（百万 vB）")
     top.set_ylim(0, 3.6)
     bottom.plot(hours, [s[2] for s in samples], color=RED, lw=2.4)
-    bottom.set_ylabel("Minimum fee rate\n(sat/vB)")
-    bottom.set_xlabel("Hours")
+    bottom.set_ylabel("最低手数料率\n(sat/vB)")
+    bottom.set_xlabel("経過時間（h）")
     bottom.set_xlim(0, HOURS)
     bottom.set_ylim(0, 2.2)
     for ax in (top, bottom):
         ax.axvspan(0, BUSY_HOURS, color="#f2f2f2", zorder=0)
         ax.spines[["top", "right"]].set_visible(False)
-    top.text(BUSY_HOURS / 2, 1.2, "arrivals\n1.5 blocks\n/ 10 min", ha="center",
+    top.text(BUSY_HOURS / 2, 1.2, "平均到着量\n1.5\nブロック分\n/ 10 分", ha="center",
              color=SUB, fontsize=10)
-    top.text(BUSY_HOURS + 1, 1.4, "arrivals 0.6 blocks / 10 min", color=SUB,
+    top.text(BUSY_HOURS + 1, 1.4, "10 分あたり平均でブロック 0.6 個分が到着", color=SUB,
              fontsize=10)
     _save(fig, "mempool_rolling_min_fee.svg")
 
@@ -153,7 +153,7 @@ def rolling_min_fee_figure():
 def eviction_figure():
     """A full mempool sorted by fee rate: a new high-rate tx pushes out the tail."""
     f = Svg("上限に達した mempool に手数料率の高いトランザクションが入ると、末尾のトランザクションが取り除かれる")
-    f.text(480, 42, "上限に達した mempool（手数料率の高い順）", 26)
+    f.text(480, 42, "上限に達した mempool（同じサイズで依存関係のない例）", 26)
     base, limit_x = 380, 744
     f.box(60, 110, limit_x - 60, 290, "#ffffff", SUB, sw=2, rx=8)
     heights = [240 * 0.9 ** i for i in range(12)]
@@ -175,7 +175,7 @@ def eviction_figure():
     ex = 80 + 12 * 56 + 20 + 22
     f.text(ex + 20, base - heights[-1] - 24, "取り除く", 24, anchor="middle")
     f.text(400, 440, "高い　←　手数料率　→　低い", 24, SUB)
-    f.text(480, 500, "最低の手数料率は、取り除いたトランザクションの率 + 0.1 sat/vB まで上がる", 24)
+    f.text(480, 500, "取り除いたトランザクションの率 + 0.1 sat/vB（v30.0 の既定値）が下限を上回れば更新", 24)
     f.save(HERE / "images" / "mempool_eviction.svg")
 
 

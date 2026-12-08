@@ -80,9 +80,9 @@ def concept_figure():
     """The same 8 weights stored in 16, 8 and 4 bits: the box narrows, the dots drift."""
     blk = load("block_error.json")["block"]
     w = blk["w"][24:]
-    rows = [("FP16", 16, w, None, ACCENT, ACCENT_PALE),
-            ("8 bit", 8, blk["q8"][24:], 0.000708, ACCENT, ACCENT_PALE),
-            ("4 bit", 4, blk["q4"][24:], 0.011230, OCHRE, OCHRE_PALE)]
+    rows = [("FP16", 16, w, None, (), ACCENT, ACCENT_PALE),
+            ("8 bit", 8, blk["q8"][24:], 0.000708, range(-127, 128), ACCENT, ACCENT_PALE),
+            ("4 bit", 4, blk["q4"][24:], 0.011230, range(-8, 8), OCHRE, OCHRE_PALE)]
     width, height = 960, 540
     p = svg_start("同じ 8 個の重みを 16・8・4 bit で持つと、1 個の箱が細くなり、"
                   "丸めた値が元の値からずれる", width, height)
@@ -100,9 +100,9 @@ def concept_figure():
     svg_text(p, 534, 47, "丸めて戻した値", 24, "start")
     p.append(f'<line x1="736" y1="30" x2="736" y2="46" stroke="{OCHRE}" stroke-width="2"/>')
     svg_text(p, 750, 47, "表せる値", 24, "start")
-    svg_text(p, 40, 47, "重み 1 個の幅", 24, "start", cls="sub")
+    svg_text(p, 40, 47, "1 個分（スケールを除く）", 24, "start", cls="sub")
 
-    for i, (label, bits, rounded, step, color, pale) in enumerate(rows):
+    for i, (label, bits, rounded, step, codes, color, pale) in enumerate(rows):
         top = 90 + i * 150
         mid = top + 60
         # Left: one weight as `bits` cells; the box narrows with the bit width.
@@ -115,14 +115,12 @@ def concept_figure():
         p.append(f'<line x1="{x0}" y1="{mid + 40}" x2="{x1}" y2="{mid + 40}" '
                  f'stroke="{SUB}" stroke-width="1.5"/>')
         if step:
-            k = int(lo / step) - 1
-            while k * step <= hi:
+            for k in codes:
                 x = vx(k * step)
                 if x0 <= x <= x1:
                     tall = 14 if step > 0.005 else 7
                     p.append(f'<line x1="{x:.1f}" y1="{mid + 40 - tall}" x2="{x:.1f}" '
                              f'y2="{mid + 40}" stroke="{color}" stroke-width="1.5"/>')
-                k += 1
         for v, r in zip(w, rounded):
             # Original value above, rounded value on the axis, joined by a line.
             p.append(f'<line x1="{vx(v):.1f}" y1="{mid - 28}" x2="{vx(r):.1f}" y2="{mid + 30}" '
@@ -189,13 +187,14 @@ def block_figure():
     w = np.array(load("block_error.json")["block"]["w"], dtype=np.float32)
     # 32 個ごとのスケール（このブロックの最大は 0.0898）と、
     # 仮に 10 倍の 0.9 を含む大きな組と同じスケールを使った場合（説明用の仮の値）
-    cases = [("32 個ごとにスケールを持つ（d = 0.0112）", float(np.abs(w).max()) / 8, OCHRE),
-             ("0.9 の重みと同じスケールを使う（d = 0.1125）", 0.9 / 8, OCHRE)]
+    cases = [("32 個ごとにスケールを持つ", w[np.abs(w).argmax()], OCHRE),
+             ("0.9 の重みと同じスケールを使う", np.float32(0.9), OCHRE)]
     fig, axes = plt.subplots(2, 1, figsize=(7.6, 4.6), sharex=True)
     idx = np.arange(1, 33)
-    for ax, (title, d, color) in zip(axes, cases):
-        q = np.clip(np.round(w / d), -8, 7)
-        r = q * d
+    for ax, (title, extreme, color) in zip(axes, cases):
+        d = extreme / np.float32(-8)
+        q = np.clip(np.floor(w * (np.float32(1) / d) + 8.5), 0, 15) - 8
+        r = q * np.float32(np.float16(d))
         for i in range(32):
             ax.plot([idx[i], idx[i]], [w[i], r[i]], color=SUB, lw=1)
         ax.scatter(idx, w, s=28, facecolor="#ffffff", edgecolor=INK, lw=1.2, zorder=3,
@@ -204,7 +203,7 @@ def block_figure():
                    label="丸めて戻した値")
         ax.axhline(0, color=SUB, lw=0.8)
         zeros = int((q == 0).sum())
-        ax.set_title(f"{title}: 0 に潰れた重み {zeros} / 32", fontsize=13, loc="left")
+        ax.set_title(f"{title}（d = {d:.4f}）: 0 に潰れた重み {zeros} / 32", fontsize=13, loc="left")
         ax.set_ylim(-0.13, 0.13)
         ax.set_yticks([-0.1, 0, 0.1])
         ax.spines[["top", "right"]].set_visible(False)
@@ -227,7 +226,7 @@ def layout_figure():
     rows = [  # name, [(bytes, kind)]
         ("Q8_0", [(2, "s"), (32, "q")] * 8),
         ("Q4_0", [(2, "s"), (16, "q")] * 8),
-        ("Q4_K", [(4, "s"), (12, "s2")] + [(16, "q")] * 8),
+        ("Q4_K", [(4, "s"), (12, "s2")] + [(32, "q")] * 4),
     ]
     svg_text(p, 40, 52, "256 個の重みのバイト数（長さはバイト数に比例）", 26, "start", cls="sub")
     for i, (name, parts) in enumerate(rows):
@@ -269,12 +268,12 @@ def size_figure():
             if not s:
                 continue
             ax.barh(y, s["bytes"] / 1e9, left=left / 1e9, color=c, edgecolor=INK, lw=0.6,
-                    label=None if t in seen or t == "F32" else t)
+                    label=None if t in seen else t)
             seen.add(t)
             left += s["bytes"]
         bpp = g[name]["weight_bytes"] * 8 / g[name]["params"]
         ax.text(left / 1e9 + 0.05, y, f"{g[name]['file_size'] / 1e9:.2f} GB\n"
-                f"（重み 1 個 {bpp:.2f} bit）", va="center", fontsize=12)
+                f"（格納した 1 要素 {bpp:.2f} bit）", va="center", fontsize=12)
     ax.set_yticks(range(3), SHORT)
     ax.invert_yaxis()
     ax.set_xlim(0, 6.2)
@@ -314,13 +313,13 @@ def error_figure():
     for k, name, c in (("Q8_0 (Ollama q8_0 file)", "Q8_0 Ollama", GREEN),
                        ("Q4_K (Ollama q4_K_M file)", "Q4_K Ollama", OCHRE)):
         h = b["hist"][k]
-        share = [v / sum(h) * 100 for v in h]
+        share = [v / b["n"] * 100 for v in h]
         ax.plot(centers, share, color=c, lw=2.2, label=name)
     ax.set_xlabel("戻した値 − 元の値")
     ax.set_ylabel("重みの割合（%、幅 0.0005 ごと）")
     ax.set_xlim(-0.012, 0.012)
     ax.set_xticks([-0.01, 0, 0.01], ["-0.01", "0", "0.01"])
-    ax.legend(frameon=False, fontsize=12, loc="upper left", handlelength=1.2)
+    ax.legend(frameon=False, fontsize=12, loc="lower left", bbox_to_anchor=(0, 1), handlelength=1.2)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     save_fig(fig, "quantization_error.webp")
@@ -380,15 +379,15 @@ def speedup_figure():
     w = 0.36
     for i in range(2):
         ax.bar(i - w / 2, expected[i], w, color="#ffffff", edgecolor=SUB, lw=1.2,
-               label="読む量からの計算" if i == 0 else None)
+               label="生成開始時に読む量から計算" if i == 0 else None)
         ax.bar(i + w / 2, measured[i], w, color=ACCENT, edgecolor=INK, lw=0.8,
                label="実測（9 回の中央値）" if i == 0 else None)
         ax.text(i - w / 2, expected[i] + 0.06, f"{expected[i]:.1f} 倍", ha="center", fontsize=13)
         ax.text(i + w / 2, measured[i] + 0.06, f"{measured[i]:.1f} 倍", ha="center", fontsize=13)
     ax.axhline(1, color=SUB, lw=1, ls="--")
-    ax.text(1.62, 1.04, "fp16 と同じ", color=SUB, fontsize=12, ha="right", va="bottom")
+    ax.text(1.39, 1.04, "fp16 と同じ", color=SUB, fontsize=12, ha="left", va="bottom")
     ax.set_xticks(range(2), names)
-    ax.set_xlim(-0.6, 1.65)
+    ax.set_xlim(-0.6, 1.76)
     ax.set_ylim(0, 3.3)
     ax.set_ylabel("fp16 に対する生成の速さ")
     ax.legend(frameon=False, fontsize=12, loc="upper left")

@@ -37,5 +37,6 @@
 <text x="220" y="514" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">要求なし → 最終回答</text>
 <path d="M620,325 C660,330 680,380 690,470" fill="none" stroke="#666666" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-sub)"/>
 <rect x="600" y="478" width="330" height="50" rx="8" fill="#fbe3e3" stroke="#e15759" stroke-width="2.5"/>
-<text x="765" y="512" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">8 回で打ち切り</text>
+<text x="765" y="498" font-size="19" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">実験では問い合わせ 8 回で未完了</text>
+<text x="765" y="520" font-size="19" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">または同じ要求が 3 回 → 打ち切り</text>
 </svg>

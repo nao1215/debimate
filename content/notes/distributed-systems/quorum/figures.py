@@ -1,8 +1,8 @@
 """Quorum のノートの図（WebP）を作る。
 
 - quorum_timeout.webp: lab/out_timeout_write.json の実測の時刻で動かす、3 台の値の移り変わり（3 倍速）
-- quorum_overlap.webp: 書き込みが届いた台と読んだ台が重なる場合と重ならない場合
-- quorum_aurora.webp: Aurora の 6 つのコピーが、AZ を失った時に何台残るか
+- quorum_overlap.webp: 書き込みに応答した台と読んだ台が重なる場合と重ならない場合
+- quorum_aurora.webp: Aurora の 6 つのコピーが、AZ を失った時にいくつ残るか
 
 実行: python3 content/notes/distributed-systems/quorum/figures.py
 """
@@ -144,9 +144,9 @@ def timeout_frame(now, t, end, final=False):
         c.box(360, y + 18, 120, 60, fill, ink, 3)
         c.text(420, y + 48, val, 26, ink, anchor="mm", mono=True)
 
-    # クライアントの記録
+    # 読み書きの結果と q1 のログ
     c.box(530, 150, 638, 456, "#ffffff", LINE, 2)
-    c.text(550, 164, "クライアントから見えたこと", 16, SUB)
+    c.text(550, 164, "読み書きの結果と q1 のログ", 16, SUB)
     log = [
         (t["v2_start"], "v2 を QUORUM で書く（2 台のレスポンスが必要）", INK),
         (t["timeout"], "WriteTimeout: レスポンスは 1 台だけ", RED),
@@ -155,7 +155,7 @@ def timeout_frame(now, t, end, final=False):
         (t["down_q3"], "q1 が q3 を DOWN と判定", SUB),
         (t["v3"], "v3 を QUORUM で書く → Unavailable", RED),
         (t["first_sample"], "q2 を ONE で読む → v1（古い）", OLD),
-        (t["first_sample"], "q2 を QUORUM で読む → v2", NEW),
+        (t["first_sample"], "q2 経由で q1 を含む 2 台から QUORUM で読む → v2", NEW),
         (t["q2_new"], "hint が届き、3 台とも v2", NEW),
     ]
     y = 200
@@ -165,7 +165,7 @@ def timeout_frame(now, t, end, final=False):
             c.text(620, y - 2, s, 16, color)
             y += 40
     if final:
-        c.text(550, 566, "エラーになった v2 は残り、v3 はどの台にも無い", 17, INK)
+        c.text(550, 566, "エラーになった v2 は残り、v3 はどの台にもない", 17, INK)
     return c.image()
 
 
@@ -207,12 +207,12 @@ def overlap_figure():
             c.circle(cx, cy, 46, NEW_PALE if new else OLD_PALE, NEW if new else OLD, 3)
             c.text(cx, cy - 8, f"q{i + 1}", 18, anchor="mm", mono=True)
             c.text(cx, cy + 20, "v2" if new else "v1", 18, NEW if new else OLD, anchor="mm", mono=True)
-        # 書き込みが届いた台（上の括弧）と読んだ台（下の括弧）
+        # 書き込みに応答した台（上の括弧）と読んだ台（下の括弧）
         wl, wr = x + 110 + min(wset) * 160 - 56, x + 110 + max(wset) * 160 + 56
         c.line(wl, 175, wr, 175, NEW, 4)
         c.line(wl, 175, wl, 188, NEW, 4)
         c.line(wr, 175, wr, 188, NEW, 4)
-        c.text((wl + wr) / 2, 150, "書き込みが届いた台", 15, NEW, anchor="mm")
+        c.text((wl + wr) / 2, 150, "書き込みに応答した台", 15, NEW, anchor="mm")
         rl, rr = x + 110 + min(rset) * 160 - 56, x + 110 + max(rset) * 160 + 56
         c.line(rl, 325, rr, 325, OLD, 4)
         c.line(rl, 312, rl, 325, OLD, 4)
@@ -228,7 +228,7 @@ def aurora_figure():
     c = Canvas(1200, 430)
     cases = [
         (40, "AZ を 1 つ失う", {0, 1}, "残り 4 つ: 書き込み（4 つ）も読み取り（3 つ）もできる", INK),
-        (620, "AZ 1 つと、他の AZ にあるコピー 1 つを失う", {0, 1, 2}, "残り 3 つ: 書けないが、読めて修復できる", RED),
+        (620, "AZ 1 つと、他の AZ にあるコピー 1 つを失う", {0, 1, 2}, "残り 3 つ: 新しい値は書けないが、読み取りとコピーの修復はできる", RED),
     ]
     for x, title, lost, note, color in cases:
         c.box(x, 20, 540, 390, "#ffffff", LINE, 2)

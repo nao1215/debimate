@@ -90,10 +90,10 @@ def load_figure():
                 ax.plot([x, x], [lo, hi], color=INK, lw=1)
             ax.text(x, max(med, hi) + 8, f"{med:g}", ha="center", va="bottom", fontsize=10, color=INK)
     ax.set_xticks(range(3), xlabels)
-    ax.set_xlabel("1 件の注文のトランザクションで、INSERT からコミットまでに掛かる処理時間")
-    ax.set_ylabel("送られなかった行（4,000 行のうち）")
+    ax.set_xlabel("1 件の注文で、INSERT からコミットまでに加えた待ち時間")
+    ax.set_ylabel("読まれなかった行（4,000 行のうち）")
     ax.set_ylim(0, 470)
-    ax.set_title("8 並列で注文 4,000 件を書いた時に relay が送らなかった outbox の行（5 回の中央値と範囲）",
+    ax.set_title("8 並列で注文 4,000 件を書いた時に relay が読まなかった outbox の行（5 回の中央値と範囲）",
                  fontsize=11, color=INK, loc="left")
     ax.legend(frameon=False, fontsize=9.5, loc="upper left")
     save_plot(fig, "outbox_load.webp")
@@ -122,11 +122,11 @@ def crash_figure():
         ("コミットしてから送る", [("注文をコミット", 160), ("ブローカーへ送る", 160)],
          f"注文はあるのに、イベントが届かない（{c['dual_write']['lost']} 件）"),
         ("送ってからコミットする", [("ブローカーへ送る", 160), ("注文をコミット", 160)],
-         f"注文が無いのに、イベントが届く（{c['send_first']['ghost']} 件）"),
-        ("outbox を使う（relay 側）", [("outbox の行を送る", 160), ("送った印を付ける", 160)],
-         f"同じイベントが 2 回届く（{c['outbox']['duplicated']} 件）"),
+         f"注文がないのに、イベントが届く（{c['send_first']['ghost']} 件）"),
+        ("outbox を使う（relay 側）", [("outbox の行を送る", 160), ("送った印をコミット", 160)],
+         f"残りを送り切った後：未着 {c['outbox']['lost']} 件、重複 {c['outbox']['duplicated']} 件"),
     ]
-    d.text((20 * S, 14 * S), f"アプリケーションを SIGKILL で {c['dual_write']['rounds']} 回止めた時に残ったもの",
+    d.text((20 * S, 14 * S), f"SIGKILL でプロセスを {c['dual_write']['rounds']} 回止めた時に残ったもの",
            font=font(15), fill=rgb(INK))
     for i, (label, steps, result) in enumerate(rows):
         y = 70 + i * 108
@@ -210,8 +210,8 @@ def overtake_animation(fps=10, speed=0.5, hold=3.0):
         done = [p for p in polls if p["t"] <= t + 1e-9]
         sent = sorted({i for p in done for i in p["ids"]})
         cursor = max([i for p in done for i in p["ids"]], default=0)
-        panel(d, 20, 110, 400, 150, "outbox の表")
-        panel(d, 480, 110, 400, 150, "ブローカーに届いた行")
+        panel(d, 20, 110, 400, 150, "outbox の表（未コミットの行も含む）")
+        panel(d, 480, 110, 400, 150, "relay が読んだ行")
         for n, i in enumerate(sorted(ins)):
             if ins[i] > t + 1e-9:
                 continue
@@ -223,7 +223,7 @@ def overtake_animation(fps=10, speed=0.5, hold=3.0):
             else:
                 missed = i not in sent and cursor >= i
                 chip(d, x, y, label, RED if missed else INK)
-                note = "送った" if i in sent else ("コミット済み・未送信" if not missed else "コミット済み・読まれない")
+                note = "読んだ" if i in sent else ("コミット済み・未読" if not missed else "コミット済み・読まれない")
                 d.text((x * S, (y + 38) * S), note, font=font(12), fill=rgb(RED if missed else SUB))
             who = "トランザクション A（注文 1）" if i == 1 else "トランザクション B（注文 2）"
             d.text((x * S, (y + 62) * S), who, font=font(12), fill=rgb(SUB))
@@ -237,7 +237,7 @@ def overtake_animation(fps=10, speed=0.5, hold=3.0):
                    font=font(13), fill=rgb(SUB))
         if t >= com[1] and any(p["t"] > com[1] for p in done):
             d.text((20 * S, 350 * S),
-                   f"id 1 はコミット済みだが、id > {cursor} の条件に入らないので、この先も送られない",
+                   f"id 1 はコミット済みだが、id > {cursor} の条件に入らないので、この先も読まれない",
                    font=font(14), fill=rgb(RED))
         frames.append(im)
     save_anim(frames, "outbox_overtake.webp", fps, speed, hold)
@@ -261,16 +261,16 @@ def stall_animation(fps=10, speed=0.5, hold=3.0):
         clock(d, t, t_end, marks, band=(b0, b1, "outbox と無関係な集計のトランザクションが開いている"))
         waiting = [i for i in sorted(com) if com[i] <= t + 1e-9 and snd.get(i, 99) > t + 1e-9]
         got = [i for i in sorted(snd) if snd[i] <= t + 1e-9]
-        panel(d, 20, 110, 400, 150, "コミット済みで、まだ送っていない行",
+        panel(d, 20, 110, 400, 150, "コミット済みで、まだ読んでいない行",
               fill=RED_PALE if waiting else "#ffffff")
-        panel(d, 480, 110, 400, 150, "ブローカーに届いた行")
+        panel(d, 480, 110, 400, 150, "relay が読んだ行")
         for n, i in enumerate(waiting):
             chip(d, 34 + (n % 4) * 96, 126 + (n // 4) * 42, f"id {i}", RED, w=86)
         for n, i in enumerate(got):
             chip(d, 494 + (n % 4) * 96, 126 + (n // 4) * 42, f"id {i}", INK, w=86)
         open_ = b0 <= t < b1
         msg = ("集計のトランザクションが終わるまで、relay が読める行は増えない" if open_ else
-               "集計のトランザクションが終わると、溜まった行がまとめて送られる" if t >= b1 else
+               "集計のトランザクションが終わると、relay が溜まった行をまとめて読む" if t >= b1 else
                "注文は 0.5 秒ごとに 1 件コミットされる")
         d.text((20 * S, 290 * S), msg, font=font(15), fill=rgb(RED if open_ else INK))
         d.text((20 * S, 322 * S), "relay の条件:", font=font(13), fill=rgb(SUB))
@@ -373,7 +373,7 @@ def wal_order_figure(n=40):
     ids = data["head"][:n]
     fig, ax = plt.subplots(figsize=(7.2, 3.2))
     xs = list(range(1, len(ids) + 1))
-    ax.plot(xs, xs, ls="--", color=LINE, lw=1, label="id の順に届いた場合")
+    ax.plot(xs, xs, ls="--", color=LINE, lw=1, label="id の順に読んだ場合")
     ax.plot(xs, ids, marker="o", ms=4, color=INK, lw=1, label="WAL から読んだ順（コミットの順）")
     for x, i in zip(xs, ids):
         if i == 1:

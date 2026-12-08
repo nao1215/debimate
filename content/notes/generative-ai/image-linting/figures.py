@@ -123,7 +123,7 @@ def neon_figure():
     p = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}" role="img"><title>'
-        f'{escape("色の検査は、明るい黄色の服を蛍光色とみなして正しい絵を捨てた")}'
+        f'{escape("色の検査は、彩度と明るさがともに高い画素が多いため、明るい黄色の服を着た正しい絵を捨てた")}'
         f'</title>',
         f'<style>text{{font-family:{FONT};fill:{INK}}} .sub{{fill:{SUB}}}</style>',
         f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
@@ -162,11 +162,11 @@ def neon_figure():
     text(x(0.0004) - 12, y - 56, "服装 D の", 24, "start")
     text(x(0.0004) - 12, y - 24, "基準の絵", 24, "start")
     text(x(0.0004) - 12, y + 44, "0.0004", 24, "start")
-    # 12 images of outfit D (seed changed): all thrown away
+    # 12 images of outfit D (6 plain and 6 pose): all thrown away
     y = 250
     p.append(f'<rect x="{x(0.051):.0f}" y="{y - 14}" width="{x(0.105) - x(0.051):.0f}" '
              f'height="28" fill="{OCHRE_BG}" stroke="{OCHRE}" stroke-width="3"/>')
-    text(x(0.051), y - 30, "seed を変えた服装 D の 12 枚", 24, "start")
+    text(x(0.051), y - 30, "服装 D（plain と pose 各 6 枚）", 24, "start")
     text((x(0.051) + x(0.105)) / 2, y + 56, "0.051〜0.105", 24)
     # one image of outfit A
     y = 345

@@ -15,7 +15,7 @@ topics: ["Data Modeling"]
 
 同じアドレスの登録が 2 件同時に届いた時に、一意制約の有無で何が変わるのかを以下に示します。
 
-{{< figure src="images/unique-constraint_concept.svg" alt="上は一意制約が無い場合で、リクエスト B が SELECT で存在を確認してから INSERT するまでの隙間にリクエスト A の INSERT が入り、2 件とも登録される。下は一意制約がある場合で、B の INSERT は A のコミットを待ってから弾かれ、1 件だけ残る。" caption="同時に届いた 2 件の登録と、一意制約の有無" align="center" >}}
+{{< figure src="images/unique-constraint_concept.svg" alt="上は一意制約がない場合で、リクエスト B が SELECT で存在を確認してから INSERT するまでの隙間にリクエスト A の INSERT が入り、2 件とも登録される。下は一意制約がある場合で、B の INSERT は A の登録が確定するのを待ってから弾かれ、1 件だけ残る。" caption="同時に届いた 2 件の登録と、一意制約の有無。最初の確認では A にも B にも 0 件が返る。" align="center" >}}
 
 入力時の事前確認や `SELECT` での確認は、重複を早く見つけてユーザーに案内するために使えます。ただし、上記の図で黄土色にした隙間は塞げません。一意制約は、並行する書き込みを含めて、重複した状態が確定（コミット）するのを最後に止めます。
 
@@ -56,7 +56,7 @@ sequenceDiagram
 
 A と B が `SELECT` した時点では、どちらにも 0 件が返ります。その後 A が挿入しても、B は先ほどの 0 件という結果に従って挿入します。アプリケーションは、確認と書き込みの間に入った相手の挿入に気づけません。
 
-一意制約の無い `users` 表に対して、上記の図と同じ順序で 2 本の接続を動かした結果は以下の通りです。2 本とも `SELECT` で 0 件を確認してから `INSERT` しています。
+一意制約のない `users` 表に対して、上記の図と同じ順序で 2 本の接続を動かした結果は以下の通りです。2 本とも `SELECT` で 0 件を確認してから `INSERT` しています。
 
 ```text
 SELECT id, email FROM users ORDER BY id;
@@ -73,7 +73,7 @@ SELECT id, email FROM users ORDER BY id;
 
 ---
 
-### 一意制約による競合の絞り込み
+### 一意制約のある表で後続の INSERT が待つ理由
 
 一意制約は、書き込みそのものを検査の対象にします。PostgreSQL では、一意制約を足すと、対象のカラムまたはカラムの組み合わせに対する一意索引が自動で作られます。索引とは、カラムの値と、その値を持つレコードの位置を並べて持つ補助の構造です。
 
@@ -86,11 +86,11 @@ SELECT id, email FROM users ORDER BY id;
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    A["リクエスト A<br/>INSERT email='taro@example.com'"] --> U{"一意索引で競合を検査"}
-    B["リクエスト B<br/>INSERT email='taro@example.com'"] --> U
-    U --> W["先に検査を通った方の<br/>結果を待つ"]
-    W -->|"先行がコミット"| E["後続は<br/>unique_violation"]
-    W -->|"先行が取り消し"| S["後続が挿入できる"]
+    A["A が先に挿入（未確定）<br/>INSERT email='taro@example.com'"] --> U{"一意索引で競合を検査"}
+    B["B が同じ値を挿入しようとする<br/>INSERT email='taro@example.com'"] --> U
+    U --> W["B は A の確定か取り消しを待つ"]
+    W -->|"A が挿入をコミット"| E["B は一意制約違反<br/>unique_violation"]
+    W -->|"A が挿入を取り消し"| S["B が挿入できる"]
     E --> R["どちらの場合も<br/>重複した状態は成立しない"]
     S --> R
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
@@ -109,7 +109,7 @@ Time: 1001.301 ms (00:01.001)
 
 <br>
 
-同じアドレスのリクエストが 2 件より多く重なった時の結果は、PostgreSQL に付属する負荷試験ツール [pgbench](https://www.postgresql.org/docs/current/pgbench.html) で測りました。c 本の接続が user1 から user1000 までを同じ順に登録するので、各アドレスに c 件のリクエストがほぼ同時に届きます。
+同じアドレスを登録する接続を増やした時の結果は、PostgreSQL に付属する負荷試験ツール [pgbench](https://www.postgresql.org/docs/current/pgbench.html) で測りました。同時に動かす接続数を c とし、各接続が user1 から user1000 まで同じ順に登録を試みます。
 
 1 回の登録は、以下のように `SELECT` で 0 件を確認してから `INSERT` します。`register_unique()` は `INSERT` を実行し、`23505` を受け取ったら回数を記録する関数です。
 
@@ -121,14 +121,14 @@ SELECT register_unique('user' || :i);
 \endif
 ```
 
-一意制約の無い表にも同じ手順を流し、c ごとに 3 回繰り返しました（[lab/run.sh](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/unique-constraint/lab/run.sh)）。以下は、c ごとに 3 回の平均を描いた図です。3 回分の数値は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/unique-constraint/lab/output.txt) にあります。
+一意制約のない表にも同じ手順を流し、c ごとに 3 回繰り返しました（[lab/run.sh](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/unique-constraint/lab/run.sh)）。以下は、c ごとに 3 回の平均を描いた図です。3 回分の数値は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/unique-constraint/lab/output.txt) にあります。
 
-{{< figure src="images/unique-constraint_race.svg" alt="左の図では、一意制約の無い表に残るアドレス 1 件あたりのレコード数が、同時のリクエスト 2・8・32 件で約 2・7.9・31.6 件とリクエスト数にほぼ等しく、一意制約のある表では常に 1 件。右の図は一意制約のある表が返した 23505 の回数で、アドレス 1 件あたりリクエスト数の約半分" caption="pgbench で同時のリクエストを増やした時の結果（3 回の平均）" align="center" >}}
+{{< figure src="images/unique-constraint_race.svg" alt="左の図では、一意制約のない表に残るアドレス 1 件あたりのレコード数が、2・8・32 接続で約 2・7.9・31.6 件と接続数にほぼ等しく、一意制約のある表では常に 1 件。右の図は register_unique() が記録した 23505 の回数で、2 接続以上ではアドレス 1 件あたり接続数の約半分" caption="pgbench で同時接続数を増やした時の結果（3 回の平均）" align="center" >}}
 
 <br>
 
 <details>
-<summary>1 回目の出力の抜粋（列はアドレス 1 件あたりのレコード数、2 件以上入ったアドレスの数、23505 を受け取った回数）</summary>
+<summary>1 回目の出力の抜粋（末尾の 3 列はアドレス 1 件あたりのレコード数、2 件以上入ったアドレスの数、関数が 23505 を記録した総数）</summary>
 
 ```text
 clients run table rows_per_email emails_with_dup unique_violation
@@ -144,7 +144,7 @@ clients run table rows_per_email emails_with_dup unique_violation
 
 <br>
 
-一意制約の無い表（凡例の no UNIQUE）では、同時に届いたリクエスト（Concurrent requests）のほぼ全てが 0 件を確認して挿入しました。一意制約のある表は常に 1 件で、代わりにリクエストの約半分が `23505` で失敗しています。残りのリクエストは、各アドレスで最初に挿入できた 1 件を除き、`SELECT` の時点で先行の挿入が確定していたので `INSERT` に進みませんでした。
+一意制約のない表（凡例の no UNIQUE）では、各接続からのリクエストのほぼ全てが 0 件を確認して挿入しました。一意制約のある表では各アドレスが常に 1 件で、2 接続以上ではリクエストの約半分で `register_unique()` が `23505` を記録しました。残りのリクエストは、各アドレスで最初に挿入できた 1 件を除き、`SELECT` の時点で先行の挿入が確定していたので `INSERT` に進みませんでした。
 
 `INSERT` が返した `23505` を想定外の失敗として扱い、HTTP の 500 を返す実装にすると、業務のエラーとして返せるリクエストまで障害になります。
 
@@ -193,12 +193,12 @@ PostgreSQL 15 以降は、`NULLS NOT DISTINCT` を付ければ重複として扱
 
 もう 1 つの穴は、レコードを消さずに「削除済み」の印を付ける設計です。例えば、`deleted_at` というカラムを足し、退会した時に日時を入れて、有効な会員は `NULL` のままにします。制約は削除済みのレコードにも掛かるので、一度退会した会員と同じアドレスでは再登録できません。設計の是非は [Soft Delete](../soft-delete/) のノートで扱っています。
 
-どちらも、一意性を掛けたい範囲（下記の図では内側）と、制約が実際に掛かる範囲（外側）がずれる形です。
+論理削除では、一意性を掛けたい範囲（下記の図では内側）と、制約が実際に掛かる範囲（外側）がずれる形です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
-    subgraph E["カラムに付けた UNIQUE が掛かる範囲"]
+    subgraph E["email に付けた UNIQUE が掛かる範囲"]
         subgraph W["一意性を掛けたい範囲"]
             A["deleted_at が NULL<br/>有効な会員"]
         end
@@ -251,7 +251,7 @@ ON CONFLICT (user_id, provider) DO UPDATE
 
 `EXCLUDED` は挿入しようとしたレコードを指す名前で、上記の例では新しい `subject` を既存のレコードに書き戻しています。
 
-`users` の一意性は部分索引に置き換えてあるので、`ON CONFLICT` にも索引と同じ条件を添えます。条件を落とすと部分索引が判定に使われず、一致する一意制約が無いという意味のエラー（`there is no unique or exclusion constraint matching ...`）になります。
+`users` の一意性は部分索引に置き換えてあるので、`ON CONFLICT` にも索引と同じ条件を添えます。条件を落とすと部分索引が判定に使われず、一致する一意制約がないという意味のエラー（`there is no unique or exclusion constraint matching ...`）になります。
 
 どちらを選ぶかは、その競合を業務としてどう解釈するかで決まります。競合を異常と見なし、エラーのまま扱う方が正しい場合もあります。
 
@@ -267,14 +267,14 @@ ON CONFLICT (user_id, provider) DO UPDATE
 - 重複を定期的に検出し、業務の判断でどちらを残すかを決める
 - 重複したレコードがある前提で読み、表示や集計を組み立てる処理でそれらを 1 件にまとめる
 
-1 つ目は、「存在確認してから INSERT しても重複する理由」で見た通り、経路をそろえても競合の隙間が残ります。2 つ目と 3 つ目は、重複が生まれることを止めずに、後から辻褄を合わせる方針です。制約の有無で、辻褄を合わせる場所がどこに移るのかを以下の図に示します。
+1 つ目は、「存在確認してから INSERT しても重複する理由」で見た通り、経路をそろえても競合の隙間が残ります。2 つ目と 3 つ目は、重複が生まれることを止めずに、後から辻褄を合わせる方針です。以下の図では、一意制約を使う場合と、2 つ目のように重複を後から検出する場合を比べます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    W["同じ値の書き込みが<br/>2 件届く"] --> N{"一意制約があるか"}
-    N -->|"ある"| S["1 件はその場でエラー<br/>重複は入らない"]
-    N -->|"無い"| I["2 件とも入る"]
+    W["同じ値を両方が検索して 0 件<br/>通常の INSERT を実行し、先行が挿入をコミット"] --> N{"一意制約があるか"}
+    N -->|"ある"| S["後続の INSERT が一意制約違反<br/>重複は入らない"]
+    N -->|"ない"| I["2 件とも入る"]
     I --> F["後から検出する"]
     F --> J["どちらを残すかの<br/>業務判断"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
@@ -301,7 +301,7 @@ flowchart LR
 
 - 書き込みのたびに検査が入り、索引の維持と合わせて書き込みの負担が増える
 - 一意にする単位を後から変えると、新しい単位で重複する既存のレコードを片付けるまで制約を張れない
-- 制約に違反した時のエラーは、アプリケーションが業務の言葉に変換する必要がある
+- 制約違反をユーザーに案内する場合は、アプリケーションがエラーを業務の言葉に変換する必要がある
 - 表をまたぐ重複や、表記ゆれを含んだ重複には掛からない
 
 4 つ目のうち表記ゆれは、一意制約が DB の比較規則で値を比べることから来ます。通常の `text` に張った一意制約では、`Taro@example.com` と `taro@example.com` が 2 件とも入りました。業務上は同じアドレスでも、DB には別の値です。

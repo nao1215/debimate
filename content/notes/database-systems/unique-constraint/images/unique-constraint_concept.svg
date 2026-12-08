@@ -31,11 +31,11 @@
 <rect x="470" y="315.0" width="96" height="50" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="518.0" y="349" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">挿入</text>
 <rect x="620" y="315.0" width="96" height="50" rx="8" fill="#e9f1e6" stroke="#8fae86" stroke-width="2.5"/>
-<text x="668.0" y="349" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">コミット</text>
+<text x="668.0" y="349" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">確定</text>
 <rect x="520" y="390.0" width="96" height="50" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="568.0" y="424" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">挿入</text>
+<text x="568.0" y="424" font-size="19" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">挿入要求</text>
 <line x1="620" y1="415" x2="704" y2="415" stroke="#d4a24c" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/>
-<text x="662" y="401" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">待つ</text>
+<text x="662" y="401" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#666666">A を待つ</text>
 <line x1="718" y1="399" x2="750" y2="431" stroke="#e15759" stroke-width="6" stroke-linecap="round"/>
 <line x1="750" y1="399" x2="718" y2="431" stroke="#e15759" stroke-width="6" stroke-linecap="round"/>
 <text x="880" y="389.5" font-size="34" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">1 件</text>

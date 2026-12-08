@@ -13,17 +13,17 @@ topics: ["Scaling"]
 
 [Rollup](https://ethereum.org/developers/docs/scaling/#rollups) は、この制約を緩める仕組みです。トランザクションは Ethereum の外にある別のチェーンで実行し、Ethereum には実行の結果と、結果を確認するのに必要なデータだけを書き込みます。Ethereum 本体を Layer 1（L1）、外のチェーンを Layer 2（L2）と呼びます。
 
-L2 では、シーケンサー（sequencer）と呼ばれるサーバーが利用者のトランザクションを受け取り、順に実行し、多数のトランザクションを 1 つの batch（まとめ）にして L1 に提出します。
+ここで扱う L2 では、シーケンサー（sequencer）と呼ばれるサーバーが利用者のトランザクションを受け取って順に実行し、多数のトランザクションが 1 つの batch（まとめ）として L1 に提出されます。
 
 例えば、Alice が L1 と L2 の間で資産を移す L1 上のプログラム（bridge）を通じて、1 ETH（Ethereum の通貨）を L2 の 1 つである [OP Mainnet](https://docs.optimism.io/) に預け、L2 上で Bob に 0.3 ETH を送ったとします。L2 の送金は数秒で残高に反映され、手数料も L1 より安くなります。
 
 しかし、Bob が受け取った ETH を Ethereum に戻す時は、[OP Mainnet の出金手順](https://docs.optimism.io/op-stack/bridging/withdrawal-flow)に従い、L1 で出金を証明してから 7 日間待ちます。L2 では数秒で済んだ送金が、L1 に戻す時は 1 週間以上かかります。以下は、L2 で実行した多数のトランザクションのうち、L1 に何が届くかを示した図です。
 
-{{< figure src="images/rollup_concept.webp" alt="上の L2 では、利用者の多数のトランザクションをシーケンサーが順に実行し、1 つの batch に詰める。batch から下の L1 へ矢印が 2 本出て、rollup のコントラクトには state root、L1 のブロックにはトランザクションデータが届く。左の黄土色の「異議 または validity proof」がコントラクトの更新を確認する" caption="L2 で生まれる多数のトランザクションのうち、L1 に届くもの" align="center" >}}
+{{< figure src="images/rollup_concept.webp" alt="上の L2 では、利用者の多数のトランザクションをシーケンサーが順に実行し、1 つの batch に詰める。L2 から下の L1 に伸びる矢印は、rollup のコントラクトに state root が届くことを示す。batch から伸びる矢印はトランザクションデータの公開を示す。左の黄土色の箱からは、異議が出た時の申し立て、または validity proof がコントラクトに届く" caption="L1 に記録する state root と、L1 に公開するトランザクションデータ" align="center" >}}
 
-L1 に届くのは、L2 の残高などを短い値に要約した state root（状態の要約）と、batch に入れたトランザクションのデータです。state root は L1 上のプログラム（rollup のコントラクト）に記録され、トランザクションデータは L1 のブロックに置かれます。
+L1 に届くのは、L2 の残高などを短い値に要約した state root（状態の要約）と、batch に入れたトランザクションのデータです。state root は L1 上のプログラム（rollup のコントラクト）に記録され、トランザクションデータは L1 で公開されます。
 
-L1 は state root を提出する者を無条件には信用しません。誰かが異議（challenge）を出せる期間を待って異議が無ければ受け入れるか、計算が正しいことの証明（validity proof）を検証してから受け入れます。OP Mainnet は前者の方式で、冒頭の 7 日間は、異議が出るのを待つために設けた期間です。
+L1 は state root を提出する者を無条件には信用しません。誰かが異議（challenge）を出せる期間を待って異議が無ければ受け入れるか、計算が正しいことの証明（validity proof）を検証してから受け入れます。OP Mainnet は前者の方式で、出金には L2 の状態に関する主張が認められることに加え、L1 でその出金を証明してから少なくとも 7 日間待つ必要があります。
 
 <br>
 
@@ -50,7 +50,7 @@ rollup は、利用者のトランザクションを L2 で実行してから、
 - title: L2
   body: 利用者のトランザクションを受け取り、順序を決めて実行し、batch と新しい状態を作ります。シーケンサーがこれらを処理する構成が多くあります。
 - title: L1
-  body: コントラクトが state root と、異議または validity proof を受け取り、rollup の規則に従って更新を受け入れます。トランザクションデータはブロックに置かれます。
+  body: コントラクトが state root を受け取り、rollup の規則に従って更新を受け入れます。異議が出た時はその内容を判定し、validity proof を使う方式では証明を検証します。トランザクションデータは L1 で公開されます。
 - title: 利用者・検証者
   body: 公開されたデータから L2 の状態を復元・検証します。不正を発見した時に誰が異議を提出できるかは実装ごとに確認が必要です。
 {{< /note-panels >}}
@@ -111,7 +111,7 @@ print("一致するか:", state_root(forged) == state_root(apply(before, txs)))
 
 <br>
 
-この「検証者が必要なトランザクションデータを取得できる」性質は、data availability（データ可用性）と呼ばれます。rollup がトランザクションデータを L1 に公開する場合、シーケンサーがデータの配布を止めても、L1 のデータから別の参加者が状態を再計算できます。冒頭の図で、state root とトランザクションデータの 2 つが L1 に届くのはこのためです。state root は照合する値で、トランザクションデータは再計算の入力です。
+この「検証者が必要なトランザクションデータを取得できる」性質は、data availability（データ可用性）と呼ばれます。rollup がトランザクションデータを L1 に公開する場合、シーケンサーがデータの配布を止めても、別の参加者が開始時の状態と L1 のデータから状態を再計算できます。冒頭の図で、state root とトランザクションデータの 2 つが L1 に届くのはこのためです。state root は照合する値で、トランザクションデータは再計算の入力です。
 
 一方で、シーケンサーや、データを預かる少数の組織（委員会）だけがトランザクションデータを持ち、L1 にはトランザクションデータを公開しない構成は validium などと呼ばれ、rollup とは区別されます。例えば、L2 を比較するサイトの [ETHBEAT（旧 L2BEAT）](https://ethbeat.org/layer2s/summary)は、state root を証明の仕組み付きで提出し、トランザクションデータも Ethereum に公開するものを Rollups とし、データを外に置く validium などとは別の一覧に載せています。
 
@@ -131,7 +131,7 @@ L1 のコントラクトは、batch に含まれる全ての計算を再実行�
 
 <br>
 
-この方式では、通常の batch は証明を伴わずに先へ進められますが、L1 に戻す出金は challenge 期間を待ちます。2026 年 11 月時点の公式ドキュメントでは、OP Mainnet は 7 日、[Arbitrum One](https://docs.arbitrum.io/arbitrum-bridge/troubleshooting) は L1 の 45818 ブロック（1 ブロック 12 秒として約 6.4 日）で、どちらも約 1 週間です。
+この方式では、通常の batch は validity proof を伴わずに先へ進められますが、L1 に戻す出金には待機期間があります。2026 年 11 月時点の公式ドキュメントでは、OP Mainnet で出金を証明してからの待機期間は最低 7 日、[Arbitrum One](https://docs.arbitrum.io/arbitrum-bridge/troubleshooting) で提出された状態に異議を出せる期間は L1 の 45818 ブロック（1 ブロック 12 秒として約 6.4 日）で、どちらも約 1 週間です。
 
 なお、OP Mainnet でも、2024 年 6 月までは fault proof が無く、許可された 1 つのアカウントだけが output root を提出していました。
 
@@ -147,11 +147,11 @@ ZK Rollup は、batch の実行が規則に従ったことを示す validity pro
 
 validity proof が検証されてから L1 上の出金を受け付ける構成では、異議を待つ challenge 期間は必要ありません。以下は、L1 に戻す出金の手順を 2 つの方式で並べた図です。
 
-{{< figure src="images/rollup_withdraw.webp" alt="上段の Optimistic Rollup（OP Mainnet の例）は、L2 で出金を送る、batch を L1 に提出、L1 で出金を証明、黄土色の challenge 期間（7 日）、L1 で受け取る、の 5 つの箱。下段の ZK Rollup は、L2 で出金を送る、batch を L1 に提出、青の「validity proof を作り、L1 が検証」、L1 で受け取る、の 4 つの箱。箱の幅は時間の長さを表していない" caption="L1 に戻す出金の手順（Optimistic Rollup と ZK Rollup）" align="center" >}}
+{{< figure src="images/rollup_withdraw.webp" alt="上段の Optimistic Rollup（OP Mainnet の例）は、L2 で出金を送る、batch を L1 に提出、L1 で自分の出金記録を証明、黄土色の証明後の待機（最低 7 日）、L1 で受け取る、の 5 つの箱。下段の ZK Rollup は、L2 で出金を送る、batch を L1 に提出、青の箱では証明者が batch の実行を示す validity proof を作り、L1 が検証、L1 で受け取る、の 4 つの箱。箱の幅は時間の長さを表していない" caption="L1 に戻す出金の手順（Optimistic Rollup と ZK Rollup）" align="center" >}}
 
 ZK Rollup でも、証明を作る時間、batch の提出間隔、L1 のブロックに取り込まれるまでの時間、L1 のブロックが巻き戻らなくなるまでの時間（[Finality](../finality/)）は残ります。「ZK Rollup なら即時に出金できる」とは限りません。
 
-本記事でいう出金の確定は、batch が rollup の規則を満たして L1 のコントラクトに受け入れられた状態を指し、L1 自体の finality とは分けて扱っています。
+batch が rollup の規則を満たして L1 のコントラクトに受け入れられても、個々の出金が完了するのは L1 でその出金を実行した時で、その出金を含むブロックが finality に達するのはさらに後です。
 
 L1 が誤った更新を受け入れないかどうかは、誤った計算に対して正しい証明を作れないという証明の仕組みが持つ性質だけでなく、その実装に欠陥が無いことにも依存します。一方、証明を作る主体が止まると、validity proof の検証を待つ出金は進みません。証明が正しい遷移を示しても、トランザクションデータが公開されておらず利用者が必要なデータを得られなければ、自分の資産を扱う手順を実行できません。
 
@@ -178,11 +178,11 @@ L1 のトランザクションに残るのは blob を識別するハッシュ�
 
 blob を保存するのは、Ethereum のノードのうち合意を取る側（consensus layer、コンセンサス・レイヤー）で、仕様上の保持期間は少なくとも 4096 epoch です。[epoch](../proof-of-stake/) はコンセンサス・レイヤーで使う時間の単位で、1 epoch は 32 slot、1 slot は 2026 年 11 月時点で 12 秒なので、4096 × 32 × 12 秒で約 18 日です。
 
-{{< figure src="images/rollup_retention.webp" alt="横棒グラフ。blob の保持は約 18 日以上（4096 epoch）、OP Mainnet の challenge 期間は 7 日、Arbitrum One は約 6.4 日で、2 本の黄土色の棒は青い棒の半分にも届かない" caption="blob の保持期間と、出金の challenge 期間" align="center" >}}
+{{< figure src="images/rollup_retention.webp" alt="横棒グラフ。blob の保持は約 18 日以上（4096 epoch）、OP Mainnet で出金を証明してからの待機は最低 7 日、Arbitrum One で提出された状態に異議を出せる期間は約 6.4 日で、2 本の黄土色の棒は青い棒の半分にも届かない" caption="blob の最低保持期間と、各 L2 の出金に関わる期間の長さ" align="center" >}}
 
 2025 年 12 月の Fulu 以降は、各ノードが blob を列に分けた一部だけを持ちますが、期間は同じ 4096 epoch です（[Fulu の仕様](https://github.com/ethereum/consensus-specs/blob/master/specs/fulu/p2p-interface.md)）。
 
-上記の図の通り、OP Mainnet と Arbitrum One の challenge 期間は、blob を保持する期間の内側に収まります。異議を出す人は、期間中なら blob からトランザクションデータを取り出して再計算できます。18 日より古い blob を後から使う用途では、アーカイブなどの別の保存手段が必要です。blob の大きさ、手数料の仕組み、batch に詰める件数と 1 件あたりのコストは [Blob](../blob/) で説明しています。
+図の 7 日と約 6.4 日は、blob が公開されてからの約 18 日より短いものの、起点が異なります。異議を出す時にも対象の blob が保存されていれば、そこからトランザクションデータを取り出して再計算できます。18 日より古い blob を後から確実に使う用途では、アーカイブなどの別の保存手段が必要です。blob の大きさ、手数料の仕組み、batch に詰める件数と 1 件あたりのコストは [Blob](../blob/) で説明しています。
 
 ---
 

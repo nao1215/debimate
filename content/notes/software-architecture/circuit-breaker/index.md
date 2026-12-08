@@ -17,11 +17,11 @@ Michael Nygard 氏の書籍『[Release It!](https://pragprog.com/titles/mnee2/re
 
 例えば、注文サービスが呼ぶ在庫サービスが 30 秒間だけレスポンスを返さなくなると、注文サービスのスレッドはレスポンス待ちで埋まり、在庫と関係の無い注文履歴の表示まで受け付けられなくなります。ブレーカーは、この待ちを「すぐに返るエラー」に置き換えます。
 
-ブレーカーは、Closed・Open・Half-Open の 3 つの状態を行き来します。以下は、状態ごとに下流へ届く呼び出しの量を弁の開き具合で表した図です。
+ブレーカーは、Closed・Open・Half-Open の 3 つの状態を行き来します。以下は、ブレーカーに新しく来た呼び出しのうち、下流に届く量を弁の開き具合で表した図です。
 
-{{< figure src="images/circuit-breaker_concept.svg" alt="左から来る呼び出しの量は 3 つの状態で同じで、Closed では弁が開いて全てが下流に届く。Half-Open では弁がほぼ閉じて細い線だけが下流に届き、残りは赤い矢印ですぐ失敗として呼び出し側に返る。Open では弁が閉じ、下流には何も届かず全てがすぐ失敗として返る" caption="3 つの状態で下流に届く呼び出しの量" align="center" >}}
+{{< figure src="images/circuit-breaker_concept.svg" alt="左から来る呼び出しの量は 3 つの状態で同じで、Closed では弁が開いて全てが下流に届く。Half-Open では弁がほぼ閉じて細い線だけが下流に届き、残りは赤い矢印ですぐ失敗として呼び出し側に返る。Open では弁が閉じ、下流には何も届かず全てがすぐ失敗として返る" caption="3 つの状態で下流に届く呼び出しの量（上から多い順）。Closed は回路が閉じた状態、Open は回路が開いた状態" align="center" >}}
 
-下流に呼び出しが届くのは Closed と Half-Open の時だけで、弁で止めた呼び出しは下流を待たずに失敗します。状態は次のように移ります。
+下流に呼び出しが届くのは Closed と Half-Open の時だけで、弁で止めた呼び出しは下流を待たずに失敗します。本記事の実装では、状態は次のように移ります。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -31,9 +31,9 @@ stateDiagram-v2
     state "Open<br/>呼び出さずに<br/>すぐ失敗を返す" as Open
     state "Half-Open<br/>少数の呼び出し<br/>だけ通す" as HalfOpen
     [*] --> Closed
-    Closed --> Open: 失敗の割合が閾値以上
-    Open --> HalfOpen: 待ち時間が経過
-    HalfOpen --> Closed: 試しの呼び出しが全て成功
+    Closed --> Open: 直近 20 件までの結果が 10 件以上あり<br/>そのうち 50% 以上が失敗
+    Open --> HalfOpen: Open から 5 秒経過後の<br/>最初の呼び出し
+    HalfOpen --> Closed: 試しの呼び出しが 3 件とも成功
     HalfOpen --> Open: 試しの呼び出しが<br/>1 件でも失敗
 ```
 
@@ -72,13 +72,13 @@ stateDiagram-v2
 
 Closed は通常の状態で、全ての呼び出しを下流に通し、成功と失敗を記録します。失敗の割合（または数）が閾値以上になると Open に移ります。ここで言う失敗には、例外やエラーレスポンスだけでなく、timeout で打ち切った呼び出しも入ります。
 
-Open の間は、下流を呼ばずにすぐエラーを返します。Java のライブラリ [Resilience4j](https://resilience4j.readme.io/docs/circuitbreaker) では `CallNotPermittedException`、.NET の [Polly](https://www.pollydocs.org/strategies/circuit-breaker.html) では `BrokenCircuitException` が投げられます。待ち時間が過ぎると Half-Open に移ります。
+Open の間は、下流を呼ばずにすぐエラーを返します。Java のライブラリ [Resilience4j](https://resilience4j.readme.io/docs/circuitbreaker) では `CallNotPermittedException`、.NET の [Polly](https://www.pollydocs.org/strategies/circuit-breaker.html) では `BrokenCircuitException` が投げられます。本記事の実装では、Open の待ち時間が過ぎた後、最初の呼び出しで Half-Open に移ります。
 
 Half-Open では、決めた数の呼び出しだけを下流に通し、残りはすぐに失敗させます。全ての呼び出しを一度に戻さないのは、回復途中の下流に一度にリクエストが押し寄せると、もう一度落ちる場合があるからです（[Azure Architecture Center の Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)）。Closed に戻す条件は実装で異なります。
 
 | | Azure の説明と本記事の実装 | Resilience4j |
 |---|---|---|
-| Half-Open で通す数 | 限られた数 | `permittedNumberOfCallsInHalfOpenState`（既定 10） |
+| Half-Open で通す数 | 限られた数（本記事の実装では 3 件） | `permittedNumberOfCallsInHalfOpenState`（既定 10） |
 | Closed に戻る条件 | 試しの呼び出しが続けて成功する。1 件でも失敗すれば Open | 試した呼び出しの失敗率と遅い呼び出しの率が閾値未満 |
 
 ---
@@ -89,7 +89,7 @@ Half-Open では、決めた数の呼び出しだけを下流に通し、残り�
 
 - 呼び出し側はスレッド 40 本を持ち、空きが無い時のリクエストはすぐに拒否する（503 を返す想定）
 - リクエスト A は下流を呼び、リクエスト B は下流を呼ばずに 5 ms で終わる。どちらも平均毎秒 50 件で、乱数のシードを固定したポアソン到着
-- 下流は通常 50 ms でレスポンスを返し、10 秒から 40 秒まではレスポンスを返さない。呼び出し側は 2 秒の timeout で打ち切る
+- 下流は通常 50 ms でレスポンスを返し、10 秒以上 40 秒未満に始めた呼び出しにはレスポンスを返さない。呼び出し側は 2 秒の timeout で打ち切る
 
 以下が、本記事で使うブレーカーの実装（[lab/breaker.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/circuit-breaker/lab/breaker.py)）です。直近 20 件の結果を持ち、10 件以上記録された後に失敗率が 50% 以上なら Open にします。Open の待ち時間は 5 秒、Half-Open で通すのは 3 件です。時刻は引数で受け取ります。
 
@@ -205,7 +205,7 @@ class CircuitBreaker:
                     finish("a_fast_fail")
 ```
 
-`retry_outside` と `attempts` は後の節で Retry を含む構成に使います。`lab/` で `python3 sim.py` を実行した[結果](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/circuit-breaker/lab/output.txt)が以下です。`B (local) served` は、下流が黙っていた 30 秒間に届いたリクエスト B のうち処理できた件数、`fast_fail` はブレーカーに断られた件数です。
+`retry_outside` と `attempts` は後の節で Retry を含む構成に使います。`lab/` で `python3 sim.py` を実行した[結果](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/circuit-breaker/lab/output.txt)が以下です。`B (local) served` の分母は下流が黙っていた 30 秒間に完了または拒否した B の件数、分子は完了件数です。A の行は実験全体の集計で、`fast_fail` は最後の試行をブレーカーに断られた件数です。
 
 ```text
 == no breaker
@@ -249,18 +249,18 @@ class CircuitBreaker:
 
 <br>
 
-以下が、ブレーカーなしとありを時間に沿って並べた図です。上から、使用中のスレッド数、リクエスト B を処理できた割合、下流に届いた呼び出しの数で、灰色の区間が下流の黙っている 30 秒です。
+以下が、ブレーカーなしとありを時間に沿って並べた図です。上から、使用中のスレッド数、1 秒ごとにリクエスト B を処理できた割合、下流に届いた 1 秒あたりの呼び出し数で、灰色の 30 秒間に始めた呼び出しには下流が応答しません。
 
-{{< figure src="images/outage_simulation.svg" alt="ブレーカーなしでは、下流が黙っている 30 秒間スレッド 40 本がほぼ埋まり続け、下流を呼ばないリクエスト B の処理できた割合は 0〜80% の間を上下する。ブレーカーありでは、最初の約 2 秒だけスレッドが埋まり、Open になった 12.28 秒以降は B を 100% 処理し、下流に届く呼び出しは Half-Open の試行だけになる。下流が 40 秒で回復した後、ブレーカーありは 45.5 秒まで呼び出しを止めたまま" caption="下流が黙る障害での、ブレーカーなしとあり" align="center" >}}
+{{< figure src="images/outage_simulation.svg" alt="ブレーカーなしでは、下流が黙っている 30 秒間スレッド 40 本がほぼ埋まり続け、下流を呼ばないリクエスト B の処理できた割合は 0〜80% の間を上下する。ブレーカーありでは、最初の約 2 秒の間にスレッドが埋まる。12.28 秒に Open になり、停止中に下流に届く呼び出しは以後 Half-Open の試行だけで、13 秒以降は B を 100% 処理する。下流が 40 秒で回復した後、Half-Open で試しの呼び出しが成功し、45.5 秒に Closed に戻る" caption="下流が黙る障害での、ブレーカーなしとあり" align="center" >}}
 
 ブレーカーなし（no breaker）では、下流を呼ばないリクエスト B も 1,567 件中 619 件（約 40%）しか処理できませんでした。ブレーカーあり（with breaker）では 1,499 件（約 96%）を処理でき、下流に届いた呼び出しも 600 件から 60 件に減りました。
 
 <br>
 
-一方で、ブレーカーを入れても変わらなかったこともあります。
+一方で、ブレーカーを入れた場合にも次の制約があります。
 
-- 最初の timeout が返るまでの約 2 秒は、ブレーカーありでもスレッドが 40 本とも埋まり、リクエスト B を拒否した
-- リクエスト A は、下流が黙っている間はどちらでも成功しない。変わったのは、2 秒待って失敗するか、すぐに失敗するかだけ
+- 最初の timeout が返るまでの約 2 秒の間に、ブレーカーありでもスレッドが 40 本とも埋まり、リクエスト B を拒否した
+- 下流が黙っている間に届いたリクエスト A は、どちらでも成功しない。スレッドを確保できた A は、下流を呼べば 2 秒待って失敗し、ブレーカーに断られればすぐに失敗する
 - 下流が 40 秒で回復した後も、45.5 秒まで Closed に戻らなかった。38.4 秒の Half-Open で通した試しが回復後の 40.4 秒に timeout し、再び Open になったからで、止まる時間は Half-Open の位相で変わる。リクエスト A の成功数は、ブレーカーなしの 1,494 件に対して 1,239 件に減った
 
 ---

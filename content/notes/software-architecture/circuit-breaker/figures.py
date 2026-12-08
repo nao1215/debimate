@@ -15,6 +15,7 @@ from sim import OUTAGE, POOL, run  # noqa: E402
 
 INK, SUB, ACCENT, RED = "#1f1f1f", "#666666", "#7aa6c2", "#e15759"
 plt.rcParams.update({
+    "font.family": ["DejaVu Sans", "Noto Sans CJK JP"],
     "font.size": 10, "axes.edgecolor": SUB, "axes.labelcolor": INK,
     "xtick.color": INK, "ytick.color": INK, "text.color": INK,
     "svg.fonttype": "path", "svg.hashsalt": "circuit-breaker",
@@ -31,23 +32,23 @@ def outage_figure():
     t_busy = [i / 10 for i in range(len(none["busy"]))]
     t_sec = [i + 0.5 for i in range(60)]
     panels = [
-        (t_busy, "busy", f"Busy threads (pool = {POOL})", (0, POOL * 1.15)),
-        (t_sec, "b_rate", "Local requests B\nserved (%)", (0, 105)),
-        (t_sec, "down_calls", "Calls reaching\ndownstream / s", (0, 70)),
+        (t_busy, "busy", f"使用中のスレッド\n（全 {POOL} 本）", (0, POOL * 1.15)),
+        (t_sec, "b_rate", "B を処理できた割合\n（%）", (0, 105)),
+        (t_sec, "down_calls", "下流に届いた\n呼び出し（件/秒）", (0, 70)),
     ]
     for ax, (t, key, label, ylim) in zip(axes, panels):
         ax.axvspan(OUTAGE[0] / 1000, OUTAGE[1] / 1000, color="#f2f2f2", zorder=0)
-        ax.step(t, none[key], where="mid", color=RED, lw=1.6, label="no breaker")
+        ax.step(t, none[key], where="mid", color=RED, lw=1.6, label="ブレーカーなし")
         ax.step(t, cb[key], where="mid", color=ACCENT, lw=1.6, ls="--",
-                label="with breaker")
+                label="ブレーカーあり")
         ax.set_ylabel(label)
         ax.set_ylim(*ylim)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].text(25, POOL * 0.5, "downstream silent (10 s - 40 s)", ha="center",
+    axes[0].text(25, POOL * 0.5, "10〜40 秒に始めた呼び出しは応答なし", ha="center",
                  color=SUB, fontsize=9)
     axes[0].legend(loc="upper right", frameon=False, fontsize=9,
                    bbox_to_anchor=(1.0, 0.92))
-    axes[-1].set_xlabel("Time (s)")
+    axes[-1].set_xlabel("時刻（秒）")
     axes[-1].set_xlim(0, 60)
     fig.tight_layout()
     fig.savefig(HERE / "images" / "outage_simulation.svg")

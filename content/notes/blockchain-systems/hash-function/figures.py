@@ -101,7 +101,7 @@ def tries_figure():
     ax.set_xticks([8, 12, 16, 20, 24, 28, 32])
     ax.set_xlabel("比べる先頭のビット数 n")
     ax.set_ylabel("一致するまでの試行回数")
-    ax.set_title("keccak256 の先頭 n ビットが一致するまでの試行回数（実測）", fontsize=12, loc="left", color=INK)
+    ax.set_title("keccak256 の先頭 n ビットが一致するまでの試行回数（理論平均と実測）", fontsize=12, loc="left", color=INK)
     ax.grid(True, which="major", alpha=0.3, lw=0.5)
     ax.legend(loc="upper left", fontsize=9, frameon=False)
     ax.set_ylim(5, 2e12)
@@ -118,7 +118,7 @@ def collide32_figure():
     ax.set_ylim(0, top * 1.15)
     ax.text(m / 1000 + 2, top * 1.07, f"平均 {m:,.0f} 回", color=INK, fontsize=10)
     ax.set_xlabel("一致するまでの試行回数（千回）")
-    ax.set_ylabel("200 回のうちの回数")
+    ax.set_ylabel("実験の件数（全 200 件）")
     ax.set_title(f"32 ビットでどれでもよい 2 つが一致するまで（200 回、最小 {min(v):,} 回・最大 {max(v):,} 回）",
                  fontsize=11, loc="left", color=INK)
     save(fig, "collide32.webp")
@@ -166,7 +166,7 @@ def poly_figure():
         ax.text(4.55 + 0.76, y, h[8:40] + "…", fontsize=9.5, color=SUB, family=MONO, va="center")
     ax.add_patch(FancyBboxPatch((4.47, 0.4), 0.8, 2.75, boxstyle="round,pad=0.02,rounding_size=0.08",
                                 fc="none", ec=RED, lw=1.2, ls="--"))
-    ax.text(5.4, 1.82, "先頭 4 バイトだけを比べるので、同じ関数として呼ばれる\n残りの 28 バイトは全く違う",
+    ax.text(5.4, 1.82, "先頭 4 バイトが一致し、Data では上段の関数が選ばれる\n残りの 28 バイトは全く違う",
             fontsize=10, color=INK, va="center")
     save(fig, "poly.webp")
 

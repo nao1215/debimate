@@ -197,7 +197,7 @@ def fig_fork():
         dr.rectangle((bx * S, by * S, (bx + bwid) * S, (by + 8) * S), fill=GRAY_F)
         frac = (now - start) / (end - start)
         dr.rectangle((bx * S, by * S, (bx + bwid * frac) * S, (by + 8) * S), fill=SUB)
-        t(W - 24, 66, f'経過 {now - start:4.1f} 分（実時間の 60 倍速）', 14, SUB, anchor='ra')
+        t(W - 24, 66, f'経過 {now - start:4.1f} 分（実験内の時間を 60 倍速で再生）', 14, SUB, anchor='ra')
         for name, y in lanes.items():
             share = '計算能力 60%' if name == 'A' else '計算能力 40%'
             t(24, y + 12, f'マイナー {name}', 17, color[name][0])
@@ -302,7 +302,7 @@ def fig_attack():
     ax.set_ylim(1e-7, 3)
     ax.set_xlim(0, 11.6)
     ax.set_xticks(range(0, 11))
-    ax.set_xlabel('待った承認数 z', color=INK)
+    ax.set_xlabel('承認数 z（送金を含むブロックが 1 個目）', color=INK)
     ax.set_ylabel('攻撃者が追い付く確率', color=INK)
     ax.set_title('攻撃者が握る計算能力の割合 q ごとに見た、承認数と追い付く確率（ホワイトペーパーの式）', color=INK, fontsize=11, loc='left')
     style(ax)
@@ -334,7 +334,7 @@ def fig_double_spend():
         bx, by, bwid = 24, 52, W - 48
         dr.rectangle((bx * S, by * S, (bx + bwid) * S, (by + 8) * S), fill=GRAY_F)
         dr.rectangle((bx * S, by * S, (bx + bwid * min(now / end, 1)) * S, (by + 8) * S), fill=SUB)
-        t(W - 24, 66, f'経過 {now:4.1f} 分（実時間の 150 倍速）', 14, SUB, anchor='ra')
+        t(W - 24, 66, f'経過 {now:4.1f} 分（実験内の時間を 150 倍速で再生）', 14, SUB, anchor='ra')
         labels = {'honest': ('公開されている列', '正直なマイナー 60%'), 'attacker': ('攻撃者が隠している列', '攻撃者 40%')}
         # the block both chains build on
         my = (lanes['honest'] + lanes['attacker'] + 56) / 2 - 28

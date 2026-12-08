@@ -13,9 +13,9 @@ Columnar Storage（列指向ストレージ）は、表のデータを行（レ�
 
 例えば、売上の表から `SELECT sum(amount) FROM sales` を実行する場合、必要なのは `amount` 列だけです。同じ表の 3 行を 2 つの方式で並べると、以下のようになります。
 
-{{< figure src="images/layout.svg" alt="同じ 3 行の表を行ごとと列ごとに並べた図。行ごとの並びでは amount が 3 か所に散り、列ごとの並びでは amount が 1 か所に続く" caption="同じ 3 行の、行ごとと列ごとのバイトの並び" align="center" >}}
+{{< figure src="images/layout.svg" alt="同じ 3 行の表を行ごとと列ごとに並べた図。行ごとの並びでは amount が 3 か所に散り、列ごとの並びでは amount が 1 か所に続く" caption="同じ 3 行を 1 つの塊に収めた時の、行ごとと列ごとのバイトの並び" align="center" >}}
 
-Row Store では、`amount` を集めるために、間に挟まる `id` と `region` も一緒に読みます。Column Store では `amount` 列の範囲だけを先頭から続けて読みます。
+図の Row Store では、`amount` を含むブロックを読む時に、間に挟まる `id` と `region` も一緒に読みます。Column Store では `amount` 列の範囲だけを先頭から続けて読みます。
 
 <br>
 
@@ -131,9 +131,9 @@ CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet で
 └─────────┴─────────────────────┴─────────┘
 ```
 
-以下は、同じ 400 万行を 3 つの行の順序で書いた時の、列ごとのバイト数を積み上げた図です。上の表に無い region の順のファイルは、後で触れる比較のために書いたものです。
+以下は、同じ 400 万行を 3 つの行の順序で書いた時の、列ごとのバイト数を積み上げた図です。上の表にないファイルは、後で触れる比較のために `ORDER BY region, id` で並べて書いたものです。
 
-{{< figure src="images/colsizes.svg" alt="3 本の積み上げ棒。ts の順に書いた sales.parquet は amount が大半を占め、ts と id はほぼ 0 で、列の合計は 11.4 MB。region の順に並べ替えると region はほぼ 0 になるが ts が膨らみ 19.7 MB。行の順序を崩すと ts と id が大きく膨らみ 45.9 MB。amount と status の幅は 3 本でほぼ変わらない" caption="行の順序ごとの、列ごとのバイト数" align="center" >}}
+{{< figure src="images/colsizes.svg" alt="3 本の積み上げ棒。ts の順に書いた sales.parquet は amount が大半を占め、ts と id はほぼ 0 で、列の合計は 11.4 MB。region, id の順に並べ替えると region はほぼ 0 になるが ts が膨らみ 19.7 MB。行の順序を崩すと ts と id が大きく膨らみ 45.9 MB。amount と status の幅は 3 本でほぼ変わらない" caption="行の順序ごとに比べた、圧縮後の column chunk を列ごとに合計したバイト数" align="center" >}}
 
 400 万個の `id` と `ts` が、それぞれ 3 KB 足らずに収まっています。隣との差が常に 1 と 6 秒なので、Delta で引いた後の残りが全て 0 になり、ほとんど何も書かないからです。
 
@@ -141,7 +141,7 @@ CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet で
 
 `region` は 8 種類の都市名で、1 値あたり約 4 ビットでした。理論上の 3 ビットより大きいのは、DuckDB の書き手が番号の幅を最大の番号 7 ではなく辞書の大きさ 8 から決め、4 ビットにするからです。v1.5.5 の[書き手の実装](https://github.com/duckdb/duckdb/blob/v1.5.5/extension/parquet/include/writer/templated_column_writer.hpp#L97)が、[幅を求める関数](https://github.com/duckdb/duckdb/blob/v1.5.5/extension/parquet/include/parquet_rle_bp_decoder.hpp#L87-L96)に辞書の大きさを渡しています。値がランダムな `amount` は、他の列ほどは縮まず（そのまま並べた 16 MB の約半分）、ファイルの 7 割を占めています。
 
-ちなみに、`region` の順に並べ替えて書くと、`region` は同じ値の連続になり 2,049 バイトまで縮みます。しかし、その代わりに `ts` が 7,252,651 バイトに膨らみました。どの列の順に並べるかは、どの列を縮めるかの選択でもあります。
+ちなみに、`region` で並べ、同じ `region` の中では `id` の順に書くと、`region` は同じ値の連続になり 2,049 バイトまで縮みます。しかし、その代わりに `ts` が 7,252,651 バイトに膨らみました。どの列の順に並べるかは、どの列を縮めるかの選択でもあります。
 
 ---
 
@@ -163,13 +163,13 @@ Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（ス�
 └──────────────┴──────────┴─────────────────────┴─────────────────────┘
 ```
 
-3 月 1 日の 1 日分（14,400 行）の `amount` を合計するクエリで、どの row group を読んだかを数えると、以下のようになります。読んだ位置はメタデータにある column chunk の範囲に当てはめて数えています。
+3 月 1 日の 1 日分（14,400 行）の `amount` を合計するクエリで、`ts` の範囲がこの日と重なる row group は、以下のようになります。
 
-{{< figure src="images/rowgroups.svg" alt="1 日分の範囲条件で読んだ row group。ts の順に書いたファイルは 33 個中 6 と 7 の 2 個だけを読み、順序を崩したファイルは 33 個全部を読んだ" caption="3 月 1 日の 1 日分を集計した時に読んだ row group" align="center" >}}
+{{< figure src="images/rowgroups.svg" alt="3 月 1 日と ts の範囲が重なる row group。ts の順に書いたファイルは 33 個中 6 と 7 の 2 個だけが候補になり、順序を崩したファイルは 33 個全部が候補になる" caption="3 月 1 日の集計で、ts の統計から読み取りの候補に残る row group" align="center" >}}
 
-`ts` の順に書いたファイルでは、3 月 1 日と範囲が重なる row group は 6 と 7 の 2 個だけで、残りの 31 個は統計を見ただけで飛ばしました。順序を崩したファイルでは、どの row group にも 1 月から 10 月までの行が混ざっていて、最小値と最大値の範囲が全て 3 月 1 日を含みます。そのため、統計では 1 個も飛ばせません。同じ行・同じクエリで、読んだ量は 60 倍違いました。
+`ts` の順に書いたファイルでは、3 月 1 日と範囲が重なる row group は 6 と 7 の 2 個だけで、残りの 31 個は統計を見ただけで飛ばせます。1 月から 10 月までの行を混ぜたファイルでは、どの row group でも最小値と最大値の範囲が 3 月 1 日を含みます。そのため、統計では 1 個も飛ばせません。同じ行・同じクエリで、読んだ量は 60 倍違いました。
 
-実験で計測した全てのクエリの結果は、以下の通りです。
+実験で計測した全てのクエリの結果は、以下の通りです。Parquet では、各 `READ` の開始位置をメタデータにある column chunk の範囲に当てはめて、row group と列を数えています。
 
 | クエリ | 読んだバイト数 | 触れた row group | 読んだ列 |
 |---|---:|---:|---|
@@ -179,7 +179,7 @@ Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（ス�
 | D. 順序を崩した Parquet で C と同じ | 31,408,300 | 33 | amount, ts |
 | E. Parquet で `id = 2000000` の 1 行 | 366,106 | 1 | 5 列全て |
 
-B は Parquet から `amount` 列だけを読んだ結果で、CSV の 22 分の 1 です。C はさらに row group を飛ばした効果で、B の 16 分の 1 になりました。`EXPLAIN ANALYZE` で見ると、列の絞り込み（`Projections`）と条件（`Filters`）が、Parquet を読む演算子 `PARQUET_SCAN` に入っています（抜粋）。
+B で Parquet の `amount` 列だけを合計するために読んだバイト数は、CSV の 22 分の 1 です。C はさらに row group を飛ばした効果で、B の 16 分の 1 になりました。`EXPLAIN ANALYZE` で見ると、列の絞り込み（`Projections`）と条件（`Filters`）が、Parquet を読む演算子 `PARQUET_SCAN` に入っています（抜粋）。
 
 ```text
 │         TABLE_SCAN        │
@@ -227,18 +227,18 @@ Column Store が苦手なのは、OLTP の形の処理です。上記の表の E
 
 更新はさらに不利です。1 行の `amount` を書き換えるとしても、その値は辞書の番号として bit packing で詰められ、圧縮された塊の中にあります。1 か所だけを書き換えるには、塊を展開して作り直すことになります。Parquet のファイルはメタデータを末尾にまとめて書く形式で、一部だけを書き換える手順はありません。変更するなら新しいファイルを書きます。
 
-そのため、更新を受け付ける Column Store は、更新を別の場所に貯めて、後でまとめて圧縮した列の形に移す設計を取ります。例えば、C-Store は、挿入と更新を受け付ける小さな Writeable Store と、読むことに最適化した大きな Read-optimized Store を持ち、tuple mover が前者から後者にまとめて移します。
+そのため、更新を受け付ける Column Store には、更新を別の場所に貯めて、後でまとめて移す時に列に応じて圧縮する設計があります。例えば、C-Store は、挿入と更新を受け付ける小さな Writeable Store と、読むことに最適化した大きな Read-optimized Store を持ち、tuple mover が前者から後者にまとめて移します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b"}}}%%
 flowchart LR
-    W[INSERT / UPDATE] --> WS[Writeable Store<br/>小さく、更新しやすい形<br/>（列ごと・未圧縮）]
-    WS -->|tuple mover が<br/>まとめて移す| RS[Read-optimized Store<br/>列ごと・圧縮済み]
+    W[INSERT / UPDATE<br/>更新時は新版を挿入し<br/>旧版の削除を記録] --> WS[Writeable Store<br/>小さく、更新しやすい形<br/>（列ごと・未圧縮）]
+    WS -->|tuple mover が<br/>まとめて移す| RS[Read-optimized Store<br/>列ごと・値に応じて圧縮]
     Q[SELECT] --> WS
     Q --> RS
 ```
 
-上記の図のように、読む側は両方を合わせて結果を作ります。更新を追記で受けて後でまとめる考え方は、[LSM-Tree](/notes/database-systems/lsm-tree/) と同じです。
+上記の図のように、読む側は両方を合わせ、読み取り時点で削除済みの行を除いて結果を作ります。更新を追記で受けて後でまとめる考え方は、[LSM-Tree](/notes/database-systems/lsm-tree/) と同じです。
 
 ---
 

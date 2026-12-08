@@ -34,28 +34,27 @@ Deadlock（デッドロック）は、2 本以上のトランザクションが�
 
 ### DBMS によるデッドロックの検出と中止
 
-循環待ちができると、多くの DBMS はこの循環を検出し、関わっているどれかを巻き戻します。
+循環待ちができると、多くの DBMS はこの循環を検出し、関わっているトランザクションの 1 本か、その中の 1 文を巻き戻します。
 
 どれを巻き戻すかは、アプリケーションからは選べません。[PostgreSQL のドキュメント](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS)でも、どのトランザクションが中止されるかは予測しにくく、当てにしてはいけないとされています。
 
-以下は、待ちが起きてから処置に至るまでの流れです。
+以下は、冒頭の送金 A と B のように、PostgreSQL で相手が持つロックを待つ場合の流れです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    W["ロック待ちが発生"] --> T["deadlock_timeout まで待つ"]
-    T --> U{"その前に<br/>ロックを取得できたか"}
-    U -->|"取得できた"| P["処理を続ける"]
-    U -->|"まだ待っている"| C{"循環待ちがあるか"}
-    C -->|"無い"| H["ロックの解放を待つ"]
-    C -->|"ある"| K["1 本を中止"]
-    K --> R["呼び出し側が再試行"]
+    W["ロック待ちが発生"] -->|"ロックを取得"| P["処理を続ける"]
+    W -->|"deadlock_timeout が過ぎても<br/>まだ待っている"| C{"待つ相手を辿ると<br/>出発点に戻るか"}
+    C -->|"戻らない"| H["ロックの解放を待つ"]
+    C -->|"戻る"| K["トランザクションを 1 本中止"]
+    K -->|"エラーを返す"| R["呼び出し側が<br/>再試行するか決める"]
+    K -->|"もう一方がロックを取得"| P
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
 PostgreSQL が循環待ちの検査を始めるのは、待つたびではなく、待ち時間が `deadlock_timeout` を超えた時です。検査のコストが高いため、[一定時間待ってから調べる設計](https://www.postgresql.org/docs/current/runtime-config-locks.html)で、既定は 1 秒です。
 
-`deadlock_timeout` は検査を始めるまでの時間で、待ちを打ち切る時間ではありません。循環していない待ちは検出の対象外で、別の打ち切り設定が無ければ待ち続けます。[PostgreSQL](https://www.postgresql.org/docs/current/runtime-config-client.html) の `lock_timeout` は既定が 0 で、この打ち切りは無効です。
+`deadlock_timeout` は検査を始めるまでの時間で、待ちを打ち切る時間ではありません。検査で循環が見つからず、別の打ち切り設定もなければ、ロックが解放されるまで待ち続けます。[PostgreSQL](https://www.postgresql.org/docs/current/runtime-config-client.html) の `lock_timeout` は既定が 0 で、この打ち切りは無効です。
 
 ---
 
@@ -69,7 +68,7 @@ PostgreSQL が循環待ちの検査を始めるのは、待つたびではなく
 
 以下は、トランザクションの中で巻き戻る範囲を並べた図です。
 
-{{< note-panels caption="同じエラー処理でも、どの文まで巻き戻るかを区別します。" >}}
+{{< note-panels caption="デッドロックとロック待ちタイムアウトで巻き戻る文の範囲" >}}
 - title: PostgreSQL / InnoDB のデッドロック検出
   steps:
   - 文 1：巻き戻す
@@ -77,8 +76,8 @@ PostgreSQL が循環待ちの検査を始めるのは、待つたびではなく
   - 待っていた文：巻き戻す
 - title: InnoDB のロック待ちタイムアウト（既定）/ Oracle Database のデッドロック
   steps:
-  - 文 1：残る
-  - 文 2：残る
+  - 文 1：変更は未確定のまま残る
+  - 文 2：変更は未確定のまま残る
   - 待っていた文：巻き戻す
 {{< /note-panels >}}
 
@@ -113,7 +112,7 @@ sequenceDiagram
 
 PostgreSQL のドキュメントでは、取得順序の統一に加えて、トランザクションの中で 1 つのオブジェクトに最初に取るロックが、そのオブジェクトに必要になる最も制限の強いモードであることも求められています。
 
-以下は、`FOR SHARE` のような競合しにくいモードで同じレコードを押さえた 2 本が、更新のために両方とも `FOR UPDATE` に上げようとする場合です。
+以下は、`FOR SHARE` で同じレコードを押さえた 2 本が、更新のために両方とも `FOR UPDATE` に上げようとする場合です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -121,10 +120,10 @@ sequenceDiagram
     participant A as 送金 A
     participant R as 口座 1 のレコード
     participant B as 送金 B
-    A->>R: 競合しにくい<br/>モードで取る
-    B->>R: 競合しにくい<br/>モードで取る
-    A->>R: FOR UPDATE に上げたい<br/>B が離すのを待つ
-    B->>R: FOR UPDATE に上げたい<br/>A が離すのを待つ
+    A->>R: FOR SHARE を取る
+    B->>R: FOR SHARE を取る
+    A->>R: FOR UPDATE に上げたい<br/>B が FOR SHARE を解放するのを待つ
+    B->>R: FOR UPDATE に上げたい<br/>A が FOR SHARE を解放するのを待つ
     Note over A,B: 順序が揃っていても<br/>循環待ちになる
 ```
 
@@ -177,9 +176,9 @@ func applyUpdates(ctx context.Context, db *sql.DB, updates []accountUpdate) erro
 
 <br>
 
-順序を揃えた効果は、件数で確認できます。PostgreSQL 17.11 で、2 つの口座の間で 1 円を動かす送金を pgbench から並行に流し、デッドロックで中止された割合を数えました。
+順序を揃えた効果は、中止された送金の割合で確認できます。PostgreSQL 17.11 で、2 つの口座の間で 1 円を動かす送金を pgbench から並行に流し、デッドロックで中止された割合を数えました。
 
-送金元と送金先は口座の中から一様に選び、1 本目の `UPDATE` を実行したら、5 ms 待ってから 2 本目を実行します。受け付けた順（送金元が先）でロックを取る場合と、口座 ID の昇順で取る場合を比べます。`deadlock_timeout` は実験を早く終えるために 100 ms に縮め、中止した送金は再試行しません。
+送金元と送金先は口座の中から一様に選び、1 本目の `UPDATE` を実行したら、5 ms 待ってから 2 本目を実行します。送金元、送金先の順（次の SQL の「受け付けた順」）でロックを取る場合と、口座 ID の昇順で取る場合を比べます。`deadlock_timeout` は実験を早く終えるために 100 ms に縮め、中止した送金は再試行しません。
 
 ```sql
 -- 受け付けた順
@@ -199,9 +198,9 @@ END;
 
 各クライアントが 200 件ずつ流した結果が以下の図です（全体は [lab/deadlock_rate.py](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/deadlock/lab/deadlock_rate.py) の出力）。
 
-{{< figure src="images/deadlock_rate.svg" alt="左は口座 10 件、右は口座 100 件で、並列度を 1 から 32 に増やした時のデッドロックによる中止の割合。受け付けた順では並列度とともに増え、10 件・32 並列で 55% に達する。ID の昇順はどちらも全ての並列度で 0。" caption="ロックの取得順と並列度ごとの、デッドロックによる中止の割合" align="center" >}}
+{{< figure src="images/deadlock_rate.svg" alt="左は口座 10 件、右は口座 100 件で、並列度を 1 から 32 に増やした時のデッドロックによる中止の割合。送金元から更新する場合は並列度とともに増え、10 件・32 並列で 55% に達する。ID の昇順はどちらも全ての並列度で 0。" caption="ロックの取得順と並列度ごとの、デッドロックによる中止の割合" align="center" >}}
 
-上記の図を見て分かる通り、受け付けた順（arrival order）では並列度（Concurrent clients）が上がるほど中止が増え、口座が少なく送金が同じ口座に集まるほど急に増えます。左右で縦軸の目盛りが 100 倍違う点に注意してください。口座 100 件では 32 並列でも 0.31% です。ID の昇順（id order）では、2 回流した測定のどちらでも、全ての条件で 0 件でした。受け付けた順の割合は流すたびに少し動きます（10 件・32 並列で 55.4% と 54.4%）。
+上記の図を見て分かる通り、送金元から更新する場合（source first）は並列度（Concurrent clients）が上がるほど中止が増え、口座が少なく送金が同じ口座に集まるほど急に増えます。左右で縦軸の目盛りが 100 倍違う点に注意してください。口座 100 件では 32 並列でも 0.31% です。ID の昇順（id order）では、2 回流した測定のどちらでも、全ての条件で 0 件でした。送金元から更新した場合、中止の割合は流すたびに少し動きます（10 件・32 並列で 55.4% と 54.4%）。
 
 ---
 
@@ -300,9 +299,9 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図の範囲は常に隙間を含むわけではなく、一意索引を一意に定まる条件で検索してレコードを見付けた場合は、索引レコードだけのロックになります。[分離レベル](../transaction-isolation/)でも変わり、[分離レベルのページ](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)によれば、READ COMMITTED では、通常の検索や走査に対する隙間へのロックが大きく減ります。
+InnoDB が取るロックは常に隙間を含むわけではなく、一意索引を一意に定まる条件で検索してレコードを見付けた場合は、索引レコードだけのロックになります。[分離レベル](../transaction-isolation/)でも変わり、[分離レベルのページ](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)によれば、READ COMMITTED では、通常の検索や走査に対する隙間へのロックが大きく減ります。
 
-そのため、順序を揃えてもデッドロックが残る前提で設計します。
+外部キーの検査や索引の走査でもロックを取るため、順序を揃えてもデッドロックが残る前提で設計します。
 
 ---
 
@@ -331,9 +330,9 @@ sequenceDiagram
     C->>F: 1 回目
     F->>D: トランザクション
     D-->>F: 40P01 で中止
-    F-->>C: エラー
-    Note over C: ランダムなずれを<br/>入れて待つ
-    C->>F: 2 回目
+    F-->>C: エラー（40P01）
+    Note over C: 40P01 と残りの試行回数を確認<br/>ランダムなずれを入れて待つ
+    C->>F: 上限内なので 2 回目
     F->>D: 新しいトランザクションを<br/>先頭から
 ```
 

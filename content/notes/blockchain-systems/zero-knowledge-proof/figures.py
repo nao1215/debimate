@@ -64,7 +64,7 @@ def cover_figure():
     ax = axes[0]
     weak, n = frac(r["forged_weak"])
     strong, _ = frac(r["forged_strong"])
-    labels = ["チャレンジのハッシュに\nR を入れない", "チャレンジのハッシュに\nR を入れる"]
+    labels = ["チャレンジのハッシュに\n途中で送る値 R を入れない", "チャレンジのハッシュに\n途中で送る値 R を入れる"]
     vals = [weak, strong]
     bars = ax.barh(labels, vals, color=[RED, ACCENT], height=0.55)
     ax.set_xlim(0, n * 1.35)
@@ -81,7 +81,7 @@ def cover_figure():
     ax.set_xlim(0, 10)
     ax.set_ylim(0, 10)
     ax.axis("off")
-    ax.set_title("x = 5 を「0 と等しい」とした\nGroth16 で検証した結果", fontsize=12, color=INK, loc="left")
+    ax.set_title("x = 5 を「0 と等しい」とする出力を\nGroth16 で検証した結果", fontsize=12, color=INK, loc="left")
     rows = [("制約が 1 つ足りない回路", "通る（OK!）", RED, RED_PALE, 6.6),
             ("制約がそろった回路", "通らない", ACCENT, ACCENT_PALE, 2.4)]
     for name, res, c, pale, y in rows:
@@ -297,11 +297,11 @@ def bench_figure():
         ax.annotate(f"{y:g}", (x, y), textcoords="offset points", xytext=off, ha="center", fontsize=9, color=ACCENT)
     for x, y in zip(n, redo):
         ax.annotate(f"{y:g}", (x, y), textcoords="offset points", xytext=(8, -12), ha="left", fontsize=9, color=RED)
-    ax.text(0.02, 0.97, "証明の大きさは、どの N でも 256 バイト", transform=ax.transAxes, va="top", fontsize=10.5, color=INK)
+    ax.text(0.02, 0.97, "Solidity に渡す証明は、どの N でも 256 バイト", transform=ax.transAxes, va="top", fontsize=10.5, color=INK)
     # 線は列ごとに 3 回の最小を取った値なので、同じ回どうしの比較を bench_runs.tsv から数えて添える
     runs = [r for r in csv.DictReader((OUT / "bench_runs.tsv").open(), delimiter="\t") if r["N"] == str(n[-1])]
     slower = sum(float(r["recompute_ms"]) > float(r["verify_ms"]) for r in runs)
-    ax.text(0.02, 0.89, f"線は 3 回測った各値の最小。N = {n[-1]:,} を同じ回どうしで比べると、\nやり直す方が検証より遅いのは {len(runs)} 回中 {slower} 回",
+    ax.text(0.02, 0.89, f"線は各項目の最小値（15 回ずつ × 3 回）。N = {n[-1]:,} を同じ回どうしで比べると、\nやり直す方が検証より遅いのは {len(runs)} 回中 {slower} 回",
             transform=ax.transAxes, va="top", fontsize=9.5, color=SUB)
     ax.grid(True, which="major", color="#e6e6e6")
     for s in ("top", "right"):

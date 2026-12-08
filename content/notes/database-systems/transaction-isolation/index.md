@@ -11,7 +11,7 @@ topics: ["Transaction / Concurrency Control"]
 
 Transaction Isolation（分離）は、複数のトランザクションを同時に実行した時に、互いの読み書きがどのように観測され、どのような結果まで許されるかを定める規則です。[ACID](https://doi.org/10.1145/289.291)（Atomicity、Consistency、Isolation、Durability。原子性・一貫性・分離・耐久性）の I です。
 
-トランザクションは複数の読み書きを 1 つのまとまりとして扱う単位で、まとまりを全部反映して終えることをコミット（commit）、全部無かったことにして終えることを中止（abort）と言います。
+トランザクションは複数の読み書きを 1 つのまとまりとして扱う単位で、まとまりを全部反映して終えることをコミット（commit）、全部なかったことにして終えることを中止（abort）と言います。
 
 例えば、在庫を引き当てる処理を考えます。残り 1 個の商品に 2 件の注文がほぼ同時に届くと、どちらの処理も残数として 1 を読み、そこから 1 を引いた 0 を書きます。読んだ値をアプリケーション側で計算して書き戻す形なので、DB（データベース）が受け取るのは、どちらも残数を 0 にする更新です。
 
@@ -70,9 +70,9 @@ SQL 標準の 4 段階と、それぞれで起き得る 3 つの異常を以下�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart TB
-    Q["同時に走る 2 本のトランザクション"] --> C{"同じレコードや範囲に触れるか"}
-    C -->|"触れない"| N["互いに影響しない"]
-    C -->|"片方だけが書く"| R["読み手に何が見えて良いか"]
+    Q["同時に走る 2 本のトランザクション"] --> C{"それぞれの操作は同じレコードや<br/>範囲にどう触れるか"}
+    C -->|"重ならない、または両方が読む"| N["この 2 つの操作は互いに影響しない"]
+    C -->|"片方が読み、もう片方が書く"| R["読み手に何が見えて良いか"]
     C -->|"両方が書く"| W["2 本の書き込みが<br/>どう決着して良いか"]
     R --> S["全体として、直列実行と<br/>同じ結果になる順序が存在するか"]
     W --> S
@@ -93,7 +93,7 @@ flowchart TB
 | --- | --- |
 | dirty read | 別のトランザクションが書いた、まだコミットしていない値を読む |
 | nonrepeatable read | 一度読んだレコードを読み直すと、値が変わっているかレコードが消えている |
-| phantom read | 同じ検索条件で読み直すと、条件に合うレコードの集合が変わっている |
+| phantom read | 同じ検索条件で読み直すと、前回の結果になかったレコードが見つかる |
 
 標準の文言では、phantom read は別のトランザクションが条件に合うレコードを新たに生成する場合を指します。削除や更新で集合が変わる場合まで phantom read に含めるのは広い解釈で、後で取り上げる [1995 年の論文](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf)がこの立場を取っています。
 
@@ -104,13 +104,13 @@ flowchart TB
 sequenceDiagram
     participant T1 as T1
     participant D as DB
-    participant T2 as T2
+    participant T2 as 書き手の接続
     T1->>D: id = 7 の在庫を読む。5 が返る
     T2->>D: id = 7 の在庫を 3 にしてコミット
     T1->>D: 同じレコードを読み直す。3 が返る
     Note over T1,T2: レコードの値が変わる<br/>nonrepeatable read
     T1->>D: price < 1000 を読む。4 件返る
-    T2->>D: 条件に合うレコードを挿入してコミット
+    T2->>D: 次のトランザクションで<br/>条件に合うレコードを挿入してコミット
     T1->>D: 同じ条件で読み直す。5 件返る
     Note over T1,T2: 集合の要素が増える<br/>phantom read
 ```
@@ -147,9 +147,9 @@ sequenceDiagram
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    RU["READ UNCOMMITTED"] --> RC["READ COMMITTED<br/>コミット前の値を読まない"]
-    RC --> RR["REPEATABLE READ<br/>読んだレコードが自分には変わらない"]
-    RR --> SE["SERIALIZABLE<br/>3 つの禁止に加えて<br/>直列実行との一致を求める"]
+    RU["READ UNCOMMITTED"] --> RC["READ COMMITTED<br/>他のトランザクションが書いた<br/>コミット前の値を読まない"]
+    RC --> RR["REPEATABLE READ<br/>同じレコードを読み直しても<br/>他の更新・削除は見えない"]
+    RR --> SE["SERIALIZABLE<br/>直列実行との一致を求めるため<br/>3 つの異常も起きない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
@@ -233,10 +233,11 @@ sequenceDiagram
     participant D as レコードの複数バージョン
     participant T2 as T2（書き手）
     T1->>D: スナップショットの時点を決める
-    T2->>D: 新しいバージョンを書いてコミット
+    T2->>D: 新しいバージョンを書く
     T1->>D: 同じレコードを読む
     D-->>T1: スナップショット時点のバージョン
     Note over T1,T2: 読み手は書き手のコミットを<br/>待たずに読める
+    T2->>D: コミット
 ```
 
 上記の図の T1 が待たされないのは、新しいバージョンと古いバージョンが同時に存在するからです。代わりに、古いバージョンを保持する領域と、不要になったバージョンを回収する処理が必要です。PostgreSQL での回収は [MVCC と VACUUM](/notes/database-systems/mvcc-vacuum/) のノートで扱っています。
@@ -248,7 +249,7 @@ sequenceDiagram
 sequenceDiagram
     participant A as T1（文ごとに取り直す）
     participant D as DB
-    participant B as T2（中で固定する）
+    participant B as T2（トランザクション中は固定する）
     A->>D: 1 回目の読み取り
     D-->>A: 100
     B->>D: 1 回目の読み取り
@@ -277,7 +278,7 @@ PostgreSQL の REPEATABLE READ が基準にするのは、`BEGIN` などのト�
 flowchart LR
     R["読み取りで共有ロックを取る"] --> Q{"いつ手放すか"}
     Q -->|"読み終えた時点"| E["読み直すと値が変わり得る"]
-    Q -->|"コミットまで持つ"| K["他は更新できず<br/>読み直しても同じ値"]
+    Q -->|"コミットまで持つ"| K["他は更新できず、自分で変更しなければ<br/>読み直しても同じ値"]
     K --> N["条件に合うレコードの新しい挿入は<br/>レコードのロックでは止められない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -324,7 +325,7 @@ PostgreSQL の REPEATABLE READ は 3 番目です。先ほどの実験では注�
 
 Oracle の serializable も同じ形で、トランザクションの開始後にコミットした更新に当たると `ORA-08177` を返します。待たせる方式なら[デッドロック](../deadlock/)への備え、中止させる方式なら[再試行](/notes/distributed-systems/retry-backoff/)の処理が必要です。
 
-読み取りの可視性と書き込みの競合は分けて考えられ、1 つの DBMS が複数の方式を組み合わせます。操作ごとにどちらが働くのかは以下の通りで、実験で使った REPEATABLE READ では、この分かれ方は InnoDB と PostgreSQL のどちらにも当てはまります。
+読み取りの可視性と書き込みの競合は分けて考えられ、1 つの DBMS が複数の方式を組み合わせます。操作ごとの動作例は以下の通りで、実験で使った REPEATABLE READ では InnoDB と PostgreSQL に共通します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -336,11 +337,11 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-MySQL の実験で注文 B の `UPDATE` が通ったのも、この分かれ方から来ます。InnoDB の[スナップショットから読むのはロックを伴わない `SELECT`](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html) で、`UPDATE` や `DELETE` は他のトランザクションがコミットしたばかりのレコードにも及びます。
+MySQL の実験で注文 B の `UPDATE` が通ったのは、B が読んだ値と A がコミットした値が違っていても、B は中止されないからです。InnoDB の[スナップショットから読むのはロックを伴わない `SELECT`](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html) で、`UPDATE` や `DELETE` は他のトランザクションがコミットしたばかりのレコードにも及びます。
 
 実験の B はスナップショットから 1 を読みましたが、`UPDATE` は A がコミットした 0 のレコードに当たりました。値が既に 0 なので結果は `0 rows affected` で、B が読んだ 1 と食い違うことは検査されないままコミットしています。
 
-読み取りをトランザクション単位のスナップショットで固定し、書き込みは同じデータへの競合を検出して片方を中止する、という組み合わせが Snapshot Isolation です。冒頭に挙げた在庫の取り合いのような競合は防げる一方で、別々のレコードを書き換えて制約を壊す write skew は残ります。[Snapshot Isolation](../snapshot-isolation/) で扱います。
+読み取りをトランザクション単位のスナップショットで固定し、書き込みは同じデータへの競合を検出して片方を中止する、という組み合わせが Snapshot Isolation です。冒頭に挙げた在庫の取り合いで起きた lost update は防げる一方で、別々のレコードを書き換えて制約を壊す write skew は残ります。[Snapshot Isolation](../snapshot-isolation/) で扱います。
 
 ---
 
@@ -348,7 +349,7 @@ MySQL の実験で注文 B の `UPDATE` が通ったのも、この分かれ方�
 
 - 同時に走るトランザクションの数を増やしながら、1 本ずつ実行した結果に近づけられる
 - 段階を選べる DBMS では、必要な正しさと並行実行のコストの釣り合いをトランザクション単位で決められる
-- 異常に名前が付いているため、起きた不具合をどのレベルなら防げるかを判断できる
+- 異常に名前が付いているため、使っている DBMS のどのレベルならその異常を防げるかを確認できる
 - 強い分離を DBMS が引き受ける範囲では、アプリケーションのロック設計を減らせる
 
 ---
@@ -376,7 +377,7 @@ END;
 
 上記は注文 1 件分の処理で、テーブルの準備と分離レベルの指定を含む全体は [lab/lost_update.py](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/transaction-isolation/lab/lost_update.py) にあります。結果は次の通りです。
 
-{{< figure src="images/transaction-isolation_lost_update.svg" alt="並列度を 1 から 32 に増やした時の、失われた更新の割合（左）と注文 1 件あたりの再試行回数（右）。READ COMMITTED は 2 並列で 48%、32 並列で 97% の更新を失い、再試行は 0。SERIALIZABLE は失われた更新が 0 で、再試行は 32 並列で 1 件あたり 27 回に増える。" caption="並列度と、失われた更新・再試行の回数" align="center" >}}
+{{< figure src="images/transaction-isolation_lost_update.svg" alt="並列度を 1 から 32 に増やした時の、失われた更新の割合（左）と注文 1 件あたりの再試行回数（右）。READ COMMITTED は 2 並列で 48%、32 並列で 97% の更新を失い、再試行は 0。SERIALIZABLE は失われた更新が 0 で、再試行は 32 並列で 1 件あたり 27 回に増える。" caption="並列度ごとに見た、失われた更新の割合と注文 1 件あたりの平均再試行回数" align="center" >}}
 
 <br>
 

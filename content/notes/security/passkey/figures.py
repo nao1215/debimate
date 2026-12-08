@@ -55,7 +55,7 @@ def read_verify():
 
 
 def cover_grid(rows):
-    """冒頭の図: 1 欄ずつ変えた応答 7 通りを、2 つのサーバーがどう判定したか。"""
+    """冒頭の図: 正規の応答と条件を変えた 6 通りを、2 つのサーバーがどう判定したか。"""
     labels = {
         "正規の応答": "正規の応答",
         "サブドメインのページ": "サブドメインのページで作った応答",
@@ -71,7 +71,7 @@ def cover_grid(rows):
     ax.axis("off")
     x_label, x1, x2, w = 0, 50, 76, 23
     top = len(rows) + 0.6
-    ax.text(x1 + w / 2, top + 0.45, "全部チェックする\nサーバー", ha="center", va="center", fontsize=11, color=INK, linespacing=1.1)
+    ax.text(x1 + w / 2, top + 0.45, "origin をチェックする\nサーバー", ha="center", va="center", fontsize=11, color=INK, linespacing=1.1)
     ax.text(x2 + w / 2, top + 0.45, "origin をチェックしない\nサーバー", ha="center", va="center", fontsize=11, color=INK, linespacing=1.1)
     for i, (case, full, loose) in enumerate(rows):
         y = top - 1 - i
@@ -161,8 +161,8 @@ def rpid_scope():
     ok_sub = results.get(("uploads.app.localhost", "app.localhost"), ("?", ""))[0]
     ng_look = results.get(("app-localhost.localhost", "app.localhost"), ("?", ""))
     ng_own = results.get(("app-localhost.localhost", "app-localhost.localhost"), ("?", ""))
-    ax.text(32, 25, f"鍵を登録した rpId\nここで使うと{ok_app}", fontsize=9.5, color=INK, va="center")
-    ax.text(32, 9, f"同じ rpId で{ok_sub}。\n正しい署名が返り、origin には\nuploads.app.localhost が入る", fontsize=9.5,
+    ax.text(32, 25, f"鍵を登録した rpId\n{ok_app}（応答が返る）", fontsize=9.5, color=INK, va="center")
+    ax.text(32, 9, f"同じ rpId で{ok_sub}（応答が返る）\norigin は http://\nuploads.app.localhost:18080", fontsize=9.5,
             color=NG_LINE, va="center")
     ax.text(62, 16.5, f"rpId=app.localhost → {ng_look[0]}\n（{ng_look[1]}）\n自分の rpId → {ng_own[0]}（{ng_own[1]}）",
             fontsize=9.5, color=SUB, va="top", linespacing=1.3)

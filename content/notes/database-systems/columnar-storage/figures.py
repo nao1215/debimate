@@ -2,9 +2,8 @@
 
 Run: python3 content/notes/database-systems/columnar-storage/figures.py
 
-The row group numbers in rowgroups.svg come from lab/output.txt
-(DuckDB v1.5.5, lab/columnar.sql). Re-run the lab and update READ_SORTED
-if the data generator changes. colsizes.svg parses the per-column byte tables
+rowgroups.svg shows row groups whose ts ranges overlap March 1, for the
+data in lab/columnar.sql (DuckDB v1.5.5). colsizes.svg parses the per-column byte tables
 of lab/output.txt. vector.svg is a concept diagram whose call counts follow the
 note (4,000,000 rows, DuckDB's default vector of 2,048 values).
 """
@@ -100,29 +99,29 @@ def layout():
 
 
 TOTAL_ROW_GROUPS = 33
-READ_SORTED = {6, 7}  # lab/output.txt: ts min/max overlaps 2026-03-01 only in these
+CANDIDATES_SORTED = {6, 7}  # Jan 1 start, 6 s per row, 122,880 rows per group
 
 
 def rowgroups():
-    """Row groups read by the 1-day range query: sorted vs shuffled file."""
-    f = Figure(640, 250, "1 日分の範囲条件で読んだ row group。ts 順のファイルは 2 個、順序を崩したファイルは 33 個")
+    """Row groups whose ts ranges overlap the query day, by file order."""
+    f = Figure(640, 250, "3 月 1 日と ts の範囲が重なる row group。ts 順のファイルは 2 個、順序を崩したファイルは 33 個")
     box, gap, x0 = 16, 2, 20
 
-    def strip(y, read, label, note):
+    def strip(y, candidates, label, note):
         f.text(x0, y - 12, label, 19, weight="normal")
         for i in range(TOTAL_ROW_GROUPS):
-            hot = i in read
+            hot = i in candidates
             f.rect(x0 + i * (box + gap), y, box, 34,
                    ACCENT if hot else "#ffffff", TEXT if hot else SUB, dash=not hot)
         f.text(x0, y + 58, note, 17, cls="sub")
 
-    strip(44, READ_SORTED, "ts の順に書いた sales.parquet", "6 と 7 の 2 個だけを読む")
-    strip(152, set(range(TOTAL_ROW_GROUPS)), "行の順序を崩した sales_shuffled.parquet", "33 個全部を読む")
+    strip(44, CANDIDATES_SORTED, "ts の順に書いた sales.parquet", "6 と 7 の 2 個だけが候補に残る")
+    strip(152, set(range(TOTAL_ROW_GROUPS)), "行の順序を崩した sales_shuffled.parquet", "33 個全部が候補に残る")
 
     f.rect(380, 222, 16, 16, ACCENT, TEXT)
-    f.text(402, 236, "読んだ", 17)
+    f.text(402, 236, "候補", 17)
     f.rect(480, 222, 16, 16, "#ffffff", SUB, dash=True)
-    f.text(502, 236, "飛ばした", 17)
+    f.text(502, 236, "範囲外", 17)
     f.save("rowgroups.svg")
 
 
@@ -147,7 +146,7 @@ def colsizes():
     """Per-column bytes of the same 4,000,000 rows written in three row orders."""
     files = [
         ("sales.parquet（ts の順）", column_bytes("bytes  │")),
-        ("region の順に並べ替え", column_bytes("by_region_bytes")),
+        ("region, id の順に並べ替え", column_bytes("by_region_bytes")),
         ("行の順序を崩す", column_bytes("shuffled_bytes")),
     ]
     f = Figure(960, 540, "同じ 400 万行を 3 つの行の順序で書いた Parquet の、列ごとのバイト数")

@@ -61,9 +61,9 @@ def concept_figure():
     xs = [x for _, x, _ in NODES]
 
     # Bands: each relay sees only the node before it and the node after it.
-    bands = [(xs[0], xs[2], 52, ACCENT, PALE, "Guard が知る範囲"),
-             (xs[1], xs[3], 106, SUB, FILL, "Middle が知る範囲"),
-             (xs[2], xs[4], 160, ACCENT, PALE, "Exit が知る範囲")]
+    bands = [(xs[0], xs[2], 52, ACCENT, PALE, "Guard が直接通信する相手"),
+             (xs[1], xs[3], 106, SUB, FILL, "Middle が直接通信する相手"),
+             (xs[2], xs[4], 160, ACCENT, PALE, "Exit が直接通信する相手")]
     for x1, x2, y, stroke, fill, label in bands:
         f.box(x1, y, x2 - x1, 44, fill, stroke, sw=2.5, rx=22)
         f.text((x1 + x2) / 2, y + 31, label, 24)
@@ -89,6 +89,8 @@ def concept_figure():
         f.box(cx - 32, cy - 20, 64, 40, OCHRE_PALE if layers == 0 else FILL,
               OCHRE if layers == 0 else SUB, sw=3 if layers == 0 else 2, rx=6)
         f.text(cx, cy + 9, "中身", 24, INK)
+        if layers == 0:
+            f.text(cx, 464, "HTTPS なら暗号文", 24, SUB)
         label = f"{layers} 層" if layers else "Tor の層なし"
         f.text(cx, 518, label, 24, INK if layers == 0 else SUB,
                weight="normal")
@@ -150,7 +152,7 @@ def relay_early_figure():
                    'refY="5" markerWidth="6" markerHeight="6" orient="auto"><path '
                    f'd="M0,0 L10,5 L0,10 z" fill="{OCHRE}"/></marker></defs>')
     ny, nh = 150, 70
-    nodes = [("利用者", 100, FILL, SUB), ("Guard", 340, OCHRE_PALE, OCHRE),
+    nodes = [("接続元", 100, FILL, SUB), ("Guard", 340, OCHRE_PALE, OCHRE),
              ("Middle", 570, PALE, ACCENT), ("HSDir", 820, OCHRE_PALE, OCHRE)]
     for name, x, fill, stroke in nodes:
         if stroke == OCHRE:
@@ -162,7 +164,7 @@ def relay_early_figure():
         f.box(x - 70, ny, 140, nh, fill, stroke, sw=3)
         f.text(x, ny + nh / 2 + 9, name, 26)
     f.text(820, ny + nh + 36, "descriptor を預かる役", 24, SUB)
-    f.text(40, 60, "descriptor を載せる・取りに来る回線", 24, SUB, anchor="start")
+    f.text(40, 60, "descriptor の登録時はサービスから、取得時はクライアントから張った回線", 24, SUB, anchor="start")
 
     # The mark travels back towards the client as a pattern of cells.
     ry = 340
@@ -183,8 +185,8 @@ def relay_early_figure():
     # Guard reads the mark and knows the client's IP address.
     f.text(358, 292, "印を読む", 24, anchor="start")
     f.box(30, 420, 380, 76, "#ffffff", RED, sw=2.5)
-    f.text(220, 452, "接続元の IP アドレスと", 24)
-    f.text(220, 484, "Onion Service が結び付く", 24)
+    f.text(220, 452, "接続元の IP アドレスを", 24)
+    f.text(220, 484, "Onion Service に結び付けられる", 24)
     f.save(HERE / "images" / "tor_relay_early.svg")
 
 

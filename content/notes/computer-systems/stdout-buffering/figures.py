@@ -138,7 +138,7 @@ def animate(rows, name, t_end, kill=None, row_h=96, hold=3.0, fps=10, speed=0.5,
         xx = x0 + (x1 - x0) * min(t, t_end) / t_end
         d.ellipse([((xx - 6) * S, (yb - 6) * S), ((xx + 6) * S, (yb + 6) * S)], fill=hex2rgb(INK))
         # 列の見出し
-        d.text((bx * S, 62 * S), "バッファに溜まっている行", font=font(14), fill=hex2rgb(SUB))
+        d.text((bx * S, 62 * S), "書く側のバッファに溜まっている行", font=font(14), fill=hex2rgb(SUB))
         d.text((rx * S, 62 * S), "読む側に届いた行", font=font(14), fill=hex2rgb(SUB))
         for i, (label, writes, arrived) in enumerate(rows):
             y = top + i * row_h
@@ -332,8 +332,8 @@ def buffer_path_figure():
     text(790, 124, "grep・cut など", 12, SUB)
     arrow(632, 108, 698, 108)
     # 書き出す契機
-    text(20, 268, "write(2) を呼ぶ契機", 14, SUB, "start")
-    modes = [("バッファ無し", "書くたびに"), ("行バッファ", "改行を書いた時"), ("完全バッファリング", "満杯時・終了時")]
+    text(20, 268, "write(2) を呼ぶ主な契機", 14, SUB, "start")
+    modes = [("バッファ無し", "書くたびに"), ("行バッファ", "改行を書いた時"), ("完全バッファリング", "満杯・正常終了時")]
     for i, (name, when) in enumerate(modes):
         x = 20 + i * 290
         box(x, 282, 270, 36, "#ffffff")
@@ -367,7 +367,7 @@ def closed_stdout_figure():
     text(20, 30, "シェルが標準出力（1 番）を閉じて起動した後、hello はどこへ行くか", 15, SUB, "start")
     rows = [
         ("C", "起動時は何もしない", "printf → バッファ", "終了時の 1 番への write(2) が EBADF", RED_PALE, "失敗を確かめず 0"),
-        ("Go・Rust・uutils", "起動時に 1 番へ /dev/null を開く", "1 番への write(2) は成功", "/dev/null に捨てられる", RED_PALE, "成功なので 0"),
+        ("Go・Rust・uutils", "起動時に 1 番へ /dev/null を開く", "1 番への出力は成功", "/dev/null に捨てられる", RED_PALE, "成功なので 0"),
         ("Python", "起動時に sys.stdout を None にする", "print は何もしない", "どこにも書かれない", RED_PALE, "何も起きず 0"),
     ]
     for i, (name, start, mid, end, fill, result) in enumerate(rows):

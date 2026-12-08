@@ -96,6 +96,7 @@ def measured_figure() -> None:
         "font.size": 11, "axes.edgecolor": sub, "axes.labelcolor": ink,
         "xtick.color": ink, "ytick.color": ink, "text.color": ink,
         "axes.grid": True, "grid.alpha": 0.3, "grid.linewidth": 0.6,
+        "font.family": "Noto Sans CJK JP",
         "svg.fonttype": "path", "svg.hashsalt": "timelock-measured",
         "figure.facecolor": "#ffffff", "axes.facecolor": "#ffffff",
     }
@@ -105,24 +106,24 @@ def measured_figure() -> None:
         secs = np.array([s for _, s in sweep])
         slope = (ts @ secs) / (ts @ ts)  # 原点を通る直線の傾き
         ax1.plot([0, ts.max() / 1e3], [0, ts.max() * slope], color=sub, lw=1.4, ls="--",
-                 label=f"fit: {1 / slope / 1e3:.0f}k squarings/s")
-        ax1.plot(ts / 1e3, secs, "o", color=accent, ms=8, label="measured")
-        ax1.set_xlabel("Squarings t (thousands)")
-        ax1.set_ylabel("Time on one core (s)")
+                 label=f"近似直線：毎秒 {1 / slope / 1e4:.1f} 万回")
+        ax1.plot(ts / 1e3, secs, "o", color=accent, ms=8, label="実測値")
+        ax1.set_xlabel("2 乗の回数 t（千回）")
+        ax1.set_ylabel("1 コアでの時間（秒）")
         ax1.set_xlim(0, ts.max() / 1e3 * 1.05)
         ax1.set_ylim(0, secs.max() * 1.15)
         ax1.legend(loc="upper left", frameon=False, fontsize=10)
 
         ws = [w for w, _, _ in par]
         ax2.plot(ws, [c for _, c, _ in par], "o-", color=red, lw=2.4, ms=7,
-                 label="one chain of\n200k squarings")
+                 label="各ワーカーで逐次 20 万回\n最短ループ時間")
         ax2.plot(ws, [i for _, _, i in par], "s--", color=accent, lw=2.4, ms=7,
-                 label="200k independent\nsquarings split")
+                 label="独立した 20 万回を分担\n全件の終了まで")
         ax2.set_xscale("log", base=2)
         ax2.set_xticks(ws, [str(w) for w in ws])
         ax2.minorticks_off()
-        ax2.set_xlabel("Worker processes (cores)")
-        ax2.set_ylabel("Wall time (s)")
+        ax2.set_xlabel("ワーカー数（コア数）")
+        ax2.set_ylabel("経過時間（秒）")
         ax2.set_ylim(0, max(c for _, c, i in par) * 1.4)
         ax2.legend(loc="upper right", frameon=False, fontsize=10)
         for ax in (ax1, ax2):

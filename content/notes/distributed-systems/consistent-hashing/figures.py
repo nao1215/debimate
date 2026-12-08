@@ -70,7 +70,7 @@ def cover():
         yt += [base + 0.22, base - 0.22]
         yl += ["3 台", "4 台"]
         ax.text(-0.13, base, title, ha="right", va="center", fontsize=12.5, color=INK)
-        ax.text(1.02, base, f"動いたキー\n{d['moved'] * 100:.1f}%", ha="left", va="center", fontsize=12, color=INK)
+        ax.text(1.02, base, f"担当が変わったキー\n{d['moved'] * 100:.1f}%", ha="left", va="center", fontsize=12, color=INK)
     ax.set_yticks(yt, yl)
     ax.set_xlim(0, 1)
     ax.set_xticks([0, .25, .5, .75, 1], ["0%", "25%", "50%", "75%", "100%"])
@@ -129,8 +129,8 @@ def trials():
     ax.text(25.8, ax.get_ylim()[1] * 0.92, "1/4（25%）", fontsize=11, va="top")
     ax.axvline(R["add"]["ring1"]["moved"] * 100, color="#e15759", lw=2)
     ax.text(R["add"]["ring1"]["moved"] * 100 + 0.8, ax.get_ylim()[1] * 0.70,
-            f"冒頭の図の 1 回\n（{R['add']['ring1']['moved'] * 100:.1f}%）", fontsize=11, va="top", color="#b03030")
-    ax.set_xlabel("4 台目を足した時に動いたキーの割合（%）")
+            f"冒頭で担当が変わったキー\n（{R['add']['ring1']['moved'] * 100:.1f}%）", fontsize=11, va="top", color="#b03030")
+    ax.set_xlabel("4 台目が受け持つ弧の割合（%）")
     ax.set_ylabel("回数（全 1,000 回）")
     ax.set_xlim(0, 90)
     clean(ax)
@@ -148,7 +148,8 @@ def vnodes():
     ax.plot(vs, p95, "o--", color="#e15759", label="200 回のうち 95% 点")
     ax.plot(vs, med, "o-", color=INK, label="200 回の中央値")
     for v, a, b in zip(vs, med, p95):
-        ax.text(v, b + 0.12, f"{b:.2f}", ha="center", fontsize=10, color="#b03030")
+        ax.text(v, b + 0.12, f"{b:.2f}", ha="left" if v == 4 else "center",
+                fontsize=10, color="#b03030")
         # 中央値の値は点の真下、1.0 の横線より下に白地で置き、線と重ねない
         ax.text(v, min(a - 0.12, 0.93), f"{a:.2f}", ha="center", va="top", fontsize=10,
                 bbox=dict(facecolor="#ffffff", edgecolor="none", pad=1))
@@ -156,7 +157,7 @@ def vnodes():
     ax.set_xscale("log", base=2)
     ax.set_xticks(vs, [str(v) for v in vs])
     ax.set_xlabel("1 台あたりの点の数（仮想ノードの数）")
-    ax.set_ylabel("一番多く受け持つサーバーの割合 ÷ 平均")
+    ax.set_ylabel("最大の担当範囲の割合 ÷ 10%")
     ax.set_ylim(0.55, 4.6)
     ax.legend(frameon=False)
     clean(ax)
@@ -241,16 +242,16 @@ def hot():
     servers = list(d["keys"])
     fig, ax = plt.subplots(figsize=(9, 4))
     x = range(len(servers))
-    ax.bar([i - 0.18 for i in x], [d["keys"][s] * 100 for s in servers], width=0.34, color="#d9d9d9", label="キーの数")
+    ax.bar([i - 0.18 for i in x], [d["keys"][s] * 100 for s in servers], width=0.34, color="#d9d9d9", label="全キーに占める割合")
     ax.bar([i + 0.18 for i in x], [d["requests"][s] * 100 for s in servers], width=0.34,
-           color="#666666", label="リクエストの数")
+           color="#666666", label="全リクエストに占める割合")
     for i, s in enumerate(servers):
         # 25% の破線と重ならないよう、値は棒の内側の根元に書く
         ax.text(i - 0.18, 1.5, f"{d['keys'][s] * 100:.1f}", ha="center", va="bottom", fontsize=10, color=INK)
         ax.text(i + 0.18, 1.5, f"{d['requests'][s] * 100:.1f}", ha="center", va="bottom", fontsize=10,
                 color="#ffffff")
     t = servers.index(d["top_owner"])
-    ax.annotate(f"1 番人気のキーだけで {d['top_share'] * 100:.1f}%", xy=(t + 0.1, d["requests"][d["top_owner"]] * 100 + 2.2),
+    ax.annotate(f"1 番人気のキーは全体の {d['top_share'] * 100:.1f}%", xy=(t + 0.1, d["requests"][d["top_owner"]] * 100 + 2.2),
                 xytext=(t - 1.1, 38), fontsize=11, arrowprops=dict(arrowstyle="->", color=INK))
     ax.axhline(25, color=SUB, ls="--", lw=1, zorder=0)  # 棒の後ろに描き、棒の中の値と重ねない
     ax.set_xticks(list(x), servers)

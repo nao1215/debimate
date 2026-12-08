@@ -89,7 +89,7 @@ def concept_figure():
 
     # The execution unit (Pod / Task).
     f.box(180, 40, 560, 470, FILL, SUB, sw=2.5, dash="10 7", rx=24)
-    f.text(204, 82, "実行単位（Pod）", 26, SUB, "normal", "start")
+    f.text(204, 82, "実行単位（Pod）　資源の上限を個別に設定した例", 21, SUB, "normal", "start")
 
     # Two containers overlapping in the middle, shifted vertically so the
     # overlap reads as the intersection of two boxes, not a third box.
@@ -111,9 +111,10 @@ def concept_figure():
     f.text(460, 186, "共有", 26, INK, "normal")
     f.db(460, 230, 110, 60, FILL, INK)
     f.text(460, 276, "volume", 24)
+    f.text(460, 316, "双方がマウント", 15, SUB)
     f.box(388, 326, 144, 56, FILL, INK, rx=8)
     f.text(460, 362, "ネットワーク", 19)
-    f.text(460, 438, "1 つずつ", 24, INK, "normal")
+    f.text(460, 438, "この例は各 1 つ", 19, INK, "normal")
 
     # Kept per container: image and resource limit.
     for cx, y in ((290, 240), (630, 280)):
@@ -168,19 +169,23 @@ def jobs_figure():
                      (_ts(js.group(2)) - st).seconds, se.group(2)))
     _style()
     fig, ax = plt.subplots(figsize=(7.6, 3.3))
-    labels = ["普通のコンテナとして同居", "Sidecar Containers\n（SIGTERM を無視）", "Sidecar Containers\n（SIGTERM で止まる）"]
+    labels = ["普通のコンテナとして\nsidecar を同居させる", "Sidecar Containers\n（SIGTERM を無視）", "Sidecar Containers\n（SIGTERM で止まる）"]
     for i, r in enumerate(rows):
         y = 2 - i
-        ax.barh(y + 0.17, r[0], height=0.3, color=ACCENT, label="main（処理）" if i == 0 else None)
+        ax.plot(r[0], y + 0.17, "o", color=ACCENT, label="main（処理）の終了" if i == 0 else None)
+        ax.text(r[0] - 1, y + 0.17, f"{r[0]} 秒", ha="right", va="center", fontsize=8.5)
         if i == 0:
             ax.barh(y - 0.17, 30, height=0.3, color=OCHRE, label="log-shipper（sidecar）")
             ax.annotate("", xy=(40, y - 0.17), xytext=(30, y - 0.17),
                         arrowprops=dict(arrowstyle="->", color=OCHRE, lw=2, ls="--"))
             ax.text(41, y, "30 秒後も動いていて、\nJob は未完了のまま", va="center", fontsize=8.5, color=RED)
         else:
-            ax.barh(y - 0.17, r[1], height=0.3, color=OCHRE)
+            ax.plot(r[1], y - 0.17, "o", color=OCHRE)
+            offset = -1 if i == 1 else 1
+            ax.text(r[1] + offset, y - 0.17, f"log-shipper 終了 {r[1]} 秒（exit {r[3]}）",
+                    ha="right" if i == 1 else "left", va="center", fontsize=8.5, color=SUB)
             ax.plot([r[2]], [y], marker="v", color=INK, ms=8)
-            ax.text(r[2] + 1, y + 0.05, f"Job 完了 {r[2]} 秒（exit {r[3]}）", va="center", fontsize=8.5)
+            ax.text(r[2] + 1, y + 0.05, f"Job 完了 {r[2]} 秒", va="center", fontsize=8.5)
     ax.set_yticks([2, 1, 0], labels)
     ax.set_xlim(0, 60)
     ax.set_xlabel("Job の開始からの秒数")
@@ -197,6 +202,7 @@ def startup_figure():
     b4 = out.split("== 4.")[1]
     c3 = _ts(re.search(r"pod created (\S+)", b3).group(1))
     m3 = re.search(r"main last started (\S+) last finished (\S+) now started (\S+)", b3)
+    first_main = _ts(re.search(r"^(\S+) \S+ Started \d+ Started container main$", b3, re.M).group(1))
     p3 = _ts(re.search(r"proxy last started\s+last finished\s+now started (\S+)", b3).group(1))
     c4 = _ts(re.search(r"pod created (\S+)", b4).group(1))
     p4 = _ts(re.search(r"proxy started (\S+)", b4).group(1))
@@ -205,7 +211,7 @@ def startup_figure():
     LISTEN = 3  # プロキシは起動から 3 秒後に待ち受ける（マニフェストの sleep 3）
     lanes = [
         {"title": "普通のコンテナとして並べる", "proxy": t(p3, c3),
-         "fails": [0.0, t(_ts(m3.group(1)), c3)], "ok": t(_ts(m3.group(3)), c3), "wait": True},
+         "fails": [t(first_main, c3), t(_ts(m3.group(1)), c3)], "ok": t(_ts(m3.group(3)), c3), "wait": True},
         {"title": "Sidecar Containers ＋ startupProbe", "proxy": t(p4, c4),
          "fails": [], "ok": t(m4, c4), "wait": False},
     ]
@@ -221,8 +227,20 @@ def startup_figure():
         now = k * STEP
         im = Image.new("RGB", (W * S, H * S), "#ffffff")
         d = ImageDraw.Draw(im)
-        d.text((20 * S, 14 * S), "Pod を作ってから、main がプロキシに繋がるまで", font=font(20), fill=INK)
-        d.text((20 * S, 44 * S), f"経過 {now:4.1f} 秒（{SPEED:.0f} 倍速。開始と接続は実測、待ち受けは sleep 3 から計算）", font=font(16), fill=SUB)
+        d.text((20 * S, 14 * S), "Pod を作ってから、接続に成功した main が起動するまで", font=font(20), fill=INK)
+        d.text((20 * S, 44 * S), f"経過 {now:4.1f} 秒（{SPEED:.0f} 倍速。× は失敗した回の起動、青は成功した回の起動から。待ち受け開始は sleep 3 からの概算）", font=font(16), fill=SUB)
+        # 経過時刻の縦線は、ラベルの周囲だけ途切れさせる。
+        cursor = Image.new("1", im.size)
+        guide = ImageDraw.Draw(cursor)
+        guide.line([(X(now), 80 * S), (X(now), 380 * S)], fill=1, width=2 * S)
+        label_font = font(14)
+
+        def label(position, value, color):
+            left, top, right, bottom = d.textbbox(position, value, font=label_font)
+            pad = 3 * S
+            guide.rectangle((left - pad, top - pad, right + pad, bottom + pad), fill=0)
+            d.text(position, value, font=label_font, fill=color)
+
         # 時間の帯
         d.line([(X(0), 380 * S), (X(T), 380 * S)], fill=SUB, width=2 * S)
         for sec in range(0, 21, 5):
@@ -237,12 +255,15 @@ def startup_figure():
             # proxy の帯: 起動前は無し、準備中は灰、待ち受け中は黄
             ps = ln["proxy"]
             if now > ps:
-                d.rectangle([X(ps), (y) * S, X(min(now, ps + LISTEN)), (y + 26) * S], fill="#e6e6e6", outline=SUB)
+                left, right = X(ps), X(min(now, ps + LISTEN))
+                top, bottom = y * S, (y + 26) * S
+                d.rectangle([left, top, right, bottom], fill="#e6e6e6")
+                d.line([(right, top), (left, top), (left, bottom), (right, bottom)], fill=SUB)
             if now > ps + LISTEN:
                 d.rectangle([X(ps + LISTEN), y * S, X(now), (y + 26) * S], fill=OCHRE)
-                d.text((X(ps + LISTEN) + 6 * S, (y + 1) * S), "待ち受け中", font=font(14), fill=INK)
+                label((X(ps + LISTEN) + 6 * S, (y + 1) * S), "待ち受け中", INK)
             elif now > ps:
-                d.text((X(ps) + 4 * S, (y + 1) * S), "準備中", font=font(14), fill=INK)
+                label((X(ps) + 4 * S, (y + 1) * S), "準備中", INK)
             # main の出来事
             my = y + 50
             for f in ln["fails"]:
@@ -258,14 +279,13 @@ def startup_figure():
                     d.line([(xx, (my + 13) * S), (min(xx + 8 * S, X(end)), (my + 13) * S)], fill=RED, width=2 * S)
                     xx += 14 * S
                 if now < ln["ok"]:
-                    d.text((xs, (my + 30) * S), "接続を拒否されて落ち、再起動を待たされている（back-off）", font=font(14), fill=RED)
+                    label((xs, (my + 30) * S), "接続を拒否されて落ち、再起動を待たされている（back-off）", RED)
             if not ln["wait"] and now < ln["ok"] and now > ps:
-                d.text((X(ps) + 4 * S, (my + 2) * S), "startupProbe が通るまで起動しない", font=font(14), fill=SUB)
+                label((X(ps) + 4 * S, (my + 2) * S), "startupProbe が通るまで起動しない", SUB)
             if now >= ln["ok"]:
                 d.rectangle([X(ln["ok"]), my * S, X(now) if now > ln["ok"] else X(ln["ok"]) + 2 * S, (my + 26) * S], fill=ACCENT)
-                d.text((X(ln["ok"]) + 6 * S, (my + 30) * S), f"{ln['ok']:.0f} 秒で接続", font=font(14), fill=INK)
-        # 今の時刻の線
-        d.line([(X(now), 80 * S), (X(now), 380 * S)], fill=INK, width=2 * S)
+                label((X(ln["ok"]) + 6 * S, (my + 30) * S), f"{ln['ok']:.0f} 秒に起動", INK)
+        im.paste(INK, (0, 0, *im.size), cursor)
         frames.append(im.resize((W, H), Image.LANCZOS))
     dur = int(STEP / SPEED * 1000)
     durations = [dur] * (len(frames) - 1) + [3000]
@@ -298,8 +318,8 @@ def per_node_figure():
     node(510, "ノード（マシン）", False)
     f.text(240, 50, "Pod ごとに置く（sidecar）", 22)
     f.text(720, 50, "ノードごとに 1 つ置く", 22)
-    f.text(240, 375, "Pod の数だけ proxy が動き、資源を予約する", 18, SUB)
-    f.text(720, 375, "proxy は 1 つ。Pod ごとの分離は弱まる", 18, SUB)
+    f.text(240, 375, "各 Pod で proxy が動き、requests 指定時は資源を予約", 16, SUB)
+    f.text(720, 375, "1 つの proxy が止まると 4 つの Pod の通信に影響", 16, SUB)
     f.save_webp("sidecar_per_node.webp", 960, 400)
 
 

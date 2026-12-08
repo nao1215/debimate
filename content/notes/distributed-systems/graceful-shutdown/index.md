@@ -12,9 +12,9 @@ crossTopics:
   software-architecture: ["Release / Migration"]
 ---
 
-サーバーを入れ替えるたびに、ロードバランサーが 502 Bad Gateway を数十件返すことがあります。サーバーは停止を求めるシグナルの SIGTERM を受けてから止まっていて、ログにも異常はありません。以下は、ロードバランサーの後ろに Go の HTTP サーバーを 2 台置き、1 台に SIGTERM を送った時に失敗したリクエストを並べた図で、サーバーの止め方を 4 通りに変えています。
+サーバーを入れ替えるたびに、ロードバランサーが 502 Bad Gateway を数十件返すことがあります。サーバーは停止を求めるシグナルの SIGTERM を受けてから止まっていて、ログにも異常はありません。以下は、ロードバランサーの後ろに Go の HTTP サーバーを A と B の 2 台置き、A に SIGTERM を送った時、A に振られたリクエストの成否を送信時刻順に並べた図で、サーバーの止め方を 4 通りに変えています。
 
-{{< figure src="images/rolling_results.webp" alt="横軸は負荷をかけ始めてからの秒数。2.52 秒に A へ SIGTERM を送り、4.02 秒にロードバランサーが A を外す。シグナルを扱わない場合と、Shutdown を呼ぶが main が先に終わる場合は、SIGTERM の直前に送った処理中のリクエストが切られ、SIGTERM から外されるまでのリクエストが接続を拒否され、失敗は 91 件と 90 件。Shutdown の完了を待つ場合は処理中のリクエストは終わるが、外されるまでのリクエストが拒否され 75 件。ヘルスチェックにだけ 503 を返し、外されてから Shutdown する場合は 0 件" caption="1 台に SIGTERM を送った時、止め方ごとに失敗したリクエスト" align="center" >}}
+{{< figure src="images/rolling_results.webp" alt="横軸は負荷をかけ始めてからの秒数。2.52 秒に A へ SIGTERM を送り、4.02 秒にロードバランサーが A を外す。シグナルを扱わない場合と、Shutdown を呼ぶが main が先に終わる場合は、SIGTERM の直前に送った処理中のリクエストが切られ、SIGTERM から外されるまでのリクエストが接続を拒否され、失敗は 91 件と 90 件。Shutdown の完了を待つ場合は処理中のリクエストは終わるが、外されるまでのリクエストが拒否され 75 件。ヘルスチェックにだけ 503 を返し、外されてから Shutdown する場合は 0 件" caption="1 台に SIGTERM を送った時、止め方ごとに A に振られたリクエストの成否" align="center" >}}
 
 グレースフルシャットダウン（graceful shutdown）は、プロセスを止める時に、新しいリクエストを受け付けるのをやめ、処理中のリクエストを終えてから終了することです。Kubernetes のローリングアップデート（Pod を 1 つずつ新しいバージョンに入れ替えるデプロイ）、台数を減らすオートスケール、ノードの保守では、サーバーのプロセスが日常的に止められます。止め方を誤ると、止まるたびにリクエストが失敗します。
 
@@ -95,7 +95,7 @@ case "shutdown", "drain":
 }
 ```
 
-3 回実行した結果は、`reset` の件数だけが違いました（`none` で 15〜16 件、`shutdown` で 0〜1 件）。以下は 3 回目の出力です。
+3 回実行した結果は、失敗の中では `reset` の件数だけが違いました（`none` で 15〜16 件、`shutdown` で 0〜1 件）。以下は 3 回目の出力です。
 
 ```text
 mode         sent    ok  refused  reset   other  events
@@ -179,9 +179,9 @@ sequenceDiagram
     Note over A: 2.52 秒 SIGTERM<br/>待ち受けを閉じる
     C->>LB: リクエスト
     LB->>A: 接続
-    A-->>LB: 拒否
-    LB-->>C: 502
-    LB->>A: 3.0 秒 ヘルスチェック（1 回目の失敗）
+    A-->>LB: OS が TCP 接続を拒否
+    LB-->>C: HTTP 502
+    LB->>A: 約 3 秒 ヘルスチェック（1 回目の失敗）
     LB->>A: 4.0 秒 ヘルスチェック（2 回目の失敗）
     Note over LB: 4.02 秒 A を外す
     C->>LB: リクエスト
@@ -192,11 +192,11 @@ Kubernetes でも、同じ時間差が起きます。Kubernetes では、コン�
 
 [Pod が終了する時の説明](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)によれば、Pod の削除が決まると、kubelet が Pod を止め始めるのと同時に、コントロールプレーンが EndpointSlice でその Pod を終了中に変えます。止める処理と振り分け先の更新は同時に始まるので、どちらが先に終わるかは決まっていません。kubelet は、SIGTERM の前に preStop フックという処理を実行します。preStop フックで待つ方法は、この節の後半で説明します。
 
-振り分け先の変更は、各ノードで Service への通信を振り分ける kube-proxy、クラスタの外からの HTTP を Service に振り分ける Ingress のコントローラー、クラウドのロードバランサーへ伝わり、それぞれが変更を反映するまでに遅れがあります。
+振り分け先の変更は、各ノードで Service への通信を振り分ける kube-proxy、クラスタの外からの HTTP を Service に振り分ける Ingress のコントローラー、この変更を使うクラウドのロードバランサーへ伝わり、それぞれが変更を反映するまでに遅れがあります。
 
-{{< figure src="images/k8s_paths.webp" alt="Pod の削除が決まると、上の経路では kubelet が preStop を実行し、SIGTERM を送り、アプリが待ち受けを閉じる。下の経路ではコントロールプレーンが EndpointSlice で Pod を終了中にし、kube-proxy と Ingress のコントローラーがそれぞれの間隔で振り分けを変える。2 つは同時に始まり、どちらが先に終わるかは決まっていない。変更が伝わる前に届いたリクエストは拒否される。EndpointSlice を見ずに自分で /healthz を呼ぶクラウドのロードバランサーも、アプリにリクエストを送る" caption="Pod の削除が決まった後の 2 つの経路" align="center" >}}
+{{< figure src="images/k8s_paths.webp" alt="Pod の削除が決まると、上の経路では kubelet が preStop を実行し、SIGTERM を送り、アプリが待ち受けを閉じる。下の経路ではコントロールプレーンが EndpointSlice で Pod を終了中にし、kube-proxy と Ingress のコントローラーがそれぞれの間隔で振り分けを変える。2 つは同時に始まり、どちらが先に終わるかは決まっていない。変更が伝わる前にアプリが待ち受けを閉じると、新しい接続は拒否される。EndpointSlice を見ずに自分で /healthz を呼ぶクラウドのロードバランサーも、アプリにリクエストを送る" caption="Pod の削除が決まった後の 2 つの経路" align="center" >}}
 
-例えば、Phil Pearl さんは 2019 年に、Google Cloud の Kubernetes（GKE）で Ingress の後ろに置いた Pod を入れ替えるたびに 502 が出る問題を[報告](https://philpearl.github.io/post/k8s_ingress/)しました。原因は、Pod が SIGTERM ですぐに新しい接続を断り、Ingress が振り分け先を変えるのはそれより遅かったことでした。
+例えば、Phil Pearl 氏は 2019 年に、Google Cloud の Kubernetes（GKE）で Ingress の後ろに置いた Pod を入れ替えるたびに 502 が出る問題を[報告](https://philpearl.github.io/post/k8s_ingress/)しました。原因は、Pod が SIGTERM ですぐに新しい接続を断り、Ingress が振り分け先を変えるのはそれより遅かったことでした。
 
 <br>
 
@@ -204,7 +204,7 @@ Kubernetes でも、同じ時間差が起きます。Kubernetes では、コン�
 
 以下の動画は、`shutdown` と `drain` の 3 回目の実行を実測した時刻のとおりに並べて再生したものです。
 
-{{< figure src="images/rolling_animation.webp" alt="上は shutdown、下は drain。2.52 秒の SIGTERM で、shutdown の A は待ち受けを閉じ、A に振られたリクエストが接続を拒否されて失敗が増え続ける。3.02 秒と 4.02 秒のヘルスチェックが失敗し、4.02 秒にロードバランサーが A を外すと失敗は 75 件で止まる。drain の A はヘルスチェックにだけ 503 を返してリクエストを処理し続け、4.02 秒に外されるとリクエストが来なくなり、7.52 秒に Shutdown して終わる。失敗は 0 件" caption="SIGTERM からロードバランサーが A を外すまで（実測した時刻を 0.25 倍速で再生し、何も起きない 4.6〜7.3 秒は省略）" align="center" >}}
+{{< figure src="images/rolling_animation.webp" alt="上は shutdown、下は drain。2.52 秒の SIGTERM で、shutdown の A は待ち受けを閉じ、A に振られたリクエストが接続を拒否されて失敗が増え続ける。3.02 秒（推定）と 4.02 秒のヘルスチェックが失敗し、4.02 秒にロードバランサーが A を外すと失敗は 75 件で止まる。drain の A はヘルスチェックにだけ 503 を返してリクエストを処理し続け、4.02 秒に外されるとリクエストが来なくなり、7.52 秒に Shutdown して終わる。失敗は 0 件" caption="SIGTERM からロードバランサーが A を外すまで（実測した時刻を 0.25 倍速で再生し、drain で Shutdown を呼ぶ前の 4.6〜7.3 秒は省略）" align="center" >}}
 
 ```go
 var draining atomic.Bool // SIGTERM を受けたら true にする
@@ -218,9 +218,9 @@ mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 })
 ```
 
-待つ長さは、ロードバランサーが外すまでの遅れより長くします。実験では遅れの 1.5 秒に対して 5 秒待ったので、外された後の 3.5 秒は待つだけの時間でした。待ちすぎると、その分だけデプロイが遅くなります。
+待つ長さは、ロードバランサーが外すまでの遅れより長くします。実験では遅れの 1.5 秒に対して 5 秒待ったので、A が外れてから `Shutdown` を呼ぶまでに 3.5 秒あり、その間に除外前に送ったリクエストに応答が返りました。待ちすぎると、その分だけデプロイが遅くなります。
 
-Kubernetes では、preStop フックで待つ方法もあります。preStop フックは、コンテナに SIGTERM を送る前に実行する処理で、これが終わってから SIGTERM が送られます。そのため、アプリケーションを変えずに、待ち受けを閉じる時機を遅らせられます。[コンテナのライフサイクルフック](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)には、[sleep コマンドの無いイメージでも使える](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/3960-pod-lifecycle-sleep-action/README.md) `sleep` アクションがあり、[Kubernetes 1.34 で GA](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)（正式機能）になりました。
+Kubernetes では、preStop フックで待つ方法もあります。preStop フックは、コンテナに SIGTERM を送る前に実行する処理で、これが終わってから SIGTERM が送られます。そのため、アプリケーションを変えずに、待ち受けを閉じる時機を遅らせられます。[コンテナのライフサイクルフック](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)には、[sleep コマンドのないイメージでも使える](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/3960-pod-lifecycle-sleep-action/README.md) `sleep` アクションがあり、[Kubernetes 1.34 で GA](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)（正式機能）になりました。
 
 ```yaml
 lifecycle:
@@ -244,7 +244,7 @@ Pod の削除が決まれば EndpointSlice は自動で終了中になるので�
 | readiness probe | 振り分け先から外す | 返してよい |
 | liveness probe | コンテナを再起動する（Pod の削除中は確かめない） | 付けない |
 
-ロードバランサーからサーバーへの接続にも注意が要ります。ロードバランサーは、サーバーへの接続を Keep-Alive で使い回します。外される前に `Shutdown` がアイドルな接続を閉じると、その接続にリクエストを送った時に、前の節で述べた取りこぼしが起きることがあります。待ってから `Shutdown` を呼べば、その時にはもうリクエストが来ないので、取りこぼしも起きません。
+ロードバランサーからサーバーへの接続にも注意が要ります。ロードバランサーは、サーバーへの接続を Keep-Alive で使い回します。外される前に `Shutdown` がアイドルな接続を閉じると、その接続にリクエストを送った時に、前の節で述べた取りこぼしが起きることがあります。ロードバランサーが外した後に `Shutdown` を呼べば、その時にはもうリクエストが来ないので、取りこぼしも起きません。
 
 502 になったリクエストをクライアントが送り直せば、利用者からは失敗が見えない場合もあります。ただし、POST のように送り直すと 2 回実行されるリクエストは、そのままでは送り直せません。送り直しの扱いは [Retry and Backoff](../retry-backoff/) と [Idempotency](../idempotency/) のノートで説明しています。
 
@@ -318,11 +318,11 @@ SIGKILL は捕まえられないので、それまでに終わらなかったリ
 
 そのため、止まる手順の待ち時間は、足し合わせて猶予期間に収めます。以下の図は、ロードバランサーが外すまで 5 秒待ち、`Shutdown` の上限を 15 秒、DB などを閉じるのに 3 秒を見込み、残りの 7 秒を余裕にした例です。
 
-{{< figure src="images/budget.webp" alt="横軸は Pod の削除が決まってからの秒数。上の段は割り当ての例で、0〜5 秒は preStop で待ち、5 秒に SIGTERM、5〜20 秒は処理中のリクエストを待つ（Shutdown の上限 15 秒）、20〜23 秒は DB などを閉じ、長くても 23 秒にプロセスが終わり、23〜30 秒は使わずに残る。30 秒でまだ動いていれば SIGKILL。下の段は preStop が終わらない例で、30 秒を過ぎると 1 回だけ 2 秒延ばし、32 秒に SIGKILL" caption="既定の猶予期間 30 秒に止まる手順を割り当てた例と、preStop が終わらない例" align="center" >}}
+{{< figure src="images/budget.webp" alt="横軸は Pod の削除が決まってからの秒数。上の段は割り当ての例で、0〜5 秒は preStop で待ち、5 秒に SIGTERM、5〜20 秒は処理中のリクエストを待つ（Shutdown の上限 15 秒）、20〜23 秒は DB などを閉じ、見込みどおりなら 23 秒以内にプロセスが終わり、23〜30 秒は使わずに残る。30 秒でまだ動いていれば SIGKILL。下の段は preStop が終わらない例で、30 秒を過ぎると 1 回だけ 2 秒延ばし、32 秒に SIGKILL" caption="既定の猶予期間 30 秒に止まる手順を割り当てた例と、preStop が終わらない例" align="center" >}}
 
-この例では、プロセスは長くても 23 秒で終わるので、30 秒の SIGKILL は届きません。下の段は、preStop が 30 秒を過ぎても終わらない場合で、1 回だけ 2 秒延ばしてから SIGKILL を送ります。
+この例で後始末まで見込みどおりに進めば、プロセスは 23 秒以内に終わるので、30 秒の SIGKILL は届きません。下の段は、preStop が 30 秒を過ぎても終わらない場合で、1 回だけ 2 秒延ばしてから SIGKILL を送ります。
 
-DB の接続プールやメッセージキューへの接続は、`Shutdown` が返ってから閉じます。先に閉じると、まだ処理中のリクエストが DB を使えずに失敗します。作った時と逆の順に閉じると、使う側が使われる側より先に止まります。
+DB の接続プールやメッセージキューへの接続は、`Shutdown` が返り、それらを使うハンドラの処理が終わってから閉じます。先に閉じると、まだ処理中のリクエストが DB を使えずに失敗します。作った時と逆の順に閉じると、使う側が使われる側より先に止まります。
 
 `docker stop` も同じ形で、SIGTERM を送ってから既定で（Linux のコンテナでは）10 秒待ち、終わらなければ SIGKILL を送ります。止まるまでに長くかかるサーバーでは、`docker stop -t` や `terminationGracePeriodSeconds` を延ばすか、待ち時間を縮めます。
 
@@ -336,7 +336,7 @@ DB の接続プールやメッセージキューへの接続は、`Shutdown` が
 
 - SIGTERM を受け取れているか（PID 1 がシグナルを無視していないか）
 - `Shutdown` が返るまで `main` が終わらないか
-- SIGTERM の後、ロードバランサーが外すまでの遅れより長く待ってから閉じているか
+- ロードバランサーが振り分け先から外すまで待ってから、待ち受けを閉じているか
 - 終わらないリクエストに、止まることを伝えているか
 - 待ち時間の合計が、猶予期間に収まっているか
 

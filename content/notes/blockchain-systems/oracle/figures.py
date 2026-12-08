@@ -148,7 +148,7 @@ def fig_feed_age():
     ax.set_ylabel("最後の更新からの経過（分）", fontsize=11)
     ax.grid(axis="y", color=GRID)
     share = summ["share_age_over_900_calm"] * 100
-    ax.set_title(f"最後の更新からの経過：揺れを ±0.2% にした 30〜90 分では、{share:.0f}% のブロックで 15 分より古い",
+    ax.set_title(f"最後の更新からの経過：2,100 を中心に ±0.2% 揺れる 30〜90 分では、{share:.0f}% のブロックで 15 分より古い",
                  fontsize=12, color=INK, loc="left")
     fig.tight_layout()
     save(fig, "oracle_feed_age.webp")

@@ -19,13 +19,13 @@ Passkey（パスキー）は、パスワードの代わりに、利用者の端�
 - Passkey を足せば、アカウントはフィッシングに強くなる
 - 端末をなくすと、もうログインできない
 
-どれも条件付きでしか成り立ちません。1 つ目は、ログインの応答から 1 か所だけ変えた応答を 7 通り作り、2 つのサーバーに渡すと崩れます。
+どれも条件付きでしか成り立ちません。1 つ目は、正規の応答と、条件を 1 つずつ変えた 6 通りの応答を 2 つのサーバーに渡すと崩れます。
 
-{{< figure src="images/passkey_verify_grid.webp" alt="7 通りの応答と 2 つのサーバーの判定の表。どちらのサーバーも UV を必須にした設定。全部チェックするサーバーは正規の応答だけを通し、他の 6 通りを origin、challenge、rpIdHash、UV フラグ、署名のチェックで止める。origin をチェックしないサーバーは、サブドメインのページで作った応答も通す（赤いマス）。残りの 5 通りは両方とも止める" caption="1 か所だけ変えた応答と、サーバーの判定（lab/verify.py の実測）" align="center" >}}
+{{< figure src="images/passkey_verify_grid.webp" alt="7 通りの応答と 2 つのサーバーの判定の表。どちらのサーバーも UV を必須にした設定。origin をチェックするサーバーは正規の応答だけを通し、他の 6 通りを origin、challenge、rpIdHash、UV フラグ、署名のチェックで止める。origin をチェックしないサーバーは、サブドメインのページで作った応答も通す（赤いマス）。残りの 5 通りは両方とも止める" caption="正規の応答と、条件を 1 つずつ変えた 6 通りの応答に対するサーバーの判定（lab/verify.py の実測）" align="center" >}}
 
 origin は、応答を作ったページの URL から取ったスキーム・ホスト・ポートの組み合わせです。rpId は、どのサービス向けの鍵かを表す名前です。どちらも次の節で詳しく見ます。
 
-サブドメインのページで作った応答は、署名も rpId も正規の応答と同じく正しい値でした。違うのは応答の中に記録された origin だけで、それをチェックしないサーバーは正規の応答と同じく通しました。
+サブドメインのページで作った応答は、署名も rpId も正規の応答と同じく正しい値でした。判定が分かれたのは応答に記録された origin が違うからで、それをチェックしないサーバーは正規の応答と同じく通しました。
 
 <br>
 
@@ -53,18 +53,18 @@ sequenceDiagram
     participant A as 認証器
     Note over S,A: 登録
     S->>B: challenge と rpId
-    B->>A: rpId と JSON のハッシュ値
-    A->>A: rpId ごとに鍵ペアを作る
+    B->>A: rpId とブラウザが作った JSON のハッシュ値
+    A->>A: この rpId 用の鍵ペアを作る
     A-->>B: 公開鍵と credential ID
-    B-->>S: 上記と JSON
+    B-->>S: 公開鍵、credential ID と JSON
     S->>S: 応答を照合して公開鍵を保存
     Note over S,A: ログイン
     S->>B: 新しい challenge
     B->>A: rpId と JSON のハッシュ値
-    A->>A: ユーザー確認の後に秘密鍵で署名
-    A-->>B: 署名と authenticatorData
-    B-->>S: 上記と JSON
-    S->>S: 保存した公開鍵で検証
+    A->>A: この例ではユーザー確認の後に秘密鍵で署名
+    A-->>B: 署名、authenticatorData と credential ID
+    B-->>S: 署名、authenticatorData、credential ID と JSON
+    S->>S: challenge・origin などを照合し、対応する公開鍵で署名を検証
 ```
 
 登録の時、認証器は鍵ペアを作り、公開鍵と、その鍵を指す credential ID をサーバーに返します。サーバーは登録の応答でも、ログインと同じく challenge・origin・rpIdHash を照合してから、この 2 つを保存します。秘密鍵は認証器に残ります。鍵を同期する認証器では、パスキーを保存するソフト（Passkey Provider）が同じ利用者の端末に秘密鍵を写しますが、その場合もサーバーには届きません。
@@ -75,11 +75,11 @@ sequenceDiagram
 
 ログインの時は、サーバーが毎回新しい乱数を challenge として渡します。この値を[推測できないようにする理由](../random-number/)は、乱数のノートで扱っています。ブラウザは challenge と、今開いているページの origin を JSON にまとめます。
 
-認証器は、どのサービス向けの鍵かを表す rpId の[ハッシュ値](/notes/blockchain-systems/hash-function/)などを並べた authenticatorData を作り、両方に秘密鍵で署名します。この署名と、付随するデータをまとめたものを assertion と呼び、以降は応答と書きます。
+認証器は、どのサービス向けの鍵かを表す rpId の[ハッシュ値](/notes/blockchain-systems/hash-function/)などを並べた authenticatorData を作り、その後ろに JSON（clientDataJSON）の SHA-256 ハッシュ値をつないで秘密鍵で署名します。この署名と、付随するデータをまとめたものを assertion と呼び、以降は応答と書きます。
 
-{{< figure src="images/passkey_signed_bytes.webp" alt="署名の対象となる 69 byte の並び。左から authenticatorData の rpIdHash 32 byte、flags 1 byte、signCount 4 byte、続いてブラウザが作る clientDataJSON の SHA-256 32 byte。clientDataJSON には type、challenge、origin が入る" caption="ログインの署名が覆う 69 byte" align="center" >}}
+{{< figure src="images/passkey_signed_bytes.webp" alt="署名の対象となる 69 byte の並び。左から authenticatorData の rpIdHash 32 byte、flags 1 byte、signCount 4 byte、続いてブラウザが作る clientDataJSON の SHA-256 32 byte。clientDataJSON には type、challenge、origin が入る" caption="拡張機能を使わないログインで署名する 69 byte" align="center" >}}
 
-図で左にある 37 byte は認証器が、右にある 32 byte はブラウザが書きます。37 byte は拡張機能（extensions）を使わない時の長さで、拡張機能を使うとその分だけ伸びます。origin はブラウザが書き込む値で、ページのスクリプトから書き換える手段は無いです。認証器に届くのは JSON のハッシュ値だけなので、origin で判断するのはブラウザとサーバーの役目です。
+図で左にある 37 byte は認証器が、右にある 32 byte はブラウザが書きます。37 byte は拡張機能（extensions）を使わない時の長さで、拡張機能を使うとその分だけ伸びます。origin はブラウザが書き込む値で、ページのスクリプトから書き換える手段は無いです。認証器には JSON の中身は届かず、ブラウザが記録した origin をサーバーが照合します。
 
 flags の UP（user presence）は、人が認証器に触れるなどの操作をしたかを表す 1 bit です。
 
@@ -93,7 +93,7 @@ UV を求めるかは、RP がログインを求める時に渡す [userVerifica
 
 サーバーは、登録時に受け取った公開鍵でこの署名を検証します。解説では「サーバーが署名を公開鍵で復号し、challenge と比べる」と書かれることがあります。この説明と教科書の公開鍵暗号が合わないという[質問](https://mond.how/ja/topics/8t9i33a9lt6rh87/t9tua01k8j5m39h)は、2025 年 9 月にはてなブックマークで 1,083 users を集めました。
 
-Passkey でよく使われる ECDSA（P-256）の署名は、暗号化ではありません。公開鍵で分かるのは、署名がこの 69 byte に対してこの鍵で作られたかどうかだけです。署名と暗号化の違いは[デジタル署名](/notes/blockchain-systems/digital-signature/)のノートで扱っています。
+Passkey でよく使われる ECDSA（P-256）の署名は、暗号化ではありません。公開鍵で分かるのは、署名がこの 69 byte に対して、対応する秘密鍵で作られたかどうかだけです。署名と暗号化の違いは[デジタル署名](/notes/blockchain-systems/digital-signature/)のノートで扱っています。
 
 冒頭の図で一番下の行は、登録していない鍵で署名した応答です。サーバーの DB（データベース）から公開鍵が漏れても、秘密鍵が無ければ、この行と同じく署名のチェックで止まります。つまり、2 つ目の前提にあった「サーバーが預かる秘密」は、Passkey では存在しないのです。
 
@@ -175,19 +175,19 @@ for (const [host, rpId] of cases) {
 
 `flags=0x5` は、UP の 0x01 と UV の 0x04 を足した値で、両方が立っていることを表します。
 
-{{< figure src="images/passkey_rpid_scope.webp" alt="localhost の下に app.localhost と app-localhost.localhost が並び、app.localhost の下に uploads.app.localhost がある木。app.localhost は鍵を登録した rpId で、使うと成功する。uploads.app.localhost も同じ rpId で成功し、origin には uploads.app.localhost が入る（赤）。app-localhost.localhost は rpId=app.localhost を指定すると SecurityError、自分の rpId を指定すると NotAllowedError で失敗する" caption="どのページが rpId=app.localhost の鍵を使えたか（Chrome の仮想認証器で実測）" align="center" >}}
+{{< figure src="images/passkey_rpid_scope.webp" alt="localhost の下に app.localhost と app-localhost.localhost が並び、app.localhost の下に uploads.app.localhost がある木。app.localhost は鍵を登録した rpId で、ブラウザから応答が返る。uploads.app.localhost でも同じ rpId で応答が返り、origin には http://uploads.app.localhost:18080 が入る（赤）。app-localhost.localhost は rpId=app.localhost を指定すると SecurityError、自分の rpId を指定すると NotAllowedError で失敗する" caption="どのページが rpId=app.localhost の鍵を使えたか（Chrome の仮想認証器で実測）" align="center" >}}
 
 似た名前の `app-localhost.localhost` は、本物の rpId を指定すると SecurityError で止まりました。自分の rpId を指定しても、その rpId の鍵は認証器に無いので NotAllowedError です。偽のドメインで動くサイトは、ブラウザの段で本物の鍵に届きません。なお、WebAuthn Level 3 の [Related Origin Requests](https://www.w3.org/TR/webauthn-3/#sctn-related-origins) では、rpId のドメインが `/.well-known/webauthn` に書いた別のドメインに限り、その rpId を使わせることができます。
 
-一方で、`uploads.app.localhost` は本物の rpId のまま署名を得ました。返った署名は正しく、clientDataJSON の origin にだけ `uploads.app.localhost` が入っています。
+一方で、`uploads.app.localhost` は本物の rpId のまま署名を得ました。返った応答の clientDataJSON には、origin として `http://uploads.app.localhost:18080` が入っています。
 
 #### サーバーのチェック
 
-2 段目はサーバーです。上の `uploads` のように、同じ rpId の下で利用者が作ったページを配るサービスを考えます。攻撃者は、本物のサーバーから受け取った challenge を自分が作ったページのスクリプトに渡しておきます。別の利用者がそのページを訪れて確認の操作をすると、スクリプトはその利用者の鍵で正しい署名を得られます。攻撃者はその応答を本物のサーバーに送れば、訪れた利用者としてログインできます。
+2 段目はサーバーです。上の `uploads` のように、同じ rpId の下で利用者が作ったページを配るサービスを考えます。攻撃者は、本物のサーバーから受け取った challenge を自分が作ったページのスクリプトに渡しておきます。別の利用者がそのページを訪れて確認の操作をすると、スクリプトはその利用者の鍵で正しい署名を得られます。本物のサーバーが origin をチェックしないと、その応答を訪れた利用者のログインとして通してしまいます。
 
 WebAuthn の仕様では、[コードの注入](https://www.w3.org/TR/webauthn-3/#sctn-code-injection)を扱う節で `usercontent.example.org` と `example.org` がこの例として挙げられ、[origin のチェック](https://www.w3.org/TR/webauthn-3/#sctn-validating-origin)が MUST とされています。
 
-冒頭の図は、このチェックを Python で書いて試した結果です。ブラウザと認証器の役も Python で書き、正規の応答から 1 か所だけ変えた応答を作りました。チェックの順は仕様の [7.2 節](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion)の主な手順に合わせました。サーバーは UV を `required` にした設定で、署名は [cryptography](https://cryptography.io/) の ECDSA（P-256）で作っています。
+冒頭の図は、このチェックを Python で書いて試した結果です。ブラウザと認証器の役も Python で書き、正規の応答と、条件を 1 つずつ変えた応答を作りました。チェックの順は仕様の [7.2 節](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion)の主な手順に合わせました。サーバーは UV を `required` にした設定で、署名は [cryptography](https://cryptography.io/) の ECDSA（P-256）で作っています。
 
 ```python
 # 抜粋。全体は lab/verify.py
@@ -300,7 +300,7 @@ Hacker News では、2026 年 10 月に「[Passkeys are a trap](https://nonfunct
 
 ### 足す前に
 
-冒頭の図で赤く塗ったマスは、署名の正しさだけを見るサーバーが、正規のサイトとは別の名前で作られた応答を通すことを示していました。Passkey の強さは、署名の数学よりも、サーバーが何をチェックし、何を残すかで決まります。そのため、足す前に次の順で決めておくと迷わずに済みます。
+冒頭の図で赤く塗ったマスは、origin をチェックしないサーバーが、正規のサイトとは別の名前で作られた応答を通すことを示していました。Passkey の強さは、署名の数学よりも、サーバーが何をチェックし、何を残すかで決まります。そのため、足す前に次の順で決めておくと迷わずに済みます。
 
 1. 登録とログインの両方で、許す origin を完全一致の一覧で決め、利用者のページを配る名前を入れない
 2. challenge はログインのたびにサーバーで作り、使ったら消す
@@ -308,4 +308,4 @@ Hacker News では、2026 年 10 月に「[Passkeys are a trap](https://nonfunct
 4. 1 つのアカウントに鍵を 2 つ以上登録でき、BE と BS を保存する
 5. 残すログインの手段と復旧の手順も、Passkey と同じ強さで設計する
 
-1 は、受け付ける origin の一覧に、利用者のページを配る名前が入っていないかを見れば済みます。lab/verify.py の `ORIGIN` をその一覧での判定に置き換え、サブドメインの行と同じ応答を渡せば、冒頭の図で右の列と同じ結果になるかをローカルで試せます。実験のコードは [lab/verify.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/verify.py) と [lab/browser.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/browser.mjs)、出力は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/output.txt) にあります。
+1 は、受け付ける origin の一覧に、利用者のページを配る名前が入っていないかを見れば済みます。lab/verify.py の `ORIGIN` をその一覧での判定に置き換え、サブドメインの行と同じ応答を渡せば、一覧にない origin を拒否するかをローカルで試せます。実験のコードは [lab/verify.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/verify.py) と [lab/browser.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/browser.mjs)、出力は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/security/passkey/lab/output.txt) にあります。

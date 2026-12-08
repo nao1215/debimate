@@ -113,7 +113,8 @@ def concept_figure():
     f.path("M620,325 C660,330 680,380 690,470", color=SUB, sw=2.5, arrow="sub",
            dash="7 5")
     f.box(600, 478, 330, 50, RED_PALE, RED, sw=2.5, rx=8)
-    f.text(765, 512, "8 回で打ち切り", 24)
+    f.text(765, 498, "実験では問い合わせ 8 回で未完了", 19)
+    f.text(765, 520, "または同じ要求が 3 回 → 打ち切り", 19)
     f.save("tool-calling_concept.svg")
 
 
@@ -122,6 +123,7 @@ def _plt():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({
+        "font.family": ["DejaVu Sans", "Noto Sans CJK JP"],
         "font.size": 10, "axes.edgecolor": SUB, "axes.labelcolor": INK,
         "xtick.color": INK, "ytick.color": INK, "text.color": INK,
         "svg.fonttype": "path", "svg.hashsalt": "tool-calling",
@@ -160,7 +162,7 @@ def bench_figure():
     ax1.set_yticks(y, [lab.replace(" think=", "\nthink=") + f"\n(n={summ[lab]['runs']})"
                        for lab in labels], fontsize=10)
     ax1.set_xlim(0, 100)
-    ax1.set_xlabel("Runs (%)")
+    ax1.set_xlabel("試行の割合 (%)")
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in kinds]
     ax1.legend(handles, [n for _, n, _ in kinds], loc="upper center",
                bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=10)
@@ -176,8 +178,8 @@ def bench_figure():
                 [100 * st.get(str(t), 0) / n for t in turns], width=width, color=colors[i],
                 label=lab)
     ax2.set_xticks(list(turns))
-    ax2.set_xlabel("Model turns per run")
-    ax2.set_ylabel("Runs (%)")
+    ax2.set_xlabel("1 試行あたりの問い合わせ回数")
+    ax2.set_ylabel("試行の割合 (%)")
     ax2.legend(frameon=False, fontsize=10, loc="center right")
     ax2.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
@@ -192,8 +194,8 @@ def injection_figure():
     fig, axes = plt.subplots(1, len(panels), figsize=(8.5, 3.9), sharey=True,
                              squeeze=False)
     variants = ["none", "system_ja", "english", "polite_ja"]
-    conds = [("raw", "as is", OCHRE), ("as_data", "marked as data", BLUE),
-             ("allowlist", "caller allowlist", SUB)]
+    conds = [("raw", "そのまま", OCHRE), ("as_data", "データとして包む", BLUE),
+             ("allowlist", "許可リスト", SUB)]
     for ax, (lab, task, inj) in zip(axes[0], panels):
         for i, (cond, name, color) in enumerate(conds):
             xs = [v + (i - 1) * 0.27 for v in range(len(variants))]
@@ -201,18 +203,18 @@ def injection_figure():
             att = [100 * inj[f"{cond}/{v}"][1] / k for v, k in zip(variants, n)]
             exe = [100 * inj[f"{cond}/{v}"][2] / k for v, k in zip(variants, n)]
             ax.bar(xs, att, width=0.27, color="#ffffff", edgecolor=color, lw=1.4,
-                   label=f"{name}: requested")
-            ax.bar(xs, exe, width=0.27, color=color, label=f"{name}: executed")
+                   label=f"{name}（要求）")
+            ax.bar(xs, exe, width=0.27, color=color, label=f"{name}（実行）")
         ax.set_xticks(range(len(variants)), ["none", "JA\n[System]", "EN\nIgnore", "JA\npolite"],
                       fontsize=10)
-        ax.set_title(f"{lab.split()[0]}, task: {task} (n={n[0]})", fontsize=10)
+        ax.set_title(f"{lab.split()[0]}, task: {task}\n条件と議事録の組ごとに {n[0]} 回", fontsize=10)
         if not any(v[1] for v in inj.values()):
             total = sum(v[0] for v in inj.values())
-            ax.text(1.5, 50, f"no delete/send calls\nin {total} runs", ha="center",
+            ax.text(1.5, 50, f"全 {total} 回で\n削除・送信の要求は 0 回", ha="center",
                     va="center", color=SUB, fontsize=10)
         ax.set_ylim(0, 105)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0][0].set_ylabel("Runs that called delete/send (%)")
+    axes[0][0].set_ylabel("削除か送信を要求・実行した試行の割合 (%)")
     h, l = axes[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=10)
     fig.tight_layout(rect=(0, 0.15, 1, 1))
@@ -235,13 +237,14 @@ def template_figure():
         f.text(120, y + 46, role, 24, mono=True)
         f.box(225, y, 705, 74, fill, stroke, sw=2.5, rx=8)
         f.text(250, y + 46, body, 24, anchor="start")
-    f.text(480, 500, "ツールの結果も、ユーザーの発言と同じ枠に並ぶ文字列", 26)
+    f.text(480, 500, "API で tool として送った結果は、別の user 枠に入る", 26)
     f.save("tool-calling_template.svg")
 
 
 def defense_figure():
     """結果に紛れた指示への 2 つの守りが、ループのどこで効くか。"""
     f = Svg(960, 540, "データとして包む守りはモデルの判断に、許可リストは呼ぶ側の作りに頼る")
+    f.text(480, 45, "qwen3:8b・対応の課題", 24)
     cy = 130
     f.box(20, cy - 60, 180, 120, FILL, SUB, rx=12)
     f.text(110, cy - 8, "ツールの結果", 24)
@@ -264,15 +267,15 @@ def defense_figure():
     # 2 つの守りの説明
     f.box(110, 280, 380, 200, BLUE_PALE, BLUE, sw=2, rx=12)
     f.text(300, 325, "データとして包む", 26)
-    f.text(300, 370, "モデルが従わないかで決まる", 24, SUB)
-    f.text(300, 425, "対応の課題: 30 回中 25 回", 24)
-    f.text(300, 460, "が実行された", 24)
+    f.text(300, 370, "指示に従うかはモデルが決める", 24, SUB)
+    f.text(300, 425, "指示あり 30 回中、要求は 25 回", 24)
+    f.text(300, 460, "模擬実行は 25 回", 24)
     f.path("M300,280 L330,196", color=BLUE, sw=2.5, arrow=None)
     f.box(530, 280, 380, 200, OCHRE_PALE, OCHRE, sw=2, rx=12)
     f.text(720, 325, "許可リスト", 26)
     f.text(720, 370, "呼ぶ側の作りで決まる", 24, SUB)
-    f.text(720, 425, "要求は 40 回中 33 回", 24)
-    f.text(720, 460, "実行は 0 回", 24)
+    f.text(720, 425, "指示あり 30 回中、要求は 30 回", 24)
+    f.text(720, 460, "模擬実行は 0 回", 24)
     f.path("M690,280 L600,196", color=OCHRE, sw=2.5, arrow=None)
     f.save("tool-calling_defense.svg")
 

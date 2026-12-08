@@ -5,7 +5,7 @@
 
 1. ln_cover.webp: チャネルの残高と、送れる額・受け取れる額（表紙）
 2. ln_route.webp: alice から bob 経由で carol へ 150,000 sat ずつ払った時の 2 本のチャネル
-3. ln_close.webp: 協調クローズと強制クローズで、資金を使えるまでのブロック数
+3. ln_close.webp: 協調クローズと強制クローズで、オンチェーンの残高に入るまでのブロック数
 4. ln_breach.webp: 古い状態を出した bob と、戻ってきた alice（動く WebP、1 ブロックを 0.5 秒）
 """
 import io
@@ -58,7 +58,7 @@ def cover():
     ]
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.3), gridspec_kw={'wspace': 0.55})
     for ax, (_, title, bal, send, recv) in zip(axes, rows):
-        labels = ['チャネルの残高', '送れる額']
+        labels = ['自分の残高', '送れる額']
         vals = [bal, send]
         colors = [GREY, ACCENT]
         if recv is not None:
@@ -80,7 +80,7 @@ def cover():
         ax.set_xticks([])
         ax.spines[['top', 'right', 'bottom']].set_visible(False)
         ax.set_title(title, fontsize=12, loc='left')
-    fig.suptitle('容量 1,000,000 sat のチャネル（regtest の LND で実測）', fontsize=12, x=0.02, ha='left', y=1.04)
+    fig.suptitle('容量 1,000,000 sat のチャネル（左右で棒の縮尺は異なる。regtest の LND で実測）', fontsize=12, x=0.02, ha='left', y=1.04)
     save(fig, 'ln_cover.webp')
 
 
@@ -132,7 +132,7 @@ def close():
     force_remote = later[0]['height'] - h0 if later else None
     bob_done = first('bob', lambda v: v > st['bob'])
     rows = [('carol：協調クローズ（自分の分）', coop, ACCENT),
-            ('carol：bob の強制クローズ（相手の分）', force_remote, ACCENT),
+            ('carol：bob の強制クローズで受け取る分', force_remote, ACCENT),
             ('bob：強制クローズした側（自分の分）', bob_done, RED)]
     fig, ax = plt.subplots(figsize=(9.2, 2.8))
     for i, (label, blk, color) in enumerate(rows[::-1]):
@@ -210,7 +210,7 @@ def breach():
             if amt:
                 d.rectangle([110 * S, y * S, int((110 + 600 * amt / maxv) * S), (y + 34) * S], fill=color)
             d.text((725 * S, (y + 4) * S), f'{comma(amt)} sat', font=font(16), fill=RED if (final and name == 'bob') else INK)
-        d.text((110 * S, 400 * S), 'チャネルから手にした額（容量 1,000,000 sat）', font=font(13), fill=SUB)
+        d.text((110 * S, 400 * S), '閉鎖後にチャネルから手にした額（容量 1,000,000 sat）', font=font(13), fill=SUB)
         if final:
             d.text((24 * S, 428 * S), f'最新の状態での bob の残高は {comma(b["honest_bob_local"])} sat だった',
                    font=font(14), fill=RED)

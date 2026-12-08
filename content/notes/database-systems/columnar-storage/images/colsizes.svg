@@ -8,7 +8,7 @@
 <rect x="86.57666212765957" y="76" width="127.73037446808512" height="56" fill="#f2f2f2" stroke="#666666" stroke-width="2"/>
 <text x="150.44184936170214" y="114" font-size="24" font-weight="normal" text-anchor="middle">amount</text>
 <text x="228.3070365957447" y="114" font-size="24" font-weight="normal" text-anchor="start">列の合計 11.4 MB</text>
-<text x="40" y="195" font-size="24" font-weight="normal" text-anchor="start">region の順に並べ替え</text>
+<text x="40" y="195" font-size="24" font-weight="normal" text-anchor="start">region, id の順に並べ替え</text>
 <text x="370" y="195" font-size="24" font-weight="normal" text-anchor="start" class="sub">ほぼ 0 の列: region</text>
 <rect x="40" y="211" width="111.10444085106384" height="56" fill="#f8eed8" stroke="#d4a24c" stroke-width="2"/>
 <text x="95.55222042553191" y="249" font-size="24" font-weight="normal" text-anchor="middle">ts</text>

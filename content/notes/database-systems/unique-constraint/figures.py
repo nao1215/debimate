@@ -65,9 +65,9 @@ class Svg:
 BW, BH = 96, 50
 
 
-def step(f, x, y, label, stroke=ACCENT, fill=PALE):
+def step(f, x, y, label, stroke=ACCENT, fill=PALE, size=24):
     f.box(x, y - BH / 2, BW, BH, fill, stroke, sw=2.5, rx=8)
-    f.text(x + BW / 2, y + 9, label, 24)
+    f.text(x + BW / 2, y + 9, label, size)
 
 
 def lanes(f, top, title):
@@ -99,10 +99,10 @@ def concept_figure():
     step(f, 250, ya, "確認")
     step(f, 288, yb, "確認")
     step(f, 470, ya, "挿入")
-    step(f, 620, ya, "コミット", GREEN, GREEN_PALE)
-    step(f, 520, yb, "挿入")
+    step(f, 620, ya, "確定", GREEN, GREEN_PALE)
+    step(f, 520, yb, "挿入要求", size=19)
     f.line(620, yb, 704, yb, OCHRE, sw=6, dash="10 8")
-    f.text(662, yb - 14, "待つ", 24, SUB)
+    f.text(662, yb - 14, "A を待つ", 22, SUB)
     f.line(718, yb - 16, 750, yb + 16, RED, sw=6)
     f.line(750, yb - 16, 718, yb + 16, RED, sw=6)
     f.text(880, (ya + yb) / 2 + 12, "1 件", 34, INK, weight="normal")
@@ -140,14 +140,14 @@ def race_figure():
     fig, (left, right) = plt.subplots(1, 2, figsize=(7.2, 3.8))
     left.plot(clients, mean("plain", 0), color=RED, lw=2.4, marker="o", label="no UNIQUE")
     left.plot(clients, mean("unique", 0), color=ACCENT, lw=2.4, marker="s", label="UNIQUE")
-    left.set_ylabel("Rows stored per e-mail")
+    left.set_ylabel("1 アドレスあたりのレコード数", fontfamily="Noto Sans CJK JP")
     left.legend(frameon=False, loc="upper left", fontsize=10)
     right.plot(clients, mean("unique", 1), color=ACCENT, lw=2.4, marker="s")
-    right.set_ylabel("23505 errors per e-mail (UNIQUE)")
+    right.set_ylabel("1 アドレスあたりの 23505 記録回数（UNIQUE）", fontfamily="Noto Sans CJK JP")
     for ax in (left, right):
         ax.set_xscale("log", base=2)
         ax.set_xticks(clients, [str(c) for c in clients])
-        ax.set_xlabel("Concurrent requests (same e-mail)")
+        ax.set_xlabel("同時接続数", fontfamily="Noto Sans CJK JP")
         ax.set_ylim(0, 34 if ax is left else 17)
         ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()

@@ -76,11 +76,19 @@ def cover_animation(trial_index=2):
         # time band
         top, bot = 110, 470
         d.rectangle([X(stop), top * S, X(cont), bot * S], fill="#ececec")
-        d.text((X(stop) + 10 * S, (top + 6) * S), "monitor が止まっている（SIGSTOP）", font=font(15), fill=SUB)
         for k in range(1, 5):
             d.line([X(k), (bot) * S, X(k), (bot + 8) * S], fill=SUB, width=2 * S)
             d.text((X(k) - 14 * S, (bot + 12) * S), f"{k} 秒", font=font(14), fill=SUB)
         d.line([X(t), top * S, X(t), bot * S], fill=INK, width=2 * S)
+
+        def annotation(xy, label, size, color, background):
+            face = font(size)
+            left, upper, right, lower = d.textbbox(xy, label, font=face)
+            pad = 3 * S
+            d.rectangle((left - pad, upper - pad, right + pad, lower + pad), fill=background)
+            d.text(xy, label, font=face, fill=color)
+
+        annotation((X(stop) + 10 * S, (top + 6) * S), "monitor が止まっている（SIGSTOP）", 15, SUB, "#ececec")
         rows = {"node-a": 170, "node-b": 230}
         for n, y in rows.items():
             d.text((40 * S, (y - 12) * S), f"{n} が送る", font=font(16), fill=INK)
@@ -95,7 +103,7 @@ def cover_animation(trial_index=2):
         d.text((40 * S, (y_buf - 12) * S), "受信バッファ", font=font(16), fill=INK)
         d.rounded_rectangle([X(stop), (y_buf - 18) * S, X(cont), (y_buf + 18) * S], radius=8 * S,
                             outline=OCHRE, width=2 * S, fill=OCHRE_PALE if waiting else "#ffffff")
-        buf_note = f"届いて読まれていない ハートビート {waiting} 通"
+        buf_note = f"未読のハートビート {waiting} 通"
         if phase >= 2:
             buf_note += "（monitor が読み終えた）"
         d.text((X(stop) + 14 * S, (y_buf - 11) * S), buf_note, font=font(15), fill=INK)
@@ -111,10 +119,10 @@ def cover_animation(trial_index=2):
                 xd, yc = X(deads[n]), y - 21
                 d.line([xd - 8 * S, (yc - 8) * S, xd + 8 * S, (yc + 8) * S], fill=RED, width=4 * S)
                 d.line([xd - 8 * S, (yc + 8) * S, xd + 8 * S, (yc - 8) * S], fill=RED, width=4 * S)
-                d.text((xd + 14 * S, (yc - 11) * S), "落ちたと判定", font=font(15), fill=RED)
+                annotation((xd + 14 * S, (yc - 11) * S), "落ちたと判定", 15, RED, "#ffffff")
             if phase >= 2:
-                d.text((X(cont) + 4 * S, (y + 9) * S), f"再開後、まとめて {burst[n]} 通を読んだ",
-                       font=font(13), fill=INK)
+                annotation((X(cont) + 4 * S, (y + 9) * S), f"再開後、まとめて {burst[n]} 通を読んだ",
+                           13, INK, "#ffffff")
         d.text((40 * S, 515 * S), note, font=font(16), fill=INK)
         return im.resize((W, H), Image.LANCZOS)
 
@@ -128,11 +136,11 @@ def cover_animation(trial_index=2):
         t = round(t + 0.1, 3)
     frames.append(frame(cont, 1, "再開した直後、判定のスレッドが先に動いた。最後に読んだのは 1.5 秒前なので、2 台とも落ちたと判定"))
     durs.append(2000)
-    frames.append(frame(cont + 0.001, 2, "1 ms も経たないうちに受信のスレッドが 31 通を読み、2 台とも生き返ったと判定し直す"))
+    frames.append(frame(cont + 0.001, 2, "各ノードからの最初の 1 通で判定を取り消し、1 ms も経たないうちに 31 通を読み終えた"))
     durs.append(2000)
     t = round(cont + 0.1, 3)
     while t <= t_hi:
-        frames.append(frame(t, 2, "1 ms も経たないうちに受信のスレッドが 31 通を読み、2 台とも生き返ったと判定し直す"))
+        frames.append(frame(t, 2, "各ノードからの最初の 1 通で判定を取り消し、1 ms も経たないうちに 31 通を読み終えた"))
         durs.append(200)
         t = round(t + 0.1, 3)
     durs[-1] = 3000
@@ -153,8 +161,8 @@ def gray_figure():
         to = [e["sent"] for e in ev if e["ev"] == "timeout"]
         dead = [e["t"] for e in ev if e["ev"] == "dead"]
         ax.scatter(hb, [1] * len(hb), s=14, color=ACCENT, label="monitor に届いたハートビート")
-        ax.scatter(ok, [0] * len(ok), s=14, color=INK, label="300 ms 以内に返ったリクエスト")
-        ax.scatter(to, [0] * len(to), s=40, color=RED, marker="x", label="返らなかったリクエスト")
+        ax.scatter(ok, [0] * len(ok), s=14, color=INK, label="300 ms 以内に応答を受けた時刻")
+        ax.scatter(to, [0] * len(to), s=40, color=RED, marker="x", label="応答がなかったリクエストの送信時刻")
         for t in dead:
             ax.axvline(t, color=RED, lw=1.5)
             ax.text(t + 0.05, 1.35, f"{t:.2f} 秒に落ちたと判定", color=RED, fontsize=10)
@@ -164,8 +172,8 @@ def gray_figure():
         ax.set_title(f"ハートビートを{labels[mode]}", loc="left", fontsize=12)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
-    axes[0].text(2.03, 1.35, "2.0 秒に処理のループがデッドロック", color=SUB, fontsize=10)
-    axes[1].text(1.97, 0.45, "2.0 秒に処理のループがデッドロック", color=SUB, fontsize=10, ha="right")
+    axes[0].text(2.03, 1.35, "2.0 秒から逆順でロックを取る", color=SUB, fontsize=10)
+    axes[1].text(1.97, 0.45, "2.0 秒から逆順でロックを取る", color=SUB, fontsize=10, ha="right")
     axes[1].set_xlabel("開始からの時間（秒）")
     axes[1].set_xlim(0, 5)
     axes[0].legend(loc="upper left", bbox_to_anchor=(0, -0.08), ncol=3, frameon=False, fontsize=9.5)

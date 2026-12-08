@@ -24,7 +24,7 @@ INK, SUB, RED, RED_PALE = "#1f1f1f", "#666666", "#e15759", "#fbe3e3"
 FILL, PALE, ACCENT, LINE = "#f2f2f2", "#eaf1f5", "#7aa6c2", "#bdbdbd"
 FONT = "'Noto Sans CJK JP','Hiragino Sans',sans-serif"
 MODES = [("shared", "1 つの群（GET）"), ("shared_post", "1 つの群（POST）"),
-         ("cells", "4 つのセル"), ("shuffle", "Shuffle Sharding")]
+         ("cells", "4 つのセル（GET）"), ("shuffle", "Shuffle Sharding (GET)")]
 
 
 def load(mode):
@@ -88,7 +88,7 @@ def poison_figure():
     s = Svg(1200, 590)
     s.text(40, 50, "ポイズンピルを 1 回送った後", 24, anchor="start")
     s.text(580, 50, "8 台（赤は落ちた台）", 20, SUB)
-    s.text(1050, 50, "リクエストが失敗した顧客", 20, SUB)
+    s.text(1050, 50, "要求が 1 回以上失敗した顧客", 20, SUB)
     y = 90
     for mode, label in MODES:
         res = load(mode)
@@ -148,6 +148,7 @@ def structure_figure():
     s.text(1070, 255, "リクエストは表が指す", 16, SUB)
     s.text(1070, 280, "1 つのセルの中で", 16, SUB)
     s.text(1070, 305, "完結する", 16, SUB)
+    s.text(1070, 440, "赤は c007 の行き先", 16, SUB)
     s.save_webp("cell_structure.webp")
 
 
@@ -224,12 +225,12 @@ def timeline_figure():
                 x += 58
             r = fail_rate(res, t - step, t) if t > 0 else 0.0
             bx = x0 + 8 * 58 + 16 * 3 + 40
-            d.text((bx * S, (y - 4) * S), "直前 0.5 秒に失敗したリクエスト", font=font(13), fill=SUB)
+            d.text((bx * S, (y - 4) * S), "直前 0.5 秒の通常リクエスト失敗率", font=font(13), fill=SUB)
             d.rectangle([bx * S, (y + 20) * S, (bx + 180) * S, (y + 44) * S], outline=LINE, width=S)
             d.rectangle([bx * S, (y + 20) * S, (bx + 180 * r) * S, (y + 44) * S], fill=RED)
             d.text(((bx + 190) * S, (y + 18) * S), f"{r:.0%}", font=font(18), fill=RED if r else INK)
             y += 105
-        d.text((40 * S, (H - 62) * S), "濃い赤は落ちている台。薄い赤の「外す」は、起動し直したが nginx が使わない台（落ちてから fail_timeout の 10 秒）",
+        d.text((40 * S, (H - 62) * S), "濃い赤は落ちている台。薄い赤の「外す」は、再起動後も nginx が使わない期間の目安（落ちた時刻から fail_timeout の 10 秒）",
                font=font(15), fill=SUB)
         d.text((40 * S, (H - 36) * S), "2 秒目に c007 がポイズンピルを 1 回送り、落ちた台は 2 秒後に起動し直す", font=font(15), fill=SUB)
         frames.append(im.resize((W, H), Image.LANCZOS))

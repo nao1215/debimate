@@ -61,7 +61,7 @@ def lottery():
     s = RES["lottery"]["summary"]
     grid = RES["replay"]["grid"]
     rows = [("適当に選ぶ", "アカウントから play を呼ぶ", s["guess"], grid["guess"]["A"]),
-            ("計算してから選ぶ", "Predictor が同じトランザクションで", s["predictor"], grid["predictor"]["A"])]
+            ("計算してから選ぶ", "Predictor が 1 回の送信で計算して応募", s["predictor"], grid["predictor"]["A"])]
     c = Canvas(1000, 360)
     c.text(30, 22, "ブロックの値で当たり番号を作る抽選に、100 回ずつ参加", 26)
     c.text(30, 64, "1 マスが 1 回で、左から参加した順。濃いマスが当たり、白いマスが外れ", 17, SUB)
@@ -81,15 +81,15 @@ def lottery():
 
 
 def replay():
-    """ブロックの時刻だけを変えて、適当に選んだ 100 回を実行し直した当たり外れを並べる。"""
+    """ブロックの時刻をずらして、適当に選んだ 100 回を実行し直した当たり外れを並べる。"""
     g = RES["replay"]["grid"]["guess"]
     a = g["A"]
     rows = [("ノード A", "元のブロック", g["A"]),
             ("ノード B", "時刻を A に揃える", g["B"]),
             ("ノード C", "時刻を 1 秒ずらす", g["C"])]
     c = Canvas(1000, 452)
-    c.text(30, 22, "ブロックの時刻だけを変えて、同じトランザクションを実行し直す", 24)
-    c.text(30, 62, "濃いマスが当たり（適当に選んだ 100 回）。赤い枠は、時刻を変えて当たり外れが変わった回", 17, SUB)
+    c.text(30, 22, "ブロックの時刻をずらして、同じトランザクションを実行し直す", 24)
+    c.text(30, 62, "濃いマスが当たり（適当に選んだ 100 回）。赤い枠は、A と当たり外れが違う回", 17, SUB)
     x0, cell = 250, 5.6
     for i, (name, sub, st) in enumerate(rows):
         y = 108 + i * 92
@@ -101,7 +101,8 @@ def replay():
                    outline=RED if diff else (None if v else LINE), width=2 if diff else 1)
         nd = sum(1 for k, v in enumerate(st) if v != a[k])
         c.text(x0 + 100 * cell + 16, y, f"当たり {sum(st)} 回", 20)
-        c.text(x0 + 100 * cell + 16, y + 32, "A と同じ" if nd == 0 else f"時刻で変わった {nd} 回", 16, RED if nd else SUB)
+        comparison = "比較の基準" if i == 0 else ("A と同じ" if nd == 0 else f"A と違う {nd} 回")
+        c.text(x0 + 100 * cell + 16, y + 32, comparison, 16, RED if nd else SUB)
     for k in (0, 49, 99):
         c.text(x0 + k * cell + cell / 2, 386, f"{k + 1}", 15, SUB, anchor="ma")
     c.text(x0 - 12, 386, "回目", 15, SUB, anchor="ra")
