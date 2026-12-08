@@ -132,7 +132,7 @@ def concept_figure():
             slot(i, depth * 14, -depth * 14, depth == 0)
     s.text(30, y0 + 50, "K", 26)
     s.text(30, y0 + 125, "V", 26)
-    s.text(x0 + slots * (sw + gap) + 20, y0 + sh + 50, "奥の帯: 層ごとの K と V（28 層）", 24, "end", "sub")
+    s.text(x0 + slots * (sw + gap) + 20, y0 + sh + 50, "奥: 28 層の K・V（Qwen3-1.7B）", 24, "end", "sub")
 
     xp1 = x0 + n_prompt * (sw + gap) - gap
     xg1 = x0 + (n_prompt + n_gen) * (sw + gap) - gap
@@ -191,7 +191,7 @@ def qkv_figure():
                      (yv + 32, "V"), (yv + 110, "③ 比率で V を混ぜる")):
         s.text(240, y, label, 22, "end", "sub")
     s.rect(xo - 150, yo, 300, 56, OCHRE_PALE, OCHRE, 2.5)
-    s.text(xo, yo + 36, "「を」の注意機構の出力", 24)
+    s.text(xo, yo + 36, "「を」1 ヘッド分の出力", 24)
     s.text(480, 528, "比率は説明用の例。今のトークン「を」自身の K と V も計算に入る", 22, "middle", "sub")
     s.text(480, 564, "K と V は後のトークンでも同じ値を使うので、キャッシュに取っておける", 22, "middle", "sub")
     s.save("kv-cache_qkv.webp")
@@ -227,8 +227,8 @@ def steps_figure():
                 else:
                     s.rect(x, y, cell, cell, OCHRE_PALE, OCHRE, 2.5)
                     count += 1
-        expr = "1 + 2 + 3 + 4 + 5 = 15 回" if not cached else "1 + 1 + 1 + 1 + 1 = 5 回"
-        s.text(x0 + (n * (cell + gap) - gap) / 2, 450, f"K・V の計算 {expr}", 24)
+        expr = "1+2+3+4+5 = 15 トークン分" if not cached else "1+1+1+1+1 = 5 トークン分"
+        s.text(x0 + (n * (cell + gap) - gap) / 2, 450, f"延べ {expr}", 24)
         assert count == (15 if not cached else 5)
     s.text(480, 500, "ステップ t では、1〜t トークン目を参照して次を選ぶ", 24, "middle", "sub")
     s.save("kv-cache_steps.webp")
@@ -340,8 +340,8 @@ def read_per_token_figure():
     s = Svg(960, 400, "生成の 1 トークンごとに読む量と、実測の生成の速さ")
     x0, scale = 250, 80
     s.text(30, 52, "入力の長さ", 24, "start", "sub")
-    s.text(x0, 52, "1 トークンを出すたびに読む量", 24, "start", "sub")
-    s.text(930, 52, "実測の速さ", 24, "end", "sub")
+    s.text(x0, 52, "生成開始時に読む量（見積もり）", 24, "start", "sub")
+    s.text(930, 52, "実測の速さ（64 トークン）", 24, "end", "sub")
     for i, k in enumerate(ends):
         y = 84 + i * 130
         tok = statistics.median(x["prompt_eval_count"] for x in by[k])
@@ -376,12 +376,12 @@ def prefix_figure():
              ("2 same prompt again", "2 同じ入力をもう一度", 0.985),
              ("3 same prefix, new question", "3 同じプレフィックス・別の質問", 0.96),
              ("4 one line edited in the middle", "4 真ん中の 1 行を変更", 0.5),
-             ("5 one char added at the head", "5 先頭に 1 文字を追加", 0.0))
+             ("5 one char added at the head", "5 本文の先頭に 1 文字を追加", 0.0))
     s = Svg(960, 580, "同じプレフィックスを送り直した時に、キャッシュを使えた範囲と処理の時間")
     s.rect(420, 32, 28, 28, PALE, ACCENT, 2.5)
     s.text(458, 54, "キャッシュから使う", 24, "start")
     s.rect(680, 32, 28, 28, OCHRE_PALE, OCHRE, 2.5)
-    s.text(718, 54, "計算し直す", 24, "start")
+    s.text(718, 54, "今回計算する", 24, "start")
     x0, width = 420, 340
     for i, (case, label, frac) in enumerate(cases):
         y = 100 + i * 80
@@ -392,7 +392,7 @@ def prefix_figure():
             s.rect(x0 + width * frac, y, width * (1 - frac), 44, OCHRE_PALE, OCHRE, 2.5)
         s.text(930, y + 32, f"{statistics.median(med[case]):.3f} 秒", 26, "end")
     s.text(480, 516, "2・3 の右端の黄土は幅を誇張（2 は応答を作るための末尾の 1 トークン）", 22, "middle", "sub")
-    s.text(480, 552, "約 8,300 トークンのプレフィックス、3 巡の中央値。帯は送った内容から見た模式", 22, "middle", "sub")
+    s.text(480, 552, "約 8,300 トークンのプレフィックス、3 巡の中央値。帯は入力と実装からの推定", 22, "middle", "sub")
     s.save("kv-cache_prefix.webp")
 
 

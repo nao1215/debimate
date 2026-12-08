@@ -60,7 +60,7 @@ def concept_figure():
                  + f'" fill="{color}"/>')
 
     # Left: one note cut into four chunks (gaps are the cuts).
-    text(125, 52, "文書", 26)
+    text(125, 52, "文書の一例", 26)
     for i in range(4):
         y = 76 + i * 104
         p.append(f'<rect x="45" y="{y}" width="160" height="88" rx="4" fill="#ffffff" '
@@ -104,7 +104,7 @@ def concept_figure():
     text(lx + lw / 2, ly + 66, "LLM", 32)
     arrow(lx + lw / 2, ly + lh + 6, lx + lw / 2, ly + lh + 80)
     text(lx + lw / 2, ly + lh + 112, "回答", 26)
-    text(lx + lw / 2, ly - 34, "近い 3 個だけ", 24, cls="sub")
+    text(lx + lw, ly - 34, "上位 3 個の本文と質問", 20, anchor="end", cls="sub")
     (HERE / "images" / "rag_concept.svg").write_text("\n".join(p + ["</svg>"]) + "\n")
 
 
@@ -122,12 +122,12 @@ def recall_figure():
         ev = [100 * v for v in data[st]["evidence"]]
         axes[0].plot(ks, ev, color=color, ls=ls, lw=2.0, label=labels[st])
         axes[1].plot(data[st]["chars"], ev, color=color, ls=ls, lw=2.0, label=labels[st])
-    axes[0].set_xlabel("k (chunks passed to the LLM)")
+    axes[0].set_xlabel("取得したチャンクの個数 k", fontfamily="Noto Sans CJK JP")
     axes[0].set_ylabel("Recall@k: evidence in top k (%)")
     axes[0].set_xticks([1, 5, 10, 15, 20])
-    axes[1].set_xlabel("Characters passed to the LLM (median)")
+    axes[1].set_xlabel("取得した本文の合計文字数（中央値、千字）", fontfamily="Noto Sans CJK JP")
     axes[1].set_xscale("log")
-    axes[1].set_xticks([200, 1000, 5000, 20000, 50000], ["200", "1k", "5k", "20k", "50k"])
+    axes[1].set_xticks([200, 1000, 5000, 20000, 50000], ["0.2", "1", "5", "20", "50"])
     for ax in axes:
         ax.set_ylim(0, 103)
         ax.grid(axis="y", color="#e0e0e0", lw=0.8)
@@ -165,7 +165,7 @@ def rank_figure():
     ax.set_xticks([i + 0.5 for i in range(0, n, 2)], [str(i + 1) for i in range(0, n, 2)],
                   fontsize=10)
     ax.set_xlabel("Question ID")
-    ax.set_ylabel("Chunk")
+    ax.set_ylabel("チャンクの切り方", fontfamily="Noto Sans CJK JP")
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
     handles = [Patch(facecolor=c, edgecolor=SUB, lw=0.5, label=l) for _, c, l in bins]

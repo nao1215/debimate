@@ -80,8 +80,8 @@ def concept_figure():
     # Byte strips: segment widths follow the role, not the exact byte count.
     rows = [
         ("EOA", 60, [(["公開鍵（64 バイト）"], 370, BLUE_PALE)]),
-        ("CREATE", 175, [(["送り手"], 200, BLUE_PALE), (["nonce"], 170, OCHRE_PALE)]),
-        ("CREATE2", 290, [(["ff"], 44, FILL), (["送り手"], 96, BLUE_PALE),
+        ("CREATE（RLP で符号化）", 175, [(["送り手のアドレス"], 200, BLUE_PALE), (["nonce"], 170, OCHRE_PALE)]),
+        ("CREATE2（送り手はファクトリ）", 290, [(["ff"], 44, FILL), (["送り手の", "アドレス"], 96, BLUE_PALE),
                           (["salt"], 76, OCHRE_PALE), (["initcode の", "ハッシュ"], 154, OCHRE_PALE)]),
     ]
     for name, top, segs in rows:
@@ -116,7 +116,7 @@ def concept_figure():
     s.line(200, 460, 306, 460)
     s.text(253, 448, "入る", 18, cls="sub")
     s.box(310, 430, 240, 60, SUB, FILL)
-    s.text(430, 467, "トランザクションの署名", 21)
+    s.lines(430, 460, ["トランザクションの署名対象", "（EIP-155 形式など）"], 17)
     s.line(160, 430, 470, 352, SUB, 2, arrow="", dash=True)
     s.cross(330, 387)
     s.text(370, 400, "アドレスの材料には入らない", 22, "start", "sub")
@@ -125,7 +125,7 @@ def concept_figure():
 
 def ddproxy_figure():
     """One signed transaction without a chain ID puts the factory at one address on every chain."""
-    s = Svg("chain ID の無い 1 件のトランザクションを各チェーンに流すと、ファクトリも CREATE2 の作成先も同じアドレスになる")
+    s = Svg("chain ID のない 1 件のトランザクションを各チェーンに流すと、ファクトリも CREATE2 の作成先も同じアドレスになる")
     s.box(30, 190, 230, 170, OCHRE, OCHRE_PALE, rx=10)
     s.lines(145, 275, ["署名済みの", "トランザクション 1 件", "chain ID なし（v=27）", "送り手の秘密鍵は", "誰も知らない"], 18)
     s.text(470, 34, "送り手の nonce 0 で作る", 22, cls="sub")
@@ -135,11 +135,11 @@ def ddproxy_figure():
         s.line(262, 275, 336, y + 45, SUB, 2, arrow="arrs")
         s.text(345, y - 6, name, 20, "start", "sub")
         s.box(340, y, 260, 90, BLUE, BLUE_PALE)
-        s.text(470, y + 38, "ファクトリ", 22)
+        s.text(470, y + 38, "ファクトリ（CREATE）", 22)
         s.text(470, y + 70, "0x4e59b448…", 20, cls="mono")
         s.line(604, y + 45, 656, y + 45)
         s.box(660, y, 270, 90, BLUE, BLUE_PALE)
-        s.text(795, y + 38, "CREATE2 の作成先", 22)
+        s.text(795, y + 38, "CREATE2 の作成先アドレス", 19)
         s.text(795, y + 70, "どのチェーンでも同じ", 20, cls="sub")
     s.text(480, 515, "送り手・nonce が同じなので CREATE の式でも同じアドレスになる", 20, cls="sub")
     s.save("ethereum-address_ddproxy.webp")
@@ -173,7 +173,7 @@ def lab_figure():
         s.box(x, 400, cw, 80, stroke, fill)
         s.text(x + cw / 2, 432, "Child（salt=0, v=1）", 20)
         s.text(x + cw / 2, 464, "0xbE75Bf11…" if shifted else "0x66fAc1bd…", 20, cls="mono")
-    s.text(480, 520, "青は 3 つのチェーンで同じアドレス、黄土色はずれたアドレス", 20, cls="sub")
+    s.text(480, 520, "青は A と同じ。黄土色の V2 はコードが、ファクトリと Child はアドレスが A と違う", 20, cls="sub")
     s.save("ethereum-address_lab.webp")
 
 
@@ -192,10 +192,10 @@ def wintermute_figure():
     s.lines(555, 139, ["2020 年 11 月", "ProxyFactory の CREATE で", "Wintermute の Safe 0x4f3a…"], 19)
     # OP lane, in time order
     s.box(30, 350, 190, 120, OCHRE, OCHRE_PALE, dash=True)
-    s.lines(125, 410, ["2022 年 5 月", "0x4f3a… へ", "2,000 万 OP", "（まだ何も無い）"], 18)
+    s.lines(125, 410, ["2022 年 5 月", "0x4f3a… へ", "2,000 万 OP", "（Safe はまだない）"], 18)
     s.line(224, 410, 246, 410)
     s.box(250, 350, 210, 120, OCHRE, OCHRE_PALE)
-    s.lines(355, 410, ["6 月 5 日", "ProxyFactory が", "同じアドレスにできる"], 18)
+    s.lines(355, 410, ["6 月 5 日", "ProxyFactory が", "Ethereum と同じ", "アドレスにできる"], 18)
     s.line(464, 410, 486, 410)
     s.box(490, 350, 220, 120, OCHRE, OCHRE_PALE)
     s.lines(600, 410, ["攻撃者の Safe を", "作り続けて nonce を", "2020 年と同じ値へ"], 18)

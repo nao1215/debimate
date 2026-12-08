@@ -84,7 +84,7 @@ RESULT = json.loads((HERE / "lab" / "result.json").read_text())
 
 def concept_figure():
     """共有のスレッドでは、止まった呼び出し先を待つ A が全体を埋める。A に上限を置くと、A は 10 本までで止まる。"""
-    s = Svg(1000, 410, "左は仕切りの無いスレッド 40 本で、止まった呼び出し先を待つリクエスト A が 40 本全てを埋め、リクエスト B は入れない。"
+    s = Svg(1000, 410, "左は仕切りのないスレッド 40 本で、止まった呼び出し先を待つリクエスト A が 37 本を使い、リクエスト B は残りの 3 本を使える。"
                        "右は A が同時に使える数を 10 本までにした場合で、A は 10 本だけを使い、残りの 30 本で B を処理できる")
 
     def hull(x0, title, n_a, limit):
@@ -101,13 +101,13 @@ def concept_figure():
                        f'stroke="{INK}" stroke-width="3" stroke-dasharray="8 5"/>')
             s.text(x0 + 210, 330, "破線の枠：A は同時に 10 本まで（数を数えるだけで、場所は決めない）", 15, cls="sub")
 
-    hull(40, "仕切りなし（スレッド 40 本を共有）", 40, False)
+    hull(40, "仕切りなし（スレッド 40 本を共有）", 37, False)
     hull(540, "Bulkhead（A は 10 本まで）", 10, True)
     s.box(150, 352, 26, 26, OCHRE_PALE, OCHRE, rx=3, sw=1.5)
     s.text(186, 372, "止まった呼び出し先を待つリクエスト A", 18, anchor="start")
     s.box(560, 352, 26, 26, BLUE_PALE, BLUE, rx=3, sw=1.5)
     s.text(596, 372, "リクエスト B が使えるスレッド", 18, anchor="start")
-    s.text(500, 402, "呼び出し先が止まって 15 秒後（25 秒の時点）のスレッドの使われ方", 16, cls="sub")
+    s.text(500, 402, "呼び出し先が止まって 15 秒後（開始から 25 秒）に A が使っている本数と B が使える本数", 16, cls="sub")
     s.save("bulkhead_concept.webp")
 
 
@@ -125,15 +125,15 @@ def timeline_figure():
         r = RESULT["timeline"][name]
         rate = [100 * ok / (ok + rej) if ok + rej else 100 for ok, rej in zip(r["b_ok"], r["b_rejected"])]
         ax1.plot(t, rate, fmt, color=color, lw=2, label=label)
-        ax2.plot(t, r["busy_a"], fmt, color=color, lw=2, label=label)
+        ax2.plot([second + 0.999 for second in t], r["busy_a"], fmt, color=color, lw=2, label=label)
     for ax in (ax1, ax2):
         ax.axvspan(10, 40, color=GRAY_PALE, zorder=0)
         ax.spines[["top", "right"]].set_visible(False)
-    ax1.set_ylabel("B を処理できた割合（%）")
+    ax1.set_ylabel("1 秒間に処理できた B の割合（%）")
     ax1.set_ylim(0, 110)
     ax1.text(25, 104, "呼び出し先がレスポンスを返さない 30 秒", ha="center", fontsize=9, color=SUB)
     ax1.legend(loc="lower right", frameon=False, fontsize=9)
-    ax2.set_ylabel("A が使うスレッド（本）")
+    ax2.set_ylabel("各秒末に A が使うスレッド（本）")
     ax2.axhline(40, color=LINE, lw=1, ls=":")
     ax2.text(59, 41, "スレッドは全部で 40 本", ha="right", fontsize=8.5, color=SUB)
     ax2.set_ylim(0, 45)
@@ -156,9 +156,11 @@ def sweep_figure():
     ax.plot(xs, ys, "o-", color=OCHRE, lw=2, ms=5)
     for x, y in zip(xs, ys):
         if y > 0:
-            ax.annotate(f"{y:.1f}%", (x, y), xytext=(4, 6), textcoords="offset points", fontsize=8.5)
+            # Keep the 2-thread label clear of the mean at 2.5 threads.
+            offset, align = ((-4, -8), "right") if x == 2 else ((4, 6), "left")
+            ax.annotate(f"{y:.1f}%", (x, y), xytext=offset, ha=align, textcoords="offset points", fontsize=8.5)
     ax.axvline(2.5, color=BLUE, lw=1.2, ls="--")
-    ax.text(2.7, 62, "平常時に同時に使う本数の平均\n（毎秒 50 件 × 0.05 秒 = 2.5 本）", fontsize=8.5, color=BLUE)
+    ax.text(2.7, 62, "平常時の A を全て受け付けるのに必要な平均本数\n（毎秒 50 件 × 0.05 秒 = 2.5 本）", fontsize=8.5, color=BLUE)
     ax.set_xlabel("A に許すスレッドの上限（本）")
     ax.set_ylabel("平常時に断られた A（%）")
     ax.set_xticks([1, 2, 3, 4, 5, 6, 8, 10, 15, 20])

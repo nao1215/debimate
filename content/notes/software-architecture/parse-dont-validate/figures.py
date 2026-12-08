@@ -1,9 +1,7 @@
 """Generate the cover diagram of the Parse, Don't Validate note as a hand-written SVG.
 
-concept_figure() draws types as sets: the large region is every string and
-the small region inside it is Email. parse moves a checked value into the
-Email region; validate returns true but leaves the value in the string
-region. The later processing lives inside the Email region.
+concept_figure() compares the type of a parsed value with the type of
+the original string after validation.
 
 Run: python3 content/notes/software-architecture/parse-dont-validate/figures.py
 """
@@ -71,18 +69,18 @@ def dot(f, cx, cy, fill, stroke, r=13):
 
 
 def concept_figure():
-    f = Svg(960, 540, "parse は値を Email の領域に移し、validate は string の領域に残す")
+    f = Svg(960, 540, "parse に成功すると Email が後段に渡り、validate では入力は string のまま")
 
-    # Every string.
+    # Input examples.
     f.box(20, 30, 920, 480, FILL, SUB, sw=2.5, rx=28)
-    f.text(50, 78, "string", 30, INK, "normal", "start")
+    f.text(50, 78, "string を入力した場合", 30, INK, "normal", "start")
     for x, y, s in ((90, 470, '""'), (300, 470, '"abc"'), (300, 130, '"x@"')):
         dot(f, x, y - 8, "#ffffff", SUB, r=8)
         f.text(x + 18, y, s, 24, SUB, anchor="start")
 
-    # Email: a smaller region inside string.
+    # Successful parse and subsequent processing.
     f.box(500, 100, 410, 380, PALE, ACCENT, sw=3.5, rx=24)
-    f.text(530, 146, "Email", 30, INK, "normal", "start")
+    f.text(530, 146, "parse に成功した場合", 30, INK, "normal", "start")
     f.box(580, 330, 300, 100, "#ffffff", INK, sw=3, rx=14)
     f.text(730, 390, "後段の処理", 26, weight="normal")
 
@@ -90,13 +88,13 @@ def concept_figure():
     dot(f, 110, 250, "#ffffff", INK)
     f.text(110, 216, '"a@b.jp"', 24)
 
-    # parse: the value moves into the Email region.
+    # parse returns an Email containing the input string.
     f.parts.append(
         f'<path d="M128,250 C260,250 420,220 610,222" fill="none" stroke="{ACCENT}" '
         'stroke-width="5" stroke-linecap="round" marker-end="url(#arrowa)"/>')
     f.text(330, 216, "parse", 26, INK, "normal")
     dot(f, 630, 222, ACCENT, INK)
-    f.text(730, 230, "a@b.jp", 24, anchor="middle")
+    f.text(756, 230, "Email（a@b.jp）", 24, anchor="middle")
     f.line(630, 238, 630, 322, INK, 4, arrow=True)
 
     # validate: true, but the value stays a string.
@@ -118,7 +116,7 @@ def couchdb_figure():
         f.parts.append(f'<text x="{x}" y="{y}" font-size="26" style="{mono};fill:{INK}">'
                        f'{escape(s)}</text>')
 
-    f.text(40, 50, "_users の文書（抜粋）", 24, SUB, anchor="start")
+    f.text(40, 50, "_users DB に保存する文書（抜粋）", 24, SUB, anchor="start")
     f.box(40, 70, 440, 290, "#ffffff", SUB, sw=2.5)
     f.box(56, 182, 408, 56, OCHRE_PALE, OCHRE, sw=2, rx=6)
     f.box(56, 252, 408, 56, PALE, ACCENT, sw=2, rx=6)

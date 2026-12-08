@@ -9,7 +9,7 @@
 <text x="230.0" y="506" font-size="26" font-weight="normal" text-anchor="middle" class="sub">1,638,400 個</text>
 <text x="445" y="274.0" font-size="56" font-weight="normal" text-anchor="middle">+</text>
 <rect x="534.0" y="100" width="320" height="320" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2" stroke-dasharray="8 6"/>
-<text x="694.0" y="254.0" font-size="40" font-weight="normal" text-anchor="middle">ΔW = BA</text>
+<text x="694.0" y="254.0" font-size="40" font-weight="normal" text-anchor="middle">ΔW = (α/r)·BA</text>
 <text x="694.0" y="300.0" font-size="24" font-weight="normal" text-anchor="middle" class="sub">1280 × 1280（保存しない）</text>
 <rect x="520" y="100" width="8.0" height="320" fill="#7aa6c2" stroke="#1f1f1f" stroke-width="1.5"/>
 <rect x="534.0" y="86.0" width="320" height="8.0" fill="#7aa6c2" stroke="#1f1f1f" stroke-width="1.5"/>

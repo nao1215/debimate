@@ -190,9 +190,9 @@ def race():
 # ---------------------------------------------------------------- 2. stack
 def stack():
     steps = [
-        ('実行前', 'witness の 2 個', ['署名', 'プリイメージ']),
+        ('実行前', 'witness から本体を除く', ['署名', 'プリイメージ']),
         ('OP_SHA256', '一番上を SHA-256 に', ['署名', 'SHA-256 の結果']),
-        ('<H>', '出力の H を積む', ['署名', 'SHA-256 の結果', 'H']),
+        ('<H>', '条件本体の H を積む', ['署名', 'SHA-256 の結果', 'H']),
         ('OP_EQUALVERIFY', '2 個を比べ、違えば失敗', ['署名']),
         ('<公開鍵>', 'Bob の公開鍵を積む', ['署名', '公開鍵']),
         ('OP_CHECKSIG', '署名を検証', ['1（真）']),
@@ -213,7 +213,7 @@ def stack():
         c.line([(x + 6, base + 4), (x + col - 6, base + 4)], LINE, 2)
         if i < len(steps) - 1:
             c.arrow(x + col - 8, 190, x + col + 8, 190, SUB, 2)
-    c.text(24, 270, '青は署名の検査に使う値、黄土色はプリイメージの検査に使う値。最後に一番上が真なら、使って良いと判定する。', 13, SUB)
+    c.text(24, 270, '青は署名の検査に使う値、黄土色はプリイメージの検査に使う値。最後に一番上が真なら、条件 B を満たす。', 13, SUB)
     c.text(24, 294, 'プリイメージが違えば 4 列目、署名が違えば 6 列目で失敗する。', 13, SUB)
     c.save('script_stack.webp')
 
@@ -228,7 +228,7 @@ def sighash():
     def tx(x, title, out_label, out_fill, out_edge, note, note_color):
         c.text(x, 58, title, 15)
         rows = [
-            ('入力', '使う出力（txid:0）と金額 1 BTC', GRAY_F, LINE),
+            ('入力が指す出力', '元の送金の 0 番目（txid:0）、金額 1 BTC', GRAY_F, LINE),
             ('witness の最後の要素', '条件の本体（scriptCode として計算に入る）', GRAY_F, LINE),
             ('witness の残り', '署名 ／ プリイメージ', '#fafafa', LINE),
             ('出力', out_label, out_fill, out_edge),
@@ -241,7 +241,7 @@ def sighash():
         c.text(x, ROW0 + 4 * STEP + 10, note, 13, note_color)
 
     tx(24, 'Bob が送ったトランザクション', 'Bob 宛て 0.99999 BTC', BLUE_F, BLUE,
-       '署名は、入力・条件の本体・出力から計算した値に付く', SUB)
+       '署名の計算には、青い括弧で示した値が入る', SUB)
     tx(560, '監視プログラムが作り直したもの', '監視プログラム宛て 0.9999 BTC', OCHRE_F, OCHRE,
        '出力が変わったので、コピーした署名は検証に失敗する', RED)
     # brackets showing the covered rows on Bob's side
@@ -254,7 +254,7 @@ def sighash():
     c.arrow(522, ROW0 + STEP + 40, 556, ROW0 + STEP + 40, LINE, 2)
     c.arrow(522, ROW0 + 2 * STEP + 44, 556, ROW0 + 2 * STEP + 44, LINE, 2)
     c.arrow(514, ROW0 + 3 * STEP + 29, 556, ROW0 + 3 * STEP + 29, OCHRE, 3)
-    c.text(560, ROW0 + 4 * STEP + 42, '条件 A には署名が無いので、出力を変えても検査は全て通る', 13, SUB)
+    c.text(560, ROW0 + 4 * STEP + 42, '条件 A には署名がないので、出力を変えても検査は全て通る', 13, SUB)
     c.text(24, ROW0 + 4 * STEP + 42, '覆う範囲は BIP-143（SIGHASH_ALL）の場合', 13, SUB)
     c.text(24, ROW0 + 4 * STEP + 74, 'witness は右へそのままコピーされる。条件の本体は同じなので、変わったのは出力だけ。', 13, SUB)
     c.save('script_sighash.webp')
@@ -264,7 +264,7 @@ def sighash():
 def concat():
     W, H = 1000, 330
     c = Canvas(W, H)
-    c.text(24, 16, '0.3.4 までの実行と今の実行：攻撃者の OP_1 OP_RETURN が条件を飛ばせた', 18)
+    c.text(24, 16, '0.3.4 までと 0.3.7 以降の実行：攻撃者の OP_1 OP_RETURN が条件を飛ばせた', 18)
     toks = [('OP_1', OCHRE_F, OCHRE), ('OP_RETURN', OCHRE_F, OCHRE), ('OP_CODESEPARATOR', GRAY_F, LINE),
             ('<公開鍵>', BLUE_F, BLUE), ('OP_CHECKSIG', BLUE_F, BLUE)]
     widths = [80, 130, 190, 110, 140]
@@ -285,14 +285,14 @@ def concat():
     c.text(rx, y + 98, 'OP_RETURN が末尾へ飛び、点線の命令は実行されない', 12, RED)
     # row 2: separate
     y = 200
-    c.text(24, y, '0.3.7 以降：使う側を実行し、残ったスタックで条件を実行', 15)
+    c.text(24, y, '0.3.7 以降：使う側の実行が成功すれば、残ったスタックで条件を実行', 15)
     x = 24
     for (t, f, e), w in zip(toks[:2], widths[:2]):
         c.box(x, y + 30, w, 40, f, e, 2, r=6)
         c.text(x + w / 2, y + 40, t, 13, INK, 'ma', mono=True)
         x += w + 10
     c.text(x + 6, y + 40, '← ここで失敗（OP_RETURN は 0.3.5 から失敗する命令）', 13, INK)
-    c.text(24, y + 86, '出力の条件（<公開鍵> OP_CHECKSIG）は、使う側の命令に飛ばされず必ず実行される', 13, SUB)
+    c.text(24, y + 86, '使う側で失敗したので、出力の条件（<公開鍵> OP_CHECKSIG）は実行されない', 13, SUB)
     c.save('script_concat.webp')
 
 

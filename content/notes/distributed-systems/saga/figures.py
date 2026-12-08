@@ -96,7 +96,7 @@ class Svg:
 def concept_figure():
     """4 つのローカルトランザクションの列。決済で失敗し、前の 2 段を後ろから補償する。"""
     s = Svg(960, 540, "注文・在庫・決済・配送の 4 段が左から右へ並ぶ。決済で失敗すると、"
-                      "在庫を戻す補償と注文を取り消す補償が右から左へ走る。決済が pivot で、"
+                      "在庫を戻す命令、注文を取り消す命令の順に登録する。決済が pivot で、"
                       "配送は補償せず再試行で進める")
     xs = [30, 260, 490, 720]
     names = [("T1", "注文を作る"), ("T2", "在庫を確保"), ("T3  pivot", "決済"), ("T4", "配送を手配")]
@@ -116,8 +116,9 @@ def concept_figure():
     s.cross(595, 110, 18)
     # pivot の線
     s.line(705, 84, 705, 456, color=SUB, width=2, marker="", dash="6 6")
-    s.text(705, 500, "決済が通ったら、ここから先は戻さない", 22, cls="sub")
+    s.text(705, 500, "決済成功時だけ配送へ。配送は再試行できる", 22, cls="sub")
     # 補償
+    s.text(240, 300, "決済拒否時：補償命令を登録する順序", 22, cls="sub")
     comps = [(260, "C2", "在庫を戻す"), (30, "C1", "注文を取り消す")]
     for x, c, label in comps:
         s.box(x, 320, 210, 120, OCHRE_PALE, OCHRE)
@@ -188,7 +189,7 @@ def dirty_read_figure():
         ax.step(ts, av, where="post", color=BLUE, lw=2.2, zorder=3)
         ax.set_ylim(-0.6, 1.9)
         ax.set_yticks([0, 1])
-        ax.set_ylabel("在庫の数", fontsize=9)
+        ax.set_ylabel("確保できる冊数", fontsize=9)
         ax.set_title(title, fontsize=10, loc="left")
         ax.spines[["top", "right"]].set_visible(False)
         ax.text(7, 1.55, "A が在庫を確保してから補償で戻すまで（t=3〜11）", ha="center", fontsize=8.5, color=SUB)
@@ -199,17 +200,17 @@ def dirty_read_figure():
     a0.plot([4], [0], "o", color=SUB, zorder=4)
     a0.text(4.3, 0.18, "ページ: 在庫切れ", fontsize=8.5)
     a0.plot([7], [0], "x", color=RED, ms=11, mew=3, zorder=4)
-    a0.text(7.3, -0.42, "B: 在庫切れで注文を取り消し", fontsize=8.5)
-    a0.text(19, 0.55, "1 冊残ったのに、A も B も買えない", fontsize=9, ha="center")
+    a0.text(7.3, -0.42, "B: 在庫切れで確保を拒否（注文取消は t=9）", fontsize=8.5)
+    a0.text(19, 0.55, "1 冊残り、A と B の注文はどちらも取消", fontsize=9, ha="center")
     # semantic lock: ページは仮押さえ中、B は待って再試行
     a1 = axes[1]
     a1.plot([4], [0], "o", color=SUB, zorder=4)
     a1.text(4.3, 0.18, "ページ: 仮押さえ中", fontsize=8.5)
     a1.plot([7], [0], "o", color=OCHRE, ms=8, zorder=4)
-    a1.text(7.3, -0.42, "B: 待つ", fontsize=8.5)
+    a1.text(7.3, -0.42, "B: busy", fontsize=8.5)
     a1.plot([15], [0], "o", color=GREEN, ms=8, zorder=4)
-    a1.text(15.3, 0.18, "B: 再試行で確保、決済まで成功", fontsize=8.5)
-    a1.set_xlabel("仮想の時刻 t（決済の処理は 5、他は 1 掛かる）", fontsize=9)
+    a1.text(15.3, 0.18, "B: 再試行で確保（決済成功は t=21）", fontsize=8.5)
+    a1.set_xlabel("仮想の時刻 t（配達の遅れは決済宛てが 5、他は 1）", fontsize=9)
     a1.set_xlim(0, end)
     fig.tight_layout()
     with tempfile.TemporaryDirectory() as tmp:
@@ -237,7 +238,7 @@ def lock_figure():
         a.broken_barh([(start + 1.0, 14 - start - 1.0)], (y - 0.3, 0.6), fc=OCHRE_PALE, ec=OCHRE)
         a.broken_barh([(14, 1.0)], (y - 0.3, 0.6), fc=GREEN_PALE, ec=GREEN)
     a.axvline(14, color=SUB, lw=1, ls=(0, (4, 3)))
-    a.text(14.2, 3.55, "コーディネータの決定", fontsize=9, color=SUB)
+    a.text(13.8, 3.55, "コーディネータの決定が到着（図では全員同時）", ha="right", fontsize=9, color=SUB)
     a.text(8.6, 3, "ロックを持って待つ", fontsize=10, ha="center", va="center")
     a.set_title("2PC: 全員の準備が揃い、決定が届くまで待つ", loc="left", fontsize=10.5)
     # Saga: 各段はすぐ確定し、ロックを手放す。確定した結果は他から見える

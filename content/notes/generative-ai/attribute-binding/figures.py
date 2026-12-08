@@ -109,8 +109,8 @@ def concept_figure():
 
     # Column C: the image. Hair, face, eyes.
     cx, cy = 880, 280
-    text(cx, 40, "② 画像の各位置が出力を選ぶ", 20)
-    text(cx, 66, "（cross-attention）", 18, cls="sub")
+    text(cx, 40, "② 画像の各位置で出力を混ぜる", 20)
+    text(cx, 66, "（UNet の cross-attention）", 18, cls="sub")
     p.append(f'<path d="M{cx-120},{cy+150} C{cx-150},{cy-30} {cx-120},{cy-160} {cx},{cy-165} '
              f'C{cx+120},{cy-160} {cx+150},{cy-30} {cx+120},{cy+150} Z" '
              f'fill="{FILL}" stroke="{SUB}" stroke-width="2"/>')
@@ -133,7 +133,7 @@ def concept_figure():
     p.append(f'<path d="M{bx + 200},{oy + 12} C640,{oy + 170} 900,{h - 30} {cx+95},{cy+152}" '
              f'fill="none" stroke="{OCHRE}" stroke-width="4" stroke-dasharray="10 7" '
              f'marker-end="url(#ao)"/>')
-    text(cx + 170, h - 24, "髪の位置も aqua の出力を使う（色移り）", 18, anchor="end")
+    text(cx + 170, h - 24, "髪の位置も aqua の出力を使う例（色移り）", 18, anchor="end")
 
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "attribute-binding_concept.webp")

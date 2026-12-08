@@ -13,7 +13,7 @@ topics: ["Transaction / Wallet"]
 
 {{< figure align="center" src="images/bluewallet-send.webp" link="images/bluewallet-send.webp" width="360" alt="BlueWallet のモバイル画面。金額と送信先を入力し、QR コードも読み取れる" caption="ウォレットの参考画面：送金額と宛先を指定するモバイルアプリ（BlueWallet）<br>出典：[BlueWallet 公式 Features](https://bluewallet.io/features/)。" >}}
 
-送受信という目的は共通しているのに、ウォレットには多くの種類があります。対応する暗号資産だけでなく、トランザクションを確認する機能や、資産を動かすための秘密情報の保管方法も異なります。資産のトランザクション記録は、複数のコンピュータで共有する「ブロックチェーン」にあります。以下では、これをチェーンとも呼びます。ウォレットの違いを理解するには、画面に表示される残高と、この共通の記録の関係から知る必要があります。
+送受信という目的は共通しているのに、ウォレットには多くの種類があります。対応する暗号資産だけでなく、トランザクション（送金などの変更要求）を確認する機能や、資産を動かすための秘密情報の保管方法も異なります。資産のトランザクション記録は、複数のコンピュータで共有する「ブロックチェーン」にあります。以下では、これをチェーンとも呼びます。ウォレットの違いを理解するには、画面に表示される残高と、この共通の記録の関係から知る必要があります。
 
 <br>
 
@@ -30,9 +30,9 @@ topics: ["Transaction / Wallet"]
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 sequenceDiagram
-    participant P as PC のウォレット
-    participant C as 同じチェーンの記録
-    participant M as スマートフォン
+    participant P as PC のウォレット（送金側）
+    participant C as 同じチェーンに参加するコンピュータ
+    participant M as 受取側のスマートフォン
     P->>C: トランザクションを送信
     C->>C: 共通のルールで検証・記録
     M->>C: 入金を照会
@@ -103,7 +103,7 @@ sequenceDiagram
 
 <br>
 
-技術面では、特定のウォレット事業者に送金を承認してもらわずに、自分でトランザクションを作れる点が特徴です。相手と同じアプリの会員になる必要もありません。[Bitcoin の原論文](https://bitcoin.org/bitcoin.pdf)は、金融機関を仲介せずに当事者間で電子的な支払いを行う仕組みを目的としています。
+自分で鍵を管理する場合は、特定のウォレット事業者に送金を承認してもらわずに、自分でトランザクションを作れる点が特徴です。相手と同じアプリの会員になる必要もありません。[Bitcoin の原論文](https://bitcoin.org/bitcoin.pdf)は、金融機関を仲介せずに当事者間で電子的な支払いを行う仕組みを目的としています。
 
 [Ethereum](https://ethereum.org/en/what-is-ethereum/) などでは、資産の交換やゲーム内の資産管理をチェーン上のプログラムで行えます。ウォレットでは、そのプログラムに対する操作も承認できます。
 
@@ -117,7 +117,7 @@ sequenceDiagram
 
 ### 資産の記録とウォレット
 
-[ブロックチェーン](../blockchain-basics/)は、複数のコンピュータが共通の規則でトランザクションを検証し、履歴を共有する仕組みです。参加するコンピュータを「ノード」、送金などの変更要求を「トランザクション（トランザクション）」と呼びます。トランザクションをまとめて履歴に追加する単位が「ブロック」です。Bitcoin と Ethereum は、それぞれ異なる規則と履歴を持つネットワークです。
+[ブロックチェーン](../blockchain-basics/)は、複数のコンピュータが共通の規則でトランザクションを検証し、履歴を共有する仕組みです。参加するコンピュータを「ノード」と呼びます。トランザクションをまとめて履歴に追加する単位が「ブロック」です。Bitcoin と Ethereum は、それぞれ異なる規則と履歴を持つネットワークです。
 
 資産の記録を共有するチェーンと、ユーザーが操作するアプリを分けるのは、特定のアプリに資産の記録を閉じ込めず、同じ規則に従う別の製品からも操作できるようにするためです。例えば、Sparrow を使う人が、Electrum を使う人の Bitcoin アドレスへ送金すると、Bitcoin ネットワーク上の共通の記録が更新されます。開発者は、この共通の規則に従いながら、画面や追加機能を工夫できます。
 
@@ -161,7 +161,7 @@ sequenceDiagram
 
 <br>
 
-ウォレットは、秘密鍵を保管するだけでは送金できません。現在の記録を読み、送金額と手数料を計算し、チェーンの規則に合うトランザクションを組み立てる必要があります。
+ウォレットは、秘密鍵を保管するだけでは送金できません。現在の記録を読み、手数料を計算し、ユーザーが指定した送金額でチェーンの規則に合うトランザクションを組み立てる必要があります。
 
 送金処理をユーザー・ウォレット・ネットワークに分けると以下のようになります。
 
@@ -176,6 +176,7 @@ sequenceDiagram
     N-->>W: 現在の情報
     W-->>U: 作成したトランザクションを表示
     U->>W: 内容を承認
+    W->>W: トランザクションに署名
     W->>N: 署名済みトランザクションを送信
     N->>N: 署名・支出の条件を検証
     N-->>W: 受付結果
@@ -196,7 +197,9 @@ sequenceDiagram
 
 {{< figure src="images/local-transfer.svg" alt="ローカルチェーン A の送金前後。送金者は数量と手数料を失い、受取人は数量を受け取る。別チェーン B の残高は変わらない" caption="チェーン A での送金の前後と、チェーン B の残高" align="center" >}}
 
-残高照会と送金のコードは以下の通りです。Anvil のチェーン A・B を上記の設定で起動した後に実行します。`cast balance` の出力単位は wei で、後述の表では ETH に換算しています。アカウント一覧からアドレスを取り出すために JSON を加工する [jq](https://jqlang.org/) を使います。ノードの起動・終了と結果の検査を含む全体は [run.sh](lab/run.sh)、環境の用意は [README](lab/README.txt) にあります。
+残高照会と送金のコードは以下の通りです。Anvil のチェーン A（ポート 18545、ID 31337）と B（ポート 18546、ID 31338）を起動し、両方で送金者と受取人に各 10,000 ETH を用意してから実行します。`cast balance` の出力単位は wei で、後述の表では ETH に換算しています。アカウント一覧からアドレスを取り出すために JSON を加工する [jq](https://jqlang.org/) を使います。ノードの起動・終了と結果の検査を含む全体は [run.sh](lab/run.sh)、環境の用意は [README](lab/README.txt) にあります。
+
+`--unlocked` は、開発用ノードの Anvil に署名を依頼する指定です。今回は Anvil が用意した開発用アカウントを使い、cast に秘密鍵を渡さずに送金しています。
 
 ```shell
 rpc_a=http://127.0.0.1:18545
@@ -236,8 +239,6 @@ B (31338) | receiver | 10000 | 10000
 
 上記のコードでは、`cast send` で送金しています。`receiver` は受取人、`sender` は送金者のアドレス、`rpc_a` はチェーン A の接続先です。RPC は、残高照会やトランザクション送信をノードに依頼するための API です。
 
-`--unlocked` は、開発用ノードの Anvil に署名を依頼する指定です。今回は Anvil が用意した開発用アカウントを使い、cast に秘密鍵を渡さずに送金しています。
-
 保存した receipt（トランザクションの実行結果）から、主な項目を抜粋します。
 
 ```json
@@ -269,7 +270,7 @@ sunrise meadow lantern acorn velvet pebble
 starlight willow drizzle sailboat seashell moonbeam
 ```
 
-一つの元データから複数の鍵を階層的に生成する方式を HD（Hierarchical Deterministic）ウォレットと呼びます。[BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) は復元フレーズとシードという計算用の値、[BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) は階層的な鍵生成を定める仕様です。生成する鍵の位置は、導出パスという番号の列で指定します。
+一つの元データから複数の鍵を階層的に生成する方式を HD（Hierarchical Deterministic）ウォレットと呼びます。[BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) は復元フレーズの形式と、そこからシードという計算用の値を求める方法、[BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) は階層的な鍵生成を定める仕様です。生成する鍵の位置は、導出パスという番号の列で指定します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -277,7 +278,7 @@ sequenceDiagram
     participant R as 復元情報
     participant W as ウォレット
     participant F as 端末内のファイル
-    R->>W: 復元フレーズ ＋ 追加パスフレーズ
+    R->>W: 復元フレーズ ＋ 追加パスフレーズ（任意）
     W->>W: BIP39：シードを計算
     W->>W: BIP32 ＋ 導出パス：鍵を生成
     Note over W: 〈秘密鍵A〉・〈秘密鍵B〉など
@@ -333,7 +334,7 @@ Bitcoin には、[Lightning Network](../lightning-network/) を使った支払�
 
 #### Ethereum の残高と実行処理
 
-[Ethereum のアカウント](../ethereum-account-model/)は、ローカル送金の例と同じく、アドレスに対応する残高などの状態を持つ単位です。ウォレット内の鍵の整理とは異なり、チェーン上に記録されます。秘密鍵で操作する通常のアカウントを EOA（Externally Owned Account）と呼び、送信するトランザクションには nonce という通し番号を付けます。nonce の小さいトランザクションが処理されずにいると、後続のトランザクションも進まない場合があります。
+[Ethereum のアカウント](../ethereum-account-model/)は、ローカル送金の例と同じく、アドレスに対応する残高などの状態を持つ単位です。ウォレット内の鍵の整理とは異なり、チェーン上に記録されます。秘密鍵で操作する通常のアカウントを EOA（Externally Owned Account）と呼び、送信するトランザクションには nonce という通し番号を付けます。同じアカウントから送る場合、nonce の小さいトランザクションが処理されずにいると、後続のトランザクションも進まない場合があります。
 
 Ethereum のトランザクションは、ETH の送金に加えて、スマートコントラクトというチェーン上のプログラムを呼び出せます。その実行に必要な計算量を gas と呼び、通常は ETH で手数料を支払います。ウォレットには、送信先と金額だけでなく、どのプログラムに何を実行させるかを表示する機能が必要です。
 
@@ -348,8 +349,8 @@ sequenceDiagram
     participant N as ノード
     participant C as トークンのコントラクト
     W->>N: コントラクトを呼ぶトランザクション
-    N->>C: 指定された関数を実行
-    C->>C: 管理している残高を更新
+    N->>C: approve を実行
+    C->>C: 許可した相手が使える上限を記録
     N-->>W: 実行結果
     Note over W,C: ETH の送金額だけでは操作を判断できない
 ```
@@ -397,7 +398,7 @@ Solana の基本通貨は SOL です。Solana では、トランザクション�
 flowchart TB
     subgraph T["Solana のトランザクション（概略）"]
         H["署名・最近の blockhash・アカウント一覧"]
-        I["指示 1：アカウントの作成"]
+        I["指示 1：token account の作成"]
         J["指示 2：トークンの送金"]
     end
     I -. 参照 .-> A["読み書きするアカウント"]
@@ -413,7 +414,7 @@ flowchart TB
 
 対象とした 5 種類を整理すると、以下の通りです。
 
-| 対象 | 資産・トランザクションの特徴 | ウォレットに必要な対応 |
+| 対象 | 資産・トランザクションの特徴 | ウォレットの対応例 |
 | --- | --- | --- |
 | Bitcoin | 未使用の出力（UTXO）を消費して新しい出力を作る | UTXO の選択、手数料の計算、入出力の表示、PSBT |
 | Ethereum | アカウントの残高と nonce、コントラクトの実行 | gas、トークン使用許可、実行結果の予測 |
@@ -460,7 +461,7 @@ sequenceDiagram
     participant U as ユーザー
     P->>H: 未署名のトランザクション
     H-->>U: 端末の画面に送信先と金額を表示
-    U->>H: 端末で承認
+    U->>H: 意図した送信先・金額と一致したら端末で承認
     H->>H: 内部の秘密鍵で署名
     H-->>P: 署名済みトランザクション
     Note over P,H: 秘密鍵は PC に渡さない
@@ -663,11 +664,11 @@ Safe は、資産や設定を持つ「[プロキシ](../upgradeable-proxy/)」�
 
 ### 鍵の保護と誤承認への対策
 
-鍵を盗まれなくても、不正なトランザクションに署名すれば資産を失います。鍵の保管と、承認する内容の確認は、両方が必要です。
+鍵を盗まれなくても、不正なトランザクションに署名すれば資産を失うことがあります。鍵の保管と、承認する内容の確認は、両方が必要です。
 
 例えば、MetaMask の[トークン使用上限の設定](https://support.metamask.io/configure/tokens/how-to-customize-token-approvals-with-a-spending-cap/)では、相手に使わせる数量を編集できます。画面の `Spending cap` が上限、`Spender` が使用を許可する相手です。送金額を入力する操作とは異なり、相手が後からトークンを移転できる権限を与えます。
 
-{{< figure align="center" src="images/metamask-spending-cap.webp" link="images/metamask-spending-cap.webp" width="420" alt="MetaMask のトークン使用上限を編集する画面。Spending cap の入力欄と、使用を許可する Spender が表示されている" caption="MetaMask のトークン使用上限の編集<br>出典：[公式ヘルプ](https://support.metamask.io/configure/tokens/how-to-customize-token-approvals-with-a-spending-cap/)（画面外の白い余白を透過し、WebP に変換）" >}}
+{{< figure align="center" src="images/metamask-spending-cap.webp" link="images/metamask-spending-cap.webp" width="420" alt="MetaMask のトークン使用上限を編集する画面。Spending cap の入力欄が開き、使用を許可する相手を示す Spender の値は隠れている" caption="MetaMask のトークン使用上限の編集<br>出典：[公式ヘルプ](https://support.metamask.io/configure/tokens/how-to-customize-token-approvals-with-a-spending-cap/)（画面外の白い余白を透過し、WebP に変換）" >}}
 
 サイトとの接続を解除しても、チェーン上の使用許可は残ります。不要な許可は、取り消すトランザクションを別に送ります。
 
@@ -684,7 +685,7 @@ sequenceDiagram
     Note over U,T: 接続解除では使用許可は消えない
 ```
 
-[ERC-2612 の `permit`](https://eips.ethereum.org/EIPS/eip-2612)のように、メッセージへの署名で使用許可を与える仕組みもあります。手数料の支払いがなくても、許可する相手・上限・期限・対象ネットワークを確認します。[EIP-712](https://eips.ethereum.org/EIPS/eip-712) による項目表示やシミュレーションは確認の助けになりますが、未対応の処理や将来使われる権限までは判断できない場合があります。
+[ERC-2612 の `permit`](https://eips.ethereum.org/EIPS/eip-2612)のように、メッセージへの署名をコントラクトに提出すると使用許可が記録される仕組みもあります。署名する本人が手数料を払わなくても、許可する相手・上限・署名を使える期限・対象ネットワークを確認します。[EIP-712](https://eips.ethereum.org/EIPS/eip-712) による項目表示やシミュレーションは確認の助けになりますが、未対応の処理や将来使われる権限までは判断できない場合があります。
 
 <br>
 

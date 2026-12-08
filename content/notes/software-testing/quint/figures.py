@@ -164,7 +164,7 @@ def runtime_figure():
     s.box(44, 300, 210, 76, PALE, stroke=ACCENT, rx=6)
     s.text(149, 326, "savemodel_test.go", size=13, mono=True)
     s.text(149, 348, "ITF を読む部分は自分で書く", size=12)
-    s.text(149, 366, "（Go の Quint Connect は無い）", size=12, color=SUB)
+    s.text(149, 366, "（Go の Quint Connect はない）", size=12, color=SUB)
     # 中: quint CLI
     s.box(330, 66, 270, 120, FILL, stroke=SUB)
     s.text(465, 92, "quint（TypeScript 製の CLI）", size=14)
@@ -204,7 +204,7 @@ def oracle_figure():
     assert runs["original"][1] == runs["M1_failed_target_not_restored"][1]
     w, h = 960, 330
     s = Svg(w, h)
-    s.text(24, 34, "a の上書きが途中で失敗した 1 回: エラー文は同じで、ファイルだけが違う", size=18, anchor="start")
+    s.text(24, 34, "a の上書きが途中で失敗した 1 回: ディレクトリ名を省いたエラー文は同じで、ファイルだけが違う", size=18, anchor="start")
     cols = [("original", "今の sqly（1742eca の設計）"), ("M1_failed_target_not_restored", "M1: 書き込み途中のファイルを戻さない（3036574 の戻す範囲）")]
     for i, (key, title) in enumerate(cols):
         x = 24 + i * 468
@@ -215,7 +215,7 @@ def oracle_figure():
         file_box(s, x + 40, 152, 364, "b", disk["b"], h=34)
         s.arrow(x + 222, 212, x + 222, 246)
     s.box(24, 248, 912, 58, FILL, stroke=SUB, rx=6)
-    s.text(480, 271, "どちらも返すエラー文", size=12, color=SUB)
+    s.text(480, 271, "どちらも返すエラー文（ディレクトリ名を省略）", size=12, color=SUB)
     s.text(480, 293, runs["original"][1], size=13, mono=True)
     s.save("oracle.webp")
 

@@ -21,7 +21,7 @@ topics: ["Transaction / Wallet"]
 
 以下は、3 つの規則の材料と、材料に入らない chain ID の関係を示した図です。図の nonce は送り手がそれまでに出したトランザクションなどの数、salt は作り手が選ぶ 32 バイトの値、initcode はコントラクトを作る時に 1 度だけ動くプログラムで、それぞれの節で説明します。
 
-{{< figure src="images/ethereum-address_concept.webp" alt="EOA は公開鍵 64 バイト、CREATE は送り手と nonce、CREATE2 は ff・送り手・salt・initcode のハッシュを keccak256 に入れ、下位 20 バイトがアドレスになる。アドレスの下にはチェーン A（コード X がある）とチェーン B（空か別のコード）の 2 つの枠が並ぶ。chain ID は署名に入り、keccak256 に向かう点線には赤い × が付いている" caption="3 つの規則の材料と、材料に入らない chain ID" align="center" >}}
+{{< figure src="images/ethereum-address_concept.webp" alt="EOA は公開鍵 64 バイト、CREATE は送り手のアドレスと nonce を RLP で符号化した値、CREATE2 は ff・ファクトリのアドレス・salt・initcode のハッシュを keccak256 に入れ、下位 20 バイトがアドレスになる。アドレスの下にはチェーン A（コード X がある）とチェーン B（空か別のコード）の 2 つの枠が並ぶ。EIP-155 形式などでは chain ID が署名の対象に入り、keccak256 に向かう点線には赤い × が付いている" caption="3 つの規則の材料と、材料に入らない chain ID" align="center" >}}
 
 どの規則にも chain ID は入りません。そのため、Ethereum と同じ規則を使うチェーンなら、同じ材料からは同じアドレスが計算されます。しかし、そのアドレスにどのコードがあるかは、図のチェーン A と B のように、チェーンごとに別々に記録されます。
 
@@ -99,13 +99,13 @@ nonce が入らないので、ファクトリが先に何件作っても、前�
 
 署名は r・s・v の 3 つの値からなり、署名とトランザクションの中身から送り手の公開鍵を逆算できます（[Ethereum Transaction](../ethereum-transaction/)）。普通は秘密鍵から署名を作りますが、deterministic-deployment-proxy は逆に、r と s に固定の値を置いた署名を先に決め、そこから送り手を逆算しています。そのため、この送り手の秘密鍵は誰も知らず、この送り手のトランザクションとして使えるのは、先に署名を決めた nonce 0 の 1 件だけです。
 
-署名は `v` が 27 の、chain ID を含まない古い形式です。そのため、chain ID の無いトランザクションを受け付けるチェーンなら、どこに流しても送り手と nonce 0 が同じになり、ファクトリは同じアドレスにできます。
+署名は `v` が 27 の、chain ID を含まない古い形式です。そのため、chain ID のないトランザクションを受け付けるチェーンなら、どこに流しても送り手と nonce 0 が同じになり、ファクトリは同じアドレスにできます。
 
 以下は、その仕組みを 3 つのチェーンに並べた図です。
 
-{{< figure src="images/ethereum-address_ddproxy.webp" alt="左に「署名済みのトランザクション 1 件、chain ID なし（v=27）、送り手の秘密鍵は誰も知らない」の箱。そこから Ethereum・チェーン X・チェーン Y の 3 本に矢印が伸び、どれも送り手の nonce 0 でファクトリ 0x4e59b448… ができ、その先の CREATE2 の作成先もどのチェーンでも同じになる" caption="1 件のトランザクションを各チェーンに流して、ファクトリを同じアドレスに置く" align="center" >}}
+{{< figure src="images/ethereum-address_ddproxy.webp" alt="左に「署名済みのトランザクション 1 件、chain ID なし（v=27）、送り手の秘密鍵は誰も知らない」の箱。そこから Ethereum・チェーン X・チェーン Y の 3 本に矢印が伸び、どれも送り手の nonce 0 で CREATE の式から求まるアドレスにファクトリ 0x4e59b448… ができ、同じ salt と initcode なら、その先の CREATE2 の作成先も 3 つのチェーンで同じになる" caption="1 件のトランザクションを各チェーンに流して、ファクトリを同じアドレスに置く" align="center" >}}
 
-計算したアドレスに既にコードがあるか、nonce が 0 でない場合、作成は失敗します。同じファクトリから同じ salt と initcode で 2 度はデプロイできません。ただし、Ethereum では 2024 年 3 月までは、コントラクトを消してから作り直すことで、同じアドレスに別のコードを置けました。この手法は [Metamorphic Contract](../metamorphic-contract/) で説明しています。
+計算したアドレスに既にコードがあるか、そのアドレスの nonce が 0 でない場合、作成は失敗します。同じファクトリから同じ salt と initcode で 2 度はデプロイできません。ただし、Ethereum では 2024 年 3 月までは、コントラクトを消してから作り直すことで、同じアドレスに別のコードを置けました。この手法は [Metamorphic Contract](../metamorphic-contract/) で説明しています。
 
 なお、本記事の式は Ethereum のものです。[ZKsync の EraVM](https://docs.zksync.io/zksync-protocol/differences/evm-instructions) のように、EVM 互換をうたうチェーンでも `CREATE` と `CREATE2` を別の式で計算するものがあります。
 
@@ -176,7 +176,7 @@ chain A salt=0 v=1 again: status=0 (address already used)
 
 以下は、出力にあるアドレスをチェーンごとに並べた図です。
 
-{{< figure src="images/ethereum-address_lab.webp" alt="チェーン A（31337）、B（31338）、C（31339）の 3 列。どの列も EOA は 0xf39Fd6e5…。A と C は nonce 0 の作成先 0x5FbDB231… にファクトリがあり、CREATE2 で作った Child（salt=0, v=1）は 0x66fAc1bd…。B は 0x5FbDB231… に V2（別のコード）、nonce 1 の 0xe7f1725E… にファクトリがあり、Child は 0xbE75Bf11… にずれる。A と C の箱は青、B のずれた箱は黄土色" caption="3 つのチェーンでの、同じアドレスとずれたアドレス" align="center" >}}
+{{< figure src="images/ethereum-address_lab.webp" alt="チェーン A（31337）、B（31338）、C（31339）の 3 列。どの列も EOA は 0xf39Fd6e5…。A と C は nonce 0 の作成先 0x5FbDB231… にファクトリがあり、CREATE2 で作った Child（salt=0, v=1）は 0x66fAc1bd…。B は 0x5FbDB231… に V2（別のコード）、nonce 1 の 0xe7f1725E… にファクトリがあり、Child は 0xbE75Bf11… にずれる。A と C の箱、B の EOA は青。B でコードが違う V2 と、アドレスが違うファクトリと Child は黄土色" caption="3 つのチェーンでの、同じアドレスとずれたアドレス" align="center" >}}
 
 EOA の段では、3 つのチェーンで同じアドレスが返りました。同じトランザクションでも A 向けと B 向けの署名は別のデータで、A 向けのものを B に流すと拒否されます。
 
@@ -195,18 +195,18 @@ EOA の段では、3 つのチェーンで同じアドレスが返りました�
 事故に出てくる Safe は、複数人の署名で資産を動かすコントラクト（[マルチシグ](../safe-multisig/)）です。利用者ごとの Safe は、ProxyFactory というファクトリが作ります。事故が起きる前の状態は次の通りです。
 
 1. 2020 年 11 月、Wintermute は Ethereum で [Safe（当時の Gnosis Safe）](https://github.com/safe-global/safe-contracts/tree/v1.1.1)の ProxyFactory 1.1.1 の `createProxy` を呼び、Safe `0x4f3a120E…cb81` を[作りました](https://etherscan.io/tx/0xd705178d68551a6a6f65ca74363264b32150857a26dd62c27f3f96b8ec69ca01)。`createProxy` は `CREATE` を使うので、このアドレスは ProxyFactory のアドレスと nonce で決まります。
-2. 2022 年 5 月、Optimism Foundation は、OP の売買で相手方になることを頼んだ Wintermute に 2,000 万 OP を貸し出しました。Wintermute が受け取り先として伝えたのは Ethereum にある Safe のアドレスで、Optimism の L2 である OP Mainnet では、そのアドレスに何もありませんでした。
+2. 2022 年 5 月、Optimism Foundation は、OP の売買で相手方になることを頼んだ Wintermute に 2,000 万 OP を貸し出しました。Wintermute が受け取り先として伝えたのは Ethereum にある Safe のアドレスで、Optimism の L2 である OP Mainnet では、そこに Safe はありませんでした。
 
 以下は、ここまでの状態と、この後の攻撃を Ethereum と OP Mainnet の 2 本に並べた図です。
 
-{{< figure src="images/ethereum-address_wintermute.webp" alt="上の Ethereum の列では、2019 年に chain ID なしの署名で ProxyFactory を作り、2020 年 11 月にその CREATE で Wintermute の Safe 0x4f3a… ができる。下の OP Mainnet の列では、2022 年 5 月に何も無い 0x4f3a… へ 2,000 万 OP が送られ、6 月 5 日に 2019 年のトランザクションのリプレイで ProxyFactory が同じアドレスにでき、攻撃者が Safe を作り続けて nonce を 2020 年と同じ値へ進め、0x4f3a… に攻撃者の Safe ができる" caption="Ethereum のトランザクションを OP Mainnet でリプレイし、nonce を進めて同じアドレスを取る" align="center" >}}
+{{< figure src="images/ethereum-address_wintermute.webp" alt="上の Ethereum の列では、2019 年に chain ID なしの署名で ProxyFactory を作り、2020 年 11 月にその CREATE で Wintermute の Safe 0x4f3a… ができる。下の OP Mainnet の列では、2022 年 5 月に Safe がない 0x4f3a… へ 2,000 万 OP が送られ、6 月 5 日に 2019 年のトランザクションのリプレイで ProxyFactory が Ethereum と同じアドレスにでき、攻撃者が Safe を作り続けて nonce を 2020 年と同じ値へ進め、0x4f3a… に攻撃者の Safe ができる" caption="Ethereum のトランザクションを OP Mainnet でリプレイし、nonce を進めて同じアドレスを取る" align="center" >}}
 
 [Wintermute が Optimism のフォーラムに出した報告](https://gov.optimism.io/t/message-to-optimism-community-from-wintermute/2595)、[rekt.news の解析](https://rekt.news/wintermute-rekt)、チェーン上の記録によると、攻撃は次の 2 段で進みました。
 
-3. 2022 年 6 月 5 日、攻撃者は、2019 年に Ethereum で ProxyFactory を作ったトランザクションを OP Mainnet に流しました。同じ送り手のそれまでのトランザクションも、順に流しています。両方のチェーンに[同じハッシュのトランザクション](https://optimistic.etherscan.io/tx/0x75a42f240d229518979199f56cd7c82e4fc1f1a20ad9a4864c635354b4a34261)が記録されており、chain ID の無い署名だったのでリプレイできたのです。ProxyFactory は Ethereum と同じアドレスにできました。
+3. 2022 年 6 月 5 日、攻撃者は、2019 年に Ethereum で ProxyFactory を作ったトランザクションを OP Mainnet に流しました。同じ送り手のそれまでのトランザクションも、順に流しています。両方のチェーンに[同じハッシュのトランザクション](https://optimistic.etherscan.io/tx/0x75a42f240d229518979199f56cd7c82e4fc1f1a20ad9a4864c635354b4a34261)が記録されており、chain ID のない署名だったのでリプレイできたのです。ProxyFactory は Ethereum と同じアドレスにできました。
 4. 攻撃者は、自作のコントラクトからこの ProxyFactory を呼び、自分を所有者にした Safe を 1 回のトランザクションで 162 個ずつ作り、ProxyFactory の nonce を進めました。nonce が 2020 年の時と同じ値に来たところで、`0x4f3a120E…cb81` に[攻撃者の Safe ができ](https://optimistic.etherscan.io/tx/0x00a3da68f0f6a69cb067f09c3f7e741a01636cbc27a84c603b468f65271d415b)、2,000 万 OP を動かせるようになりました。
 
-攻撃者は 100 万 OP を売却した後、6 月 10 日に 1,700 万 OP を Optimism 側に返しました（[The Block の報道](https://www.theblock.co/post/151344/hacker-returns-17-million-op-tokens)）。さらに 100 万 OP は Ethereum の考案者 Vitalik Buterin のアドレスへ送られており、Optimism は回収中としました。売却分を含む 200 万 OP は報奨金として攻撃者に残り、Wintermute が Optimism に補填すると約束しました（[Fortune の報道](https://fortune.com/crypto/2022/06/10/optimism-cryptohacker-returns-majority-funds-vitalik-buterin-ethereum/)）。
+攻撃者は 100 万 OP を売却した後、6 月 10 日に 1,700 万 OP を Optimism 側に返しました（[The Block の報道](https://www.theblock.co/post/151344/hacker-returns-17-million-op-tokens)）。さらに 100 万 OP は Ethereum の考案者 Vitalik Buterin 氏のアドレスへ送られており、Optimism は回収中としました。売却分を含む 200 万 OP は報奨金として攻撃者に残り、Wintermute が Optimism に補填すると約束しました（[Fortune の報道](https://fortune.com/crypto/2022/06/10/optimism-cryptohacker-returns-majority-funds-vitalik-buterin-ethereum/)）。
 
 #### 問題と防ぎ方
 
@@ -232,6 +232,6 @@ EOA の段では、3 つのチェーンで同じアドレスが返りました�
 - アドレスが同じでも、何が置かれているか、誰が操作できるかはチェーンごとに違う
 - コントラクトのアドレスに送る前に、送る先のチェーンでそのアドレスにコードがあり、自分が管理できるかを確認する必要がある
 - `CREATE` のアドレスは nonce で変わるので、デプロイの前に同じ送り手が別のトランザクションを挟むと、予定したアドレスがずれる
-- 署名に chain ID の無い古い形式のトランザクションは、それを受け付けるチェーンでリプレイでき、同じアドレスにコントラクトを作れる
+- 署名に chain ID のない古い形式のトランザクションは、それを受け付けるチェーンでリプレイでき、同じアドレスにコントラクトを作れる
 
 4 つ目は、EIP-155 より前の形式で作った署名がプロトコル上は今も有効なことから来ます（ノードの設定やチェーンによっては受け付けません）。deterministic-deployment-proxy はこの性質を使って、受け付ける各チェーンで同じアドレスを得ており、Wintermute の件では同じ性質が攻撃に使われました。

@@ -114,8 +114,8 @@ def lab_line(prefix, after=None):
 LAYERS = [
     ("1", "値を文字列にするコード", "シークレットを含む値をログへ書く", ["Twitter・GitHub（2018）", "Facebook（2019）"]),
     ("2", "入力を含むエラー文", "変換に失敗した入力を文に入れる", ["Vault CVE-2025-4166", "Kubernetes CVE-2020-8564"]),
-    ("3", "エラー報告とトレースの SDK", "エラーを丸ごと外部へ送る", ["Slope の Sentry", "OTel の RecordError（実験）"]),
-    ("4", "panic とスタックトレース", "引数・クラッシュダンプに残る", ["Go のスタック（実験）", "Storm-0558（未立証に訂正）"]),
+    ("3", "エラー報告とトレースの SDK", "エラーの情報を記録する", ["Slope の Sentry", "OTel の RecordError（実験）"]),
+    ("4", "panic とスタックトレース", "引数・クラッシュダンプに残る", ["Go のスタック（実験）", "Storm-0558（ダンプ経由説は未立証に訂正）"]),
     ("5", "集めて消すログ基盤", "消す処理の抜けと回帰", ["Vault CVE-2024-8365", "GitHub の npm ログ（2022）"]),
     ("6", "診断ファイルを渡す人の手", "サポートへ添付する", ["Okta の HAR（2023）", "Tangem（2024）"]),
 ]
@@ -126,13 +126,13 @@ def cover_figure():
     h = top + len(LAYERS) * (bh + gap) + 70
     s = Svg(w, h)
     s.text(w / 2, 36, "シークレットがログへ混ざる層と、層ごとの事故", size=22)
-    # 左の矢印: シークレットがメモリから外へ
+    # 左の矢印は Tangem の添付ログの経路
     s.box(24, top, 120, 44, RED_PALE, stroke=RED)
-    s.text(84, top + 20, "どこか 1 つの層で", size=12, color=RED)
-    s.text(84, top + 37, "シークレットが混ざる", size=12, color=RED)
+    s.text(84, top + 20, "利用者の端末", size=12, color=RED)
+    s.text(84, top + 37, "秘密鍵を含むログ", size=12, color=RED)
     s.line(84, top + 46, 84, h - 64, color=RED, width=2.5)
     s.box(24, h - 60, 120, 44, RED_PALE, stroke=RED)
-    s.text(84, h - 32, "社外・攻撃者", size=15, color=RED)
+    s.text(84, h - 32, "Tangem のサポート", size=12, color=RED)
     for i, (no, name, what, cases) in enumerate(LAYERS):
         y = top + i * (bh + gap)
         s.box(170, y, 930, bh, PALE if i % 2 == 0 else FILL)
@@ -172,6 +172,7 @@ def filter_figure():
         s.text(727, y + 46, judge, size=14)
         s.line(814, y + 40, 846, y + 40)
         body = out.split("msg=import ", 1)[1]
+        body = body.replace("WalletName:main ", "… ")
         s.box(848, y + 10, 250, 60, RED_PALE if leak else GREEN_PALE, stroke=RED if leak else GREEN)
         s.text(973, y + 34, "残る" if leak else "消える", size=14, color=RED if leak else GREEN)
         s.text(973, y + 56, body if len(body) < 34 else body[:31] + "…", size=11, mono=True)
@@ -210,18 +211,18 @@ def stack_figure():
         else:
             parts = [(line, INK, None)]
         s.spans(322, y + 36, parts, size=13)
-    s.text(w / 2, h - 18, "関数は lab の別々の実行。赤い文字が渡した配列の中身。Go 1.26.4・OTel SDK v1.47.0", size=13, color=SUB)
+    s.text(w / 2, h - 18, "関数は lab の別々の実行。RecordError では GOTRACEBACK の指定なし。赤い文字が渡した配列の中身。Go 1.26.4・OTel SDK v1.47.0", size=13, color=SUB)
     render_svg(s.done(), w, h, "stack.webp")
 
 
 def pattern_figure():
     w, h = 1120, 360
     s = Svg(w, h)
-    s.text(w / 2, 34, "後段の消去が見るのは文字列の形だけで、何の値かは分からない", size=20)
+    s.text(w / 2, 34, "値のパターンだけでは秘密鍵と取引のハッシュを区別できない", size=20)
     key = "35ecbb73773827d96576852766a91cb8be32a4e7bcc90b8ca9874c40d6f0437b"
     txh = "57cc9103ff616805d300881f6b26c9c9b62d20ed7e62ec149c18f35ff0e38a3b"
     for i, (label, val, secret) in enumerate([("秘密鍵（説明用の偽の値）", key, True),
-                                               ("取引のハッシュ（説明用の偽の値）", txh, False)]):
+                                               ("取引のハッシュ（公開の ID、説明用の偽の値）", txh, False)]):
         y = 70 + i * 90
         s.text(40, y + 22, label, size=15, anchor="start", color=RED if secret else INK)
         s.box(40, y + 34, 700, 36, RED_PALE if secret else FILL, stroke=RED if secret else LINE)
@@ -233,7 +234,7 @@ def pattern_figure():
     s.text(942, 172, "（形が同じなので分けられない）", size=12, color=SUB)
     s.box(40, 262, 1052, 66, GREEN_PALE, stroke=GREEN)
     s.text(566, 290, "どの値がシークレットかを知っているのは、値を作って受け取るアプリのコード", size=16)
-    s.text(566, 314, "後段の消去は、アプリの手前で減らした後の最後の網として置く", size=14, color=SUB)
+    s.text(566, 314, "後段の消去は、アプリ内で出す項目を減らした後の最後の網として置く", size=14, color=SUB)
     render_svg(s.done(), w, h, "pattern.webp")
 
 

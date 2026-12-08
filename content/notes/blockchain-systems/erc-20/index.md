@@ -11,7 +11,7 @@ topics: ["Smart Contract"]
 
 交換サービスや貸し借りのサービスに、米ドルと同じ値で動く暗号資産の USDC を預けようとすると、ウォレットは送金の前に「このサイトに USDC の使用を許可しますか」と聞いてきます。許可の画面には金額の欄があり、既定で無制限になっているサービスもあります。開発する側も同じ所で迷います。ユーザーから受け取るコードを書くと、テスト用のトークンでは通るのに、USDT を渡すとトランザクションが取り消されることがあるからです。
 
-この 2 つの場面に出てくるのが [ERC-20](https://eips.ethereum.org/EIPS/eip-20) です。トークンは、[Ethereum](https://ethereum.org/) の上で ETH とは別に発行される暗号資産の単位です。ERC-20 は、このトークンについて、扱う関数とイベントを決めた規格です。同じ種類のトークンは 1 枚ごとの区別が無く、数量だけで扱います。
+この 2 つの場面に出てくるのが [ERC-20](https://eips.ethereum.org/EIPS/eip-20) です。トークンは、[Ethereum](https://ethereum.org/) の上で ETH とは別に発行される暗号資産の単位です。ERC-20 は、このトークンについて、扱う関数とイベントを決めた規格です。同じ種類のトークンは 1 枚ごとの区別がなく、数量だけで扱います。
 
 USDC・USDT など、ETH 以外に流通する資産の多くがこの形で作られています。1 枚ずつ区別する NFT は、[ERC-721](../erc-721/) という別の規格が扱います。仕様の文書は、EIP-20 という番号で公開されています。
 
@@ -44,10 +44,10 @@ ERC-20 のトークンは、チェーン上で動くプログラムである[ス
 | --- | --- |
 | `balanceOf(owner)` | owner の残高を返す |
 | `transfer(to, value)` | 呼び出した人の残高から to に value を移す |
-| `approve(spender, value)` | spender が自分の残高から引き出せる上限を value にする |
+| `approve(spender, value)` | spender が所有者の残高から引き出せる上限を value にする |
 | `allowance(owner, spender)` | owner が spender に許した残りの上限を返す |
 | `transferFrom(from, to, value)` | 許された spender が from の残高から to に移す |
-| `Transfer`・`Approval` イベント | 残高・上限が変わったことを記録に残す |
+| `Transfer`・`Approval` イベント | 移転の送付元・宛先・数量と、許可の所有者・spender・上限をそれぞれ記録する |
 
 ほかに発行量を返す `totalSupply` があり、表示用の名前・記号・小数点の桁数を返す `name`・`symbol`・`decimals` は任意です。
 
@@ -91,7 +91,7 @@ transfer_gasUsed: 51689
 
 ユーザーがサービスのコントラクト（以下、Vault と呼びます）にトークンを預ける場面を考えます。`transfer` で Vault のアドレスに送れば、残高は移ります。しかし、Vault のコードは呼ばれません。表を書き換えるのはトークンのコントラクトで、Vault には「入金があった」という通知が届かないからです。誰がいくら預けたかを Vault が記帳できません。
 
-そこで ERC-20 では、ユーザーが先に `approve` で引き出しを許し、Vault が自分のコードで `transferFrom` を呼んで引き出します。引き出しと記帳が同じトランザクションの中で起きるので、Vault は受け取った分だけを記帳できます。
+そこで ERC-20 では、ユーザーが先に `approve` で引き出しを許し、Vault が自分のコードで `transferFrom` を呼んで引き出します。引き出しと記帳が同じトランザクションの中で起きるので、Vault は引き出した時にユーザーの預け入れを記帳できます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -103,7 +103,7 @@ sequenceDiagram
     T->>T: allowance[ユーザー][Vault] = 100
     U->>V: トランザクション 2：deposit(100)
     V->>T: transferFrom(ユーザー, Vault, 100)
-    T->>T: 上限と残高を減らし、Vault に加える
+    T->>T: 上限とユーザーの残高を減らし、Vault の残高を増やす
     T-->>V: 成功
     V->>V: ユーザーの預け入れに 100 を記帳
 ```
@@ -198,7 +198,7 @@ require(!((_value != 0) && (allowed[msg.sender][_spender] != 0)));
 
 ### 残り続ける許可
 
-`approve` で記録した上限は、所有者が別の値で上書きするまで、トークンのコントラクトに残ります。期限はありません。上限はトークン・所有者・spender の組み合わせごとの記録なので、1 つを 0 にしても、別のトークンや別の spender への許可は残ります。[ウォレット](../wallet/)でサイトとの接続を解除しても、チェーン上の上限は消えません。
+`approve` で記録した有限の上限は引き出した分だけ減り、残りは所有者が別の値で上書きするまでトークンのコントラクトに残ります。期限はありません。上限はトークン・所有者・spender の組み合わせごとの記録なので、1 つを 0 にしても、別のトークンや別の spender への許可は残ります。[ウォレット](../wallet/)でサイトとの接続を解除しても、チェーン上の上限は消えません。
 
 多くのサービスは、2 回目以降に許可のトランザクションを省けるよう、上限に `uint256` の最大値（約 1.16 × 10^77）を求めます。規格どおりに作った実験用のトークンも、[OpenZeppelin が公開する ERC20 の実装](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.2/contracts/token/ERC20/ERC20.sol)と同じく、上限が最大値の時は `transferFrom` で減らしません。こうした「無制限の許可」を出した後で、許可先のコントラクトに欠陥が見つかると、そこから全額を引き出されます。
 
@@ -226,19 +226,19 @@ data（value）: 0
 
 <br>
 
-`Transfer` イベントは、残高が変わったことの証拠になりません。どのコントラクトでも、同じ形のイベントを出せるからです。入金を検知するサービスは、イベントを出したコントラクトが本物のトークンと同じアドレスか、`balanceOf` の値と合うかまで見る必要があります。
+`Transfer` イベントは、残高が変わったことの証拠になりません。どのコントラクトでも、同じ形のイベントを出せるからです。入金を検知するサービスは、イベントを出したコントラクトが本物のトークンと同じアドレスかを確認し、受取人の残高が移転額だけ増えたかを入金前後の `balanceOf` で確かめる必要があります。
 
 ---
 
-### 規格から外れたトークン
+### トークンによる戻り値と受取額の違い
 
 冒頭で触れた「USDT を渡すと取り消される」問題は、トークン側の作りに原因があります。ERC-20 の仕様は `transfer` などが `bool` を返すと定めています。呼ぶ側は false を処理しなければならず、false が返らないと仮定してはならない、という注記もあります。しかし、仕様より前に作られた、または仕様と違う作りのトークンが、大きな額を動かしています。[weird-erc20](https://github.com/d-xo/weird-erc20) は、そうした振る舞いを実在のトークン名と一緒に集めた一覧です。
 
-実験では、振る舞いの違うトークンを 4 種用意し、Vault の預け入れを 4 通りの書き方で作って、全ての組み合わせで 100 を預けました。以下の表と後の結果に出る revert は、そのトランザクションで起きた変更を全て取り消して失敗させる命令です。
+実験では、振る舞いの違うトークンを 4 種用意し、Vault の預け入れを 4 通りの書き方で作って、全ての組み合わせで預け入れ額に 100 を指定しました（ZRX 型だけは残高 0 の利用者で試しました）。以下の表と後の結果に出る revert は、そのトランザクションで起きた変更を全て取り消して失敗させる命令です。
 
 | トークン | 図での呼び名 | 振る舞い | 実在の例 |
 | --- | --- | --- | --- |
-| StandardToken | EIP-20 どおり | 成功で true、失敗で revert | OpenZeppelin の実装 |
+| StandardToken | 失敗で revert | 成功で true、失敗で revert | OpenZeppelin の実装 |
 | NoReturnToken | USDT 型 | 関数が何も返さない | USDT |
 | FalseToken | ZRX 型 | 失敗しても revert せず false を返す | ZRX |
 | FeeToken | STA 型 | 移転のたびに手数料が引かれる（実験は 2%） | STA |
@@ -269,9 +269,9 @@ credited[token][msg.sender] += IERC20(token).balanceOf(address(this)) - before;
 
 結果は以下の通りです。赤いマスは、トランザクションは成功したのに、Vault が記帳した額と実際に届いた額が食い違った組み合わせです。
 
-{{< figure src="images/deposit_matrix.webp" alt="4 行 4 列のマス目。行は EIP-20 の書き方どおり、戻り値なし（USDT 型）、失敗で false（ZRX 型）、手数料で減る（STA 型、実験では 2%）。列は 1. 戻り値を require、2. 戻り値を見ない、3. SafeERC20 の判定、4. SafeERC20 + 残高の差。EIP-20 どおりの行は全て記帳 100・届いた 100。USDT 型は左の 2 列が取り消し、右の 2 列が記帳 100・届いた 100。ZRX 型は戻り値を見ない列だけが記帳 100・届いた 0 の赤いマスで、他は取り消し。STA 型は左の 3 列が記帳 100・届いた 98 の赤いマスで、残高の差の列だけ記帳 98・届いた 98" caption="トークン 4 種と預け入れの書き方 4 通りの結果" align="center" >}}
+{{< figure src="images/deposit_matrix.webp" alt="4 行 4 列のマス目。行は失敗で revert、戻り値なし（USDT 型）、失敗で false（ZRX 型）、手数料で減る（STA 型、実験では 2%）。列は 1. 戻り値を require、2. 戻り値を見ない、3. SafeERC20 の判定、4. SafeERC20 + 残高の差。失敗で revert の行は全て記帳 100・届いた 100。USDT 型は左の 2 列が取り消し、右の 2 列が記帳 100・届いた 100。ZRX 型は戻り値を見ない列だけが記帳 100・届いた 0 の赤いマスで、他は取り消し。STA 型は左の 3 列が記帳 100・届いた 98 の赤いマスで、残高の差の列だけ記帳 98・届いた 98" caption="トークン 4 種と預け入れの書き方 4 通りの結果" align="center" >}}
 
-#### 戻り値の無いトークン
+#### 戻り値のないトークン
 
 USDT 型の行は、戻り値を見ない書き方でも取り消されました。Solidity は、`returns (bool)` と宣言したインターフェースで呼ぶと、戻り値を使わなくても、返ってきたデータが 32 バイトに足りるかを確認します。何も返さないトークンでは、ここで revert します。[USDT のソース](https://sourcify.dev/#/lookup/0xdAC17F958D2ee523a2206206994597C13D831ec7)を見ると、インターフェースを宣言した段階で戻り値がありません。
 
@@ -282,7 +282,7 @@ function transferFrom(address from, address to, uint value) public;
 function approve(address spender, uint value) public;
 ```
 
-[OpenZeppelin の SafeERC20](https://docs.openzeppelin.com/contracts/5.x/api/token/erc20#SafeERC20) は、この差を吸収するライブラリです。低水準の `call` で呼び、空の戻り値か true を成功として扱います。空の戻り値の時は、相手のアドレスにコードがあるかも確認します。コードの無いアドレスを呼ぶと、何もせずに成功が返るからです。
+[OpenZeppelin の SafeERC20](https://docs.openzeppelin.com/contracts/5.x/api/token/erc20#SafeERC20) は、この差を吸収するライブラリです。低水準の `call` で呼び、空の戻り値か true を成功として扱います。空の戻り値の時は、相手のアドレスにコードがあるかも確認します。コードのないアドレスを呼ぶと、何もせずに成功が返るからです。
 
 #### false を返すトークンと手数料付きのトークン
 
@@ -300,17 +300,17 @@ STA 型の行では、SafeERC20 を使っても 100 と記帳し、届いたの�
 
 ここまでの話は、`approve` をトランザクションとして送ることが前提でした。許可のたびにトランザクションを送り、ETH で手数料を払う手間を省くために、署名だけで許可を与える仕組みが 2 つ作られています。
 
-1 つは [ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の `permit` です。所有者は「spender に value を deadline まで許す」というメッセージに署名し、サービスがその署名をトークンの `permit` 関数に渡します。署名する内容は [EIP-712](../eip-712/) が定める型付きの形式で、ウォレットは項目を並べて表示できます。ただし、`permit` はトークンのコントラクトに実装されている必要があり、Ethereum の USDT のように `permit` を持たないトークンでは使えません。
+1 つは [ERC-2612](https://eips.ethereum.org/EIPS/eip-2612) の `permit` です。所有者は spender に許す上限 value と期限 deadline を含むメッセージに署名し、サービスがその期限までに署名をトークンの `permit` 関数に渡すと、上限が設定されます。署名する内容は [EIP-712](../eip-712/) が定める型付きの形式で、ウォレットは項目を並べて表示できます。ただし、`permit` はトークンのコントラクトに実装されている必要があり、Ethereum の USDT のように `permit` を持たないトークンでは使えません。
 
-もう 1 つは、交換サービスの Uniswap が公開した [Permit2](https://github.com/Uniswap/permit2) です。利用者は各トークンで Permit2 のコントラクトに 1 回だけ `approve` し、以後はサービスごとの許可を Permit2 に対する署名で与えます。Permit2 の許可には期限があり、トランザクションごとに使い切る署名も作れます。
+もう 1 つは、交換サービスの Uniswap が公開した [Permit2](https://github.com/Uniswap/permit2) です。利用者は各トークンで Permit2 のコントラクトに 1 回だけ `approve` し、その上限が足りる間はサービスごとの許可を Permit2 に対する署名で与えます。Permit2 の許可には期限があり、トランザクションごとに使い切る署名も作れます。
 
 | 方法 | 許可の与え方 | 期限 | トークン側の対応 |
 | --- | --- | --- | --- |
-| `approve` | 所有者がトランザクションを送る | 無い | 不要（規格の関数） |
-| ERC-2612 の `permit` | 署名を誰かが送る | deadline で指定 | `permit` の実装が必要 |
-| Permit2 | Permit2 に `approve` した後は署名 | 署名ごとに指定 | 不要 |
+| `approve` | 所有者がトランザクションを送る | ない | 不要（規格の関数） |
+| ERC-2612 の `permit` | 署名を誰かが送る | 署名を使えるのは deadline まで。設定後の許可に期限はない | `permit` の実装が必要 |
+| Permit2 | Permit2 に `approve` した後は署名 | サービス向けは署名ごとに指定。最初の `approve` に期限はない | 不要 |
 
-署名だけで許可が成立するということは、トランザクションを送らず、手数料も払わずに、資産を引き出す権利を渡せるということです。偽のサイトが `permit` や Permit2 の署名を求める詐欺は、この性質を使います。署名を求められた時の見方は、[EIP-712 のノート](../eip-712/)で扱っています。
+所有者は署名を渡せば、トランザクションを送らず、手数料も払わずに、資産を引き出す権利を渡せます。偽のサイトが `permit` や Permit2 の署名を求める詐欺は、この性質を使います。署名を求められた時の見方は、[EIP-712 のノート](../eip-712/)で扱っています。
 
 ---
 
@@ -330,6 +330,6 @@ STA 型の行では、SafeERC20 を使っても 100 と記帳し、届いたの�
 
 <br>
 
-冒頭の動画に出た 150 は、`approve` が「上限をこの値にする」関数で、許可がトランザクションの外に残り続けることから生まれた数字です。割り込みは本番で被害の例が見当たりませんが、LI.FI の事故では無制限の許可を出したウォレットだけが引き出されました。上限を下げる工夫より先に、許可を必要な額と期間に絞ってください。
+冒頭の動画に出た 150 は、`approve` が「上限をこの値にする」関数で、許可がトランザクションの外に残り続けることから生まれた数字です。割り込みは本番で被害の例が見当たりませんが、LI.FI の事故では無制限の許可を出したウォレットだけが引き出されました。上限を下げる工夫より先に、許可を必要な額に絞り、使い終えたら上限を 0 にしてください。
 
 実験の環境は [lab/README.txt](lab/README.txt)、Solidity のコードは [lab/Tokens.sol](lab/Tokens.sol)、実行の全体は [lab/run.sh](lab/run.sh) と [lab/experiment.py](lab/experiment.py) にあります。

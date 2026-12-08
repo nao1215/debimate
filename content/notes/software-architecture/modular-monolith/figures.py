@@ -50,11 +50,11 @@ def map_figure():
     one_weak = [{"w": 146, "mods": ["注", "請", "在"], "weak": True}]
     many = [{"w": 50, "mods": ["注"]}, {"w": 50, "mods": ["請"]}, {"w": 50, "mods": ["在"]}]
     many_weak = [dict(u, weak=True) for u in many]
-    parts += cell(x0, y0, cw, ch, "Modular Monolith", ["デプロイは 1 回", "モジュール間は公開 API だけ"],
+    parts += cell(x0, y0, cw, ch, "Modular Monolith", ["デプロイ単位は 1 つ", "モジュール間は公開 API だけ"],
                   stroke=ACCENT, modules=one)
-    parts += cell(x0 + cw + 20, y0, cw, ch, "Microservices", ["サービスごとにデプロイ", "呼び出しはネットワーク越し"],
+    parts += cell(x0 + cw + 20, y0, cw, ch, "Microservices", ["サービスごとにデプロイ", "公開 API をネットワーク越しに呼ぶ"],
                   modules=many)
-    parts += cell(x0, y0 + ch + 20, cw, ch, "モノリス（境界なし）", ["デプロイは 1 回", "どこからでも内部を呼べる"],
+    parts += cell(x0, y0 + ch + 20, cw, ch, "モノリス（境界なし）", ["デプロイ単位は 1 つ", "どこからでも内部を呼べる"],
                   stroke=SUB, modules=one_weak)
     parts += cell(x0 + cw + 20, y0 + ch + 20, cw, ch, "Distributed Monolith",
                   ["デプロイ単位は複数", "変更は同時に出す必要がある"], stroke=RED,
@@ -66,9 +66,9 @@ def map_figure():
     parts.append(text(x0 + cw * 1.5 + 20, ax_y + 22, "デプロイ単位 複数", size=14, color=SUB))
     parts.append(f'<line x1="{x0 - 14}" y1="{y0}" x2="{x0 - 14}" y2="{y0 + 2 * ch + 20}" stroke="{SUB}" />')
     parts.append(f'<text x="{x0 - 26}" y="{y0 + ch / 2}" font-family="{FONT}" font-size="14" fill="{SUB}" '
-                 f'text-anchor="middle" transform="rotate(-90 {x0 - 26} {y0 + ch / 2})">境界を機械が検査</text>')
+                 f'text-anchor="middle" transform="rotate(-90 {x0 - 26} {y0 + ch / 2})">公開 API だけを使う</text>')
     parts.append(f'<text x="{x0 - 26}" y="{y0 + ch * 1.5 + 20}" font-family="{FONT}" font-size="14" fill="{SUB}" '
-                 f'text-anchor="middle" transform="rotate(-90 {x0 - 26} {y0 + ch * 1.5 + 20})">境界は約束だけ</text>')
+                 f'text-anchor="middle" transform="rotate(-90 {x0 - 26} {y0 + ch * 1.5 + 20})">内部のコードや表にも依存</text>')
     parts.append(text(x0 + cw + 10, H - 10, "注=注文 請=請求 在=在庫、破線の小箱=内部のコードや表に外から触れられるモジュール",
                       size=13, color=SUB))
     parts.append("</svg>")

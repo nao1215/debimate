@@ -9,13 +9,13 @@ wrapTables: true
 topics: ["Container Patterns"]
 ---
 
-監視用の補助コンテナを古いバージョンのままにして、PostgreSQL を 16 から 17 に上げると、ダッシュボードで checkpoint 回数のグラフだけが途切れます。DB は動いていて、接続を表す `pg_up` は 1 のままで、DB が止まった時に鳴らすアラートも鳴りません。補助コンテナを新しいバージョンに上げると、エラーは消えますが、グラフは途切れたままです。
+監視用の補助コンテナを postgres_exporter v0.15.0 のままにして、PostgreSQL 16 のコンテナを 17 に入れ替えると、ダッシュボードで要求された checkpoint の回数を示すグラフが途切れます。DB（データベース）への接続を表す `pg_up` は入れ替え直後に 1 回だけ 0 になりますが、次の取得では 1 に戻り、DB が止まった時に鳴らすアラートも鳴りません。補助コンテナを新しいバージョンに上げると、エラーは消えますが、グラフは途切れたままです。
 
 以下は、この流れをローカルの Docker で 240 秒の間に再現し、[Prometheus](https://prometheus.io/) が 5 秒ごとに集めた値を並べた結果です。
 
-{{< figure src="images/adapter_timeline.webp" alt="5 段の時系列。1 段目の pg_up は 60 秒の DB の入れ替えで 1 回だけ 0 になり、他は 1 のまま。2 段目のダッシュボードが見ている pg_stat_bgwriter_checkpoints_req_total は 60 秒で途切れ、最後まで値が無い。3 段目の pg_stat_checkpointer_num_requested_total は 180 秒に stat_checkpointer を有効にした後だけ値がある。4 段目の stat_bgwriter の collector は 65 秒から 120 秒まで失敗し、exporter を v0.17.1 に上げた後は成功に戻る。5 段目のアラートは、pg_up == 0 が 1 回だけ待機中になって鳴らず、collector の失敗は 80 秒から 120 秒まで鳴り、系列が無いことのアラートは 80 秒から最後まで鳴り続ける" caption="DB を 17 に上げ、exporter を上げ、新しい collector を有効にした 240 秒" align="center" >}}
+{{< figure src="images/adapter_timeline.webp" alt="5 段の時系列。1 段目の pg_up は 60 秒に DB を入れ替えた後、65 秒に 1 回だけ 0 になり、他は 1 のまま。2 段目のダッシュボードが見ている pg_stat_bgwriter_checkpoints_req_total は 60 秒が最後の値で、65 秒以降は値がない。3 段目の pg_stat_checkpointer_num_requested_total は 180 秒に stat_checkpointer を有効にした後、185 秒から値がある。4 段目の stat_bgwriter の collector は 65 秒から 120 秒まで失敗し、exporter を v0.17.1 に上げた後、125 秒に成功に戻る。5 段目のアラートは、pg_up == 0 が 1 回だけ待機中になって鳴らず、collector の失敗は 80 秒から 120 秒まで鳴り、系列がないことのアラートは 80 秒から最後まで鳴り続ける" caption="DB を 17 に上げ、exporter を上げ、DB の統計を読む新しい部品（collector）を有効にした 240 秒" align="center" >}}
 
-上記の図で、2 段目がダッシュボードが見ている系列です。系列は、Prometheus で[時系列](https://prometheus.io/docs/concepts/data_model/)（time series）と呼ばれるもので、同じ名前とラベルを持つ値を時刻の順に並べた、グラフの線 1 本に当たります。60 秒で DB を入れ替えてから最後まで、値は 1 つも届いていません。一方で 1 段目の `pg_up` は、入れ替えた瞬間の 1 回を除いて 1 です。3〜5 段目は、後の節で順に読みます。
+上記の図で、2 段目がダッシュボードが見ている系列です。系列は、Prometheus で[時系列](https://prometheus.io/docs/concepts/data_model/)（time series）と呼ばれるもので、同じ名前とラベルを持つ値を時刻の順に並べた、グラフの線 1 本に当たります。60 秒で DB を入れ替えた後、次の取得から最後まで値は 1 つも届いていません。一方で 1 段目の `pg_up` は、65 秒の 1 回を除いて 1 です。3〜5 段目は、後の節で順に読みます。
 
 この監視用の補助コンテナが、本記事で扱う Adapter です。PostgreSQL は自分の統計を SQL で読めるビューとして持っていますが、Prometheus が読める形では出しません。その間に立って、DB の統計を Prometheus の形に変換するのが [postgres_exporter](https://github.com/prometheus-community/postgres_exporter) です。README も、DB の隣に置く使い方を基本にしています。
 
@@ -114,7 +114,7 @@ java -javaagent:jmx_prometheus_javaagent-1.5.0.jar=9404:exporter.yaml -jar your-
 
 postgres_exporter が何をしているかは、Prometheus が取りに来た時の流れで見ると分かります。以下は、DB と exporter を同じ Pod に置いた構成の図です。
 
-{{< figure src="images/adapter_concept.webp" alt="破線の Pod の枠の中に PostgreSQL と postgres_exporter（adapter）が並ぶ。PostgreSQL の中には pg_stat_database・pg_stat_bgwriter・pg_stat_checkpointer などの統計のビューがあり、exporter の中には database・stat_bgwriter・stat_checkpointer などの collector がある。stat_bgwriter の collector は pg_stat_bgwriter へ SQL を投げ、stat_checkpointer から pg_stat_checkpointer への矢印は破線で既定は無効。Pod の外の Prometheus は 5 秒ごとに GET /metrics を送り、テキストを受け取る" caption="DB の隣に置いた exporter と、取りに来る Prometheus" align="center" >}}
+{{< figure src="images/adapter_concept.webp" alt="破線の Pod の枠の中に PostgreSQL と postgres_exporter（adapter）が並ぶ。PostgreSQL の中には pg_stat_database・pg_stat_bgwriter・pg_stat_checkpointer などの統計のビューがあり、exporter の中には database・stat_bgwriter・stat_checkpointer などの collector がある。stat_bgwriter の collector は pg_stat_bgwriter へ SQL を投げ、stat_checkpointer の collector は既定で無効なので、pg_stat_checkpointer への矢印は破線。Pod の外の Prometheus は 5 秒ごとに GET /metrics を送り、テキストを受け取る" caption="DB の隣に置いた exporter と、取りに来る Prometheus" align="center" >}}
 
 同じ Pod のコンテナはネットワークを共有するので、exporter は `localhost` で DB に繋がります。論文でも、本体と adapter の間は `localhost` か共有の volume で繋ぐとされています。共有の volume は、同じ実行単位に置いた複数のコンテナから同じ内容が見えるファイルの置き場です。
 
@@ -149,11 +149,11 @@ pg_scrape_collector_success{collector="stat_bgwriter"} 0
 pg_scrape_collector_success{collector="stat_database"} 1
 ```
 
-`pg_up` の説明文は「最後に集めた時に DB に繋がったか」です。繋がった後に投げた SQL が失敗したかどうかは、`pg_up` には入りません。SQL ごとの成否は、collector ごとの `pg_scrape_collector_success` に分かれています。冒頭の図で `pg_up` が 1 のままだったのは、この分け方のためです。
+`pg_up` の説明文は「最後に集めた時に DB に繋がったか」です。繋がった後に投げた SQL が失敗したかどうかは、`pg_up` には入りません。収集の成否は、collector ごとの `pg_scrape_collector_success` に分かれています。冒頭の図で collector が失敗したままでも `pg_up` が 1 に戻ったのは、この分け方のためです。
 
 ---
 
-### 消えたのは 1 つの collector だけ
+### 失敗したのは 1 つの collector だけ
 
 冒頭の図で見た症状について、疑わしい所から順に外していきます。最初に疑うのは exporter そのものが止まった可能性ですが、`pg_up` が 1 で返ってくる以上、exporter は動いていて DB にも繋がっています。次に疑うのは DB の権限ですが、同じ DB を読む `database` や `stat_database` の collector は成功しています。
 
@@ -191,9 +191,9 @@ done
 
 `$NET` は事前に `docker network create` で作ったネットワークの名前です。DB と exporter は `localhost` ではなくこのネットワーク上のホスト名で繋いでいるので、同じ Pod を真似た近似です。`stat_bgwriter` が成功したかどうかで、結果をマス目に並べました。
 
-{{< figure src="images/adapter_matrix.webp" alt="縦に PostgreSQL 15・16・17・18、横に postgres_exporter の v0.15.0（2023-11）・v0.16.0（2024-11）・v0.17.1（2025-03）・v0.20.1（2026-07）を並べた 16 のマス。全てのマスで pg_up = 1。PostgreSQL 15 と 16 の行は全て成功。PostgreSQL 17 と 18 の行は、v0.15.0 と v0.16.0 のマスが赤で collector が失敗（0）、v0.17.1 と v0.20.1 のマスは黄色で、成功（1）だが checkpoint の数は無い" caption="PostgreSQL と exporter のバージョンごとに見た stat_bgwriter の成否" align="center" >}}
+{{< figure src="images/adapter_matrix.webp" alt="縦に PostgreSQL 15・16・17・18、横に postgres_exporter の v0.15.0（2023-11）・v0.16.0（2024-11）・v0.17.1（2025-03）・v0.20.1（2026-07）を並べた 16 のマス。全てのマスで pg_up = 1。PostgreSQL 15 と 16 の行は全て成功。PostgreSQL 17 と 18 の行は、v0.15.0 と v0.16.0 のマスが赤で collector が失敗（0）、v0.17.1 と v0.20.1 のマスは黄色で collector が成功（1）" caption="PostgreSQL と exporter のバージョンごとに見た stat_bgwriter の成否" align="center" >}}
 
-上記の図で、赤いマスが collector の失敗する組み合わせです。16 マスの全てで `pg_up` は 1 でした。黄色いマスは collector が成功しているのに中身が足りない組み合わせで、2 つ後の節で扱います。赤いマスで気になるのは v0.16.0 で、PostgreSQL 17 が出た 2024 年 9 月 26 日より後の、2024 年 11 月に出たバージョンでも失敗します。
+上記の図で、赤いマスが collector の失敗する組み合わせです。16 マスの全てで `pg_up` は 1 でした。黄色いマスのうち、PostgreSQL 17 と v0.17.1 で collector が成功しても checkpoint の回数が既定では出なかった理由は、2 つ後の節で扱います。赤いマスで気になるのは v0.16.0 で、PostgreSQL 17 が出た 2024 年 9 月 26 日より後の、2024 年 11 月に出たバージョンでも失敗します。
 
 この不具合は、PostgreSQL 17 がベータだった 2024 年 8 月 18 日に [Issue #1060](https://github.com/prometheus-community/postgres_exporter/issues/1060) として報告されています。報告者は「16 から 17beta3 に上げた」と書いており、ログのエラーも上記と同じです。直した [PR #1072](https://github.com/prometheus-community/postgres_exporter/pull/1072) は 2025 年 1 月 1 日に取り込まれ、2025 年 2 月の v0.17.0 で出ました。DB の正式リリースから exporter の対応まで、約 5 か月の間がありました。
 
@@ -229,7 +229,7 @@ groups:
 
 `PostgresDown` は、DB を入れ替えた直後の 65 秒に 1 回だけ待機中になり、鳴りませんでした。DB が止まっていたのは数秒で、15 秒続かなかったからです。その後の 175 秒間、checkpoint のグラフは空でしたが、`pg_up` は 1 なので、この規則は二度と条件を満たしません。
 
-`CollectorFailed` は 80 秒に鳴り、120 秒に exporter を v0.17.1 に上げると消えました。`CheckpointSeriesAbsent` は、[absent()](https://prometheus.io/docs/prometheus/latest/querying/functions/#absent) で系列が 1 つも無いことを条件にしたもので、80 秒に鳴り、最後まで消えませんでした。2 つの規則が分かれた 120 秒から先は、次の節で扱います。
+`CollectorFailed` は 80 秒に鳴り、120 秒に exporter を v0.17.1 に上げた後、125 秒に消えました。`CheckpointSeriesAbsent` は、[absent()](https://prometheus.io/docs/prometheus/latest/querying/functions/#absent) で系列が 1 つも無いことを条件にしたもので、80 秒に鳴り、最後まで消えませんでした。2 つの規則が分かれた 125 秒から先は、次の節で扱います。
 
 <br>
 
@@ -283,7 +283,7 @@ v0.17.0 で取り込まれた修正は、PostgreSQL 17 以降では `pg_stat_bgw
 | `pg_stat_bgwriter_checkpoint_sync_time_total` | `pg_stat_checkpointer_sync_time_total` |
 | `pg_stat_bgwriter_buffers_checkpoint_total` | `pg_stat_checkpointer_buffers_written_total` |
 
-collector を有効にしても、ダッシュボードとアラートの式をこの名前に書き換えるまで、グラフは戻りません。冒頭の図で `CheckpointSeriesAbsent` が最後まで鳴り続けたのは、古い名前の系列が二度と現れないからです。
+collector を有効にした後、ダッシュボードの式を新しい名前に書き換えるとグラフが戻り、アラートの式も書き換えると新しい系列の欠測を監視できます。冒頭の図で `CheckpointSeriesAbsent` が最後まで鳴り続けたのは、古い名前の系列が二度と現れないからです。
 
 この collector が README に載ったのは、2025 年 12 月に取り込まれた [PR #1226](https://github.com/prometheus-community/postgres_exporter/pull/1226) で、2026 年 2 月の v0.19.0 からです。PR の説明には「bgwriter のメトリクスを使う人の時間を大きく省く」とあります。それまでの約 1 年間は、v0.17.0 の変更履歴にある 1 行と、`--help` に並ぶフラグの名前から辿るしかありませんでした。
 
@@ -311,7 +311,7 @@ DB を上げる時は、exporter の変更履歴を DB のバージョン名で�
 
 <br>
 
-DB と exporter のどちらかを上げる前後で、`/metrics` に出る名前の集合を比べます。マス目の黄色いマスのように、collector が成功していても中身が減っていることがあるからです。前後の `/metrics` からメトリクス名だけを抜き出し、`comm` で差を取ります。1 行目は、DB と exporter のバージョンを引数の `$1` と `$2` に取り、`pg16-v0.15.0` のような名前のファイルに保存します。
+DB と exporter のどちらかを上げる前後で、`/metrics` に出る名前の集合を比べます。PostgreSQL 17 と v0.17.1 の例のように、collector が成功していても中身が減っていることがあるからです。前後の `/metrics` からメトリクス名だけを抜き出し、`comm` で差を取ります。1 行目は、DB と exporter のバージョンを引数の `$1` と `$2` に取り、`pg16-v0.15.0` のような名前のファイルに保存します。
 
 ```bash
 curl -s localhost:9187/metrics | grep -E '^pg_' | sed -E 's/[{ ].*//' | sort -u > "pg$1-$2"
@@ -320,7 +320,7 @@ comm -23 pg16-v0.15.0 pg17-v0.17.1   # 左にあり右に無い名前
 
 PostgreSQL 16 と v0.15.0 から、17 と v0.17.1 に上げた前後で比べると、消えた名前は 9 個でした。7 個は `pg_stat_bgwriter_` で始まる名前です。前の節で表に並べた 5 個に、PostgreSQL 17 で列ごと削除された `buffers_backend` と `buffers_backend_fsync` の 2 個が加わります。
 
-残る 2 個は PostgreSQL 17 で無くなった設定の `db_user_namespace` と `old_snapshot_threshold` です。この一覧が、そのまま書き換えるダッシュボードとアラートの一覧になります。
+残る 2 個は PostgreSQL 17 でなくなった設定 `db_user_namespace` と `old_snapshot_threshold` に対応するメトリクス名です。消えた名前をダッシュボードとアラートの式で検索し、名前の差分に出ないラベルの変更は別に確かめます。
 
 最後に、adapter が本当に必要かを考えます。自分たちで書いたアプリなら、client library で直接出せば、変換の知識を他人のコードに預けずに済みます。出力の形式が既に 1 つに揃っている時や、変換の規則が複雑で対応表の保守がアプリの改変より重い時も、adapter を置く利益は小さくなります。統一された形式に無い項目は、捨てるか独自の名前で載せることになる点も見ておきます。
 

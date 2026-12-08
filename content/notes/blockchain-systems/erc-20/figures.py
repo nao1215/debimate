@@ -216,7 +216,7 @@ def storage_figure():
 # ---------------------------------------------------------------- 3. 規格から外れたトークンと預け入れの書き方
 
 def matrix_figure():
-    rows = [("StandardToken", "EIP-20 の書き方どおり", "成功で true、失敗で revert"),
+    rows = [("StandardToken", "失敗で revert", "成功で true、失敗で revert"),
             ("NoReturnToken", "戻り値なし（USDT 型）", "関数が何も返さない"),
             ("FalseToken", "失敗で false（ZRX 型）", "残高 0 の人が 100 を預ける"),
             ("FeeToken", "手数料で減る（STA 型）", "実験は 2%、100 を送ると 98 が届く")]

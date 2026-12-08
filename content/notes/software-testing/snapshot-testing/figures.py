@@ -209,7 +209,7 @@ def mask_figure():
     for part in re.split(r"(/)", "/usr/local/bin/app"):
         if part:
             root_parts.append((part, INK, hl if part == "/" else None))
-    row(250, "ホームが / の時（コンテナでよくある）",
+    row(250, "ホームが / の時（記録時に HOME=/ を指定）",
         root_parts, "~usr~local~bin~app", "/usr/local/bin/app",
         "全ての / が ~ になる", "ホームが / ならマスクしない")
     s.text(20, 318, "黄色: ホームのディレクトリと文字列として一致した所", size=13, color=SUB, anchor="start")

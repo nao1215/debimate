@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img"><title>文書をチャンクに切ってベクトル空間の点にし、質問の点に近いチャンクだけを LLM に渡す</title>
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f} .sub{fill:#666666}</style>
 <rect width="960" height="540" fill="#ffffff"/>
-<text x="125" y="52" font-size="26" text-anchor="middle">文書</text>
+<text x="125" y="52" font-size="26" text-anchor="middle">文書の一例</text>
 <rect x="45" y="76" width="160" height="88" rx="4" fill="#ffffff" stroke="#666666" stroke-width="2"/>
 <line x1="62" y1="96" x2="182" y2="96" stroke="#666666" stroke-width="3"/>
 <line x1="62" y1="113" x2="182" y2="113" stroke="#666666" stroke-width="3"/>
@@ -58,5 +58,5 @@
 <line x1="860.0" y1="306" x2="860.0" y2="364.0" stroke="#1f1f1f" stroke-width="3"/>
 <polygon points="860.0,380.0 869.0,364.0 851.0,364.0" fill="#1f1f1f"/>
 <text x="860.0" y="412" font-size="26" text-anchor="middle">回答</text>
-<text x="860.0" y="156" font-size="24" text-anchor="middle" class="sub">近い 3 個だけ</text>
+<text x="930" y="156" font-size="20" text-anchor="end" class="sub">上位 3 個の本文と質問</text>
 </svg>

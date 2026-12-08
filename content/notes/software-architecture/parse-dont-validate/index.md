@@ -13,11 +13,11 @@ Parse, don't validate は、「外部から来たデータを検査し、条件�
 
 ここでの parse は、検査に通った入力を `Email` のような別の型に変換し、通らなければ失敗を返す処理です。validate は検査の結果だけを返し、値の型は変えません。
 
-この方針が役に立つのは、外部からの入力を複数の関数に渡しながら処理を進めるコードです。例えば、注文データなら、注文 ID・商品コード・数量・メールアドレスがそのまま後段の関数に流れていき、各関数は同じ検査を繰り返すか、検査済みだと暗黙に信じるかのどちらかになります。以下は、`string` と `Email` を値の集合として描き、parse と validate の違いを比べた図です。
+この方針が役に立つのは、外部からの入力を複数の関数に渡しながら処理を進めるコードです。例えば、注文データなら、注文 ID・商品コード・数量・メールアドレスがそのまま後段の関数に流れていき、各関数は同じ検査を繰り返すか、検査済みだと暗黙に信じるかのどちらかになります。以下は、同じ `string` を parse と validate に渡した時、値の型がどう変わるかを比べた図です。
 
-{{< figure src="images/parse-dont-validate_concept.svg" alt=`string 全体の大きな領域の中に、Email の小さな領域がある。入力 "a@b.jp" は parse を通ると Email の領域に移って後段の処理に渡り、validate を通った値は true でも string の領域に残る。後段の処理は Email の領域の中にある` caption="値の集合の上で比べた parse と validate" align="center" >}}
+{{< figure src="images/parse-dont-validate_concept.svg" alt="入力の a@b.jp は string。parse に成功すると同じ文字列を持つ Email が後段の処理に渡る。validate が true を返しても入力は string のまま" caption="parse と validate で値の型はどう変わるか" align="center" >}}
 
-上記の図で parse を通った値は `Email` の領域に移り、後段の処理はその領域の値だけを受け取ります。validate は true を返しても、値を `string` の領域に残します。ただし Go では、宣言しただけの変数に入る初期値（ゼロ値）として、parse を通っていない `Email` も作れます。
+上記の図で parse を通った値は `Email` に変わり、後段の処理はその値を受け取ります。validate が true を返しても、値は `string` のままです。ただし Go では、宣言しただけの変数に入る初期値（ゼロ値）として、parse を通っていない `Email` も作れます。
 
 <br>
 
@@ -42,11 +42,11 @@ Parse, don't validate は、「外部から来たデータを検査し、条件�
 flowchart LR
     In["生の注文データ"] --> S1["注文の受付<br/>（ここでも検査）"]
     S1 --> S2["注文の保存<br/>（ここでも検査）"]
-    S2 --> S3["確認メールの送信<br/>（ここでも検査）"]
+    S2 --> S3["確認メールの送信<br/>（ここでも検査）<br/>アドレスは初めて検査"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図では同じ検査が 3 箇所に複製されています。問題は重複そのものより、後段の検査で失敗した時には、前段がその入力で既に処理を進めてしまっている点です。例えば、確認メールの送信でアドレスの不正が分かった時には、注文は既に保存されています。
+上記の図では同じ検査が 3 箇所に複製されています。問題は重複そのものより、後段の検査で失敗した時には、前段がその入力で既に処理を進めてしまっている点です。例えば、確認メールの送信で初めてアドレスを検査して不正が分かった時には、注文は既に保存されています。
 
 解析と検査のコードが処理の各所に散らばるこの状態は、Shotgun parsing と呼ばれるアンチパターンです。King 氏は、この語の定義を 2016 年の論文「[The Seven Turrets of Babel](http://langsec.org/papers/langsec-cwes-secdev2016.pdf)」から引いています。
 
@@ -56,7 +56,7 @@ flowchart LR
 
 検査関数のパーサーは後に現れた `roles` だけを残し、本体が権限を判定する時は前に現れた `roles` を使います。この差を突いて、検査を通った文書で管理者の役割を得られたのが [CVE-2017-12635](https://docs.couchdb.org/en/stable/cve/2017-12635.html) です。以下は、1 つの文書にある 2 つの `roles` と、それぞれを読んだ側の図です。
 
-{{< figure src="images/parse-dont-validate_couchdb.svg" alt=`左に _users の文書の抜粋。"name": "oper" の下に、黄土色の "roles": ["_admin"] と、青い "roles": [] が続く。黄土色の行から右上の本体（Erlang）へ線が伸び「前の roles で権限を判定」。青い行から右の検査関数（JavaScript）へ線が伸び「後の roles だけを見て通す」。下に「検査を通った同じ文書で、管理者の役割を得られる」` caption="CVE-2017-12635 の文書（抜粋）と、2 つの読み方" align="center" >}}
+{{< figure src="images/parse-dont-validate_couchdb.svg" alt="左に _users DB に保存する文書の抜粋。'name': 'oper' の下に、黄土色の 'roles': ['_admin'] と、青い 'roles': [] が続く。黄土色の行から右上の本体（Erlang）へ線が伸び「前の roles で権限を判定」。青い行から右の検査関数（JavaScript）へ線が伸び「後の roles だけを見て通す」。下に「検査を通った同じ文書で、管理者の役割を得られる」" caption="CVE-2017-12635 の文書（抜粋）と、2 つの読み方" align="center" >}}
 
 検査を 3 箇所に複製した図とは違い、ここでの検査は 1 回でした。検査関数が返したのは可否だけで、権限の判定では、本体が同じ文書を別の読み方で読みました。問題は権限そのものではなく、同じ JSON の読み方が 2 つあったことです。検査で得た値を後段に渡す形なら、読み方は 1 つで済みます。
 
@@ -64,7 +64,7 @@ flowchart LR
 
 ### 入口での変換
 
-生のデータは、できる限り入口で、後段が必要とする細かさの型に変換します。内側の関数は、受け取った型が検査済みだと前提にできます。
+生のデータは、できる限り入口で、後段が必要とする細かさの型に変換します。入口で検査に通った値だけを渡せば、内側の関数はその値を検査済みとして扱えます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -74,12 +74,12 @@ flowchart LR
         H["HTTP リクエスト"]
         F["ファイル入力"]
     end
-    H --> C["検査済みの型に変換"]
+    H --> C["アドレスを Email に変換"]
     F --> C
-    C --> U1
+    C -->|成功| U1
     subgraph IN["内側<br/>（検査<br/>済み）"]
         direction LR
-        U1["内側の処理 A"] --> U2["内側の処理 B"]
+        U1["注文の保存"] --> U2["確認メールの送信"]
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -115,7 +115,7 @@ Go でも `type NonEmpty[T any] struct { head T; tail []T }` として同じ形�
 
 メールアドレスのように値の中身へ条件を課す場合は、文字列という型だけでは不正な入力を排除できません。
 
-King 氏は、不正な状態を型の構造だけでは排除できない場合には、内部表現を隠した型とスマートコンストラクタ（検査を通った時にしか値を返さない公開コンストラクタ）で解析器を模すことを勧めています。Go では型を公開したままフィールドを未公開にし、公開コンストラクタから生成させる形に置き換えられます。別のパッケージからは、未公開フィールドに値を入れた状態で組み立てられません。以下のコードは import を省いた抜粋です。
+King 氏は、不正な状態を型の構造だけでは排除できない場合には、内部表現を隠した型とスマートコンストラクタ（検査に通った時だけ成功する公開コンストラクタ）で解析器を模すことを勧めています。Go では型を公開したままフィールドを未公開にし、公開コンストラクタから生成させる形に置き換えられます。別のパッケージからは、未公開フィールドに値を入れた状態で組み立てられません。以下のコードは import を省いた抜粋です。
 
 ```go
 package email
@@ -136,13 +136,14 @@ func (e Email) String() string { return e.value }
 
 `NewEmail` が `nil` のエラーと一緒に返した値は、その時点で `NewEmail` の検査条件を満たしています。`Email` という型であること自体が検査を通ったことを示すわけではなく、検査の厳密さも `NewEmail` の実装が決めます。上の実装なら `"@"` という 1 文字も通ります。
 
-ただし、Go ではこのコンストラクタを使わずに値を作る方法が 2 つあります。Go の変数は宣言しただけで初期化されるので、`var e Email` はコンパイルを通り、空の `Email` が出来上がります。同じパッケージの中なら `Email{value: "bogus"}` も書けます。
+ただし、Go ではこのコンストラクタを使わずに値を作る例が 2 つあります。Go の変数は宣言しただけで初期化されるので、`var e Email` はコンパイルを通り、空の `Email` が出来上がります。同じパッケージの中なら `Email{value: "bogus"}` も書けます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    A["別のパッケージから<br/>NewEmail を呼ぶ"] --> OK["検査を通った Email"]
-    B["別のパッケージで<br/>var e Email"] --> NG["検査を経ていない Email"]
+    A["別のパッケージから<br/>email.NewEmail を呼ぶ"] -->|err == nil| OK["検査を通った Email"]
+    A -->|err != nil| E["ゼロ値とエラーを返す"]
+    B["別のパッケージで<br/>var e email.Email"] --> NG["検査を経ていない Email"]
     C["同じパッケージで<br/>Email{value: ...}"] --> NG
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -189,16 +190,19 @@ func (e Email) MarshalJSON() ([]byte, error) {
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    J["キーがある"] --> UM["UnmarshalJSON"]
-    UM --> N["NewEmail の検査を通る"]
+    J["Email フィールドの<br/>キーがある"] --> UM["UnmarshalJSON"]
+    UM -->|文字列への読み込みに成功| N["NewEmail を呼ぶ"]
+    N -->|成功| W["フィールドを更新"]
+    UM -->|読み込みに失敗| E["エラーを返す"]
+    N -->|失敗| E
     M["キーが省略された"] -.呼ばれない.-> UM
     M --> Z["フィールドは<br/>更新されない"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-JSON を受け取る入力用の型から業務処理用の型へ変換する際に、必須の `Email` が設定されているかを確認します。入力が外部システムから届いたレスポンスなら、この変換を外部システムとの境目にまとめ、相手の語を自分たちの語へ置き換える [Anticorruption Layer](/notes/software-architecture/anti-corruption-layer/) の形になります。
+JSON を毎回新しい入力用の変数に読み込み、業務処理用の型へ変換する際に、必須の `Email` が設定されているかを確認します。入力が外部システムから届いたレスポンスなら、この変換を外部システムとの境目にまとめ、相手の語を自分たちの語へ置き換える [Anticorruption Layer](/notes/software-architecture/anti-corruption-layer/) の形になります。
 
-| 保ちたいこと | Go にあるもの | 無いもの | 代わりに使う手 |
+| 保ちたいこと | Go にあるもの | ないもの | 代わりに使う手 |
 |---|---|---|---|
 | 外部から任意の内部値を直接構築できない | 未公開フィールドとコンストラクタ関数の組み合わせ | ゼロ値の生成を止める仕組み | 入力用の型と後段の型を分け、変換時にゼロ値を弾く（ゼロ値が有効値と重なる型は除く） |
 | 「A か B」を型で閉じる | interface と未公開のマーカーメソッド | 値としての直和型、コンパイラによる網羅性の確認 | 静的解析ツールやレビューで補う |
@@ -208,8 +212,8 @@ JSON を受け取る入力用の型から業務処理用の型へ変換する際
 
 ### 利点
 
-- コンストラクタで検査した値を専用の型で渡すため、その値については後段の再検査が必要ない
-- 不正な状態が生じ得る箇所は、外部入力の変換境界・ゼロ値・同一パッケージ内の直接生成に整理できる
+- コンストラクタで検査した値を専用の型で渡すため、その値が変わらなければ後段の再検査が必要ない
+- 不正な `Email` が生じ得る箇所は、外部入力の変換境界・ゼロ値・同一パッケージ内の直接生成に整理できる
 
 ---
 
@@ -217,7 +221,7 @@ JSON を受け取る入力用の型から業務処理用の型へ変換する際
 
 - 型を増やすたびに、コンストラクタと入出力の実装が定型的に増える
 - Go ではゼロ値を止められず、任意の内部値を直接入れる構築もパッケージの外からしか防げない
-- 値としての直和型が無いため、型で表現しきる設計を保つには静的解析とレビューによる補強が必要
+- 値としての直和型がないため、型で表現しきる設計を保つには静的解析とレビューによる補強が必要
 
 ---
 

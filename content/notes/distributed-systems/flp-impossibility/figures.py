@@ -89,7 +89,7 @@ def slow_or_crashed():
             s.text(x0 - 16, y + 8, name, 24, "end")
             s.line(x0, y, x1, y, EDGE, 2.5)
         if slow:
-            s.line(tx(10), y_p2, tx(150), y_p0 + 4, GRAY, 2.5, arrow=True)
+            s.line(tx(0), y_p2, tx(150), y_p0 + 4, GRAY, 2.5, arrow=True)
             s.text(tx(150) + 10, y_p0 + 34, "150 ms で値が届く", 22, fill=GRAY)
         else:
             cx, cy = tx(10), y_p2
@@ -104,7 +104,7 @@ def slow_or_crashed():
 def bivalent_initial():
     """Lemma 2: lining up initial values one process at a time puts a 0-valent next to a 1-valent."""
     s = Svg(960, 540, "初期値を 1 台ずつ変えて並べると、0-valent と 1-valent が隣り合う")
-    s.text(40, 56, "仮定：bivalent な初期状態が無い", 26, fill=GRAY)
+    s.text(40, 56, "仮定：bivalent な初期状態がない（色分けは一例）", 26, fill=GRAY)
     states = ["(0, 0, 0)", "(1, 0, 0)", "(1, 1, 0)", "(1, 1, 1)"]
     xs = [40, 290, 540, 790]
     w, top, h = 130, 140, 90
@@ -173,7 +173,7 @@ def adversary_round():
     s.line(200, 568, 250, 568, BLACK, 2.5, arrow=True, ink=True)
     s.text(260, 576, "先に届いたメッセージ（自分の値は省略）", 20)
     s.line(200, 608, 250, 608, "#b5b5b5", 2, "7 6", arrow=True)
-    s.text(260, 616, "遅れた決め手の 1 通（他の遅れたメッセージは省略）", 20)
+    s.text(260, 616, "先に届けば p0 の次の推定値は 1（他の遅れたメッセージは省略）", 20)
     s.save("flp_adversary_round.webp")
 
 

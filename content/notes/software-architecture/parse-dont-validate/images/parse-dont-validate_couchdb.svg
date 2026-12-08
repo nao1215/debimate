@@ -2,7 +2,7 @@
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f}</style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker><marker id="arrowa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7aa6c2"/></marker></defs>
 <rect width="960" height="540" fill="#ffffff"/>
-<text x="40" y="50" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">_users の文書（抜粋）</text>
+<text x="40" y="50" font-size="24" font-weight="normal" text-anchor="start" style="fill:#666666">_users DB に保存する文書（抜粋）</text>
 <rect x="40" y="70" width="440" height="290" rx="10" fill="#ffffff" stroke="#666666" stroke-width="2.5"/>
 <rect x="56" y="182" width="408" height="56" rx="6" fill="#f8eed8" stroke="#d4a24c" stroke-width="2"/>
 <rect x="56" y="252" width="408" height="56" rx="6" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2"/>

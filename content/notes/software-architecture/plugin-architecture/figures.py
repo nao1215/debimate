@@ -70,7 +70,7 @@ DESTS = ["ES", "S3", "stdout"]
 
 
 def concept_figure():
-    f = Svg(960, 540, "if を足す形ではコアが伸び、境界で受ける形では拡張だけが増える")
+    f = Svg(960, 540, "if を足す形ではコアが伸び、境界で受ける形ではコアの大きさは変わらない")
     f.line(470, 30, 470, 510, "#dddddd", 2)
 
     # Left: destinations are branches inside the core.
@@ -98,7 +98,7 @@ def concept_figure():
     cx, cy, cw, ch = 505, 160, 170, 260
     f.box(cx, cy, cw, ch, "#ffffff", INK, sw=3, rx=16)
     f.text(cx + cw / 2 - 10, cy + ch / 2 + 9, "コア", 26, weight="normal")
-    f.text(cx + cw, cy - 18, "境界", 24, INK, "normal")
+    f.text(cx + cw, cy - 18, "共通の境界", 24, INK, "normal")
     for i in range(4):
         sy = cy + 20 + i * 60
         # Socket on the edge of the core.

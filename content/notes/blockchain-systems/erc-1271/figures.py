@@ -63,8 +63,8 @@ class Svg:
 
 
 def address_figure():
-    """Why ecrecover never returns a contract account's address."""
-    s = Svg("EOA のアドレスは公開鍵から決まるので ecrecover で復元できる。コントラクトのアカウントのアドレスはデプロイの方法から決まるので、ecrecover は所有者の EOA のアドレスしか返さない")
+    """Addresses derived from deployment and from the owner's signature."""
+    s = Svg("EOA のアドレスは公開鍵から決まるので ecrecover で復元できる。コントラクトのアカウントのアドレスはデプロイの方法から決まる。所有者の署名からは、その EOA のアドレスが復元される")
     # EOA lane.
     s.box(30, 40, 900, 200, OCHRE, OCHRE_PALE)
     s.text(55, 82, "EOA", 26, anchor="start")
@@ -78,23 +78,23 @@ def address_figure():
     s.text(55, 446, "ecrecover(digest, 署名) → 所有者の EOA のアドレス", 24, anchor="start")
     s.box(838, 418, 70, 40, RED, RED_PALE, sw=2, rx=6)
     s.text(873, 446, "≠", 26, fill=RED)
-    s.text(480, 528, "公開鍵から決まらないアドレスは、どんな署名からも復元されない", 22, cls="sub")
+    s.text(480, 528, "所有者が EOA の鍵で署名すると、その EOA のアドレスが復元される", 22, cls="sub")
     s.save("erc-1271_address.webp")
 
 
 def branch_figure():
     """How a verifier branches between ecrecover and isValidSignature."""
-    s = Svg("署名者のアドレスにコードが無ければ ecrecover、あればアカウントの isValidSignature に問い合わせる")
+    s = Svg("検証対象のアドレスにコードがなければ ecrecover、あればアカウントの isValidSignature に問い合わせる")
     s.box(30, 200, 250, 140, SUB, GRAY_PALE)
-    s.text(155, 255, "署名者のアドレスに", 24)
-    s.text(155, 298, "コードがあるか", 24)
+    s.text(155, 255, "検証対象のアドレス", 24)
+    s.text(155, 298, "にコードがあるか", 24)
 
     s.line(280, 240, 330, 130)
-    s.text(310, 165, "無い", 24, anchor="end", cls="sub")
+    s.text(310, 165, "ない", 24, anchor="end", cls="sub")
     s.box(340, 50, 590, 160, OCHRE, OCHRE_PALE)
-    s.text(365, 92, "EOA（コードが無い）", 26, anchor="start")
+    s.text(365, 92, "EOA（コードがない）", 26, anchor="start")
     s.text(365, 138, "ecrecover(digest, sig)", 26, anchor="start", cls="mono")
-    s.text(365, 182, "== 署名者のアドレス ?", 26, anchor="start")
+    s.text(365, 182, "復元に成功し、検証対象のアドレスと一致？", 26, anchor="start")
 
     s.line(280, 300, 330, 410)
     s.text(305, 395, "ある", 24, anchor="end", cls="sub")
@@ -108,14 +108,14 @@ def branch_figure():
 
 def reuse_figure():
     """A login signature for account A is accepted by account B of the same owner (experiment 5)."""
-    s = Svg("アカウント A のログインのための署名を、同じ所有者のアカウント B も有効と返す。文言にアカウントのアドレスが無いと、B としてもログインできてしまう")
+    s = Svg("アカウント A のログインのための署名を、同じ所有者のアカウント B も有効と返す。ログインを許すかはサイトが判定する")
     s.box(30, 170, 270, 200, OCHRE, OCHRE_PALE)
     s.text(165, 222, "所有者の EOA", 26)
     s.text(165, 266, "ログインの文言に", 22, cls="sub")
     s.text(165, 296, "1 回署名", 22, cls="sub")
-    s.text(165, 334, "（アカウントのアドレス無し）", 20, cls="sub")
-    rows = [(50, BLUE, BLUE_PALE, "StudyAccount A", "ログインしようとしたアカウント", "A としてログイン"),
-            (300, RED, RED_PALE, "StudyAccount B", "所有者が同じ別のアカウント", "B としてもログインできてしまう")]
+    s.text(165, 334, "（アカウントのアドレスなし）", 20, cls="sub")
+    rows = [(50, BLUE, BLUE_PALE, "StudyAccount A", "ログインしようとしたアカウント", "A 向けの署名を有効と判定"),
+            (300, RED, RED_PALE, "StudyAccount B", "所有者が同じ別のアカウント", "同じ署名を有効と判定")]
     for y, st, fi, name, why, res in rows:
         s.line(300, 270, 380, y + 85)
         s.box(385, y, 545, 180, st, fi)
@@ -123,13 +123,13 @@ def reuse_figure():
         s.text(410, y + 82, why, 22, anchor="start", cls="sub")
         s.text(410, y + 122, "isValidSignature → 0x1626ba7e", 22, anchor="start", cls="mono")
         s.text(410, y + 160, res, 22, anchor="start", fill=RED if st == RED else None)
-    s.text(480, 525, "isValidSignature は所有者だけを見て、どのアカウント向けかは見ない", 22, cls="sub")
+    s.text(480, 525, "StudyAccount は所有者だけを見て、どのアカウント向けかは見ない", 22, cls="sub")
     s.save("erc-1271_reuse.webp")
 
 
 def erc6492_figure():
     """ERC-6492 wrapped signature and the steps of an off-chain verifier."""
-    s = Svg("ERC-6492 の署名は、ファクトリ・呼び出しデータ・元の署名を abi.encode し、末尾に 0x6492…6492 を付けたもの。検証する側は 1 回の eth_call でデプロイを模擬してから isValidSignature を呼ぶ")
+    s = Svg("ERC-6492 の署名は、ファクトリ・呼び出しデータ・元の署名を abi.encode し、末尾に 0x6492…6492 を付けたもの。アカウントが未デプロイなら、検証する側は 1 回の eth_call でデプロイを模擬してから isValidSignature を呼ぶ")
     s.text(480, 44, "ERC-6492 の署名", 24, cls="sub")
     s.box(30, 64, 640, 110, BLUE, BLUE_PALE)
     s.text(350, 104, "abi.encode(", 22, cls="mono")
@@ -138,9 +138,9 @@ def erc6492_figure():
     s.text(800, 104, "0x6492…6492", 22, cls="mono")
     s.text(800, 144, "末尾の 32 バイト", 22, cls="sub")
 
-    s.text(480, 240, "検証する側（1 回の eth_call の中）", 24, cls="sub")
+    s.text(480, 240, "アカウントが未デプロイの時の検証（1 回の eth_call）", 24, cls="sub")
     steps = [(30, "1. 末尾を見て", "6492 の形と判断"), (340, "2. ファクトリを呼び", "デプロイを模擬"),
-             (650, "3. isValidSignature", "を元の署名で呼ぶ")]
+             (650, "3. 元の署名で問い合わせ", "account.isValidSignature")]
     for x, a, b in steps:
         s.box(x, 270, 280, 120, SUB, GRAY_PALE)
         s.text(x + 140, 318, a, 22)
@@ -156,7 +156,8 @@ def rehash_figure():
     s = Svg("アカウントのアドレスを混ぜてハッシュし直すと、A 向けの署名は B では別のハッシュになり、通らない", h=420)
     s.box(30, 150, 240, 120, OCHRE, OCHRE_PALE)
     s.text(150, 200, "所有者の EOA", 24)
-    s.text(150, 238, "A 向けに署名", 22, cls="sub")
+    s.text(150, 230, "A のアドレスを混ぜた", 22, cls="sub")
+    s.text(150, 257, "ハッシュに署名", 22, cls="sub")
     rows = [(40, BLUE, BLUE_PALE, "アカウント A（アドレスを混ぜて計算し直す）", "keccak256(A のアドレス ‖ hash)", "署名したハッシュと一致"),
             (240, GRAY, GRAY_PALE, "アカウント B（アドレスを混ぜて計算し直す）", "keccak256(B のアドレス ‖ hash)", "別のハッシュ → 無効")]
     for y, st, fi, name, calc, res in rows:

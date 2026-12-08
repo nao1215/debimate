@@ -76,11 +76,11 @@ def flicker_figure():
     left.set_yticks(range(len(rows)), labels)
     left.set_xlim(0, 20)
     left.axvline(10, color=LINE, lw=1, zorder=1)
-    left.set_xlabel("プロセスごとの有効の割合（%）")
-    left.set_title("どのプロセスも約 10% を有効にする", fontsize=10, loc="left")
+    left.set_xlabel("受けたリクエストのうち有効（%）")
+    left.set_title("1 点は 1 プロセス、どれも約 10%", fontsize=10, loc="left")
     right.set_yticks([])
     right.set_xlim(0, 35)
-    right.set_xlabel("6 回の中で答えが変わったユーザー（%）")
+    right.set_xlabel("3,000 人のうち 6 回の中で答えが変わった人（%）")
     right.set_title("それでも答えが変わるユーザーがいる", fontsize=10, loc="left")
     for ax in (left, right):
         ax.spines[["top", "right"]].set_visible(False)
@@ -133,7 +133,7 @@ def bucket_figure():
     ax.set_ylim(-0.7, len(rows) - 0.3)
     ax.set_yticks([])
     ax.set_xticks([0, 10, 20, 50, 99])
-    ax.set_xlabel("ユーザーに付いた番号（0〜99）。黒は有効、白は無効、赤い縁は前の段で有効だった人", fontsize=10.5)
+    ax.set_xlabel("ユーザーに付いた番号（0〜99）。1 点は 1 人、各段 30 人\n黒は有効、白は無効、赤い縁は前の段で有効だった人", fontsize=10.5)
     ax.spines[["top", "right", "left"]].set_visible(False)
     _save(fig, "feature-flag_bucket.webp")
 
@@ -157,12 +157,12 @@ def overlap_figure():
         ax.set_ylim(0, 20)
         ax.set_aspect("equal")
         ax.axis("off")
-        ax.set_title(title, fontsize=10.5)
+        ax.set_title(f"{title}\n1 マスは 1 人、400 人分を表示", fontsize=10.5)
         ax.text(10, -1.2, f"10 万人のうち両方が有効: {int(n):,} 人（{pct}%）", ha="center", fontsize=9.5,
                 color=RED if float(pct) > 5 else INK)
-    handles = [Rectangle((0, 0), 1, 1, facecolor=c, edgecolor=LINE) for c in (ACCENT, OCHRE, RED)]
-    fig.legend(handles, ["new-checkout だけ有効", "new-search だけ有効", "両方が有効"],
-               loc="lower center", ncol=3, frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, -0.04))
+    handles = [Rectangle((0, 0), 1, 1, facecolor=c, edgecolor=LINE) for c in (ACCENT, OCHRE, RED, "#ffffff")]
+    fig.legend(handles, ["new-checkout だけ有効", "new-search だけ有効", "両方が有効", "両方が無効"],
+               loc="lower center", ncol=4, frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, -0.04))
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     _save(fig, "feature-flag_overlap.webp")
 

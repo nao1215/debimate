@@ -18,7 +18,8 @@
 <rect x="212" y="320" width="120" height="64" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="272.0" y="361.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">引き当て</text>
 <rect x="344" y="320" width="144" height="64" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
-<text x="416.0" y="361.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">注文と依頼</text>
+<text x="416" y="347" font-size="19" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">注文を記録</text>
+<text x="416" y="373" font-size="19" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">決済依頼を記録</text>
 <rect x="520" y="320" width="400" height="64" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
 <text x="720.0" y="361.0" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">決済 API のレスポンス待ち</text>
 <line x1="220" y1="510" x2="270" y2="510" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 7"/>

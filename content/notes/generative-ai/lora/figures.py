@@ -68,7 +68,7 @@ def concept_figure():
     ay = top - thin - 6
     p.append(f'<rect x="{ax0}" y="{top}" width="{side}" height="{side}" fill="{PALE}" '
              f'stroke="{ACCENT}" stroke-width="2" stroke-dasharray="8 6"/>')
-    text(ax0 + side / 2, top + side / 2 - 6, "ΔW = BA", 40, weight="normal")
+    text(ax0 + side / 2, top + side / 2 - 6, "ΔW = (α/r)·BA", 40, weight="normal")
     text(ax0 + side / 2, top + side / 2 + 40, f"{d} × {d}（保存しない）", 24, cls="sub")
     p.append(f'<rect x="{bx}" y="{top}" width="{thin}" height="{side}" fill="{ACCENT}" '
              f'stroke="{INK}" stroke-width="1.5"/>')
@@ -90,7 +90,7 @@ def params_figure():
     rows = [
         ("Base: UNet", g["UNet"], FILL),
         ("Base: text encoders (2)", te, FILL),
-        (f"Base: W of the {s['target_layers']} target layers", s["target_full_params"],
+        (f"UNet: W of the {s['target_layers']} target layers", s["target_full_params"],
          FILL),
         (f"LoRA: B and A (r = {s['rank'][0]})", s["lora_params"], ACCENT),
     ]
@@ -113,14 +113,14 @@ def params_figure():
 def change_figure():
     """Mean pixel difference from the weight-0 image, per sampler.
 
-    The grey band is the range of the same metric between unrelated images
-    (weight 0, different seeds), i.e. what "a different picture" scores.
+    The grey band spans pairwise differences for euler_ancestral at weight 0
+    with the same prompt and different seeds.
     """
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     base = json.loads((HERE / "lab" / "seed_baseline.json").read_text())
     ax.axhspan(base["min"], base["max"], color=FILL, zorder=0)
-    ax.text(0.02, base["max"] + 1.5,
-            f"unrelated images (other seeds): {base['min']:.1f}-{base['max']:.1f}",
+    ax.text(-0.03, base["max"] + 1.5,
+            f"euler_ancestral, weight 0, 10 seed pairs: {base['min']:.1f}-{base['max']:.1f}",
             fontsize=10, color=SUB, va="bottom")
     # (tag, label, color, line style, label offset): ancestral labels above left, euler below right
     series = [("ancestral", "euler_ancestral", RED, "-", 2.5),

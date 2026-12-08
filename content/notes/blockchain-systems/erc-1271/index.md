@@ -13,11 +13,11 @@ topics: ["Smart Contract"]
 
 スマートアカウントでは、所有者が持つ EOA の鍵で署名し、アカウントのコードがその署名を確認する構成がよく使われます。
 
-EOA の利用者がサイトにログインする時、サイトは利用者に署名させ、サーバーやコントラクトで、署名から復元したアドレスが利用者のアドレスと一致するかを比べます。ところが、マルチシグの利用者は同じ方法では本人だと示せません。どんな署名からも、マルチシグのアドレスは復元されないからです。
+EOA の利用者がサイトにログインする時、サイトは利用者に署名させ、サーバーやコントラクトで、署名から復元したアドレスが利用者のアドレスと一致するかを比べます。ところが、マルチシグの利用者は同じ方法では本人だと示せません。所有者が EOA の鍵で署名すると、その EOA のアドレスが復元されるからです。
 
 [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) は、このようなアカウントに「この署名は自分のものとして有効か」を問い合わせるための関数 `isValidSignature` を定めた規格です。ERC（Ethereum Request for Comments）は、Ethereum のアプリが共通で使う規格の提案です。以下は、署名を検証する側が判定する流れです。
 
-{{< figure src="images/erc-1271_branch.webp" alt="左の枠で、署名者のアドレスにコードがあるかを問う。無いなら上の EOA の枠で、ecrecover(digest, sig) が署名者のアドレスと等しいかを比べる。あるなら下のコントラクト・委任した EOA（ERC-1271）の枠で、署名者の isValidSignature(digest, sig) が 0x1626ba7e を返すかを比べる" caption="署名を検証する側の、コードの有無による分岐" align="center" >}}
+{{< figure src="images/erc-1271_branch.webp" alt="左の枠で、検証対象のアドレスにコードがあるかを問う。なければ上の EOA の枠で、ecrecover(digest, sig) による復元が成功し、アドレスが検証対象と一致するかを調べる。あるなら下のコントラクト・委任した EOA（ERC-1271）の枠で、そのアカウントの isValidSignature(digest, sig) が 0x1626ba7e を返すかを比べる" caption="OpenZeppelin Contracts v5.1.0 の SignatureChecker がコードの有無で選ぶ検証方法" align="center" >}}
 
 上記の図で上にある黄土色の枠が EOA の検証で、署名から復元したアドレスを比べます。下の青い枠がコードを持つアカウント（コントラクトのアカウントと、コードの実行を委任した EOA）の検証で、アカウント自身に問い合わせます。
 
@@ -40,7 +40,7 @@ EOA の利用者がサイトにログインする時、サイトは利用者に�
 
 EOA の署名は、ecrecover という組み込みの関数で検証します。ecrecover は、署名したハッシュ（digest）と署名から公開鍵を求め、そのアドレスを返します。EOA のアドレスは[公開鍵から導かれる](../ethereum-address/)ので、正しい署名なら署名者のアドレスが返ります。
 
-コントラクトのアカウントが持つアドレスは、デプロイした側のアドレスとそのトランザクション数（アカウントの nonce）などから決まり、公開鍵から導かれたものではありません。そのため、どんな署名を ecrecover しても、コントラクトのアカウントが持つアドレスは返りません。
+コントラクトのアカウントが持つアドレスは、デプロイした側のアドレスとそのトランザクション数（アカウントの nonce）などから決まり、公開鍵から導かれたものではありません。所有者の署名を ecrecover しても、コントラクトのアカウントが持つアドレスは返りません。
 
 {{< figure src="images/erc-1271_address.webp" alt="上の黄土色の枠は EOA で、秘密鍵 → 公開鍵 → アドレスと決まり、ecrecover(digest, 署名) も公開鍵を経て同じアドレスになるので一致する。下の青い枠はコントラクトのアカウントで、デプロイした側のアドレスと nonce などからアドレスが決まり、ecrecover(digest, 署名) は所有者の EOA のアドレスを返すので、赤い ≠ で一致しない" caption="アドレスの決まり方と、ecrecover が返すアドレス" align="center" >}}
 
@@ -66,7 +66,7 @@ function isValidSignature(bytes32 hash, bytes memory signature) external view re
 
 ### 検証する側の分岐
 
-検証するコントラクトは、署名者のアドレスにコードがあれば `isValidSignature` を呼び、無ければ ecrecover を使います。冒頭の図で示した分岐です。[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [SignatureChecker](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/utils/cryptography/SignatureChecker.sol) は、次のように書いています。
+次の実装では、検証対象のアドレスにコードがあれば `isValidSignature` を呼び、なければ ecrecover を使います。冒頭の図で示した分岐です。[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [SignatureChecker](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/utils/cryptography/SignatureChecker.sol) は、次のように書いています。
 
 ```solidity
 function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) {
@@ -79,7 +79,7 @@ function isValidSignatureNow(address signer, bytes32 hash, bytes memory signatur
 }
 ```
 
-`isValidERC1271SignatureNow` は、署名者の `isValidSignature` を呼び、戻り値が `0x1626ba7e` かを比べる関数です。[EIP-712 のノート](../eip-712/)で取り上げた Uniswap の Permit2 も、[SignatureVerification](https://github.com/Uniswap/permit2/blob/cc56ad0f3439c502c246fc5cfcc3db92bb8b7219/src/libraries/SignatureVerification.sol) で同じ分岐をしています。
+`isValidERC1271SignatureNow` は、検証したいアカウントの `isValidSignature` を呼び、戻り値が `0x1626ba7e` かを比べる関数です。[EIP-712 のノート](../eip-712/)で取り上げた Uniswap の Permit2 も、[SignatureVerification](https://github.com/Uniswap/permit2/blob/cc56ad0f3439c502c246fc5cfcc3db92bb8b7219/src/libraries/SignatureVerification.sol) で同じ分岐をしています。
 
 <br>
 
@@ -158,7 +158,7 @@ another account of the same owner .isValidSignature | 0x1626ba7e
 
 出力の `code bytes` は、アカウントのアドレスにコードが 1367 バイトあることを表し、冒頭の図で下の枠に進む根拠になります。ecrecover で復元されるのは所有者の EOA（`0x90F7…`）で、アカウントのアドレス（`0xCf7E…`）ではありません。そのため、ecrecover だけで比べる `checkEcrecover` は false、コードの有無で分岐する `checkWith1271` は true を返しました。
 
-アカウントの `isValidSignature` は、正しい署名に `0x1626ba7e`、v（署名の末尾にある 1 バイト）を変えた署名に `0xffffffff` を返しています。v は、署名から求まる公開鍵の候補のどちらを使うかを選ぶ値なので、変えると別のアドレスが復元されます。
+アカウントの `isValidSignature` は、正しい署名に `0x1626ba7e`、末尾の 2 バイトを別の v（署名の末尾にある 1 バイト）で置き換えた署名に `0xffffffff` を返しています。v は、署名から求まる公開鍵の候補のどちらを使うかを選ぶ値なので、v だけを変えれば別のアドレスが復元されます。
 
 <br>
 
@@ -174,9 +174,9 @@ OpenZeppelin v5.1.0 の `ERC20Permit` も ecrecover だけで比べるので、P
 
 この性質が問題になるのは、署名するメッセージにアカウントのアドレスが入っていない時です。例えば、ログインの文言なら、次の図のようになります。
 
-{{< figure src="images/erc-1271_reuse.webp" alt="左の所有者の EOA が、アカウントのアドレスを含まないログインの文言に 1 回署名する。右の 2 つのアカウントのうち、StudyAccount A（ログインしようとしたアカウント）は isValidSignature で 0x1626ba7e を返し、A としてログインする。赤い StudyAccount B（所有者が同じ別のアカウント）も 0x1626ba7e を返し、B としてもログインできてしまう。下に、isValidSignature は所有者だけを見て、どのアカウント向けかは見ないと書かれている" caption="A のログインのための署名を B も有効と返す" align="center" >}}
+{{< figure src="images/erc-1271_reuse.webp" alt="左の所有者の EOA が、アカウントのアドレスを含まないログインの文言に 1 回署名する。右の 2 つのアカウントのうち、StudyAccount A（ログインしようとしたアカウント）は isValidSignature で 0x1626ba7e を返し、A 向けの署名を有効と判定する。赤い StudyAccount B（所有者が同じ別のアカウント）も 0x1626ba7e を返し、同じ署名を有効と判定する。下に、StudyAccount は所有者だけを見て、どのアカウント向けかは見ないと書かれている" caption="A のログインのための署名を B も有効と返す" align="center" >}}
 
-上記の図で、A のログインのために署名を受け取ったサイトや、途中で署名を見た第三者は、それを B の署名として示し、B としてログインできます。文言にサイト名が入っていても、アカウントのアドレスが無ければ、同じサイトで B としてログインされるのは防げません。EIP-712 のドメインを使っていても、verifyingContract は検証するアプリのアドレスなので、どのアカウント向けかは区別できません。
+上記の図で、A のログインのために署名を受け取ったサイトや、途中で署名を見た第三者は、それを B の署名として示せます。文言にサイト名が入っていても、サイトがその文言を A に結び付けず、署名が有効ならログインを許す場合は、同じサイトで B としてログインできます。EIP-712 のドメインを使っていても、A と B が同じアプリを使うなら、検証するアプリのアドレス（verifyingContract）だけでは両者を区別できません。
 
 <br>
 
@@ -190,7 +190,7 @@ permit では、Permit の owner 欄に A のアドレスが入るので、B の
 
 これを防ぐには、所有者がアカウントのアドレスなどを混ぜたハッシュに署名し、アカウントも判定の前に同じ計算をします。例えば、`keccak256(アカウントのアドレス ‖ hash)` のような形にすれば、次の図のように、A 向けの署名は B では通りません（式は考え方の例で、[ERC-7739](https://eips.ethereum.org/EIPS/eip-7739) の正確な形ではありません）。
 
-{{< figure src="images/erc-1271_rehash.webp" alt="左の所有者の EOA が A 向けに署名する。右の上のアカウント A（アドレスを混ぜて計算し直す）は keccak256(A のアドレス ‖ hash) を計算し、署名したハッシュと一致する。下の灰色のアカウント B（アドレスを混ぜて計算し直す）は keccak256(B のアドレス ‖ hash) を計算し、別のハッシュになって無効。下に、式は考え方の例で ERC-7739 の正確な形ではないと書かれている" caption="アカウントのアドレスを混ぜたハッシュの計算し直し（考え方の例）" align="center" >}}
+{{< figure src="images/erc-1271_rehash.webp" alt="左の所有者の EOA が A のアドレスを混ぜたハッシュに署名する。右の上のアカウント A（アドレスを混ぜて計算し直す）は keccak256(A のアドレス ‖ hash) を計算し、署名したハッシュと一致する。下の灰色のアカウント B（アドレスを混ぜて計算し直す）は keccak256(B のアドレス ‖ hash) を計算し、別のハッシュになって無効。下に、式は考え方の例で ERC-7739 の正確な形ではないと書かれている" caption="アカウントのアドレスを混ぜたハッシュの計算し直し（考え方の例）" align="center" >}}
 
 上記の図が示す通り、ハッシュがアカウントごとに変わるので、使い回しは通らなくなります。ただし、計算し直したハッシュは、ウォレットが画面に表示した型付きのデータとずれてしまいます。ウォレットの画面で読める形を保ったまま、その方法を定めようとしているのが ERC-7739 です（2026 年 11 月時点で Draft）。
 
@@ -200,13 +200,13 @@ permit では、Permit の owner 欄に A のアドレスが入るので、B の
 
 スマートアカウントは、アドレスを先に計算しておき、最初のトランザクションを送る時にデプロイすることがあります。送り主の nonce によらず、作る前にアドレスが決まるデプロイの方法（[CREATE2](https://eips.ethereum.org/EIPS/eip-1014)）があり、ウォレットはそのアドレスを先に利用者に見せられるからです（仕組みは [ERC-4337 のノート](../erc-4337/)で説明しています）。
 
-しかし、デプロイ前はアカウントのアドレスにコードが無いので、サイトは `isValidSignature` で署名の有効性を確かめられません。
+しかし、デプロイ前はアカウントのアドレスにコードがないので、サイトは `isValidSignature` で署名の有効性を確かめられません。
 
 [ERC-6492](https://eips.ethereum.org/EIPS/eip-6492)（2026 年 11 月時点で Final）は、この場合に使う署名の形を定めています。アカウントを作るコントラクト（ファクトリ）のアドレス、その呼び出しデータ、元の署名という 3 つを Solidity の [ABI 形式](https://docs.soliditylang.org/en/v0.8.28/abi-spec.html)（`abi.encode`）でまとめ、その後ろに 32 バイトの `0x6492…6492` を付けます。
 
-{{< figure src="images/erc-1271_6492.webp" alt="上段は ERC-6492 の署名の並びで、青い abi.encode(factory, factoryCalldata, 元の署名) の後ろに、黄土色の末尾 32 バイト 0x6492…6492 が続く。下段は検証する側が 1 回の eth_call の中で行う 3 段階で、1. 末尾を見て 6492 の形と判断、2. ファクトリを呼びデプロイを模擬、3. isValidSignature を元の署名で呼ぶ。eth_call はトランザクションを送らないので、チェーンの状態は変わらない" caption="ERC-6492 の署名の並びと、検証する側の手順" align="center" >}}
+{{< figure src="images/erc-1271_6492.webp" alt="上段は ERC-6492 形式の署名で、青い abi.encode(factory, factoryCalldata, 元の署名) の後ろに、黄土色の末尾 32 バイト 0x6492…6492 が続く。下段はアカウントが未デプロイの時に 1 回の eth_call で行う 3 段階で、1. 末尾を見て 6492 の形と判断、2. ファクトリを呼びデプロイを模擬、3. アカウントの isValidSignature を元の署名で呼ぶ。eth_call はトランザクションを送らないので、チェーンの状態は変わらない" caption="ERC-6492 形式の署名と、デプロイ前に署名を検証する手順" align="center" >}}
 
-上記の図で下段が示すように、検証する側はこの末尾を見つけたら、仕様にある検証用のコントラクト（`ValidateSigOffchain`）をデプロイせずに、生成用のコードごと 1 回の `eth_call` で実行します。このコントラクトは生成の処理でファクトリを呼んでデプロイを模擬し、続けて `isValidSignature` を呼びます。`eth_call` はトランザクションを送らないので、チェーンの状態は変わりません。
+上記の図で下段が示すように、仕様の例では検証用のコントラクト（`ValidateSigOffchain`）をデプロイせずに、生成用のコードごと 1 回の `eth_call` で実行します。この呼び出しの中で署名の末尾を先に調べ、末尾が `0x6492…6492` でアカウントが未デプロイなら、ファクトリがアカウントをデプロイし、続けて検証用のコントラクトがアカウントの `isValidSignature` を呼びます。`eth_call` はトランザクションを送らないので、チェーンの状態は変わりません。
 
 仕様には、コントラクトの中で検証する方法も載っています。ただ、同じ仕様に、コントラクトの中で検証する時はアカウントがデプロイ済みであることが多いので、主な用途はオフチェーンの検証だろうとも書かれています。
 

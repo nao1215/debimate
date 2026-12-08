@@ -14,7 +14,7 @@ Ethereum のトランザクション（[transaction](https://ethereum.org/develo
 
 2021 年 9 月 27 日、暗号資産取引所の Bitfinex から分かれた DeversiFi の画面で、ドルと価値を連動させた [ERC-20](../erc-20/) トークンの USDT を約 10 万ドル分動かす 1 件のトランザクションが送られ、7,676 ETH の手数料が払われました。手数料を払った送信元は、Bitfinex が持つウォレットの 1 つです。[The Block の報道](https://www.theblock.co/post/118753/bitfinex-just-spent-23-7-million-in-fees-to-make-one-ethereum-transaction)によると、当時の価値で約 2,370 万ドルです。
 
-{{< figure src="images/ethereum-transaction_deversifi.webp" alt="対数の横軸に 3 本の横棒。灰色の base fee は 58.9 gwei、黄土色の maxPriorityFeePerGas は 53,243,611 gwei、青い maxFeePerGas は 115,773,962 gwei。上に、ブロック 13,307,440 で手数料 7,676.6 ETH、うち焼却 0.0085 ETH。下に、払った単価は base fee と priority fee の和の 53,243,670 gwei で、maxFeePerGas には届いていない" caption="7,676 ETH を払ったトランザクションに書かれた値と、その時の base fee" align="center" >}}
+{{< figure src="images/ethereum-transaction_deversifi.webp" alt="対数の横軸に 3 本の横棒。灰色の base fee は 58.9 gwei、黄土色の maxPriorityFeePerGas は 53,243,611 gwei、青い maxFeePerGas は 115,773,962 gwei。上に、ブロック 13,307,440 で手数料 7,676.6 ETH、うち焼却 0.0085 ETH。下に、払った単価は base fee と maxPriorityFeePerGas の和の 53,243,670 gwei で、maxFeePerGas には届いていない。手数料はその単価に gasUsed 144,179 を掛けた額" caption="7,676 ETH を払ったトランザクションに書かれた値と、その時の base fee" align="center" >}}
 
 上の図に並べたのは、公開のノードから読んだ[そのトランザクション](https://etherscan.io/tx/0x2c9931793876db33b1a9aad123ad4921dfb9cd5e59dbb78ce78f277759587115)に書かれた上限 2 つと、当時のブロックで決まっていた最低単価（base fee）です。Ethereum の手数料は、[gas](https://ethereum.org/developers/docs/gas/) という単位で数える処理量に、gwei という単位の単価を掛けて決まります。図の gasUsed は使った gas の量です。
 
@@ -129,7 +129,7 @@ for name, r in cases.items():
 
 chainId を署名する欄に含めるのは、別のチェーンに同じバイト列を送らせないためです。この防ぎ方は [Replay Protection](../replay-protection/) で扱っています。
 
-{{< figure src="images/ethereum-transaction_recover.webp" alt="2 段の流れ図。見出しは、署名の 67 バイトに触れずに試した 3 件の書き換えでは、どれも公開鍵の復元は失敗せず、別の送信元が復元された。上段は元のバイト列（value = 1 ETH）から、署名する欄をハッシュし、同じ r, s, yParity から公開鍵を復元すると、緑の送信元 0xf39f…2266（Anvil のアカウント 0、署名した鍵）になり、受け付けて実行される。下段は value を 2 ETH に書き換えたバイト列で、同じ手順から赤い送信元 0x6eb0…d268（鍵の持ち主はいない、残高 0）が出て、残高不足で拒否、残高を入れると実行された" caption="試した書き換えでは、ハッシュが変わり同じ署名から別の送信元が復元された" align="center" >}}
+{{< figure src="images/ethereum-transaction_recover.webp" alt="2 段の流れ図。見出しは、署名の 67 バイトに触れずに試した 3 件の書き換えでは、どれも公開鍵の復元は失敗せず、別の送信元が復元された。上段は元のバイト列（value = 1 ETH）から、署名する欄をハッシュし、同じ r, s, yParity から公開鍵を復元すると、緑の送信元 0xf39f…2266（Anvil のアカウント 0、署名に使った鍵に対応）になり、受け付けて実行される。下段は value を 2 ETH に書き換えたバイト列で、同じ手順から赤い送信元 0x6eb0…d268（書き換え後のアドレス、最初の残高 0）が出て、残高不足で拒否、残高を入れると実行された" caption="試した書き換えでは、ハッシュが変わり同じ署名から別の送信元が復元された" align="center" >}}
 
 上の図のように、試した 3 件では公開鍵の復元は失敗せず、計算した結果がそのまま送信元になりました。
 
@@ -141,9 +141,9 @@ chainId を署名する欄に含めるのは、別のチェーンに同じバイ
 資金を入れた後: status 0x1 from 0x6eb0fa363dc12d7675fe88009c284d270620d268
 ```
 
-レシートの status は成功を表す 1 で、秘密鍵を知る人がいない `0x6eb0…d268` から 2 ETH が送られました。ノードから見ると、署名と送信元の対応に矛盾は無いためです。
+レシートの status は成功を表す 1 で、書き換え後に復元された `0x6eb0…d268` から 2 ETH が送られました。ノードから見ると、署名と送信元の対応に矛盾は無いためです。
 
-公開のチェーンでこれが攻撃にならないのは、復元される送信元を書き換える側が選べないからです。出てくるのは残高の無い、事実上ランダムなアドレスです。特定の誰かを送信元にするには、その人の秘密鍵で署名し直すしかありません。
+公開のチェーンでこれが攻撃にならないのは、復元される送信元を書き換える側が選べないからです。出てくるのは事実上ランダムなアドレスで、残高があるとは限りません。特定の誰かを送信元にするには、その人の秘密鍵で署名し直すしかありません。
 
 ただし、ネットワークにつながない端末で署名したバイト列を別の端末から送る時や、送信を他のサービスに任せる時は、途中の書き換えが署名エラーではなく残高不足や chainId の不一致として返ってきます。送る前に `cast decode-transaction` などで欄と送信元を読み直すか、署名した時に控えたトランザクションハッシュと照らすと気付けます。
 
@@ -158,7 +158,7 @@ base fee（基本料金）は、ブロックの混み具合からプロトコル
 - maxFeePerGas
 - base fee + maxPriorityFeePerGas
 
-maxPriorityFeePerGas は略して priority fee と呼ばれ、本記事の図もこの呼び名を使います。単価のうち base fee を超えた分は tip と呼ばれ、ブロックを作った側に渡ります。
+本記事で設定値を表す priority fee は、上乗せの上限 maxPriorityFeePerGas を指します。単価のうち base fee を超えた分は tip と呼ばれ、ブロックを作った側に渡ります。
 
 <br>
 
@@ -181,7 +181,7 @@ for prio in [1, 50, 100]:
     publish(raw)
 ```
 
-{{< figure src="images/ethereum-transaction_fee_split.webp" alt="3 本の横棒。横軸は gas 1 単位あたりの gwei で、100 に maxFeePerGas の点線。priority fee 1 gwei は灰色の base fee 10、黄土色の tip 1、斜線の払わない 89 で、手数料 0.000231 ETH。50 gwei は 10、50、払わない 40 で 0.001260 ETH。100 gwei は 10 と 90 で上限の 100 に届き、0.002100 ETH" caption="maxFeePerGas を 100 gwei にそろえ、priority fee だけを変えた 3 件の単価" align="center" >}}
+{{< figure src="images/ethereum-transaction_fee_split.webp" alt="3 本の横棒。横軸は gas 1 単位あたりの gwei で、100 に maxFeePerGas の点線。上乗せの上限 1 gwei は灰色の base fee 10、黄土色の tip 1、斜線の払わない 89 で、手数料 0.000231 ETH。50 gwei は 10、50、払わない 40 で 0.001260 ETH。100 gwei は 10 と 90 で上限の 100 に届き、0.002100 ETH" caption="maxFeePerGas を 100 gwei にそろえ、上乗せの上限だけを変えた 3 件の単価" align="center" >}}
 
 上の図のように、maxPriorityFeePerGas を 1 から 50 gwei に上げると、手数料は 0.000231 ETH から 0.00126 ETH まで 5 倍以上になりました。maxFeePerGas はどちらも 100 gwei のままです。
 
@@ -223,17 +223,17 @@ maxPriorityFeePerGas は上限という名前でも、base fee との和が maxF
 
 アカウント 2 の残高を 1.001 ETH にして、1 ETH を送るトランザクションを 3 通りの上限で署名しました。base fee は 10 gwei に固定し、priority fee は 1 gwei です。1 ETH を送った残りは 0.001 ETH なので、gasLimit × maxFeePerGas がこれを超えると拒否されるはずです。
 
-{{< figure src="images/ethereum-transaction_reserve.webp" alt="対数の横軸に 3 本の横棒と、1 ETH を送った残り 0.001 ETH の点線。gasLimit 21,000 × maxFeePerGas 100 gwei は 0.00210 ETH で赤、Insufficient funds で拒否。gasLimit 1,000,000 × maxFeePerGas 40 gwei は 0.04000 ETH で赤、拒否。gasLimit 21,000 × maxFeePerGas 40 gwei は 0.00084 ETH で緑、受け付けた、実際の手数料 0.000231 ETH" caption="残高 1.001 ETH から 1 ETH を送る時に必要な上限分の額と結果" align="center" >}}
+{{< figure src="images/ethereum-transaction_reserve.webp" alt="対数の横軸に 3 本の横棒と、残高から送金予定の 1 ETH を引いた 0.001 ETH の点線。gasLimit 21,000 × maxFeePerGas 100 gwei は 0.00210 ETH で赤、Insufficient funds で拒否。gasLimit 1,000,000 × maxFeePerGas 40 gwei は 0.04000 ETH で赤、拒否。gasLimit 21,000 × maxFeePerGas 40 gwei は 0.00084 ETH で緑、受け付けた、実際の手数料 0.000231 ETH" caption="残高 1.001 ETH から 1 ETH を送る時に必要な上限分の額と結果" align="center" >}}
 
-1 件目は、実際に掛かる手数料が 21,000 × 11 gwei = 0.000231 ETH で、残りの 0.001 ETH に収まります。それでも、maxFeePerGas を 100 gwei と書いたため、上限分の 0.0021 ETH が足りずに拒否されました。
+1 件目は、実行された場合の手数料が 21,000 × 11 gwei = 0.000231 ETH で、残りの 0.001 ETH に収まります。それでも、maxFeePerGas を 100 gwei と書いたため、上限分の 0.0021 ETH が足りずに拒否されました。
 
-2 件目は単価の上限を 40 gwei に下げても、gasLimit を 1,000,000 と多めに書いたために拒否されています。3 件目だけが通り、払ったのは 1 件目と同じ 0.000231 ETH でした。
+2 件目は単価の上限を 40 gwei に下げても、gasLimit を 1,000,000 と多めに書いたために拒否されています。3 件目だけが通り、払ったのは 1 件目の見込みと同じ 0.000231 ETH でした。
 
 この条件は、ノードごとに決める受け付けのポリシーではなく、プロトコルの規則です。参照実装の [execution-specs](https://github.com/ethereum/execution-specs/blob/7b8124a77280edaaad877128937b71a1e3a7ebc5/src/ethereum/forks/prague/fork.py) では `check_transaction` にあり、満たさないトランザクションを含むブロックは無効になります。
 
 上限を多めに書くほど安全に見えますが、残高に余裕が無い時は送れなくなります。残高をちょうど使い切るには、maxFeePerGas を実際に払う単価に、gasLimit を使う gas の量に、それぞれ合わせる必要があります。上限に余裕を持たせた分は、使わなかった分として送信元の残高に残ります。
 
-ウォレットでも同じ欄を変えられます。[MetaMask のガス設定](https://support.metamask.io/configure/transactions/how-to-customize-gas-settings/)では、gasLimit は「Gas limit」（gas の上限）、maxPriorityFeePerGas は「Max priority fee」（priority fee の上限）という名前です。確認画面に出る手数料がこの式の額か、見込みの額かはウォレットで違うので、承認する前に欄の値から計算して比べます。
+ウォレットでも同じ欄を変えられます。[MetaMask のガス設定](https://support.metamask.io/configure/transactions/how-to-customize-gas-settings/)では、gasLimit は「Gas limit」（gas の上限）、maxPriorityFeePerGas は「Max priority fee」（priority fee の上限）という名前です。確認画面に出る手数料が gasLimit × maxFeePerGas で求めた上限額か、見込みの額かはウォレットで違うので、承認する前に欄の値から計算して比べます。
 
 ---
 
@@ -270,7 +270,7 @@ gasLimit を指定しないと、[cast は送る前にノードの `eth_estimate
 
 ただし、status 1 も、中の処理が全て成功したことまでは示しません。コントラクトが別のコントラクトを呼ぶ入れ子の処理では、呼んだ先が失敗しても、呼んだ側がその失敗で止まらずに処理を続ければ status は 1 になり、呼んだ先の変更だけが取り消されます。
 
-{{< figure src="images/ethereum-transaction_nested.webp" alt="上下 2 段の模式図。どちらも灰色の枠がトップレベルの実行で、中に ① 処理を始める、② 別のコントラクトを呼ぶ（赤い点線の箱、× 中で失敗）、③ の 3 つの箱が並ぶ。上段の ③ は「戻り値を見ず最後まで進む」で、枠の外の緑の箱 status 1（成功として残る）に矢印が向かう。下段の ③ は「失敗を見て REVERT で中止」で、赤い箱 status 0（状態の変更を取り消す）に矢印が向かう" caption="中の呼び出しの失敗と、レシートの status" align="center" >}}
+{{< figure src="images/ethereum-transaction_nested.webp" alt="上下 2 段の模式図。どちらも灰色の枠がトップレベルの実行（呼んだ側のコントラクト）で、中に ① 処理を始める、② 別のコントラクトを呼ぶ（赤い点線の箱、× 中で失敗）、③ の 3 つの箱が並ぶ。上段の ③ は「戻り値を見ず最後まで進む」で、枠の外の緑の箱 status 1（成功として残る）に矢印が向かう。下段の ③ は「失敗を見て REVERT で中止」で、赤い箱 status 0（コントラクトが加えた変更を取り消す）に矢印が向かう" caption="中の呼び出しの失敗と、レシートの status" align="center" >}}
 
 図の上段では、② の中の変更だけが取り消され、① と ③ の変更は残ります。下段のように、呼んだ側が失敗を見て自分も `REVERT` すれば、status は 0 になります。
 
@@ -318,11 +318,11 @@ gasLimit を指定しないと、[cast は送る前にノードの `eth_estimate
 | 送信元 | 入力が指す出力の条件を満たした人 | 署名から復元したアドレス |
 | 手数料 | 入力の合計 − 出力の合計 | gasUsed × 単価 |
 | 二重の使用を防ぐもの | 使った出力は消える | 送信元の nonce |
-| 中で処理が失敗した時 | ブロックに入らない | 入り、status 0 で手数料を払う |
+| 中で処理が失敗した時 | ブロックに入らない | ブロックに入った後、全体の実行が失敗すると status 0 で手数料を払う |
 
 Bitcoin の手数料には欄が無く、出力に書かなかった差額がそのまま手数料になります。検証の手間もデータからほぼ決まります。Ethereum は宛先のコードを動かすので、データだけでは処理量が分からず、gasLimit と単価の上限を書く必要があります。
 
-入力の条件を書く [Bitcoin Script](../bitcoin-script/) が通らないトランザクションは無効で、ブロックに入りません。Ethereum では、署名・nonce・残高の条件を満たせば、中で処理が成功したかに関わらずブロックに入り、gas の分を払います。
+入力の条件を書く [Bitcoin Script](../bitcoin-script/) が通らないトランザクションは無効で、ブロックに入りません。Ethereum では、署名・nonce・残高などの条件を満たしてブロックに入ったトランザクションは、中で処理が成功したかに関わらず使った gas の分を払います。
 
 ---
 
@@ -333,7 +333,7 @@ DeversiFi の画面から送られたトランザクションは、正しく署�
 1. 上限 2 つをその時の base fee と桁で比べる。
 2. value + gasLimit × maxFeePerGas が残高に収まるかを見る。
 3. 受け渡した署名済みのバイト列は、送る前にデコードする。
-4. 送った後はハッシュでなく status を見る。入れ子の失敗は status に出ない。
+4. 送った後はハッシュでレシートを引いて status を見る。呼んだ側が最後まで処理を続けると、入れ子の失敗は status に出ない。
 
 1 つ目で maxPriorityFeePerGas も見るのは、maxFeePerGas に届かない限り、書いた値のまま払われるからです。冒頭の DeversiFi では maxFeePerGas も base fee の約 200 万倍で、どちらを見ても桁違いに気付けました。2 つ目は、gas 切れを避けようと gasLimit に余裕を持たせるほど、必要な残高も増えるためです。
 

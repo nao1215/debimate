@@ -13,9 +13,9 @@ Plugin Architecture は、コア（core、常に動く中心部分）に手を�
 
 Plugin Architecture が特に役に立つのは、対応する宛先や形式が増え続けるプログラムです。ログ収集ツールの出力先が 3 つで始まっても、後から別の宛先を求められることがあります。以下は、宛先を 1 つ足した時にコアがどう変わるかを 2 つの形で比べた図です。
 
-{{< figure src="images/plugin-architecture_concept.svg" alt="左のコアに if を足す形では、ES・S3・stdout の分岐がコアの中に並び、新しい宛先の分岐が加わるとコアの箱が縦に伸びる。右の境界で受ける形では、コアの大きさは変わらず、縁の境界に ES・S3・stdout の拡張が刺さり、新しい宛先も外から縁に差し込まれる" caption="宛先を 1 つ足した時のコアの変化" align="center" >}}
+{{< figure src="images/plugin-architecture_concept.svg" alt="左のコアに if を足す形では、ES（Elasticsearch）・S3・stdout（標準出力）の分岐がコアの中に並び、新しい宛先の分岐が加わるとコアの箱が縦に伸びる。右の境界で受ける形では、コアの大きさは変わらず、共通の境界に ES・S3・stdout の拡張が刺さり、新しい宛先も外から縁に差し込まれる" caption="宛先を 1 つ足すとコアはどう変わるか" align="center" >}}
 
-上記の図で右の「境界で受ける形」では、コアが依存するのは縁の境界だけで、各拡張がどう実装されているかには依存しません。同一プロセスに載せる Go 実装なら、この境界をインターフェースで表せます。
+上記の図で右側に示した「境界で受ける形」では、コアが依存するのは各拡張に共通する境界だけで、各拡張がどう実装されているかには依存しません。同一プロセスに載せる Go 実装なら、この境界をインターフェースで表せます。
 
 <br>
 
@@ -45,10 +45,10 @@ flowchart LR
     end
     subgraph B["境界で受ける形"]
         direction LR
-        C2["コアの処理"] --> I2{{"境界"}}
-        I2 -.実装.-> P1["Elasticsearch 拡張"]
-        I2 -.実装.-> P2["S3 拡張"]
-        I2 -.実装.-> P3["標準出力拡張"]
+        C2["コアの処理"] -->|呼び出す| I2{{"境界"}}
+        P1["Elasticsearch 拡張"] -.実装.-> I2
+        P2["S3 拡張"] -.実装.-> I2
+        P3["標準出力拡張"] -.実装.-> I2
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
@@ -74,7 +74,7 @@ flowchart LR
     end
     subgraph PA["Plugin Architecture"]
         direction LR
-        Co["コア"] --> Bd{{"境界"}}
+        Co["コア"] -->|呼び出す| Bd{{"境界"}}
         Ex["拡張"] -.実装.-> Bd
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
@@ -100,8 +100,8 @@ Go の in-process 実装なら、コアがインターフェースを宣言し�
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
-    B1["コンパイル"] --> B2["リンク<br/>候補が確定する（Go の場合）"]
-    B2 --> B3["起動<br/>拡張が自分を登録する"]
+    B1["コンパイル"] --> B2["リンク<br/>アプリケーションが import した<br/>拡張が候補になる"]
+    B2 --> B3["起動<br/>拡張が init() で自分を登録する"]
     B3 --> B4["設定を読み<br/>名前で 1 つ選び構築する"]
     B4 --> B5["コアが呼び出す"]
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
@@ -111,7 +111,7 @@ flowchart LR
 
 インターフェースを実装とは別のパッケージに置く [Separated Interface](https://martinfowler.com/eaaCatalog/separatedInterface.html) だけでは、`if name == "s3"` のような選択の分岐が出力先を使う箇所ごとに残り得ます。
 
-同書には、この 2 つについて「[Plugin solves both problems by providing centralized, runtime configuration.](https://martinfowler.com/eaaCatalog/plugin.html)」（集中管理された実行時の設定を用意することで解決する）とあります。集中管理の実体は、名前と実装を対応付ける 1 つのレジストリです。選択はそこに集まり、コアは設定から読んだ名前でレジストリを引きます。
+同書には、この 2 つについて「[Plugin solves both problems by providing centralized, runtime configuration.](https://martinfowler.com/eaaCatalog/plugin.html)」（集中管理された実行時の設定を用意することで解決する）とあります。この例で選択を集中管理するのは、名前と実装を対応付ける 1 つのレジストリです。選択はそこに集まり、コアは設定から読んだ名前でレジストリを引きます。
 
 レジストリに登録するものは、組み立て済みの実装でも構いません。例えば、`database/sql.Register` は `driver.Driver` をそのまま受け取ります。拡張ごとに接続先や認証情報が必要なら、設定を受け取って実装を組み立てる Factory を登録できます。
 
@@ -181,25 +181,25 @@ func New(name string, cfg Config) (Exporter, error) {
 
 境界を公開すると、自チーム以外の人も拡張を書けるようになります。
 
-Go のようにインターフェースが既定実装を持てない言語で境界を表している限り、メソッドの追加も破壊的変更です。追加したメソッドを持たない既存の実装は、その時点でインターフェースを満たさなくなり、ビルドが失敗します。安全なのは「メソッドを足すこと」ではなく「既存のインターフェースを触らないこと」です。
+Go のようにインターフェースが既定実装を持てない言語で境界を表している限り、メソッドの追加も破壊的変更です。追加したメソッドを持たない既存の実装は、その時点でインターフェースを満たさなくなり、その型をこのインターフェースとして使う箇所でビルドが失敗します。安全なのは「メソッドを足すこと」ではなく「既存のインターフェースを触らないこと」です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
 flowchart LR
     subgraph K["ビルドで気付ける"]
         direction LR
-        A1["メソッドを足す"] --> R1["実装が境界を<br/>満たさなくなる"]
+        A1["メソッドを足す"] --> R1["必要なメソッドを持たない実装が<br/>境界を満たさなくなる"]
         A2["引数や返り値の<br/>型を変える"] --> R1
-        A4["メソッドを消す"] --> R3["実装は満たしたまま<br/>呼んでいた側が壊れる"]
+        A4["メソッドを消す"] --> R3["実装は満たしたまま<br/>そのメソッドを境界経由で呼ぶと<br/>ビルドが失敗する"]
     end
-    subgraph U["実行するまで気付けない"]
+    subgraph U["型検査で気付けない"]
         direction LR
         A3["引数や返り値の<br/>意味を変える"] --> R2["型は満たしたまま<br/>結果だけが変わる"]
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-厄介なのは実行するまで気付けない側で、型検査もビルドも通ります。
+厄介なのは引数や返り値の意味を変えた場合で、型検査もビルドも通ります。
 
 互換性を保って機能を追加するには、既存のインターフェースを変更せず、新しいメソッドを別のインターフェースで定義します。コアは、受け取った拡張が新しいインターフェースを満たすかを実行時に（Go なら型アサーションで）確認し、満たす拡張にだけ新しいメソッドを呼びます。例えば、Go の標準ライブラリでは、`http.ResponseWriter` に対する `http.Flusher` や `http.Pusher` がこの形です。
 
@@ -209,7 +209,7 @@ flowchart LR
 
 ### in-process と out-of-process の選び方
 
-境界を挟んで拡張を呼ぶ手段には、同一プロセスに組み込む形と、別プロセスに分ける形があります。この 2 つの間には、WebAssembly や組み込みスクリプトのように、同一プロセスのまま別のランタイムを挟む形もあります。直接リンクした拡張は、コアが渡していない関数やメモリにも触れられます。ランタイムを挟む形では、コアが拡張に[どの関数やデータを渡すか](/notes/security/capability-based-security/)を選び、拡張が触れられる範囲を絞れます。
+境界を挟んで拡張を呼ぶ手段には、同一プロセスに組み込む形と、別プロセスに分ける形があります。WebAssembly や組み込みスクリプトのように、同一プロセスのまま別のランタイムを挟む形もあります。直接リンクした拡張は、コアが渡していない関数やメモリにも触れられます。ランタイムを挟む形では、コアが拡張に[どの関数やデータを渡すか](/notes/security/capability-based-security/)を選び、拡張が触れられる範囲を絞れます。
 
 コアが呼び出しを `recover` で包んでも、同一プロセスの拡張はプロセスごと落とし得ます。Go 1.26 で、`recover` 付きの呼び出し口から前述の `Exporter` を満たす実装を 2 つ順に呼ぶと、次のようになりました。実装 `direct` は `Export` の中で、実装 `background` は `Export` が起動した goroutine の中で panic します（出力は抜粋）。
 
@@ -256,7 +256,7 @@ func (p *pipeExporter) Export(data []byte) error {
 
 以下が、データの大きさごとの 1 回あたりの時間です。
 
-{{< figure src="images/plugin-architecture_call_cost.svg" alt="1 回の呼び出しにかかる時間を対数軸で比べた棒グラフ。in-process はデータ量によらず 2 ns 前後、パイプは 7 から 28 マイクロ秒、net/rpc は 20 から 53 マイクロ秒で、別プロセスの呼び出しは 3 桁から 4 桁遅い" caption="1 回の呼び出しにかかる時間（9 回の中央値）" align="center" >}}
+{{< figure src="images/plugin-architecture_call_cost.svg" alt="1 回の呼び出しにかかる時間を対数軸で比べた棒グラフ。in-process は測った 3 つのデータ量で 2 ns 前後、パイプは 7 から 28 マイクロ秒、net/rpc は 20 から 53 マイクロ秒で、別プロセスの呼び出しは 3 桁から 4 桁遅い" caption="1 回の呼び出しにかかる時間（9 回の中央値）" align="center" >}}
 
 <br>
 
@@ -279,7 +279,7 @@ in-process 側の拡張は受け取ったバイト列の長さを足すだけで
 
 WebAssembly のランタイムを挟めば、同一プロセスのまま隔離もできます。代わりに、値の受け渡しに変換が必要です。
 
-拡張が使える資源や権限の制限は、プロセスを分けるかどうかとは別に設計します。`fork` して `exec` しただけの子プロセスは、親と同じ利用者の資格で動くので、渡していないファイルでも自分で開けます。
+拡張が使える資源や権限の制限は、プロセスを分けるかどうかとは別に設計します。`fork` して `exec` しただけの子プロセスが親と同じ利用者の資格で動く場合、コアが渡すファイルの一覧になくても、その利用者が読めるファイルは自分で開けます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -287,17 +287,17 @@ flowchart LR
     subgraph N["別プロセスにしただけ"]
         direction LR
         C1["コア"] -- "ファイルの一覧" --> P1["拡張"]
-        P1 -.自分で開ける.-> X["渡していない<br/>ファイル"]
+        P1 -.読み取り権限があれば開ける.-> X["一覧にない<br/>ファイル"]
     end
     subgraph Y["隔離してから渡す"]
         direction LR
         C2["コア"] -- "ファイルの一覧" --> P2["拡張<br/>mount namespace や<br/>コンテナ、sandbox で<br/>見える範囲を削る"]
-        P2 -.届かない.-> X2["渡していない<br/>ファイル"]
+        P2 -.パス名で開けない.-> X2["一覧にないファイルのうち<br/>隔離で見えなくなったもの"]
     end
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-mount namespace で見えるファイルの木を組み替えたり、コンテナや sandbox で見える範囲や権限を制限したりしてから渡せば、拡張が触れるファイルの範囲は、渡したものとその周りまで狭められます。namespace を新しく作るだけではファイルへのアクセスは制限されず、マウントを組み替えて初めて見えなくなります。実行する利用者を分けただけでは、他人が読めるファイルは開けたままです。
+mount namespace で見えるファイルの木を組み替えたり、コンテナや sandbox で見える範囲や権限を制限したりしてから一覧を渡すと、拡張がパス名で開けるのは、隔離した環境から見えてアクセス権限があるファイルに限られます。namespace を新しく作るだけではファイルへのアクセスは制限されず、マウントを組み替えて初めて見えなくなります。実行する利用者を分けただけでは、他人が読めるファイルは開けたままです。
 
 ---
 
@@ -322,6 +322,6 @@ Plugin Architecture には、次の制約があります。
 
 ### 適さないケース
 
-- 対応する宛先や形式が固定で、増減する見込みが無いシステム
+- 対応する宛先や形式が固定で、増減する見込みがないシステム
 - 拡張が満たすべき形を 1 つに決められず、境界のインターフェースが定まらない処理
 - 拡張を書くのがコアの開発チームだけで、境界を公開する意味が薄い場合

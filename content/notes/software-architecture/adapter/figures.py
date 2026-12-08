@@ -87,7 +87,7 @@ def timeline_figure():
     ax.plot([t for t, _ in old], [v for _, v in old], color=ACCENT, lw=2, marker="o", ms=2.5)
     ax.set_title("pg_stat_bgwriter_checkpoints_req_total（ダッシュボードが見ている系列）",
                  loc="left", fontsize=9.5)
-    ax.text(90, 5, "60 秒から先は\n値が 1 つも無い", ha="center", va="center", fontsize=9, color=RED,
+    ax.text(90, 5, "65 秒以降は\n値が 1 つもない", ha="center", va="center", fontsize=9, color=RED,
             bbox=dict(fc="#ffffff", ec="none", pad=1.5), zorder=5)
     ax.set_ylim(0, 10)
 
@@ -111,7 +111,7 @@ def timeline_figure():
 
     ax = axes[4]
     names = ["PostgresDown", "CollectorFailed", "CheckpointSeriesAbsent"]
-    labels = ["pg_up == 0", "collector の失敗", "系列が無い"]
+    labels = ["pg_up == 0", "collector の失敗", "系列がない"]
     for i, name in enumerate(names):
         y = 2 - i
         for state, color in (("pending", OCHRE_PALE), ("firing", RED)):
@@ -248,7 +248,8 @@ def concept_figure():
     f.line(392, 273, 272, 255, ACCENT, sw=2.5, arrow=True)
     f.text(330, 252, "SQL", 15, SUB)
     f.line(392, 319, 272, 306, OCHRE, sw=2.5, arrow=True, dash="6 5")
-    f.text(330, 352, "既定は無効", 14, OCHRE)
+    f.text(330, 337, "collector は", 12, OCHRE)
+    f.text(330, 353, "既定で無効", 12, OCHRE)
     # Prometheus
     f.box(780, 180, 210, 120, FILL, INK)
     f.text(885, 230, "Prometheus", 22)
@@ -281,7 +282,7 @@ def matrix_figure():
             if not ok:
                 fc, ec, s = RED_PALE, RED, "collector が失敗\n（0）"
             elif int(pg) >= 17:
-                fc, ec, s = OCHRE_PALE, OCHRE, "成功（1）だが\ncheckpoint の数は無い"
+                fc, ec, s = OCHRE_PALE, OCHRE, "成功（1）\nDB は 17 以降"
             else:
                 fc, ec, s = "#ffffff", SUB, "成功（1）"
             ax.add_patch(Rectangle((j + 0.04, y + 0.06), 0.92, 0.88, fc=fc, ec=ec, lw=1.6))

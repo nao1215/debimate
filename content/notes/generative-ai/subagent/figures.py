@@ -191,18 +191,18 @@ def results_figure():
     })
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.6))
     styles = [("single", "1 つのコンテキストに積む", OCHRE, "-", "o"),
-              ("sub_brief", "子に抽出させる（指示あり）", BLUE, "-", "s"),
-              ("sub_vague", "子に要約させる（指示なし）", SUB, "--", "^")]
+              ("sub_brief", "子に 1 行で抽出させる", BLUE, "-", "s"),
+              ("sub_vague", "子に 3 文で要約させる", SUB, "--", "^")]
     for mode, label, color, ls, m in styles:
         axes[0].plot(ks, [tot[(mode, k)] for k in ks], color=color, ls=ls,
                      marker=m, lw=2, label=label)
         c = [sum(ctx[(mode, k)]) / len(ctx[(mode, k)]) / 1000 for k in ks]
         axes[1].plot(ks, c, color=color, ls=ls, marker=m, lw=2, label=label)
-    axes[0].set_ylabel("合計まで正しかった品目（4 品目中）")
+    axes[0].set_ylabel("合計が正しかった品目（4 品目中）")
     axes[0].set_ylim(-0.3, 4.3)
     axes[0].set_yticks(range(5))
     axes[0].set_xticks(ks)
-    axes[1].set_ylabel("親の最後の呼び出しの入力（K トークン）")
+    axes[1].set_ylabel("親の最終入力長（平均、K トークン）")
     axes[1].set_xticks(ks)
     for ax in axes:
         ax.set_xlabel("資料の数")

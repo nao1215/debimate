@@ -60,9 +60,9 @@ def fmt(x):
 def deversifi():
     s = json.loads((OUT / "deversifi.json").read_text())["summary"]
     rows = [
-        ("base fee（その時のブロック）", s["base_fee_gwei"], GRAY),
-        ("maxPriorityFeePerGas（書いた値）", s["max_priority_fee_gwei"], OCHRE),
-        ("maxFeePerGas（書いた値）", s["max_fee_gwei"], BLUE),
+        ("base fee（ブロックの最低単価）", s["base_fee_gwei"], GRAY),
+        ("maxPriorityFeePerGas（上乗せの上限）", s["max_priority_fee_gwei"], OCHRE),
+        ("maxFeePerGas（単価の上限）", s["max_fee_gwei"], BLUE),
     ]
     fig, ax = plt.subplots(figsize=(8.6, 3.6))
     for i, (label, v, c) in enumerate(rows):
@@ -79,8 +79,8 @@ def deversifi():
         f"うち焼却 {s['burn_eth']:.4f} ETH",
         loc="left", fontsize=12)
     ax.text(1.2, 2.62,
-            f"払った単価 = base fee + priority fee = {fmt(s['effective_gas_price_gwei'])} gwei"
-            f"（maxFeePerGas には届いていない）× gasUsed {s['gas_used']:,}",
+            f"払った単価 = base fee + maxPriorityFeePerGas ≈ {fmt(s['effective_gas_price_gwei'])} gwei"
+            f"（maxFeePerGas 未満）　手数料 = 単価 × gasUsed {s['gas_used']:,}",
             fontsize=10, color=SUB, va="top")
     ax.set_ylim(2.95, -0.5)
     save(fig, "ethereum-transaction_deversifi.webp")
@@ -159,9 +159,9 @@ def recover():
     fig, ax = plt.subplots(figsize=(10, 4.3))
     lanes = [
         (2.35, "元のバイト列\nvalue = 1 ETH", BLUE_PALE, BLUE, short(orig["signer"]),
-         "Anvil のアカウント 0\n（署名した鍵）", GREEN_PALE, GREEN, "受け付けて実行"),
+         "Anvil のアカウント 0\n署名した鍵に対応", GREEN_PALE, GREEN, "受け付けて実行"),
         (0.35, "value を書き換え\nvalue = 2 ETH", RED_PALE, RED, short(forged["signer"]),
-         "鍵の持ち主はいない\n（残高 0）", RED_PALE, RED,
+         "書き換え後のアドレス\n（最初の残高 0）", RED_PALE, RED,
          "残高不足で拒否\n残高を入れると\n実行された"),
     ]
     for y, src, fc, ec, addr, who, fc2, ec2, node in lanes:
@@ -199,7 +199,7 @@ def fee_split():
             ax.text(eff + (cap - eff) / 2, i, f"払わない {cap - eff:.0f}", ha="center", va="center",
                     fontsize=9.5, color=SUB, bbox=dict(facecolor="#ffffff", edgecolor="none", pad=1))
         ax.text(cap + 2, i, f"手数料 {r['fee_eth']:.6f} ETH", va="center", fontsize=9.5)
-    ax.set_yticks(range(len(rows)), [f"priority fee {r['prio_gwei']} gwei" for r in rows])
+    ax.set_yticks(range(len(rows)), [f"上乗せの上限 {r['prio_gwei']} gwei" for r in rows])
     ax.invert_yaxis()
     ax.set_xlim(0, 135)
     ax.axvline(100, color=BLUE, lw=1.2, ls="--")
@@ -230,7 +230,7 @@ def reserve():
             ax.text(tx, i + 0.32, f"実際の手数料 {r['fee_eth']:.6f} ETH", va="center",
                     fontsize=9, color=SUB)
     ax.axvline(left, color=INK, lw=1.2, ls="--")
-    ax.text(left * 1.08, -0.6, f"1 ETH を送った残り {left:.3f} ETH", ha="left", fontsize=9.5)
+    ax.text(left * 1.08, -0.6, f"残高 − 送金予定の 1 ETH = {left:.3f} ETH", ha="left", fontsize=9.5)
     ax.set_yticks(range(len(rows)),
                   [f"gasLimit {r['gas_limit']:,} × maxFeePerGas {r['max_fee_gwei']} gwei" for r in rows])
     ax.invert_yaxis()
@@ -273,10 +273,10 @@ def nested():
     ax.set_ylim(0, 4.6)
     ax.axis("off")
     rows = (
-        (2.45, "トップレベルの実行：中の失敗を受け流す", "③ 戻り値を見ず\n最後まで進む",
+        (2.45, "トップレベル（呼んだ側のコントラクト）：中の失敗を受け流す", "③ 戻り値を見ず\n最後まで進む",
          "status 1\n成功として残る", GREEN_PALE, GREEN),
-        (0.15, "トップレベルの実行：中の失敗を見て止める", "③ 失敗を見て\nREVERT で中止",
-         "status 0\n状態の変更を\n取り消す", RED_PALE, RED),
+        (0.15, "トップレベル（呼んだ側のコントラクト）：中の失敗を見て止める", "③ 失敗を見て\nREVERT で中止",
+         "status 0\nコントラクトが\n加えた変更を\n取り消す", RED_PALE, RED),
     )
     for y, title, step3, result, rfc, rec in rows:
         ax.add_patch(FancyBboxPatch((0.1, y), 7.2, 1.95, boxstyle="round,pad=0.02,rounding_size=0.1",

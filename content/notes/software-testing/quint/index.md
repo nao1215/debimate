@@ -11,11 +11,11 @@ topics: ["Formal Specification"]
 
 [Quint](https://quint.sh/) は、システムが持つ状態と、状態を変える操作を書き、操作をどの順番で実行しても守られるべき条件に違反しないかを機械に調べさせる仕様記述言語です。[TLA+](https://lamport.azurewebsites.net/tla/tla.html) と同じ Temporal Logic of Actions という論理の上に、プログラマーが読み書きしやすい型付きの文法と、仕様を実行して調べる CLI を載せています。
 
-著者の [sqly](https://github.com/nao1215/sqly) は、CSV などのファイルを取り込み、対話シェルで SQL を実行する CLI です。シェルには、編集した表を元のファイルへ書き戻す `.save` があります。複数のファイルを 1 回で書き戻す時は、途中で失敗したら全てのファイルを元のままにする保証です。この保証を守る実装は、2026 年 7 月 29 日から 8 月 4 日までに 7 本の commit で直されました。どの修正も、前の設計が考えていなかった失敗の順番を塞いだものです。ところが途中の 1 本は、前の修正が塞いだ穴を開け直していました。
+著者の [sqly](https://github.com/nao1215/sqly) は、CSV などのファイルを取り込み、対話シェルで SQL を実行する CLI です。シェルには、編集した表を元のファイルへ書き戻す `.save` があります。複数のファイルを 1 回で書き戻す時は、途中で失敗したら各ファイルを元に戻し、戻せなかったファイルの名前を報告します。この保証を守る実装は、2026 年 7 月 29 日から 8 月 4 日までに 7 本の commit で直されました。どの修正も、前の設計が考えていなかった失敗の順番を塞いだものです。ところが途中の 1 本は、前の修正が塞いだ穴を開け直していました。
 
 では、最初に Quint で手順を書いていれば、この修正の繰り返しと後退は避けられたのでしょうか。下の図は、ローカルで `.save` の手順を Quint で書き、操作 6 回（6 ステップ）までの全ての実行を調べた結果です。a は people.csv、b は places.csv の 2 つのファイルです。
 
-{{< figure src="images/cover.webp" alt="上から 0ee1d88、3036574、1742eca の設計。どれも保存前、a を一時ファイルに書く、b を一時ファイルに書く、a の上書きが途中で失敗、の 4 つの状態を並べ、各状態に people.csv と places.csv の中身を示す。最後の状態で、中段の 3036574 だけ people.csv が赤い「書き込み途中」のまま残り、上段と下段は元の中身に戻っている" caption="同じ順序で、0ee1d88 と 1742eca は a を戻し、間の 3036574 だけが書き込み途中のファイルを残す" align="center" >}}
+{{< figure src="images/cover.webp" alt="上から 0ee1d88、3036574、1742eca の設計。どれも保存前、a を一時ファイルに書く、b を一時ファイルに書く、a の上書きが途中で失敗、の 4 つの状態を並べ、各状態に people.csv と places.csv の中身を示す。最後の状態で、中段の 3036574 だけ people.csv が赤い「書き込み途中」のまま残り、上段と下段は元の中身に戻っている" caption="同じ 3 ステップの例で、0ee1d88 と 1742eca は a を戻し、間の 3036574 だけが書き込み途中のファイルを残した" align="center" >}}
 
 sqly は一時ファイルに書いた表を元のファイルへ移し、移せない時は元のファイルを上書きします。上段の 0ee1d88 は、上書きに失敗したファイルをバックアップから戻す修正です。中段の 3036574 は、後のファイルで失敗した時に移し終えたファイルを戻す修正で、この時に 0ee1d88 の戻しが消えました。戻すのは移し終えたファイルだけなので、上書きに失敗した a は戻りません。下段の 1742eca が、6 日後に a を戻す処理を入れ直しています。
 
@@ -87,7 +87,7 @@ Quint で書くのは、システムの振る舞いを抜き出した抽象で�
 1. 全ての表を一時ファイルに書く。一時ファイルは元のファイルと同じディレクトリに置く。
 2. 元のファイルを全てバックアップとして写す。
 3. 一時ファイルを 1 つずつ元のファイルへ移す。
-4. 3 で失敗したら、移し終えたファイルをバックアップから戻す。
+4. 3 で失敗したら、移し終えたファイルと、上書きが途中で失敗したファイルをバックアップから戻す。
 
 3 で移すのは rename で、ファイルの名前を一度に付け替えるので、書き込み途中の状態は生まれません。Windows のように rename を断られた時は、コピーによる上書きで代えます。4 で戻せなかったファイルは、エラーに名前を出して報告します。複数の宛先を全部か無しかで揃えるのは、分散システムで [2PC](/notes/distributed-systems/two-phase-commit/) が扱う問題と同じ形で、sqly は 1 つのプロセスの中でバックアップを使って揃えています。
 
@@ -159,7 +159,7 @@ Quint で書くのは、システムの振る舞いを抜き出した抽象で�
 | 各ファイルへ直接書く | 220a85f より前 | 違反あり | a の書き込みが途中で失敗（1 ステップ） |
 | 一時ファイルから rename で移す | 220a85f | 違反あり | a を移した後、b を移す前に失敗（4 ステップ） |
 | コピーで上書きする | 23dcc5a | 違反あり | a の上書きが途中で失敗（3 ステップ） |
-| 失敗したファイル自身を戻す | ff97dc2・0ee1d88 | 違反あり | a の上書きに失敗し、戻すのにも失敗（3 ステップ） |
+| 失敗したファイル自身を戻す | ff97dc2・0ee1d88 | 違反あり | 0ee1d88 の設計で a の上書きに失敗し、戻すのにも失敗（3 ステップ） |
 | 移し終えた分を戻す | 3036574 | 違反あり | a の上書きが途中で失敗（3 ステップ） |
 | 戻せなければ報告する | 663bd7a | 違反あり | a の上書きが途中で失敗（3 ステップ） |
 | 失敗したファイル自身も戻す | 1742eca | 違反なし | なし |
@@ -170,7 +170,7 @@ Quint で書くのは、システムの振る舞いを抜き出した抽象で�
 
 次に、仕様に書く失敗の種類を減らして調べ直しました。一時ファイルに書く時の失敗と、移す前の失敗は、どの行にも入れています。仕様に書ける失敗は、この 2 つと、戻す時の失敗、上書きの失敗を合わせた 4 種類です。
 
-| 仕様に書いた失敗 | 0ee1d88 | 3036574 | 663bd7a | 1742eca |
+| 一時ファイルへの書き込み以外で仕様に入れた失敗 | 0ee1d88 | 3036574 | 663bd7a | 1742eca |
 |---|---|---|---|---|
 | 移す前の失敗だけ | 違反あり | 違反なし | 違反なし | 違反なし |
 | 移す前と、戻す時の失敗 | 違反あり | 違反あり | 違反なし | 違反なし |
@@ -197,7 +197,7 @@ Quint で書くのは、システムの振る舞いを抜き出した抽象で�
 
 実験 1 で調べたのは仕様で、sqly のコードではありません。仕様とコードをつなぐ方法の 1 つに、モデルベースドテスト（model-based testing）があります。訳語は [JSTQB のシラバス](https://www.jstqb.jp/dl/JSTQB-Syllabus.Advanced_MBT_Version1.1.J01.pdf)に合わせました。Quint では、`quint run --out-itf` がトレースを ITF（[Informal Trace Format](https://apalache-mc.org/docs/adr/015adr-trace.html)）という JSON の形式でファイルに書き出します。`--mbt` を足すと、各ステップで選んだ操作と `nondet` の値もトレースに入ります。文書では、`--mbt` は試験的な機能とされています。
 
-テストはそのファイルを読み込み、本物のコードに同じ操作を流して、各状態が仕様と一致するかを確認します。
+テストはそのファイルを読み込み、失敗の指定に従って本物の保存処理を実行し、保存後の中身を仕様の最終状態と照合して、戻せなかったファイルの報告も確認します。
 
 ```console
 $ quint run save.qnt --main=touched --mbt --max-steps=6 --max-samples=500 \
@@ -254,11 +254,11 @@ Rust には公式の [Quint Connect](https://github.com/quint-co/quint-connect) 
 
 M1 と一致しなかった 69 本は、上書きが途中で失敗する順序の全部です。一方で、緩いテストオラクルの rapid は、シード 5 個×100 回の 500 回とも M1 を通し、バグを見逃しました。下の図は、a の上書きが途中で失敗した 1 回について、今の sqly と M1 を比べたものです。4f67868 は 1742eca の設計のままです。
 
-{{< figure src="images/oracle.webp" alt="左は今の sqly で、people.csv も places.csv も元の中身。右は M1 で、people.csv が赤い書き込み途中、places.csv は元の中身。下に、どちらも同じエラー文 failed to move the saved data onto people.csv: injected failure を返すことを示す" caption="エラー文は全く同じで、M1 だけ people.csv が書き込み途中" align="center" >}}
+{{< figure src="images/oracle.webp" alt="左は今の sqly で、people.csv も places.csv も元の中身。右は M1 で、people.csv が赤い書き込み途中、places.csv は元の中身。下に、ディレクトリ名を省くとどちらも同じエラー文 failed to move the saved data onto people.csv: injected failure になることを示す" caption="ディレクトリ名を省いたエラー文は同じで、M1 だけ people.csv が書き込み途中" align="center" >}}
 
-M1 のエラー文は、今の sqly と全く同じで、people.csv の名前も入っています。そのため「エラーの文に名前があるか」では区別できません。
+M1 のエラー文は、ディレクトリ名を省くと今の sqly と同じで、people.csv の名前も入っています。そのため「エラーの文に名前があるか」では区別できません。
 
-Quint のトレースは、各ファイルが最後にどの中身であるべきかを状態として持つので、テストは中身そのものを比べられます。rapid でも、テストオラクルを厳密にすれば数回で失敗します。つまり、違いはテストオラクルを誰が書くかです。rapid では人が Go で書き、Quint の再生では仕様の状態がそのままテストオラクルになります。
+Quint のトレースは、各ファイルが最後にどの中身であるべきかを状態として持つので、テストは保存後の中身を 3 種類に分けて比べられます。rapid でも、テストオラクルを厳密にすれば数回で失敗します。違いは、期待する結果をどこに書くかです。rapid では Go で判定条件を書き、Quint の再生では各ファイルに期待する中身を仕様の最終状態から読みます。
 
 #### 一致しない原因はコードとは限らない
 
@@ -294,9 +294,9 @@ testing/quick と rapid の違いは、[Property-Based Testing のノート](/no
 
 ### Go のプロジェクトに入れにくい理由
 
-Quint は TypeScript で書かれた CLI で、モデル検査は JVM の上で動きます。Go のリポジトリから使うと、CLI を動かす Node、`quint run` が使う Rust 製の評価器、`quint verify` が使う JVM の 3 つの実行環境が増えます。
+Quint は TypeScript で書かれた CLI で、モデル検査は JVM の上で動きます。Go のリポジトリから使う時も、CLI は Node で動き、`quint run` は Rust 製の評価器を使い、`quint verify` は JVM を使います。
 
-{{< figure src="images/runtime.webp" alt="左の Go のリポジトリに save.qnt と savemodel_test.go がある。save.qnt は中央の quint（npm で Node.js 18 以上、43 MiB・79 パッケージ、または Node 同梱の実行ファイル 128 MiB）へ渡る。quint run は Rust 製の評価器 2.1 MiB、quint verify は Apalache 188 MiB と JDK 21 以上を使う。評価器も Apalache も、初回に GitHub から ~/.quint へダウンロードする。quint run --mbt が書き出す traces/*.itf.json は savemodel_test.go が読む" caption="go test とは別に、Node・Rust 製の評価器・JVM が必要" align="center" >}}
+{{< figure src="images/runtime.webp" alt="左の Go のリポジトリに save.qnt と savemodel_test.go がある。save.qnt は中央の quint（npm で Node.js 18 以上、43 MiB・79 パッケージ、または Node 同梱の実行ファイル 128 MiB）へ渡る。quint run は Rust 製の評価器 2.1 MiB、quint verify は Apalache 188 MiB と JDK 21 以上を使う。評価器も Apalache も、初回に GitHub から ~/.quint へダウンロードする。quint run --mbt が書き出す traces/*.itf.json は savemodel_test.go が読む" caption="CLI は Node で動き、run は Rust 製の評価器、verify は JVM を使う。go test は保存済みの JSON を読む" align="center" >}}
 
 以下の結果は、空の HOME で測ったものです。出力の全体は [exp3_runtime.txt](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/quint/lab/output/exp3_runtime.txt) にあります。
 
@@ -327,8 +327,8 @@ Quint を試すかどうかは、次の 3 つで決まります。
 
 次に、正解を Go で書けるかです。sqly で TSV のバグを見つけた時のように「読み直せば同じ」と書けるなら、rapid で本物のコードを動かす方が安く済みます。正解が手順の設計にあり、コードがまだ無い時や、順序の数が乱数で回り切れない時は、Quint の出番です。
 
-最後に、CI に何を入れるかです。`quint verify` には JVM が、`quint run` には Node か 128 MiB の実行ファイルが必要です。トレースだけを commit して `go test` で再生する形なら、Go の CI はそのままで済みます。
+最後に、CI に何を入れるかです。`quint run` と `quint verify` はどちらも Node か Node 同梱の 128 MiB の実行ファイルを使い、`verify` には JVM も必要です。トレースだけを commit して `go test` で再生する形なら、Go の CI はそのままで済みます。
 
-sqly の `.save` のように、失敗の順序が十数通りに収まり、正解を Go で書ける手順なら、rapid のテストで足ります。Quint で 7 本の修正と 1 回の後退を避けられたのは、一時ファイルを書く時・移す前・上書きの途中・戻す時という 4 種類の失敗を最初に挙げられた場合だけでした。
+sqly の `.save` のように、失敗の順序が十数通りに収まり、正解を Go で書ける手順なら、rapid のテストで足ります。一時ファイルを書く時・移す前・上書きの途中・戻す時という 4 種類の失敗を入れた仕様で後退は見つかりましたが、Quint で 7 本の修正と 1 回の後退を避けられたかは分かりません。
 
 実験のスクリプトと出力は [lab](https://github.com/nao1215/debimate/tree/main/content/notes/software-testing/quint/lab) にあります。

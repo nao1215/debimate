@@ -38,7 +38,7 @@ Attribute Binding（属性の束縛）は、画像生成のプロンプトに書
 
 絵を描く側のネットワーク（② の節で説明する UNet）は、この出力を見ながら画像の各位置のノイズを取り除きます。全体の流れは [Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/)で説明しているので、ここでは色の語が別の物に届く 2 か所だけを取り上げます。
 
-{{< figure src="images/attribute-binding_concept.webp" alt="左にトークン black・hair・aqua・eyes。中央の text encoder の枠では、各トークンから自分と後ろのトークンの出力へ線が伸び、aqua からは aqua の出力と eyes の出力へ青い線が伸びる。hair の出力には aqua からの線が無い。右の顔の絵では、aqua の出力から目へ青い矢印、髪の一房へ黄土色の点線の矢印が伸び、色移りと注記されている" caption="色の語が別の物に届く 2 か所。① プロンプトを読む所と、② 画像の各位置が出力を選ぶ所" align="center" >}}
+{{< figure src="images/attribute-binding_concept.webp" alt="左にトークン black・hair・aqua・eyes。中央の text encoder の枠では、各トークンから自分と後ろのトークンの出力へ線が伸び、aqua からは aqua の出力と eyes の出力へ青い線が伸びる。hair の出力には aqua からの線がない。右の顔の絵では、aqua の出力から目へ青い矢印、髪の一房へ黄土色の点線の矢印が伸び、色移りの例と注記されている" caption="色の語が別の物に届く 2 か所。① プロンプトを読む所と、② 画像の各位置で出力を混ぜる所" align="center" >}}
 
 #### ① プロンプトを読む所（text encoder）
 
@@ -46,11 +46,11 @@ Attribute Binding（属性の束縛）は、画像生成のプロンプトに書
 
 どちらも、各トークンの出力は、自分と自分より前のトークンだけから作られます（causal attention。[KV Cache のノート](/notes/generative-ai/kv-cache/)で説明している仕組みと同じです）。上記の図の中央のように、後ろの語の出力には前の語が混ざり、前の語の出力には後ろの語が混ざりません。`black hair, aqua eyes` の順なら、`aqua` は `eyes` の出力に混ざりますが、`hair` の出力には届きません。
 
-#### ② 画像の各位置が出力を選ぶ所（cross-attention）
+#### ② 画像の各位置で出力を混ぜる所（cross-attention）
 
 2 か所目は、絵を描く側の [UNet](https://arxiv.org/abs/1505.04597)（ノイズを予測するネットワーク）にある cross-attention です。画像の各位置は、トークンの出力のうち、どれをどれだけ使うかを重みで決めて混ぜます。
 
-この重みは、各位置の中身と各トークンの出力の組み合わせから計算され、`aqua` を目の位置だけで使うという制約はありません。図の右のように、髪の位置が `aqua` の出力を使えば、髪にも青緑が付きます。[Prompt-to-Prompt の論文](https://arxiv.org/abs/2208.01626)では、この重みが各語と画像の配置の関係を決めていると報告されています。
+この重みは、各位置の中身と各トークンの出力の組み合わせから計算され、`aqua` を目の位置だけで使うという制約はありません。図の右のように、髪の位置が `aqua` の出力を使えば、髪にも青緑が付く可能性があります。[Prompt-to-Prompt の論文](https://arxiv.org/abs/2208.01626)では、この重みが各語と画像の配置の関係を決めていると報告されています。
 
 なお、`aqua` の情報は `aqua` 自身の出力だけでなく、後ろの `eyes` や文の終わりの記号の出力にも乗ります（実験 A）。SDXL は、文全体を 1 本にまとめたベクトル（pooled 出力）も画像全体の条件に使います。図は、色が届く道筋を単純にして描いたものです。
 
@@ -68,9 +68,9 @@ Attribute Binding（属性の束縛）は、画像生成のプロンプトに書
 
 ### 実験 A: 1 か所目で、色の語はどれだけ混ざるか
 
-1 つ目の経路では、自分の PC で動かすモデルで色の語がどれくらい混ざるのでしょうか（画像を作らない実験なので、画像を生成する実験 1〜3 と分けて実験 A と呼びます）。目の色の語だけを `aqua` から `brown` に変えた 2 つのプロンプトを text encoder に通し、トークンごとの出力の差（1 − [コサイン類似度](/ml/math/vector-matrix-ops/)。0 なら同じ）を数えました。
+1 つ目の経路では、自分の PC で動かすモデルで色の語がどれくらい混ざるのでしょうか（画像を作らない実験なので、画像を生成する実験 1〜3 と分けて実験 A と呼びます）。目の色の語だけを `aqua` から `brown` に変えた 2 つのプロンプトを text encoder に通し、各トークンで出力ベクトルの向きを比べました（1 − [コサイン類似度](/ml/math/vector-matrix-ops/)。0 なら同じ向き）。
 
-考え方は単純です。違うのは目の色の語だけなので、出力が変わったトークンには目の色の情報が混ざっていて、差が 0 のトークンには混ざっていないと分かります。
+考え方は単純です。違うのは目の色の語だけなので、向きの変化からその語の影響が分かりますが、長さだけが変わっても差は 0 です。
 
 [lab/clip_mix.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/attribute-binding/lab/clip_mix.py) は、[ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）のライブラリで、モデルのファイルから text encoder だけを CPU に読みます。
 
@@ -189,7 +189,7 @@ r["hair_aqua"] = hue_share(h, s, v, hair, "aqua")
 
 黒髪の人物に `aqua eyes` を足すと、髪に青緑が入るのでしょうか。ベースモデルだけの構成で、色の部分を 4 通りに変えて 12 枚ずつ生成しました。対照の `black hair`、目の色を後ろに書いた `black hair, aqua eyes`、前に書いた `aqua eyes, black hair`、2 つに分けて text encoder に通す条件です。
 
-最後の条件は、1 つ目の経路を断つためのものです。プロンプトを前半（`…, white collared shirt, black hair`）と後半（`aqua eyes, simple background, white background`）に分けました。
+最後の条件では、後半の語から前半の語を参照できなくします。プロンプトを前半（`…, white collared shirt, black hair`）と後半（`aqua eyes, simple background, white background`）に分けました。
 
 ComfyUI の [ConditioningConcat](https://github.com/Comfy-Org/ComfyUI/blob/19e1058f4c445ef74047e77a23f9ca7684c1e4b6/nodes.py#L134-L160) は、別々に text encoder に通した 2 つの出力をつなぎ、トークンの並びの方向に 1 本の列にするノードです。前半と後半は別々に通るので、`black hair` の出力に `aqua` は混ざりません。
 
@@ -206,13 +206,13 @@ ComfyUI の [ConditioningConcat](https://github.com/Comfy-Org/ComfyUI/blob/19e10
 
 以下は、髪の領域に占める青緑の画素の割合を 1 枚 1 点で描いたグラフです。横線は 12 枚の平均です。
 
-{{< figure src="images/attribute-binding_hair_share.webp" alt="ベースモデルの 4 条件で、髪に占める青緑の画素の割合を 1 枚 1 点で描いた図。対照の 12 点は全て 0%。目の色を後ろに書いた条件は平均 4.6%、前に書いた条件は 3.9%、2 つに分けて通す条件は 3.4% で、どの条件も 12 点全てが 0.5% の判定の線より上にあり、約 1〜10% に散らばる" caption="髪に占める青緑の画素（ベースモデル、12 枚ずつ）" align="center" >}}
+{{< figure src="images/attribute-binding_hair_share.webp" alt="ベースモデルの 4 条件で、髪に占める青緑の画素の割合を 1 枚 1 点で描いた図。対照の 12 点は全て 0.5% の判定線未満。目の色を後ろに書いた条件は平均 4.6%、前に書いた条件は 3.9%、2 つに分けて通す条件は 3.4% で、この 3 条件はどれも 12 点全てが 0.5% の判定の線より上にあり、約 1〜10% に散らばる" caption="髪に占める青緑の画素（ベースモデル、12 枚ずつ）" align="center" >}}
 
-`aqua eyes` を足すと、どの条件でも 12 枚全ての髪に青緑の光沢や毛先が入りました（目視でも 12 枚全て）。2 つに分けて通す条件の平均は少し下がりましたが、seed ごとのばらつき（約 1〜10%）の方が大きく、12 枚では差があるとは言えません（全ての値は [lab/output_summary.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/attribute-binding/lab/output_summary.txt)）。
+`aqua eyes` を足すと、どの条件でも 12 枚全ての髪に青緑の光沢や毛先が入りました（目視でも 12 枚全て）。髪に占める青緑の割合は seed ごとにばらつき（約 1〜10%）、平均は目の色を後ろに書くと 4.6%、前に書くと 3.9%、2 つに分けて通すと 3.4% でした（全ての値は [lab/output_summary.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/attribute-binding/lab/output_summary.txt)）。
 
 <br>
 
-目の色を後ろに書いた条件では、実験 A の通り、`hair` の出力は目の色の影響を受けていません。それでも髪は青緑になりました。つまり、このモデルの色移りは 1 つ目の経路だけでは説明できません。
+目の色を後ろに書いた条件では、実験 A の通り、`hair` の出力は目の色の影響を受けていません。それでも髪は青緑になりました。つまり、このモデルの色移りは、目の色が `hair` の出力に混ざる経路だけでは説明できません。
 
 残る説明の候補は 2 つあります。2 つ目の経路（画像の髪の位置が `aqua` の出力を使う）と、学習した画像に「青緑の目の人物は、髪にも青緑の光沢がある」組み合わせが多かったことです。
 
@@ -244,13 +244,13 @@ SDXL が画像全体の条件に使う pooled 出力も候補に見えますが�
 以下は、髪を抑えたプロンプトの同じ seed の 2 枚です。集計に使った画像をそのまま載せています。下の段は、顔の周りを等倍で切り抜いたものです。プロンプトの並びは、髪と目の語が先、服の語が後です（全文は lab/gen.py）。
 
 <div class="binding-rows" style="margin:1.5rem 0">
-<div style="display:flex;gap:8px;justify-content:center;align-items:flex-end;margin:0 0 12px"><figure style="flex:0 1 320px;min-width:0;margin:0"><a href="images/attribute-binding_s_rep_none_1000.webp"><img src="images/attribute-binding_s_rep_none_1000.webp" alt="目の色なし。黒髪の女性が白いシャツと紺のタイトスカートで立つ。目は茶色" width="768" height="1344" loading="lazy" style="width:100%;height:auto;margin:0"></a><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">目の色なし（seed 1000）</figcaption></figure><figure style="flex:0 1 320px;min-width:0;margin:0"><a href="images/attribute-binding_s_rep_aqua_1000.webp"><img src="images/attribute-binding_s_rep_aqua_1000.webp" alt="aqua eyes。同じ構図で、目が青緑になり、シャツが水色、スカートが白、耳飾りが青緑になっている" width="768" height="1344" loading="lazy" style="width:100%;height:auto;margin:0"></a><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">aqua eyes（seed 1000）</figcaption></figure></div>
-<div style="display:flex;gap:8px;justify-content:center;align-items:flex-end;margin:0 0 12px"><figure style="flex:0 1 320px;min-width:0;margin:0"><img src="images/attribute-binding_s_rep_none_1000_crop.webp" alt="目の色なしの顔の周りの等倍の切り抜き。茶色の目、白いシャツ、銀色の細い耳飾り" width="280" height="240" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">顔の周り（等倍）</figcaption></figure><figure style="flex:0 1 320px;min-width:0;margin:0"><img src="images/attribute-binding_s_rep_aqua_1000_crop.webp" alt="aqua eyes の顔の周りの等倍の切り抜き。青緑の目、水色のシャツ、青緑の雫形の耳飾り" width="280" height="240" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">顔の周り（等倍）</figcaption></figure></div>
+<div style="display:flex;gap:8px;justify-content:center;align-items:flex-end;margin:0 0 12px"><figure style="flex:0 1 320px;min-width:0;margin:0"><a href="images/attribute-binding_s_rep_none_1000.webp"><img src="images/attribute-binding_s_rep_none_1000.webp" alt="目の色指定なし。黒髪の女性が白いシャツと紺のタイトスカートで立つ。目は茶色" width="768" height="1344" loading="lazy" style="width:100%;height:auto;margin:0"></a><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">目の色指定なし（seed 1000）</figcaption></figure><figure style="flex:0 1 320px;min-width:0;margin:0"><a href="images/attribute-binding_s_rep_aqua_1000.webp"><img src="images/attribute-binding_s_rep_aqua_1000.webp" alt="aqua eyes。同じ構図で、目が青緑になり、シャツが水色、スカートが白、耳飾りが青緑になっている" width="768" height="1344" loading="lazy" style="width:100%;height:auto;margin:0"></a><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">aqua eyes（seed 1000）</figcaption></figure></div>
+<div style="display:flex;gap:8px;justify-content:center;align-items:flex-end;margin:0 0 12px"><figure style="flex:0 1 320px;min-width:0;margin:0"><img src="images/attribute-binding_s_rep_none_1000_crop.webp" alt="目の色指定なし。顔の周りの等倍の切り抜き。茶色の目、白いシャツ、銀色の細い耳飾り" width="280" height="240" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">目の色指定なし・顔の周り（等倍）</figcaption></figure><figure style="flex:0 1 320px;min-width:0;margin:0"><img src="images/attribute-binding_s_rep_aqua_1000_crop.webp" alt="aqua eyes の顔の周りの等倍の切り抜き。青緑の目、水色のシャツ、青緑の雫形の耳飾り" width="280" height="240" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">aqua eyes・顔の周り（等倍）</figcaption></figure></div>
 </div>
 
 `aqua eyes` を足した右の絵では、髪は黒のままですが、シャツが水色、スカートが白になり、耳飾りまで青緑です。シャツの水色は目の青緑が移ったと読めます。スカートの白は、シャツに書いた白がスカートへ移り、2 つの色が入れ替わったように見えます（理由は確認していません）。
 
-表の通り、髪を単色にするネガティブプロンプトは効き、髪に青緑が入ったのは 12 枚中 1 枚でした。一方で、青系のシャツ（5 枚）と白いスカート（5 枚）は、ネガティブプロンプトを足す前（6 枚・4 枚）と同じくらい出ています。この条件では、髪への色移りは止まっても、服の色の取り違えは残りました。
+表の通り、`aqua eyes` を含むプロンプトに髪を単色にするネガティブプロンプトと目をはっきり描く語を足すと、髪に青緑が入ったのは 12 枚中 1 枚でした。一方で、青系のシャツ（5 枚）と白いスカート（5 枚）は、ネガティブプロンプトを足す前（6 枚・4 枚）と同じくらい出ています。この条件では、髪への色移りが減っても、服の色の取り違えは残りました。
 
 <br>
 
@@ -285,7 +285,7 @@ SDXL が画像全体の条件に使う pooled 出力も候補に見えますが�
 - 2 色をまとめて渡さず、部位ごとに書く（実験 3）
 - 生成した絵の色を機械で測り、怪しい絵は目で見る。タグの推定だけでは細い色移りを見落とし、領域の切り出しは服や背景と混ざる
 
-語順の入れ替えとプロンプトの分割は、実験 1 では色移りを減らせませんでした。text encoder の中で混ざる経路は断てても、画像の各位置が出力を選ぶ経路と、学習した画像の組み合わせの影響は残るからと考えられます。前者には、Attend-and-Excite や SynGen のように生成の途中で重みに手を入れる手法が提案されていますが、本記事の色移りが直るかは試していません。
+語順の入れ替えとプロンプトの分割は、実験 1 では色移りした枚数を減らせませんでした。目の色が `hair` の出力に混ざらなくても、画像の各位置で `aqua` などの出力を混ぜる経路と、学習した画像の組み合わせの影響は残るからと考えられます。前者には、Attend-and-Excite や SynGen のように生成の途中で重みに手を入れる手法が提案されていますが、本記事の色移りが直るかは試していません。
 
 色を付ける対象を書かない語は、画面の広い範囲に及びます。`sunset` のような照明の語は、空だけでなく背景や白いもの、肌まで光の色に染めます（色かぶり。実測は [Prompt Weighting のノートの実験 3](/notes/generative-ai/prompt-weighting/#実験-3-照明の語とネガティブプロンプトの重みを組み合わせる)）。著者は、立ち絵ではこれらの語を[検査](../image-linting/)で止める決まりにしています。
 
