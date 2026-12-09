@@ -47,6 +47,7 @@ CONTENT = ROOT / "content"
 HOST_PAUSE = 1.0  # seconds between requests to the same host
 WORKERS = 8
 SAVE_EVERY = 50
+THIN_DESCRIPTION = 25  # characters; shorter descriptions say little more than the title
 # Hosts that serve many linked pages and take a few requests at once.
 # A 403 or 429 on any lane stops every lane of that host.
 HOST_LANES = {"github.com": 3}
@@ -114,6 +115,34 @@ def load(path: Path) -> dict:
 
 def save(path: Path, entries: dict) -> None:
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2) + "\n")
+
+
+def mark_thin(entries: dict) -> None:
+    """Mark cards that would only repeat the link: no image, and a description
+    that echoes the title, is too short, or is the same site-wide boilerplate
+    on three or more pages of one host. Hugo leaves these out."""
+    def host(url: str) -> str:
+        return (urlparse(url).hostname or "").lower()
+
+    def norm(text: str) -> str:
+        return re.sub(r"\W", "", text.lower())
+
+    shared = defaultdict(int)
+    for key, entry in entries.items():
+        if entry.get("description"):
+            shared[(host(key), entry["description"])] += 1
+    for key, entry in entries.items():
+        entry.pop("thin", None)
+        if entry.get("image"):
+            continue
+        description = entry.get("description", "")
+        if (
+            not description
+            or norm(description) in norm(entry["title"])
+            or len(description) < THIN_DESCRIPTION
+            or shared[(host(key), description)] >= 3
+        ):
+            entry["thin"] = True
 
 
 def dedupe_images(entries: dict) -> None:
@@ -238,6 +267,7 @@ def main() -> int:
     with ThreadPoolExecutor(WORKERS) as pool:
         list(pool.map(run_host, lanes))
     dedupe_images(entries)
+    mark_thin(entries)
     save(DATA, entries)
     save(FAILED, failed)
     print(f"{len(entries)} entries, {len(failed)} failed", flush=True)

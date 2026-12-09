@@ -52,21 +52,24 @@
     "title": "The Confused Deputy",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://cloc.sourceforge.net/": {
     "url": "http://cloc.sourceforge.net/",
     "title": "CLOC -- Count Lines of Code",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://creativecommons.org/publicdomain/zero/1.0/": {
     "url": "http://creativecommons.org/publicdomain/zero/1.0/",
     "title": "Deed - CC0 1.0 Universal - Creative Commons",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://dbmsmusings.blogspot.com/2019/01/its-time-to-move-on-from-two-phase.html": {
     "url": "http://dbmsmusings.blogspot.com/2019/01/its-time-to-move-on-from-two-phase.html",
@@ -89,7 +92,8 @@
     "title": "Index of /gnu/coreutils",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://gihyo.jp/admin/serial/01/ubuntu-recipe/0256": {
     "url": "http://gihyo.jp/admin/serial/01/ubuntu-recipe/0256",
@@ -104,21 +108,24 @@
     "title": "Gradle 日本語ドキュメント",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://hackage.haskell.org/upload#candidates": {
     "url": "http://hackage.haskell.org/upload#candidates",
     "title": "Uploading packages and package candidates | Hackage",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://hub.entethalliance.org/client-spec/qbft_spec.html": {
     "url": "http://hub.entethalliance.org/client-spec/qbft_spec.html",
     "title": "QBFT Blockchain Consensus Protocol Specification v1",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://itpro.nikkeibp.co.jp/article/COLUMN/20060228/230996/?rt=nocnt": {
     "url": "http://itpro.nikkeibp.co.jp/article/COLUMN/20060228/230996/?rt=nocnt",
@@ -164,7 +171,8 @@
     "title": "無効なURLです",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://linuxmint-jp.net/": {
     "url": "http://linuxmint-jp.net/",
@@ -178,14 +186,16 @@
     "title": "Asunder: Home",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://man7.org/linux/man-pages/man7/ascii.7.html": {
     "url": "http://man7.org/linux/man-pages/man7/ascii.7.html",
     "title": "ascii(7) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://metallica.livedoor.biz/archives/52048835.html": {
     "url": "http://metallica.livedoor.biz/archives/52048835.html",
@@ -208,7 +218,8 @@
     "title": "Utility Conventions",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://sp.chip1stop.com/dragonboard410c/": {
     "url": "http://sp.chip1stop.com/dragonboard410c/",
@@ -222,7 +233,8 @@
     "title": "W3M Homepage",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://www.ahref.org/doc/ipsubnet.html": {
     "url": "http://www.ahref.org/doc/ipsubnet.html",
@@ -281,7 +293,8 @@
     "title": "GDB: The GNU Project Debugger",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://www.intellilink.co.jp/article/column/oss16.html": {
     "url": "http://www.intellilink.co.jp/article/column/oss16.html",
@@ -325,14 +338,16 @@
     "title": "OpenSSH",
     "description": "the main OpenSSH page",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://www.venus.dti.ne.jp/hidekun/sub7.html": {
     "url": "http://www.venus.dti.ne.jp/hidekun/sub7.html",
     "title": "RAINBOW ON STAGE音源検証室",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "http://xmodulo.com/create-desktop-shortcut-launcher-linux.html": {
     "url": "http://xmodulo.com/create-desktop-shortcut-launcher-linux.html",
@@ -386,7 +401,8 @@
     "title": "アソシエイト・セントラル",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://affiliate.dmm.com/api/": {
     "url": "https://affiliate.dmm.com/api/",
@@ -430,7 +446,8 @@
     "title": "Alpine Linux",
     "description": "Alpine Linux",
     "site": "Alpine Linux",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://amber-lang.com/": {
     "url": "https://amber-lang.com/",
@@ -452,14 +469,16 @@
     "title": "AnimateDiff",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://aomediacodec.github.io/av1-avif/": {
     "url": "https://aomediacodec.github.io/av1-avif/",
     "title": "AV1 Image File Format (AVIF)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://apalache-mc.org/": {
     "url": "https://apalache-mc.org/",
@@ -473,21 +492,24 @@
     "title": "ADR-015: ITF: informal trace format - Apalache Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://aphyr.com/posts/285-call-me-maybe-riak": {
     "url": "https://aphyr.com/posts/285-call-me-maybe-riak",
     "title": "Jepsen: Riak",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://aphyr.com/posts/316-call-me-maybe-etcd-and-consul": {
     "url": "https://aphyr.com/posts/316-call-me-maybe-etcd-and-consul",
     "title": "Jepsen: etcd and Consul",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://app.diagrams.net/": {
     "url": "https://app.diagrams.net/",
@@ -501,35 +523,40 @@
     "title": "ご利用案内｜【公式】長岡市寺泊水族博物館",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://archive.org/": {
     "url": "https://archive.org/",
     "title": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://argo-workflows.readthedocs.io/en/latest/tracing/": {
     "url": "https://argo-workflows.readthedocs.io/en/latest/tracing/",
     "title": "Tracing - Argo Workflows - The workflow engine for Kubernetes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://argo-workflows.readthedocs.io/en/latest/variable-flow/variables/": {
     "url": "https://argo-workflows.readthedocs.io/en/latest/variable-flow/variables/",
     "title": "Variable catalog - Argo Workflows - The workflow engine for Kubernetes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://argo-workflows.readthedocs.io/en/latest/workflow-controller-configmap/": {
     "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-controller-configmap/",
     "title": "Workflow Controller ConfigMap - Argo Workflows - The workflow engine for Kubernetes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://arxiv.org/abs/1312.6114": {
     "url": "https://arxiv.org/abs/1312.6114",
@@ -1215,7 +1242,8 @@
     "title": "シャッフルシャーディングを使ったワークロードの分離",
     "description": "",
     "site": "Amazon Web Services, Inc.",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://aws.amazon.com/cli/": {
     "url": "https://aws.amazon.com/cli/",
@@ -1271,14 +1299,16 @@
     "title": "Visual Studio Code – コード エディター | Microsoft Azure",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://bbot.org/blog/archives/2011/11/05/shooting_yourself_in_the_foot_with_great_verve_and_accuracy/": {
     "url": "https://bbot.org/blog/archives/2011/11/05/shooting_yourself_in_the_foot_with_great_verve_and_accuracy/",
     "title": "shooting yourself in the foot with great verve and accuracy | the bblog",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://bitbank.cc/": {
     "url": "https://bitbank.cc/",
@@ -1310,7 +1340,8 @@
     "description": "Bitcoin",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoincore.org/en/doc/30.0.0/rpc/rawtransactions/testmempoolaccept/": {
     "url": "https://bitcoincore.org/en/doc/30.0.0/rpc/rawtransactions/testmempoolaccept/",
@@ -1318,7 +1349,8 @@
     "description": "Testmempoolaccept",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoincore.org/en/download/": {
     "url": "https://bitcoincore.org/en/download/",
@@ -1326,7 +1358,8 @@
     "description": "Download - Bitcoin",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoincore.org/en/releases/0.21.0/": {
     "url": "https://bitcoincore.org/en/releases/0.21.0/",
@@ -1334,7 +1367,8 @@
     "description": "Bitcoin Core 0.21.0",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoincore.org/en/releases/27.0/": {
     "url": "https://bitcoincore.org/en/releases/27.0/",
@@ -1342,7 +1376,8 @@
     "description": "Bitcoin Core 27.0",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoincore.org/en/releases/28.0/": {
     "url": "https://bitcoincore.org/en/releases/28.0/",
@@ -1350,7 +1385,8 @@
     "description": "Bitcoin Core 28.0",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoincore.org/en/releases/29.0/": {
     "url": "https://bitcoincore.org/en/releases/29.0/",
@@ -1358,7 +1394,8 @@
     "description": "Bitcoin Core 29.0",
     "site": "Bitcoin Core",
     "fetched": "2026-12-09",
-    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png"
+    "image_url": "https://bitcoincore.org/assets/images/default-thumb.png",
+    "thin": true
   },
   "https://bitcoinops.org/ja/newsletters/2024/01/03/": {
     "url": "https://bitcoinops.org/ja/newsletters/2024/01/03/",
@@ -1373,14 +1410,16 @@
     "title": "Bitcoin puzzle transaction ~32 BTC prize to who solves it",
     "description": "Bitcoin puzzle transaction ~32 BTC prize to who solves it",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://bitcointalk.org/index.php?topic=822.0": {
     "url": "https://bitcointalk.org/index.php?topic=822.0",
     "title": "Strange block 74638",
     "description": "Strange block 74638",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://bitslog.com/2018/06/09/leaf-node-weakness-in-bitcoin-merkle-tree-design/": {
     "url": "https://bitslog.com/2018/06/09/leaf-node-weakness-in-bitcoin-merkle-tree-design/",
@@ -1666,14 +1705,16 @@
     "title": "Roast Football Hack Analysis – SolidityScan Blogs",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://blog.stenmans.org/theBeamBook/": {
     "url": "https://blog.stenmans.org/theBeamBook/",
     "title": "The BEAM Book: Understanding the Erlang Runtime System",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://blog.torproject.org/introducing-proof-of-work-defense-for-onion-services/": {
     "url": "https://blog.torproject.org/introducing-proof-of-work-defense-for-onion-services/",
@@ -1784,7 +1825,8 @@
     "title": "Bootstrappable builds",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://brandur.org/fragments/deleted-record-insert": {
     "url": "https://brandur.org/fragments/deleted-record-insert",
@@ -1831,14 +1873,16 @@
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=762222": {
     "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=762222",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://build.avax.network/docs/avalanche-l1s": {
     "url": "https://build.avax.network/docs/avalanche-l1s",
@@ -1885,7 +1929,8 @@
     "title": "Campwood Software LLC – Campwood Software is the publisher of the mobile app Early Music Companion",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cassandra.apache.org/": {
     "url": "https://cassandra.apache.org/",
@@ -1899,42 +1944,48 @@
     "title": "Dynamo | Apache Cassandra Documentation",
     "description": "",
     "site": "Apache Cassandra",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cassandra.apache.org/doc/latest/cassandra/developing/cql/dml.html#update-statement": {
     "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/cql/dml.html#update-statement",
     "title": "Data Manipulation | Apache Cassandra Documentation",
     "description": "",
     "site": "Apache Cassandra",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cassandra.apache.org/doc/latest/cassandra/getting-started/production.html": {
     "url": "https://cassandra.apache.org/doc/latest/cassandra/getting-started/production.html",
     "title": "Production recommendations | Apache Cassandra Documentation",
     "description": "",
     "site": "Apache Cassandra",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/stcs.html": {
     "url": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/stcs.html",
     "title": "Size Tiered Compaction Strategy (STCS) | Apache Cassandra Documentation",
     "description": "",
     "site": "Apache Cassandra",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hints.html": {
     "url": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hints.html",
     "title": "Hints | Apache Cassandra Documentation",
     "description": "",
     "site": "Apache Cassandra",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html": {
     "url": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html",
     "title": "Read repair | Apache Cassandra Documentation",
     "description": "",
     "site": "Apache Cassandra",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://castel.jp/p/1849": {
     "url": "https://castel.jp/p/1849",
@@ -1949,21 +2000,24 @@
     "title": "Ccache — Compiler cache",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ccache.samba.org/performance.html": {
     "url": "https://ccache.samba.org/performance.html",
     "title": "Ccache — Performance",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://certificate.transparency.dev/": {
     "url": "https://certificate.transparency.dev/",
     "title": "Certificate Transparency : Certificate Transparency",
     "description": "Certificate Transparency",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cgdb.github.io/": {
     "url": "https://cgdb.github.io/",
@@ -1985,21 +2039,24 @@
     "title": "ChatGPT",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/": {
     "url": "https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/",
     "title": "Redirecting to DevTools Protocol: WebAuthn...",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://chromium.googlesource.com/webm/libwebp": {
     "url": "https://chromium.googlesource.com/webm/libwebp",
     "title": "webm/libwebp - Git at Google",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://civitai.com/models/827184?modelVersionId=2883731": {
     "url": "https://civitai.com/models/827184?modelVersionId=2883731",
@@ -2118,7 +2175,8 @@
     "title": "CodeQL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://codspeed.io/blog/benchmarks-in-ci-without-noise": {
     "url": "https://codspeed.io/blog/benchmarks-in-ci-without-noise",
@@ -2201,7 +2259,8 @@
     "title": "CoreDNS: DNS and Service Discovery",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cosmos.network/": {
     "url": "https://cosmos.network/",
@@ -2216,7 +2275,8 @@
     "title": "Apache CouchDB",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cp.glico.com/bisco/": {
     "url": "https://cp.glico.com/bisco/",
@@ -2246,35 +2306,40 @@
     "title": "Deed - Attribution-ShareAlike 2.0 Generic - Creative Commons",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://creativecommons.org/licenses/by/3.0": {
     "url": "https://creativecommons.org/licenses/by/3.0",
     "title": "Deed - Attribution 3.0 Unported - Creative Commons",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://creativecommons.org/licenses/by/3.0/": {
     "url": "https://creativecommons.org/licenses/by/3.0/",
     "title": "Deed - Attribution 3.0 Unported - Creative Commons",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://creativecommons.org/licenses/by/4.0": {
     "url": "https://creativecommons.org/licenses/by/4.0",
     "title": "Deed - Attribution 4.0 International - Creative Commons",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://creativecommons.org/licenses/by/4.0/": {
     "url": "https://creativecommons.org/licenses/by/4.0/",
     "title": "Deed - Attribution 4.0 International - Creative Commons",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://creators.bengo4.com/entry/2022/11/29/083000": {
     "url": "https://creators.bengo4.com/entry/2022/11/29/083000",
@@ -2297,21 +2362,24 @@
     "title": "Welcome to pyca/cryptography — Cryptography 52.0.0-dev1 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ec/": {
     "url": "https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ec/",
     "title": "Elliptic curve cryptography — Cryptography 50.0.0 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://csrc.nist.gov/glossary/term/hardware_security_module_hsm": {
     "url": "https://csrc.nist.gov/glossary/term/hardware_security_module_hsm",
     "title": "Hardware Security Module (HSM) - Glossary | CSRC",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://csrc.nist.gov/projects/role-based-access-control": {
     "url": "https://csrc.nist.gov/projects/role-based-access-control",
@@ -2375,7 +2443,8 @@
     "title": "curl",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://cursor.com/ja": {
     "url": "https://cursor.com/ja",
@@ -2398,7 +2467,8 @@
     "title": "KIP-101 - Alter Replication Protocol to use Leader Epoch rather than High Watermark for Truncation - Apache Kafka - Apache Software Foundation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://danbooru.donmai.us/": {
     "url": "https://danbooru.donmai.us/",
@@ -2427,14 +2497,16 @@
     "title": "Fsyncgate: errors on fsync are unrecovarable",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://daringfireball.net/projects/markdown/": {
     "url": "https://daringfireball.net/projects/markdown/",
     "title": "Daring Fireball: Markdown",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/": {
     "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
@@ -2497,14 +2569,16 @@
     "title": "Debezium connector for MySQL :: Debezium Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html": {
     "url": "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html",
     "title": "Outbox Event Router :: Debezium Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://debian-handbook.info/browse/ja-JP/stable/": {
     "url": "https://debian-handbook.info/browse/ja-JP/stable/",
@@ -2534,126 +2608,144 @@
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 7.4.4 The Binary Log",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/create-index.html#create-index-functional-key-parts": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/create-index.html#create-index-functional-key-parts",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 15.1.15 CREATE INDEX Statement",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 15.1.20.5 FOREIGN KEY Constraints",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/glossary.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/glossary.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: MySQL Glossary",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.7.2.3 Consistent Nonlocking Reads",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.7.5 Deadlocks in InnoDB",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.6.2.1 Clustered and Secondary Indexes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.7.1 InnoDB Locking",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-locks-set.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locks-set.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.7.3 Locks Set by Different SQL Statements in InnoDB",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.14 InnoDB Startup Options and System Variables",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.14 InnoDB Startup Options and System Variables",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_rollback_on_timeout": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_rollback_on_timeout",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.14 InnoDB Startup Options and System Variables",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.6.2.2 The Physical Structure of an InnoDB Index",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 17.7.2.1 Transaction Isolation Levels",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 26.6.1 Partitioning Keys, Primary Keys, and Unique Keys",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/partitioning.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/partitioning.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 26 Partitioning",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/switchable-optimizations.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/switchable-optimizations.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 10.9.2 Switchable Optimizations",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.mysql.com/doc/refman/8.4/en/xa-restrictions.html": {
     "url": "https://dev.mysql.com/doc/refman/8.4/en/xa-restrictions.html",
     "title": "MySQL :: MySQL 8.4 Reference Manual :: 15.3.8.3 Restrictions on XA Transactions",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dev.risczero.com/api/generating-proofs/dev-mode": {
     "url": "https://dev.risczero.com/api/generating-proofs/dev-mode",
@@ -2740,14 +2832,16 @@
     "title": "HTTP Live Streaming (HLS) authoring specification for Apple devices",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://developer.arm.com/documentation/ddi0344/k/": {
     "url": "https://developer.arm.com/documentation/ddi0344/k/",
     "title": "Documentation – Arm Developer",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://developer.bitcoin.org/devguide/transactions.html": {
     "url": "https://developer.bitcoin.org/devguide/transactions.html",
@@ -2850,7 +2944,8 @@
     "title": "PageSpeed Insights",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://developers.openai.com/api/docs/models/gpt-3.5-turbo": {
     "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo",
@@ -2929,7 +3024,8 @@
     "title": "imgutils.detect.face — imgutils 0.19.0 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://differentialengine.wordpress.com/2016/04/04/how-self-documented-makefile-works/": {
     "url": "https://differentialengine.wordpress.com/2016/04/04/how-self-documented-makefile-works/",
@@ -2944,7 +3040,8 @@
     "title": "diffoscope: in-depth comparison of files, archives, and directories",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773": {
     "url": "https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773",
@@ -2997,42 +3094,48 @@
     "title": "並行性",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://doc.rust-jp.rs/the-rust-programming-language-ja/1.6/book/conditional-compilation.html": {
     "url": "https://doc.rust-jp.rs/the-rust-programming-language-ja/1.6/book/conditional-compilation.html",
     "title": "条件付きコンパイル",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://doc.rust-jp.rs/the-rust-programming-language-ja/1.6/book/crates-and-modules.html": {
     "url": "https://doc.rust-jp.rs/the-rust-programming-language-ja/1.6/book/crates-and-modules.html",
     "title": "クレートとモジュール",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://doc.rust-lang.org/beta/unstable-book/compiler-flags/on-broken-pipe.html": {
     "url": "https://doc.rust-lang.org/beta/unstable-book/compiler-flags/on-broken-pipe.html",
     "title": "on_broken_pipe - The Rust Unstable Book",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks": {
     "url": "https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks",
     "title": "Profiles - The Cargo Book",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://doc.rust-lang.org/reference/visibility-and-privacy.html": {
     "url": "https://doc.rust-lang.org/reference/visibility-and-privacy.html",
     "title": "Visibility and privacy - The Rust Reference",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://doc.rust-lang.org/std/io/struct.Stdout.html": {
     "url": "https://doc.rust-lang.org/std/io/struct.Stdout.html",
@@ -3053,7 +3156,8 @@
     "title": "MediaWiki: Wikimedia\\Rdbms\\ChronologyProtector Class Reference",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.anza.xyz/runtime/sysvars#instructions": {
     "url": "https://docs.anza.xyz/runtime/sysvars#instructions",
@@ -3166,7 +3270,8 @@
     "title": "Consensus protocols | Besu documentation",
     "description": "Besu consensus protocols",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft": {
     "url": "https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft",
@@ -3180,14 +3285,16 @@
     "title": "Displace Modifier - Blender 4.5 LTS Manual",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.blender.org/manual/en/latest/render/shader_nodes/input/texture_coordinate.html": {
     "url": "https://docs.blender.org/manual/en/latest/render/shader_nodes/input/texture_coordinate.html",
     "title": "Texture Coordinate Node - Blender 5.3 Manual",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.bnbchain.org/": {
     "url": "https://docs.bnbchain.org/",
@@ -3217,7 +3324,8 @@
     "description": "Simple, clean, and comprehensive documentation for any developer to learn, experiment, and build with the Chainlink platform. Start building now.",
     "site": "Chainlink Documentation",
     "fetched": "2026-12-09",
-    "image_url": "https://docs.chain.link/files/fb73165-cl.png"
+    "image_url": "https://docs.chain.link/files/fb73165-cl.png",
+    "thin": true
   },
   "https://docs.chain.link/data-feeds/api-reference": {
     "url": "https://docs.chain.link/data-feeds/api-reference",
@@ -3359,7 +3467,8 @@
     "title": "2.8. CVE-2017-12635: Apache CouchDB Remote Privilege Escalation — Apache CouchDB® 3.5 Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.cow.fi/cow-protocol/concepts/introduction/fair-combinatorial-auction": {
     "url": "https://docs.cow.fi/cow-protocol/concepts/introduction/fair-combinatorial-auction",
@@ -3390,7 +3499,8 @@
     "title": "Compose のインストール — Docker-docs-ja 24.0 ドキュメント",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.drand.love/docs/cryptography/": {
     "url": "https://docs.drand.love/docs/cryptography/",
@@ -3452,7 +3562,8 @@
     "title": "Relay Fundamentals | Flashbots Docs",
     "description": "Relay Fundamentals",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.flashbots.net/flashbots-protect/overview": {
     "url": "https://docs.flashbots.net/flashbots-protect/overview",
@@ -3569,49 +3680,56 @@
     "title": "PSI - Pressure Stall Information — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.kernel.org/admin-guide/cgroup-v2.html": {
     "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
     "title": "Control Group v2 — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.kernel.org/admin-guide/mm/concepts.html": {
     "url": "https://docs.kernel.org/admin-guide/mm/concepts.html",
     "title": "Concepts overview — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.kernel.org/admin-guide/sysctl/vm.html#overcommit-memory": {
     "url": "https://docs.kernel.org/admin-guide/sysctl/vm.html#overcommit-memory",
     "title": "Documentation for /proc/sys/vm/ — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.kernel.org/admin-guide/sysctl/vm.html#swappiness": {
     "url": "https://docs.kernel.org/admin-guide/sysctl/vm.html#swappiness",
     "title": "Documentation for /proc/sys/vm/ — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.kernel.org/filesystems/proc.html#chapter-3-per-process-parameters": {
     "url": "https://docs.kernel.org/filesystems/proc.html#chapter-3-per-process-parameters",
     "title": "The /proc Filesystem — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.kernel.org/mm/overcommit-accounting.html": {
     "url": "https://docs.kernel.org/mm/overcommit-accounting.html",
     "title": "Overcommit Accounting — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.lnbits.com/guide/faq/general#is-lnbits-custodial": {
     "url": "https://docs.lnbits.com/guide/faq/general#is-lnbits-custodial",
@@ -3738,14 +3856,16 @@
     "title": "openssl-verify - OpenSSL Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.openstack.org/swift/latest/ring_background.html": {
     "url": "https://docs.openstack.org/swift/latest/ring_background.html",
     "title": "Building a Consistent Hashing Ring — Swift 2.39.0.dev155 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.openzeppelin.com/contracts/5.x/api/proxy": {
     "url": "https://docs.openzeppelin.com/contracts/5.x/api/proxy",
@@ -3822,7 +3942,8 @@
     "title": "Data Warehousing Guide",
     "description": "",
     "site": "Oracle Help Center",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/data-concurrency-and-consistency.html": {
     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/data-concurrency-and-consistency.html",
@@ -3836,7 +3957,8 @@
     "title": "Nulls",
     "description": "",
     "site": "Oracle Help Center",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/en/database/oracle/oracle-database/23/tgsql/improving-rwp-cursor-sharing.html": {
     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/23/tgsql/improving-rwp-cursor-sharing.html",
@@ -3864,105 +3986,120 @@
     "title": "Java Management Extensions (JMX)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/io/Serializable.html": {
     "url": "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/io/Serializable.html",
     "title": "Serializable (Java SE 11 & JDK 11 )",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/io/package-summary.html": {
     "url": "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/io/package-summary.html",
     "title": "java.io (Java SE 11 & JDK 11 )",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/lang/Enum.html": {
     "url": "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/lang/Enum.html",
     "title": "Enum (Java SE 11 & JDK 11 )",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/lang/String.html": {
     "url": "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/lang/String.html",
     "title": "String (Java SE 11 & JDK 11 )",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/util/stream/package-summary.html": {
     "url": "https://docs.oracle.com/javase/jp/11/docs/api/java.base/java/util/stream/package-summary.html",
     "title": "java.util.stream (Java SE 11 & JDK 11 )",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/13/docs/api/index.html": {
     "url": "https://docs.oracle.com/javase/jp/13/docs/api/index.html",
     "title": "概要 (Java SE 13 & JDK 13 )",
     "description": "モジュール索引",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/",
     "title": "Java Platform SE 8",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/lang/Iterable.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/lang/Iterable.html",
     "title": "Iterable (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Collection.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Collection.html",
     "title": "Collection (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/util/HashMap.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/util/HashMap.html",
     "title": "HashMap (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/util/HashSet.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/util/HashSet.html",
     "title": "HashSet (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Iterator.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Iterator.html",
     "title": "Iterator (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Objects.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Objects.html",
     "title": "Objects (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Optional.html": {
     "url": "https://docs.oracle.com/javase/jp/8/docs/api/java/util/Optional.html",
     "title": "Optional (Java Platform SE 8)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.pyth.network/pro/best-practices": {
     "url": "https://docs.pyth.network/pro/best-practices",
@@ -4119,7 +4256,8 @@
     "title": "Redirecting…",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.rs/solana-program/latest/solana_program/sysvar/instructions/index.html": {
     "url": "https://docs.rs/solana-program/latest/solana_program/sysvar/instructions/index.html",
@@ -4171,154 +4309,176 @@
     "title": "Solidity — Solidity 0.9.0-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/050-breaking-changes.html": {
     "url": "https://docs.soliditylang.org/en/latest/050-breaking-changes.html",
     "title": "Solidity v0.5.0 Breaking Changes — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/abi-spec.html": {
     "url": "https://docs.soliditylang.org/en/latest/abi-spec.html",
     "title": "Contract ABI Specification — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/contracts.html#state-variable-visibility": {
     "url": "https://docs.soliditylang.org/en/latest/contracts.html#state-variable-visibility",
     "title": "Contracts — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/control-structures.html#try-catch": {
     "url": "https://docs.soliditylang.org/en/latest/control-structures.html#try-catch",
     "title": "Expressions and Control Structures — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html#bytes-and-string": {
     "url": "https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html#bytes-and-string",
     "title": "Layout of State Variables in Storage and Transient Storage — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html#delegatecall-and-libraries": {
     "url": "https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html#delegatecall-and-libraries",
     "title": "Introduction to Smart Contracts — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/latest/types.html#mapping-types": {
     "url": "https://docs.soliditylang.org/en/latest/types.html#mapping-types",
     "title": "Types — Solidity 0.9.1-develop documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/abi-spec.html": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/abi-spec.html",
     "title": "Contract ABI Specification — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/abi-spec.html#function-selector": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/abi-spec.html#function-selector",
     "title": "Contract ABI Specification — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/abi-spec.html#non-standard-packed-mode": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/abi-spec.html#non-standard-packed-mode",
     "title": "Contract ABI Specification — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/common-patterns.html#withdrawal-from-contracts": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/common-patterns.html#withdrawal-from-contracts",
     "title": "Common Patterns — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/contracts.html#fallback-function": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/contracts.html#fallback-function",
     "title": "Contracts — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/contracts.html#receive-ether-function": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/contracts.html#receive-ether-function",
     "title": "Contracts — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/contracts.html#view-functions": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/contracts.html#view-functions",
     "title": "Contracts — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/internals/layout_in_storage.html": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/internals/layout_in_storage.html",
     "title": "Layout of State Variables in Storage and Transient Storage — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/security-considerations.html#reentrancy": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/security-considerations.html#reentrancy",
     "title": "Security Considerations — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/security-considerations.html#use-the-checks-effects-interactions-pattern": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/security-considerations.html#use-the-checks-effects-interactions-pattern",
     "title": "Security Considerations — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/using-the-compiler.html#optimizer-options": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/using-the-compiler.html#optimizer-options",
     "title": "Using the Compiler — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.soliditylang.org/en/v0.8.28/using-the-compiler.html#setting-the-evm-version-to-target": {
     "url": "https://docs.soliditylang.org/en/v0.8.28/using-the-compiler.html#setting-the-evm-version-to-target",
     "title": "Using the Compiler — Solidity 0.8.28 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.spring.io/spring-modulith/reference/fundamentals.html": {
     "url": "https://docs.spring.io/spring-modulith/reference/fundamentals.html",
     "title": "Fundamentals :: Spring Modulith",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.spring.io/spring-modulith/reference/verification.html": {
     "url": "https://docs.spring.io/spring-modulith/reference/verification.html",
     "title": "Verifying Application Module Structure :: Spring Modulith",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.sqlc.dev/en/latest/overview/install.html": {
     "url": "https://docs.sqlc.dev/en/latest/overview/install.html",
@@ -4357,21 +4517,24 @@
     "title": "Redirecting…",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.stripe.com/api/enums": {
     "url": "https://docs.stripe.com/api/enums",
     "title": "Enums | Stripe API Reference",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.stripe.com/api/pagination": {
     "url": "https://docs.stripe.com/api/pagination",
     "title": "Pagination | Stripe API Reference",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.stripe.com/upgrades": {
     "url": "https://docs.stripe.com/upgrades",
@@ -4418,7 +4581,8 @@
     "title": "CLI Options - Wasmtime",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://docs.x.com/x-api/introduction": {
     "url": "https://docs.x.com/x-api/introduction",
@@ -4457,7 +4621,8 @@
     "title": "Index of /durian/trailer/",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://drand.love/": {
     "url": "https://drand.love/",
@@ -4488,7 +4653,8 @@
     "title": "JAIST Repository: The φ accrual failure detector",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dspace.mit.edu/handle/1721.1/149288": {
     "url": "https://dspace.mit.edu/handle/1721.1/149288",
@@ -4559,7 +4725,8 @@
     "title": "Sintel, the Durian Open Movie Project » Sharing",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://dwheeler.com/trusting-trust/": {
     "url": "https://dwheeler.com/trusting-trust/",
@@ -5301,14 +5468,16 @@
     "title": "あなたがボットでないことを確認しています！",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://elinux.org/RPi_Low-level_peripherals": {
     "url": "https://elinux.org/RPi_Low-level_peripherals",
     "title": "あなたがボットでないことを確認しています！",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://emby.media/": {
     "url": "https://emby.media/",
@@ -5322,56 +5491,64 @@
     "title": "Block hashing algorithm - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Block_timestamp": {
     "url": "https://en.bitcoin.it/wiki/Block_timestamp",
     "title": "Block timestamp - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Common-input-ownership_heuristic": {
     "url": "https://en.bitcoin.it/wiki/Common-input-ownership_heuristic",
     "title": "Common-input-ownership heuristic - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Common_Vulnerabilities_and_Exposures": {
     "url": "https://en.bitcoin.it/wiki/Common_Vulnerabilities_and_Exposures",
     "title": "Common Vulnerabilities and Exposures - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Common_Vulnerabilities_and_Exposures#CVE-2010-5141": {
     "url": "https://en.bitcoin.it/wiki/Common_Vulnerabilities_and_Exposures#CVE-2010-5141",
     "title": "Common Vulnerabilities and Exposures - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Common_Vulnerabilities_and_Exposures#CVE-2017-12842": {
     "url": "https://en.bitcoin.it/wiki/Common_Vulnerabilities_and_Exposures#CVE-2017-12842",
     "title": "Common Vulnerabilities and Exposures - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Script": {
     "url": "https://en.bitcoin.it/wiki/Script",
     "title": "Script - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.bitcoin.it/wiki/Value_overflow_incident": {
     "url": "https://en.bitcoin.it/wiki/Value_overflow_incident",
     "title": "Value overflow incident - Bitcoin Wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/CIELAB_color_space": {
     "url": "https://en.wikipedia.org/wiki/CIELAB_color_space",
@@ -5394,21 +5571,24 @@
     "title": "Color difference - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/Color_difference#CIE76": {
     "url": "https://en.wikipedia.org/wiki/Color_difference#CIE76",
     "title": "Color difference - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/Consistent_hashing": {
     "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
     "title": "Consistent hashing - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/Dream_Evil_%28album%29": {
     "url": "https://en.wikipedia.org/wiki/Dream_Evil_%28album%29",
@@ -5471,7 +5651,8 @@
     "title": "Luhn algorithm - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/Raspberry_Pi_Foundation": {
     "url": "https://en.wikipedia.org/wiki/Raspberry_Pi_Foundation",
@@ -5486,7 +5667,8 @@
     "title": "Rendezvous hashing - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/Sacred_Heart_%28Dio_album%29": {
     "url": "https://en.wikipedia.org/wiki/Sacred_Heart_%28Dio_album%29",
@@ -5501,7 +5683,8 @@
     "title": "Shamir's secret sharing - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://en.wikipedia.org/wiki/The_Last_in_Line": {
     "url": "https://en.wikipedia.org/wiki/The_Last_in_Line",
@@ -5516,7 +5699,8 @@
     "title": "Encoding Standard",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://eng-entrance.com/linux-command-uname": {
     "url": "https://eng-entrance.com/linux-command-uname",
@@ -5717,28 +5901,32 @@
     "title": "Beacon-API",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#attester-slashings": {
     "url": "https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#attester-slashings",
     "title": "Beacon Chain - Ethereum Consensus Specs",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#get_block_root": {
     "url": "https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#get_block_root",
     "title": "Beacon Chain - Ethereum Consensus Specs",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#is_slashable_attestation_data": {
     "url": "https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#is_slashable_attestation_data",
     "title": "Beacon Chain - Ethereum Consensus Specs",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ethereum.org/": {
     "url": "https://ethereum.org/",
@@ -6216,7 +6404,8 @@
     "title": "Example Domain",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://exiftool.org/": {
     "url": "https://exiftool.org/",
@@ -6230,7 +6419,8 @@
     "title": "EXIF Tags",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://extensions.blender.org/add-ons/mpfb/": {
     "url": "https://extensions.blender.org/add-ons/mpfb/",
@@ -6245,28 +6435,32 @@
     "title": "Widespread Weak Keys in Network Devices - factorable.net",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ffmpeg.org/": {
     "url": "https://ffmpeg.org/",
     "title": "FFmpeg",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ffmpeg.org/ffmpeg-filters.html#hqdn3d": {
     "url": "https://ffmpeg.org/ffmpeg-filters.html#hqdn3d",
     "title": "FFmpeg Filters Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ffmpeg.org/ffmpeg.html#Main-options": {
     "url": "https://ffmpeg.org/ffmpeg.html#Main-options",
     "title": "ffmpeg Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://fidoalliance.org/fido2/": {
     "url": "https://fidoalliance.org/fido2/",
@@ -6296,7 +6490,8 @@
     "title": "Writing your own completions — fish-shell 4.9.3 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://forest.watch.impress.co.jp/docs/news/1462573.html": {
     "url": "https://forest.watch.impress.co.jp/docs/news/1462573.html",
@@ -6365,7 +6560,8 @@
     "title": "Welcome to the FreeMiNT Project website",
     "description": "FreeMiNT Project website",
     "site": "FreeMiNT",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://frieren-anime.jp/": {
     "url": "https://frieren-anime.jp/",
@@ -6419,14 +6615,16 @@
     "title": "学易",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://game.snk-corp.co.jp/official/online/mow/index.php": {
     "url": "https://game.snk-corp.co.jp/official/online/mow/index.php",
     "title": "餓狼-MARK OF THE WOLVES-：NEOGEO オンラインコレクション",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://game.watch.impress.co.jp/docs/news/1078888.html": {
     "url": "https://game.watch.impress.co.jp/docs/news/1078888.html",
@@ -6441,42 +6639,48 @@
     "title": "GCC, the GNU Compiler Collection - GNU Project",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gcc.gnu.org/onlinedocs/gcc-3.1/gcc/Function-Attributes.html": {
     "url": "https://gcc.gnu.org/onlinedocs/gcc-3.1/gcc/Function-Attributes.html",
     "title": "Using the GNU Compiler Collection (GCC)",
     "description": "Using the GNU Compiler Collection (GCC)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html": {
     "url": "https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html",
     "title": "Common Function Attributes (Using the GNU Compiler Collection (GCC))",
     "description": "Common Function Attributes (Using the GNU Compiler Collection (GCC))",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-cold-function-attribute": {
     "url": "https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-cold-function-attribute",
     "title": "Common Function Attributes (Using the GNU Compiler Collection (GCC))",
     "description": "Common Function Attributes (Using the GNU Compiler Collection (GCC))",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html": {
     "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
     "title": "Overall Options (Using the GNU Compiler Collection (GCC))",
     "description": "Overall Options (Using the GNU Compiler Collection (GCC))",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gcovr.com/en/stable/": {
     "url": "https://gcovr.com/en/stable/",
     "title": "gcovr — gcovr 8.9 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gdpr-info.eu/art-17-gdpr/": {
     "url": "https://gdpr-info.eu/art-17-gdpr/",
@@ -6697,21 +6901,24 @@
     "title": "Git",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://git-scm.com/docs/git-init": {
     "url": "https://git-scm.com/docs/git-init",
     "title": "Git - git-init Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://git-scm.com/docs/hash-function-transition": {
     "url": "https://git-scm.com/docs/hash-function-transition",
     "title": "Git - hash-function-transition Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/": {
     "url": "https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/",
@@ -13895,7 +14102,8 @@
     "description": "Diagram Editor",
     "site": "GitLab",
     "fetched": "2026-12-09",
-    "image_url": "https://gitlab.gnome.org/uploads/-/system/project/avatar/1788/dia.png?v=1795996341"
+    "image_url": "https://gitlab.gnome.org/uploads/-/system/project/avatar/1788/dia.png?v=1795996341",
+    "thin": true
   },
   "https://gitlab.gnome.org/GNOME/glib": {
     "url": "https://gitlab.gnome.org/GNOME/glib",
@@ -13926,7 +14134,8 @@
     "title": "Glade - A User Interface Designer",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gleam.run/": {
     "url": "https://gleam.run/",
@@ -13949,7 +14158,8 @@
     "title": "The GNU MP Bignum Library",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://go.dev/": {
     "url": "https://go.dev/",
@@ -14107,7 +14317,8 @@
     "title": "Shhh.. Go's getting a 'secret mode'",
     "description": "Go Weekly — Issue #582",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://google.github.io/styleguide/shellguide.html": {
     "url": "https://google.github.io/styleguide/shellguide.html",
@@ -14121,7 +14332,8 @@
     "title": "Chrome Certificate Transparency Policy",
     "description": "",
     "site": "CertificateTransparency",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gotify.net/": {
     "url": "https://gotify.net/",
@@ -14167,49 +14379,56 @@
     "title": "Arithmetic base - Gremlins",
     "description": "A mutation testing tool for Go.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gremlins.dev/latest/usage/mutations/conditionals_boundary/": {
     "url": "https://gremlins.dev/latest/usage/mutations/conditionals_boundary/",
     "title": "Conditionals boundary - Gremlins",
     "description": "A mutation testing tool for Go.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gremlins.dev/latest/usage/mutations/conditionals_negation/": {
     "url": "https://gremlins.dev/latest/usage/mutations/conditionals_negation/",
     "title": "Conditionals negation - Gremlins",
     "description": "A mutation testing tool for Go.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gremlins.dev/latest/usage/mutations/increment_decrement/": {
     "url": "https://gremlins.dev/latest/usage/mutations/increment_decrement/",
     "title": "Increment decrement - Gremlins",
     "description": "A mutation testing tool for Go.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://gremlins.dev/latest/usage/mutations/invert_negatives/": {
     "url": "https://gremlins.dev/latest/usage/mutations/invert_negatives/",
     "title": "Invert negatives - Gremlins",
     "description": "A mutation testing tool for Go.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://groups.google.com/a/chromium.org/g/ct-policy/c/PCkKU357M2Q/": {
     "url": "https://groups.google.com/a/chromium.org/g/ct-policy/c/PCkKU357M2Q/",
     "title": "Yeti 2022 not furnishing entries for STH 65569149",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://groups.google.com/a/chromium.org/g/ct-policy/c/hxNohyZncfQ/m/_ak9BQssAAAJ": {
     "url": "https://groups.google.com/a/chromium.org/g/ct-policy/c/hxNohyZncfQ/m/_ak9BQssAAAJ",
     "title": "Retiring DigiCert Yeti2022 Log in Chrome",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://grpc.io/": {
     "url": "https://grpc.io/",
@@ -14224,14 +14443,16 @@
     "title": "Gunicorn - Python WSGI HTTP Server for UNIX",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://hackage.haskell.org/users/register-request": {
     "url": "https://hackage.haskell.org/users/register-request",
     "title": "Register a new account | Hackage",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://hackerone.com/reports/1087489": {
     "url": "https://hackerone.com/reports/1087489",
@@ -14372,35 +14593,40 @@
     "title": "It’s not wrong that \"🤦🏼‍♂️\".length == 7",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://html.spec.whatwg.org/multipage/canvas.html#dom-canvas-todataurl": {
     "url": "https://html.spec.whatwg.org/multipage/canvas.html#dom-canvas-todataurl",
     "title": "HTML Standard",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-putimagedata": {
     "url": "https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-putimagedata",
     "title": "HTML Standard",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://html.spec.whatwg.org/multipage/media.html#dom-media-fastseek": {
     "url": "https://html.spec.whatwg.org/multipage/media.html#dom-media-fastseek",
     "title": "HTML Standard",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://hub.docker.com/r/amazon/dynamodb-local": {
     "url": "https://hub.docker.com/r/amazon/dynamodb-local",
     "title": "amazon/dynamodb-local - Docker Image",
     "description": "DynamoDB local",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://hub.docker.com/r/cometbft/cometbft": {
     "url": "https://hub.docker.com/r/cometbft/cometbft",
@@ -14678,7 +14904,8 @@
     "title": "Hypothesis 6.170.35 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://icon.community/": {
     "url": "https://icon.community/",
@@ -14805,14 +15032,16 @@
     "title": "Loading...",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://issues.apache.org/jira/browse/HBASE-7504": {
     "url": "https://issues.apache.org/jira/browse/HBASE-7504",
     "title": "Loading...",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://istio.io/": {
     "url": "https://istio.io/",
@@ -14891,35 +15120,40 @@
     "title": "アイ・サレンダー - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%AB%E3%83%95%E3%82%A1%E3%83%96%E3%83%AC%E3%83%B3%E3%83%89": {
     "url": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%AB%E3%83%95%E3%82%A1%E3%83%96%E3%83%AC%E3%83%B3%E3%83%89",
     "title": "アルファブレンド - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%B3%E3%83%87%E3%82%A3%E3%83%BB%E3%83%AB%E3%83%BC%E3%83%93%E3%83%B3": {
     "url": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%B3%E3%83%87%E3%82%A3%E3%83%BB%E3%83%AB%E3%83%BC%E3%83%93%E3%83%B3",
     "title": "アンディ・ルービン - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%82%AD%E3%83%A3%E3%83%AC%E3%83%83%E3%83%88%E8%A8%98%E6%B3%95": {
     "url": "https://ja.wikipedia.org/wiki/%E3%82%AD%E3%83%A3%E3%83%AC%E3%83%83%E3%83%88%E8%A8%98%E6%B3%95",
     "title": "キャレット記法 - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A3%E3%83%89%E3%82%A6%E3%83%8F%E3%83%BC%E3%83%84": {
     "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A3%E3%83%89%E3%82%A6%E3%83%8F%E3%83%BC%E3%83%84",
     "title": "シャドウハーツ - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BBD%E3%83%BB%E3%82%AB%E3%83%BC%E3%83%9E%E3%83%83%E3%82%AF": {
     "url": "https://ja.wikipedia.org/wiki/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BBD%E3%83%BB%E3%82%AB%E3%83%BC%E3%83%9E%E3%83%83%E3%82%AF",
@@ -14942,7 +15176,8 @@
     "title": "ソフトウェア - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%83%80%E3%83%8B%E3%82%A8%E3%83%AB%E3%83%BB%E3%82%B9%E3%83%86%E3%83%B3%E3%83%90%E3%83%BC%E3%82%B0": {
     "url": "https://ja.wikipedia.org/wiki/%E3%83%80%E3%83%8B%E3%82%A8%E3%83%AB%E3%83%BB%E3%82%B9%E3%83%86%E3%83%B3%E3%83%90%E3%83%BC%E3%82%B0",
@@ -14965,7 +15200,8 @@
     "title": "ドメイン固有言語 - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%AB%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%8A_%28%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E5%90%88%E8%A1%86%E5%9B%BD%E3%81%AE%E3%83%90%E3%83%B3%E3%83%89%29": {
     "url": "https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%AB%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%8A_%28%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E5%90%88%E8%A1%86%E5%9B%BD%E3%81%AE%E3%83%90%E3%83%B3%E3%83%89%29",
@@ -14988,7 +15224,8 @@
     "title": "ハードウェア - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%83%BB%E3%82%B5%E3%83%90%E3%82%B9": {
     "url": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%83%BB%E3%82%B5%E3%83%90%E3%82%B9",
@@ -15003,14 +15240,16 @@
     "title": "海賊盤 - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%83%9A%E3%83%86%E3%83%AB%E3%82%B4%E3%83%95": {
     "url": "https://ja.wikipedia.org/wiki/%E3%83%9A%E3%83%86%E3%83%AB%E3%82%B4%E3%83%95",
     "title": "ペテルゴフ - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%BC%E3%83%8A%E3%82%B9%E3%83%BB%E3%83%88%E3%83%BC%E3%83%90%E3%83%AB%E3%82%BA": {
     "url": "https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%BC%E3%83%8A%E3%82%B9%E3%83%BB%E3%83%88%E3%83%BC%E3%83%90%E3%83%AB%E3%82%BA",
@@ -15049,21 +15288,24 @@
     "title": "伽藍とバザール - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E5%88%B6%E5%BE%A1%E6%96%87%E5%AD%97": {
     "url": "https://ja.wikipedia.org/wiki/%E5%88%B6%E5%BE%A1%E6%96%87%E5%AD%97",
     "title": "制御文字 - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E7%B5%82%E4%BA%86%E3%82%B9%E3%83%86%E3%83%BC%E3%82%BF%E3%82%B9": {
     "url": "https://ja.wikipedia.org/wiki/%E7%B5%82%E4%BA%86%E3%82%B9%E3%83%86%E3%83%BC%E3%82%BF%E3%82%B9",
     "title": "終了ステータス - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/%E8%AA%95%E7%94%9F%E6%97%A5%E6%94%BB%E6%92%83": {
     "url": "https://ja.wikipedia.org/wiki/%E8%AA%95%E7%94%9F%E6%97%A5%E6%94%BB%E6%92%83",
@@ -15086,7 +15328,8 @@
     "title": "ASCII - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/BSD%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9": {
     "url": "https://ja.wikipedia.org/wiki/BSD%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9",
@@ -15109,7 +15352,8 @@
     "title": "chroot - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Cygwin": {
     "url": "https://ja.wikipedia.org/wiki/Cygwin",
@@ -15124,28 +15368,32 @@
     "title": "Darwin (オペレーティングシステム) - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/DocBook": {
     "url": "https://ja.wikipedia.org/wiki/DocBook",
     "title": "DocBook - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol": {
     "url": "https://ja.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol",
     "title": "DHCP - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Foreign_function_interface": {
     "url": "https://ja.wikipedia.org/wiki/Foreign_function_interface",
     "title": "Foreign function interface - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Fortune_%28UNIX%29": {
     "url": "https://ja.wikipedia.org/wiki/Fortune_%28UNIX%29",
@@ -15208,14 +15456,16 @@
     "title": "IRIX - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/ITRON": {
     "url": "https://ja.wikipedia.org/wiki/ITRON",
     "title": "ITRON - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/MBTI": {
     "url": "https://ja.wikipedia.org/wiki/MBTI",
@@ -15238,28 +15488,32 @@
     "title": "Mozilla Public License - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/OpenVMS": {
     "url": "https://ja.wikipedia.org/wiki/OpenVMS",
     "title": "OpenVMS - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/PMBOK": {
     "url": "https://ja.wikipedia.org/wiki/PMBOK",
     "title": "PMBOK - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/POSIX": {
     "url": "https://ja.wikipedia.org/wiki/POSIX",
     "title": "POSIX - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Raspbian": {
     "url": "https://ja.wikipedia.org/wiki/Raspbian",
@@ -15274,7 +15528,8 @@
     "title": "Red Star OS - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/SDL": {
     "url": "https://ja.wikipedia.org/wiki/SDL",
@@ -15297,7 +15552,8 @@
     "title": "TCPやUDPにおけるポート番号の一覧 - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Texinfo": {
     "url": "https://ja.wikipedia.org/wiki/Texinfo",
@@ -15320,7 +15576,8 @@
     "title": "Vala - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ja.wikipedia.org/wiki/Windows_Subsystem_for_Linux": {
     "url": "https://ja.wikipedia.org/wiki/Windows_Subsystem_for_Linux",
@@ -15343,7 +15600,8 @@
     "title": "Xinu - Wikipedia",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://jafmate.jp/essay/wonderfulworld_20240112.html": {
     "url": "https://jafmate.jp/essay/wonderfulworld_20240112.html",
@@ -15366,28 +15624,32 @@
     "title": "HeuristicMixedException (Jakarta Transactions documentation)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://jdbc.postgresql.org/documentation/server-prepare/": {
     "url": "https://jdbc.postgresql.org/documentation/server-prepare/",
     "title": "PostgreSQL® Extensions to the JDBC API | pgJDBC",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://jepsen.io/": {
     "url": "https://jepsen.io/",
     "title": "Distributed Systems Safety Research",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://jepsen.io/consistency/models/read-your-writes": {
     "url": "https://jepsen.io/consistency/models/read-your-writes",
     "title": "Read Your Writes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://jestjs.io/ja/docs/snapshot-testing": {
     "url": "https://jestjs.io/ja/docs/snapshot-testing",
@@ -15448,14 +15710,16 @@
     "title": "JSON Schema",
     "description": "JSON Schema",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://json2kt.com/": {
     "url": "https://json2kt.com/",
     "title": "JSON to Kotlin Class .kt Data Class Generate Online (POJO Class)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://jumpcrypto.com/": {
     "url": "https://jumpcrypto.com/",
@@ -15469,7 +15733,8 @@
     "title": "Apache Kafka",
     "description": "Apache Kafka",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://kafka.apache.org/39/design/design/": {
     "url": "https://kafka.apache.org/39/design/design/",
@@ -15549,14 +15814,16 @@
     "title": "Keccak Team",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://keccak.team/keccak_strengths.html": {
     "url": "https://keccak.team/keccak_strengths.html",
     "title": "Keccak Team",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://keens.github.io/blog/2016/10/10/rustnokuro_ja3tanewotsukutterikaisuru/": {
     "url": "https://keens.github.io/blog/2016/10/10/rustnokuro_ja3tanewotsukutterikaisuru/",
@@ -15571,7 +15838,8 @@
     "title": "kind",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://kodi.tv/": {
     "url": "https://kodi.tv/",
@@ -15721,7 +15989,8 @@
     "title": "My TLA+ Home Page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://laravel.com/docs/12.x/eloquent#soft-deleting": {
     "url": "https://laravel.com/docs/12.x/eloquent#soft-deleting",
@@ -15895,7 +16164,8 @@
     "title": "Parse, don’t validate",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://li.fi/knowledge-hub/incident-report-16th-july": {
     "url": "https://li.fi/knowledge-hub/incident-report-16th-july",
@@ -15918,7 +16188,8 @@
     "title": "libjpeg-turbo | Main / libjpeg-turbo",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://lightning.engineering/loop/": {
     "url": "https://lightning.engineering/loop/",
@@ -15939,7 +16210,8 @@
     "title": "Lightning Network",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://link.springer.com/article/10.1007/BF00196725": {
     "url": "https://link.springer.com/article/10.1007/BF00196725",
@@ -15978,56 +16250,64 @@
     "title": "ネットマネーラボ",
     "description": "",
     "site": "ネットマネーラボ",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://linuxjm.osdn.jp/html/LDP_man-pages/man3/on_exit.3.html": {
     "url": "https://linuxjm.osdn.jp/html/LDP_man-pages/man3/on_exit.3.html",
     "title": "ネットマネーラボ",
     "description": "",
     "site": "ネットマネーラボ",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://linuxjm.osdn.jp/html/LDP_man-pages/man3/regex.3.html": {
     "url": "https://linuxjm.osdn.jp/html/LDP_man-pages/man3/regex.3.html",
     "title": "ネットマネーラボ",
     "description": "",
     "site": "ネットマネーラボ",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://linuxjm.osdn.jp/html/LDP_man-pages/man7/namespaces.7.html": {
     "url": "https://linuxjm.osdn.jp/html/LDP_man-pages/man7/namespaces.7.html",
     "title": "ネットマネーラボ",
     "description": "",
     "site": "ネットマネーラボ",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://linuxjm.osdn.jp/html/sudo/man8/sudo.8.html": {
     "url": "https://linuxjm.osdn.jp/html/sudo/man8/sudo.8.html",
     "title": "ネットマネーラボ",
     "description": "",
     "site": "ネットマネーラボ",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://llvm.org/": {
     "url": "https://llvm.org/",
     "title": "The LLVM Compiler Infrastructure Project",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://llvm.org/docs/LibFuzzer.html": {
     "url": "https://llvm.org/docs/LibFuzzer.html",
     "title": "libFuzzer – a library for coverage-guided fuzz testing. - LLVM",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://llvm.org/docs/LibFuzzer.html#tracing-cmp-instructions": {
     "url": "https://llvm.org/docs/LibFuzzer.html#tracing-cmp-instructions",
     "title": "libFuzzer – a library for coverage-guided fuzz testing. - LLVM",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://logmi.jp/tech/articles/323091": {
     "url": "https://logmi.jp/tech/articles/323091",
@@ -16042,7 +16322,8 @@
     "title": "Introduce the latent_entropy gcc plugin",
     "description": "",
     "site": "LWN.net",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://lwn.net/Articles/752063/": {
     "url": "https://lwn.net/Articles/752063/",
@@ -16135,133 +16416,152 @@
     "title": "script(1) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/fcntl.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/fcntl.2.html",
     "title": "fcntl(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/getrandom.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/getrandom.2.html",
     "title": "getrandom(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/getrlimit.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/getrlimit.2.html",
     "title": "getrlimit(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/open.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/open.2.html",
     "title": "open(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/openat.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/openat.2.html",
     "title": "open(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/poll.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/poll.2.html",
     "title": "poll(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man2/write.2.html": {
     "url": "https://man7.org/linux/man-pages/man2/write.2.html",
     "title": "write(2) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man3/isatty.3.html": {
     "url": "https://man7.org/linux/man-pages/man3/isatty.3.html",
     "title": "isatty(3) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man3/setvbuf.3.html": {
     "url": "https://man7.org/linux/man-pages/man3/setvbuf.3.html",
     "title": "setbuf(3) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man4/full.4.html": {
     "url": "https://man7.org/linux/man-pages/man4/full.4.html",
     "title": "full(4) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man7/capabilities.7.html": {
     "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html",
     "title": "capabilities(7) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man7/pipe.7.html": {
     "url": "https://man7.org/linux/man-pages/man7/pipe.7.html",
     "title": "pipe(7) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man7/random.7.html": {
     "url": "https://man7.org/linux/man-pages/man7/random.7.html",
     "title": "random(7) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man7/signal.7.html": {
     "url": "https://man7.org/linux/man-pages/man7/signal.7.html",
     "title": "signal(7) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man7/unix.7.html": {
     "url": "https://man7.org/linux/man-pages/man7/unix.7.html",
     "title": "unix(7) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://man7.org/linux/man-pages/man8/ld.so.8.html": {
     "url": "https://man7.org/linux/man-pages/man8/ld.so.8.html",
     "title": "ld.so(8) - Linux manual page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://manpages.debian.org/stretch/apt/apt.8.ja.html": {
     "url": "https://manpages.debian.org/stretch/apt/apt.8.ja.html",
     "title": "apt(8) — apt — Debian stretch — Debian Manpages",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://manpages.debian.org/stretch/debootstrap/debootstrap.8.en.html": {
     "url": "https://manpages.debian.org/stretch/debootstrap/debootstrap.8.en.html",
     "title": "debootstrap(8) — debootstrap — Debian stretch — Debian Manpages",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://marketplace.visualstudio.com/items?itemName=prince781.vala": {
     "url": "https://marketplace.visualstudio.com/items?itemName=prince781.vala",
@@ -16284,7 +16584,8 @@
     "title": "How to do distributed locking — Martin Kleppmann’s blog",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://martinfowler.com/articles/feature-toggles.html": {
     "url": "https://martinfowler.com/articles/feature-toggles.html",
@@ -16475,14 +16776,16 @@
     "title": "Chapter 4: Cryptography - Mastering Ethereum",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://masteringethereum.xyz/chapter_6.html": {
     "url": "https://masteringethereum.xyz/chapter_6.html",
     "title": "Chapter 6: Transactions - Mastering Ethereum",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://mate-desktop.org/": {
     "url": "https://mate-desktop.org/",
@@ -16513,7 +16816,8 @@
     "title": "memcached - a distributed memory object caching system",
     "description": "memcached",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://mempool.space/": {
     "url": "https://mempool.space/",
@@ -16552,14 +16856,16 @@
     "title": "The Meson Build system",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://mesonbuild.com/Unit-tests.html": {
     "url": "https://mesonbuild.com/Unit-tests.html",
     "title": "Unit tests",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://metamask.com/": {
     "url": "https://metamask.com/",
@@ -16582,7 +16888,8 @@
     "title": "Micro - Home",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://microservices.io/patterns/data/database-per-service.html": {
     "url": "https://microservices.io/patterns/data/database-per-service.html",
@@ -16597,7 +16904,8 @@
     "title": "Microservices Pattern: Pattern: Polling publisher",
     "description": "",
     "site": "microservices.io",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://microservices.io/patterns/data/saga.html": {
     "url": "https://microservices.io/patterns/data/saga.html",
@@ -16612,7 +16920,8 @@
     "title": "Microservices Pattern: Pattern: Transaction log tailing",
     "description": "",
     "site": "microservices.io",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://microservices.io/patterns/data/transactional-outbox.html": {
     "url": "https://microservices.io/patterns/data/transactional-outbox.html",
@@ -16635,7 +16944,8 @@
     "title": "Miller 6.24.0 Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://min.io/": {
     "url": "https://min.io/",
@@ -16657,7 +16967,8 @@
     "title": "[Bitcoin-development] Android key rotation - Mike Hearn",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://misskey-hub.net/": {
     "url": "https://misskey-hub.net/",
@@ -16672,7 +16983,8 @@
     "title": "Grapheme Clusters and Terminal Emulators",
     "description": "",
     "site": "Mitchell Hashimoto",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://mixi.social/@nchika": {
     "url": "https://mixi.social/@nchika",
@@ -16711,7 +17023,8 @@
     "title": "staticおじさん - MonoBook",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://monpoke1.hatenablog.com/entry/2018/12/16/110943#Spec": {
     "url": "https://monpoke1.hatenablog.com/entry/2018/12/16/110943#Spec",
@@ -16734,7 +17047,8 @@
     "title": "GoのためのGo",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://movies.disney.com/peter-pan": {
     "url": "https://movies.disney.com/peter-pan",
@@ -16771,7 +17085,8 @@
     "title": "Muex — Muex v0.13.1",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://namaninotiteti1026.hatenadiary.jp/entry/2023/12/02/232218": {
     "url": "https://namaninotiteti1026.hatenadiary.jp/entry/2023/12/02/232218",
@@ -16802,7 +17117,8 @@
     "title": "XINU: XINU をソースコードから学習する",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nao1215.github.io/atago/": {
     "url": "https://nao1215.github.io/atago/",
@@ -16857,21 +17173,24 @@
     "title": "Gozen sample",
     "description": "A playable sample made with Gozen.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nao1215.github.io/gozen/play/go-zen/": {
     "url": "https://nao1215.github.io/gozen/play/go-zen/",
     "title": "Gozen sample",
     "description": "A playable sample made with Gozen.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nao1215.github.io/gozen/play/novel/": {
     "url": "https://nao1215.github.io/gozen/play/novel/",
     "title": "Gozen sample",
     "description": "A playable sample made with Gozen.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nao1215.github.io/gup/": {
     "url": "https://nao1215.github.io/gup/",
@@ -17028,14 +17347,16 @@
     "title": "Home - NeoMutt",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://neomutt.org/guide/reference.html": {
     "url": "https://neomutt.org/guide/reference.html",
     "title": "Reference - NeoMutt",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://neovim.io/": {
     "url": "https://neovim.io/",
@@ -17074,63 +17395,72 @@
     "title": "Bitcoin puzzle #66 was solved: 6.6 BTC (~$400k) withdrawn | Hacker News",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://news.ycombinator.com/item?id=50048312": {
     "url": "https://news.ycombinator.com/item?id=50048312",
     "title": "Passkeys are a trap | Hacker News",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://news.ycombinator.com/item?id=50088935": {
     "url": "https://news.ycombinator.com/item?id=50088935",
     "title": "Passkeys are not a trap | Hacker News",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nginx.org/": {
     "url": "https://nginx.org/",
     "title": "nginx",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html": {
     "url": "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html",
     "title": "Module ngx_http_limit_req_module",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nginx.org/en/docs/http/ngx_http_map_module.html": {
     "url": "https://nginx.org/en/docs/http/ngx_http_map_module.html",
     "title": "Module ngx_http_map_module",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream": {
     "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream",
     "title": "Module ngx_http_proxy_module",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#hash": {
     "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#hash",
     "title": "Module ngx_http_upstream_module",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#server": {
     "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#server",
     "title": "Module ngx_http_upstream_module",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://niigata-kankou.or.jp/blog/796": {
     "url": "https://niigata-kankou.or.jp/blog/796",
@@ -17225,14 +17555,16 @@
     "title": "Random Generator — NumPy v2.5 Manual",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nvd.nist.gov/vuln/detail/CVE-2010-5139": {
     "url": "https://nvd.nist.gov/vuln/detail/CVE-2010-5139",
     "title": "NVD - Home",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://nyosegawa.github.io/": {
     "url": "https://nyosegawa.github.io/",
@@ -17247,7 +17579,8 @@
     "title": "End User Authentication with OAuth 2.0 — OAuth",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://ochagavia.nl/blog/continuous-benchmarking-for-rustls/": {
     "url": "https://ochagavia.nl/blog/continuous-benchmarking-for-rustls/",
@@ -17278,7 +17611,8 @@
     "title": "ONNX | Home",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://onnxruntime.ai/": {
     "url": "https://onnxruntime.ai/",
@@ -17308,14 +17642,16 @@
     "title": "Handoffs - OpenAI Agents SDK",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://openai.github.io/openai-agents-python/multi_agent/": {
     "url": "https://openai.github.io/openai-agents-python/multi_agent/",
     "title": "Agent orchestration - OpenAI Agents SDK",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://opencode.ai/ja": {
     "url": "https://opencode.ai/ja",
@@ -17362,21 +17698,24 @@
     "title": "Final: OpenID Connect Core 1.0 incorporating errata set 2",
     "description": "OpenID Connect Core 1.0 incorporating errata set 2",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://openid.net/specs/openid-connect-core-1_0.html#IDToken": {
     "url": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken",
     "title": "Final: OpenID Connect Core 1.0 incorporating errata set 2",
     "description": "OpenID Connect Core 1.0 incorporating errata set 2",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://openjdk.org/jeps/261": {
     "url": "https://openjdk.org/jeps/261",
     "title": "JEP 261: Module System",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://opensource.org/license/mit": {
     "url": "https://opensource.org/license/mit",
@@ -17486,217 +17825,248 @@
     "title": "OxCaml | About",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/buster/mmdebstrap": {
     "url": "https://packages.debian.org/buster/mmdebstrap",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/build-essential": {
     "url": "https://packages.debian.org/ja/stretch/build-essential",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/cdbs": {
     "url": "https://packages.debian.org/ja/stretch/cdbs",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/debhelper": {
     "url": "https://packages.debian.org/ja/stretch/debhelper",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/debmake": {
     "url": "https://packages.debian.org/ja/stretch/debmake",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/devscripts": {
     "url": "https://packages.debian.org/ja/stretch/devscripts",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/dh-make": {
     "url": "https://packages.debian.org/ja/stretch/dh-make",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/dput": {
     "url": "https://packages.debian.org/ja/stretch/dput",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/equivs": {
     "url": "https://packages.debian.org/ja/stretch/equivs",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/fakeroot": {
     "url": "https://packages.debian.org/ja/stretch/fakeroot",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/git-buildpackage": {
     "url": "https://packages.debian.org/ja/stretch/git-buildpackage",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/lintian": {
     "url": "https://packages.debian.org/ja/stretch/lintian",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/linux-base": {
     "url": "https://packages.debian.org/ja/stretch/linux-base",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/login": {
     "url": "https://packages.debian.org/ja/stretch/login",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/passwd": {
     "url": "https://packages.debian.org/ja/stretch/passwd",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/pbuilder": {
     "url": "https://packages.debian.org/ja/stretch/pbuilder",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/quilt": {
     "url": "https://packages.debian.org/ja/stretch/quilt",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/ja/stretch/uidmap": {
     "url": "https://packages.debian.org/ja/stretch/uidmap",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/jessie/coreutils": {
     "url": "https://packages.debian.org/jessie/coreutils",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/jessie/debianutils": {
     "url": "https://packages.debian.org/jessie/debianutils",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/stretch/all/linux-source-4.9/filelist": {
     "url": "https://packages.debian.org/stretch/all/linux-source-4.9/filelist",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/stretch/gettext-base": {
     "url": "https://packages.debian.org/stretch/gettext-base",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.debian.org/testing/mail/neomutt": {
     "url": "https://packages.debian.org/testing/mail/neomutt",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://packages.ubuntu.com/hirsute/debianutils": {
     "url": "https://packages.ubuntu.com/hirsute/debianutils",
     "title": "Ubuntu – Error",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pages.cs.wisc.edu/~bart/fuzz/": {
     "url": "https://pages.cs.wisc.edu/~bart/fuzz/",
     "title": "Fuzz Testing of Application Reliability",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pages.cs.wisc.edu/~bart/fuzz/Foreword1.html": {
     "url": "https://pages.cs.wisc.edu/~bart/fuzz/Foreword1.html",
     "title": "Foreword for Fuzz Testing Book",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pages.nist.gov/800-63-4/sp800-63b.html": {
     "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
     "title": "NIST Special Publication 800-63B",
     "description": "NIST Special Publication 800-63B",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pages.nist.gov/800-63-4/sp800-63b.html#out-of-band-verifiers": {
     "url": "https://pages.nist.gov/800-63-4/sp800-63b.html#out-of-band-verifiers",
     "title": "NIST Special Publication 800-63B",
     "description": "NIST Special Publication 800-63B",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pages.nist.gov/800-63-4/sp800-63b.html#throttle": {
     "url": "https://pages.nist.gov/800-63-4/sp800-63b.html#throttle",
     "title": "NIST Special Publication 800-63B",
     "description": "NIST Special Publication 800-63B",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pandas.pydata.org/": {
     "url": "https://pandas.pydata.org/",
     "title": "pandas - Python Data Analysis Library",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pandoc.org/": {
     "url": "https://pandoc.org/",
@@ -17762,7 +18132,8 @@
     "title": "DCS Failsafe Mode — Patroni 4.1.5 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pc.watch.impress.co.jp/docs/topic/feature/1176718.html": {
     "url": "https://pc.watch.impress.co.jp/docs/topic/feature/1176718.html",
@@ -17777,21 +18148,24 @@
     "title": "Big Buck Bunny",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pekko.apache.org/": {
     "url": "https://pekko.apache.org/",
     "title": "Apache Pekko™",
     "description": "pekko-site",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://philpearl.github.io/post/k8s_ingress/": {
     "url": "https://philpearl.github.io/post/k8s_ingress/",
     "title": "Kubernetes' dirty endpoint secret and Ingress · Phil Pearl's Blog",
     "description": "Grace is overrated",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pillow.readthedocs.io/": {
     "url": "https://pillow.readthedocs.io/",
@@ -17846,7 +18220,8 @@
     "title": "Ping-t",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pishop.co.za/blog/my-tutorial-post/clone-your-micro-sd-directly-on-rpi/": {
     "url": "https://pishop.co.za/blog/my-tutorial-post/clone-your-micro-sd-directly-on-rpi/",
@@ -17931,14 +18306,16 @@
     "title": "filesql package importedby - github.com/nao1215/filesql - Go Packages",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/github.com/nao1215/nameconv": {
     "url": "https://pkg.go.dev/github.com/nao1215/nameconv",
     "title": "nameconv package - github.com/nao1215/nameconv - Go Packages",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/go/ast": {
     "url": "https://pkg.go.dev/go/ast",
@@ -17973,21 +18350,24 @@
     "title": "io package - io - Go Packages",
     "description": "Package io provides basic interfaces to I/O primitives.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/io#Seeker": {
     "url": "https://pkg.go.dev/io#Seeker",
     "title": "io package - io - Go Packages",
     "description": "Package io provides basic interfaces to I/O primitives.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/io#TeeReader": {
     "url": "https://pkg.go.dev/io#TeeReader",
     "title": "io package - io - Go Packages",
     "description": "Package io provides basic interfaces to I/O primitives.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/log/slog": {
     "url": "https://pkg.go.dev/log/slog",
@@ -18071,21 +18451,24 @@
     "title": "runtime package - runtime - Go Packages",
     "description": "Package runtime contains operations that interact with Go's runtime system, such as functions to control goroutines.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/runtime#Stack": {
     "url": "https://pkg.go.dev/runtime#Stack",
     "title": "runtime package - runtime - Go Packages",
     "description": "Package runtime contains operations that interact with Go's runtime system, such as functions to control goroutines.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/runtime#hdr-Environment_Variables": {
     "url": "https://pkg.go.dev/runtime#hdr-Environment_Variables",
     "title": "runtime package - runtime - Go Packages",
     "description": "Package runtime contains operations that interact with Go's runtime system, such as functions to control goroutines.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pkg.go.dev/strconv#Atoi": {
     "url": "https://pkg.go.dev/strconv#Atoi",
@@ -18223,7 +18606,8 @@
     "title": "Redirecting…",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pragprog.com/titles/mnee2/release-it-second-edition/": {
     "url": "https://pragprog.com/titles/mnee2/release-it-second-edition/",
@@ -18238,14 +18622,16 @@
     "title": "pre-commit",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pre-commit.com/#install": {
     "url": "https://pre-commit.com/#install",
     "title": "pre-commit",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://prometheus.github.io/jmx_exporter/": {
     "url": "https://prometheus.github.io/jmx_exporter/",
@@ -18362,42 +18748,48 @@
     "title": "ls",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html": {
     "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html",
     "title": "printf",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html": {
     "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html",
     "title": "sort",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pyav.basswood.io/docs/stable/": {
     "url": "https://pyav.basswood.io/docs/stable/",
     "title": "PyAV Documentation — PyAV 19.0.2 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pycryptodome.readthedocs.io/en/latest/src/hash/keccak.html": {
     "url": "https://pycryptodome.readthedocs.io/en/latest/src/hash/keccak.html",
     "title": "PyCryptodome",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://pyparsing-docs.readthedocs.io/en/latest/HowToUsePyparsing.html": {
     "url": "https://pyparsing-docs.readthedocs.io/en/latest/HowToUsePyparsing.html",
     "title": "Using the pyparsing module — PyParsing 3.3.0 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://python-pillow.github.io/": {
     "url": "https://python-pillow.github.io/",
@@ -18522,7 +18914,8 @@
     "title": "Rust: Raw string literals",
     "description": "r#\"What is this?\"#",
     "site": "rahul thakoor",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://rclone.org/": {
     "url": "https://rclone.org/",
@@ -18552,7 +18945,8 @@
     "title": "Scripting with Lua",
     "description": "Executing Lua in Redis",
     "site": "Docs",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://redis.io/docs/latest/develop/reference/sentinel-clients/": {
     "url": "https://redis.io/docs/latest/develop/reference/sentinel-clients/",
@@ -18611,7 +19005,8 @@
     "title": "GraphQL Cursor Connections Specification",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://releases.ubuntu.com/20.04/": {
     "url": "https://releases.ubuntu.com/20.04/",
@@ -18625,21 +19020,24 @@
     "title": "Archive metadata — reproducible-builds.org",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://reproducible-builds.org/docs/definition/": {
     "url": "https://reproducible-builds.org/docs/definition/",
     "title": "Definitions — reproducible-builds.org",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://reproducible-builds.org/specs/source-date-epoch/": {
     "url": "https://reproducible-builds.org/specs/source-date-epoch/",
     "title": "SOURCE_DATE_EPOCH specification",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://research.chalmers.se/publication/?id=511491": {
     "url": "https://research.chalmers.se/publication/?id=511491",
@@ -18726,7 +19124,8 @@
     "title": "restic · Backups done right!",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://reth.rs/jsonrpc/trace": {
     "url": "https://reth.rs/jsonrpc/trace",
@@ -18780,7 +19179,8 @@
     "title": "Ronn",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://samczsun.com/taking-undercollateralized-loans-for-fun-and-for-profit/": {
     "url": "https://samczsun.com/taking-undercollateralized-loans-for-fun-and-for-profit/",
@@ -18802,28 +19202,32 @@
     "title": "SchemaSpy • Database Documentation Built Easy.",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.deltaE_ciede2000": {
     "url": "https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.deltaE_ciede2000",
     "title": "skimage.color — skimage 0.26.0 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.canny": {
     "url": "https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.canny",
     "title": "skimage.feature — skimage 0.26.0 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://scikit-image.org/docs/0.26.x/api/skimage.metrics.html#skimage.metrics.structural_similarity": {
     "url": "https://scikit-image.org/docs/0.26.x/api/skimage.metrics.html#skimage.metrics.structural_similarity",
     "title": "skimage.metrics — skimage 0.26.0 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://scorecard.dev/": {
     "url": "https://scorecard.dev/",
@@ -18838,7 +19242,8 @@
     "title": "OpenSSF scorecard report",
     "description": "OpenSSF scorecard report",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://scotthelme.co.uk/passkeys-are-not-a-trap/": {
     "url": "https://scotthelme.co.uk/passkeys-are-not-a-trap/",
@@ -18877,7 +19282,8 @@
     "title": "アカウント設定: ご使用のブラウザには対応しておりません。",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://semver.org/lang/ja/": {
     "url": "https://semver.org/lang/ja/",
@@ -18899,7 +19305,8 @@
     "title": "Sepolia PoW Faucet",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://sharp.pixelplumbing.com/": {
     "url": "https://sharp.pixelplumbing.com/",
@@ -18944,7 +19351,8 @@
     "title": "CSVをGoの構造体にマッピングする",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://shop.pimoroni.com/": {
     "url": "https://shop.pimoroni.com/",
@@ -18991,7 +19399,8 @@
     "title": "boox-palma2 – SKT株式会社",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://slack.com/intl/ja-jp/": {
     "url": "https://slack.com/intl/ja-jp/",
@@ -19038,7 +19447,8 @@
     "title": "SMPL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://soliditylang.org/": {
     "url": "https://soliditylang.org/",
@@ -19061,14 +19471,16 @@
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://sourceware.org/glibc/manual/latest/html_node/Buffering-Concepts.html": {
     "url": "https://sourceware.org/glibc/manual/latest/html_node/Buffering-Concepts.html",
     "title": "Buffering Concepts (The GNU C Library)",
     "description": "Buffering Concepts (The GNU C Library)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://sourcify.dev/#/lookup/0xdAC17F958D2ee523a2206206994597C13D831ec7": {
     "url": "https://sourcify.dev/#/lookup/0xdAC17F958D2ee523a2206206994597C13D831ec7",
@@ -19137,14 +19549,16 @@
     "title": "Implementation notes - Tor Specifications",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://spec.torproject.org/guard-spec/index.html": {
     "url": "https://spec.torproject.org/guard-spec/index.html",
     "title": "Tor Guard Specification - Tor Specifications",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://specifications.freedesktop.org/icon-theme/latest/#directory_layout": {
     "url": "https://specifications.freedesktop.org/icon-theme/latest/#directory_layout",
@@ -19158,7 +19572,8 @@
     "title": "Fault Proof - OP Stack Specification",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://spicomi.net/media/articles/472": {
     "url": "https://spicomi.net/media/articles/472",
@@ -19181,14 +19596,16 @@
     "title": "Command Line Shell For SQLite",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://sqlite.org/fileformat2.html": {
     "url": "https://sqlite.org/fileformat2.html",
     "title": "Database File Format",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://sre.google/sre-book/addressing-cascading-failures/": {
     "url": "https://sre.google/sre-book/addressing-cascading-failures/",
@@ -19232,7 +19649,8 @@
     "title": "Welcome to Stem! — Stem 1.8.1-maint documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://store-jp.nintendo.com/feature/feature_zelda_huzzle/": {
     "url": "https://store-jp.nintendo.com/feature/feature_zelda_huzzle/",
@@ -19303,7 +19721,8 @@
     "title": "strace",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://stripe.com/": {
     "url": "https://stripe.com/",
@@ -19427,14 +19846,16 @@
     "title": "Tor: The Second-Generation Onion Router",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://svn.apache.org/repos/asf/hbase/hbase.apache.org/trunk/0.94/book/arch.catalog.html": {
     "url": "https://svn.apache.org/repos/asf/hbase/hbase.apache.org/trunk/0.94/book/arch.catalog.html",
     "title": "9.2. Catalog Tables",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://synthetix.io/": {
     "url": "https://synthetix.io/",
@@ -19449,7 +19870,8 @@
     "title": "Random Seeds",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://t-wada.hatenablog.jp/entry/canon-tdd-by-kent-beck": {
     "url": "https://t-wada.hatenablog.jp/entry/canon-tdd-by-kent-beck",
@@ -19640,7 +20062,8 @@
     "title": "Shhh.. Go's getting a 'secret mode'",
     "description": "Go Weekly — Issue #582",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://t.co/wVCKmG9TN5": {
     "url": "https://t.co/wVCKmG9TN5",
@@ -19679,7 +20102,8 @@
     "title": "Testing Techniques",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://tangem.com/en/blog/post/tangem-resolves-log-issue/": {
     "url": "https://tangem.com/en/blog/post/tangem-resolves-log-issue/",
@@ -19759,7 +20183,8 @@
     "description": "https://tenntenn.dev",
     "site": "tenntenn.dev",
     "fetched": "2026-12-09",
-    "image_url": "https://tenntenn.dev"
+    "image_url": "https://tenntenn.dev",
+    "thin": true
   },
   "https://testcontainers.com/": {
     "url": "https://testcontainers.com/",
@@ -19822,7 +20247,8 @@
     "title": "Readme Driven Development",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://townphoto.net/niigata/niigata18.html": {
     "url": "https://townphoto.net/niigata/niigata18.html",
@@ -19917,7 +20343,8 @@
     "title": "Don’t Delete – Just Don’t",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://uniswap.org/": {
     "url": "https://uniswap.org/",
@@ -19932,7 +20359,8 @@
     "title": "Resizing or Scaling (General Techniques) -- ImageMagick Examples",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://use-the-index-luke.com/no-offset": {
     "url": "https://use-the-index-luke.com/no-offset",
@@ -20031,14 +20459,16 @@
     "title": "usr_05 - Vim日本語ドキュメント",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://visa.kdmid.ru/PetitionChoice.aspx?AspxAutoDetectCookieSupport=1": {
     "url": "https://visa.kdmid.ru/PetitionChoice.aspx?AspxAutoDetectCookieSupport=1",
     "title": "電子申請用紙の入力",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://vitalik.eth.limo/general/2024/03/28/blobs.html": {
     "url": "https://vitalik.eth.limo/general/2024/03/28/blobs.html",
@@ -20046,7 +20476,8 @@
     "description": "",
     "site": "",
     "fetched": "2026-12-09",
-    "image_url": "http://vitalik.ca/images/icon.png"
+    "image_url": "http://vitalik.ca/images/icon.png",
+    "thin": true
   },
   "https://vnhacker.blogspot.com/2009/09/flickrs-api-signature-forgery.html": {
     "url": "https://vnhacker.blogspot.com/2009/09/flickrs-api-signature-forgery.html",
@@ -20061,14 +20492,16 @@
     "title": "w3m manual",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wayland.freedesktop.org/": {
     "url": "https://wayland.freedesktop.org/",
     "title": "Wayland",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://web-cheatsheet.com/markdown": {
     "url": "https://web-cheatsheet.com/markdown",
@@ -20146,112 +20579,128 @@
     "title": "Udisks - ArchWiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.archlinux.jp/index.php/ZFS": {
     "url": "https://wiki.archlinux.jp/index.php/ZFS",
     "title": "ZFS - ArchWiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/DebianExperimental": {
     "url": "https://wiki.debian.org/DebianExperimental",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/DebianReleases": {
     "url": "https://wiki.debian.org/DebianReleases",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/DependencyHell": {
     "url": "https://wiki.debian.org/DependencyHell",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/FakeRoot": {
     "url": "https://wiki.debian.org/FakeRoot",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/Multiarch/HOWTO": {
     "url": "https://wiki.debian.org/Multiarch/HOWTO",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/ReproducibleBuilds/BuildinfoFiles": {
     "url": "https://wiki.debian.org/ReproducibleBuilds/BuildinfoFiles",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/SSLkeys": {
     "url": "https://wiki.debian.org/SSLkeys",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/Steam": {
     "url": "https://wiki.debian.org/Steam",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.debian.org/motd": {
     "url": "https://wiki.debian.org/motd",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.gnome.org/Apps/EasyTAG": {
     "url": "https://wiki.gnome.org/Apps/EasyTAG",
     "title": "Apps/EasyTAG – GNOME Wiki Archive",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.gnome.org/Apps/Lollypop": {
     "url": "https://wiki.gnome.org/Apps/Lollypop",
     "title": "Apps/Lollypop – GNOME Wiki Archive",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.postgresql.org/wiki/Don%27t_Do_This#Don.27t_use_NOT_IN": {
     "url": "https://wiki.postgresql.org/wiki/Don%27t_Do_This#Don.27t_use_NOT_IN",
     "title": "Don't Do This - PostgreSQL wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.postgresql.org/wiki/Fsync_Errors": {
     "url": "https://wiki.postgresql.org/wiki/Fsync_Errors",
     "title": "Fsync Errors - PostgreSQL wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wiki.postgresql.org/wiki/Number_Of_Database_Connections": {
     "url": "https://wiki.postgresql.org/wiki/Number_Of_Database_Connections",
     "title": "Number Of Database Connections - PostgreSQL wiki",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://wormhole.com/docs/protocol/infrastructure/guardians/": {
     "url": "https://wormhole.com/docs/protocol/infrastructure/guardians/",
@@ -20314,7 +20763,8 @@
     "title": "How Certificate Transparency Logs Fail and Why It's OK",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.alchemy.com/docs/reference/eth-getlogs": {
     "url": "https://www.alchemy.com/docs/reference/eth-getlogs",
@@ -20400,7 +20850,8 @@
     "title": "Arch Linux",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.archunit.org/": {
     "url": "https://www.archunit.org/",
@@ -20511,14 +20962,16 @@
     "title": "BusyBox",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.bwlampson.site/08-Protection/WebPage.html": {
     "url": "https://www.bwlampson.site/08-Protection/WebPage.html",
     "title": "Butler Lampson - Protection",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.certik.com/blog/inverse-finance-02-april-2022": {
     "url": "https://www.certik.com/blog/inverse-finance-02-april-2022",
@@ -20549,7 +21002,8 @@
     "title": "CIPA - Camera & Imaging Products Association: CIPA Standards",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.circle.com/": {
     "url": "https://www.circle.com/",
@@ -20572,14 +21026,16 @@
     "title": "Department of Computer Science and Technology: Capability Hardware Enhanced RISC Instructions (CHERI)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.clementine-player.org/ja/": {
     "url": "https://www.clementine-player.org/ja/",
     "title": "Clementine Music Player",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.coderabbit.ai/": {
     "url": "https://www.coderabbit.ai/",
@@ -20663,7 +21119,8 @@
     "title": "Programmers solve MIT’s 20-year-old cryptographic puzzle | MIT CSAIL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.cursor.com/": {
     "url": "https://www.cursor.com/",
@@ -20693,7 +21150,8 @@
     "title": "Debian JP Project - ミラーサイトについて",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.debian.org/": {
     "url": "https://www.debian.org/",
@@ -20707,28 +21165,32 @@
     "title": "Debian -- パッケージ",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.debian.org/logos/": {
     "url": "https://www.debian.org/logos/",
     "title": "Debian ロゴ",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.debian.org/ports/index.ja.html": {
     "url": "https://www.debian.org/ports/index.ja.html",
     "title": "Debian -- 移植版",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.debian.org/security/2008/dsa-1571": {
     "url": "https://www.debian.org/security/2008/dsa-1571",
     "title": "I Challenge Thee",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.delonghi.com/ja-jp": {
     "url": "https://www.delonghi.com/ja-jp",
@@ -20742,7 +21204,8 @@
     "title": "エスプレッソメーカー | De'Longhi JP",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.digital.go.jp/policies/base_registry_address": {
     "url": "https://www.digital.go.jp/policies/base_registry_address",
@@ -20818,49 +21281,56 @@
     "title": "Envoy proxy - home",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/load_balancing_policies/maglev/v3/maglev.proto": {
     "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/load_balancing_policies/maglev/v3/maglev.proto",
     "title": "Maglev Load Balancing Policy (proto) — envoy 1.41.0-dev-98d324 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/load_balancing_policies/ring_hash/v3/ring_hash.proto": {
     "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/load_balancing_policies/ring_hash/v3/ring_hash.proto",
     "title": "Ring Hash Load Balancing Policy (proto) — envoy 1.41.0-dev-98d324 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/router_filter#x-envoy-retry-on": {
     "url": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/router_filter#x-envoy-retry-on",
     "title": "Router — envoy 1.41.0-dev-98d324 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting": {
     "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting",
     "title": "Global rate limiting — envoy 1.41.0-dev-98d324 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking": {
     "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking",
     "title": "Circuit breaking — envoy 1.41.0-dev-98d324 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier": {
     "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier",
     "title": "Outlier detection — envoy 1.41.0-dev-98d324 documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.ergohuman.jp/feature/": {
     "url": "https://www.ergohuman.jp/feature/",
@@ -20907,21 +21377,24 @@
     "title": "journalctl",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.freedesktop.org/software/systemd/man/latest/systemd-oomd.service.html": {
     "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-oomd.service.html",
     "title": "systemd-oomd.service",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html": {
     "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html",
     "title": "systemd-run",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.freedesktop.org/wiki/": {
     "url": "https://www.freedesktop.org/wiki/",
@@ -20929,7 +21402,8 @@
     "description": "",
     "site": "Freedesktop Wiki",
     "fetched": "2026-12-09",
-    "image_url": "https://wiki.freedesktop.org/icon.png"
+    "image_url": "https://wiki.freedesktop.org/icon.png",
+    "thin": true
   },
   "https://www.fuller-inc.com/": {
     "url": "https://www.fuller-inc.com/",
@@ -21023,70 +21497,80 @@
     "title": "Command-Line Interfaces (GNU Coding Standards)",
     "description": "Command-Line Interfaces (GNU Coding Standards)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/prep/standards/html_node/Option-Table.html#Option-Table": {
     "url": "https://www.gnu.org/prep/standards/html_node/Option-Table.html#Option-Table",
     "title": "Option Table (GNU Coding Standards)",
     "description": "Option Table (GNU Coding Standards)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html": {
     "url": "https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html",
     "title": "The Set Builtin (Bash Reference Manual)",
     "description": "The Set Builtin (Bash Reference Manual)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/coreutils/": {
     "url": "https://www.gnu.org/software/coreutils/",
     "title": "Coreutils - GNU core utilities",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/coreutils/manual/html_node/What-information-is-listed.html": {
     "url": "https://www.gnu.org/software/coreutils/manual/html_node/What-information-is-listed.html",
     "title": "What information is listed (GNU Coreutils 9.12)",
     "description": "What information is listed (GNU Coreutils 9.12)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html": {
     "url": "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html",
     "title": "sha2 utilities (GNU Coreutils 9.12)",
     "description": "sha2 utilities (GNU Coreutils 9.12)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/coreutils/manual/html_node/stdbuf-invocation.html": {
     "url": "https://www.gnu.org/software/coreutils/manual/html_node/stdbuf-invocation.html",
     "title": "stdbuf invocation (GNU Coreutils 9.12)",
     "description": "stdbuf invocation (GNU Coreutils 9.12)",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/emacs/": {
     "url": "https://www.gnu.org/software/emacs/",
     "title": "GNU Emacs - GNU Project",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/gawk/": {
     "url": "https://www.gnu.org/software/gawk/",
     "title": "Gawk - GNU Project - Free Software Foundation (FSF)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/grep/manual/grep.html#Other-Options": {
     "url": "https://www.gnu.org/software/grep/manual/grep.html#Other-Options",
     "title": "GNU Grep 3.12",
     "description": "GNU Grep 3.12",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gnu.org/software/guix/about/": {
     "url": "https://www.gnu.org/software/guix/about/",
@@ -21100,7 +21584,8 @@
     "title": "The GNU C Library - GNU Project - Free Software Foundation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.gokurakuyu.ne.jp/tempo/makio/": {
     "url": "https://www.gokurakuyu.ne.jp/tempo/makio/",
@@ -21261,7 +21746,8 @@
     "title": "Independent JPEG Group",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.infoq.com/jp/news/2015/11/commons-exploit/": {
     "url": "https://www.infoq.com/jp/news/2015/11/commons-exploit/",
@@ -21354,7 +21840,8 @@
     "title": "Mobile：ドコモ、FOMA向けLinuxの仕様を確定",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.itmedia.co.jp/news/article/2611/18/2000003302/": {
     "url": "https://www.itmedia.co.jp/news/article/2611/18/2000003302/",
@@ -21385,14 +21872,16 @@
     "title": "H.264 : Advanced video coding for generic audiovisual services",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.itu.int/rec/T-REC-I.371": {
     "url": "https://www.itu.int/rec/T-REC-I.371",
     "title": "I.371 : Traffic control and congestion control in B-ISDN",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.jaegertracing.io/docs/2.23/deployment/configuration/#clock-skew-adjustment": {
     "url": "https://www.jaegertracing.io/docs/2.23/deployment/configuration/#clock-skew-adjustment",
@@ -21485,35 +21974,40 @@
     "title": "CMSIS: Introduction",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.kernel.org/": {
     "url": "https://www.kernel.org/",
     "title": "The Linux Kernel Archives",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.kernel.org/doc/html/latest/core-api/printk-formats.html?highlight=printk": {
     "url": "https://www.kernel.org/doc/html/latest/core-api/printk-formats.html?highlight=printk",
     "title": "How to get printk format specifiers right — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.kernel.org/doc/html/latest/driver-api/basics.html?highlight=printk#c.printk": {
     "url": "https://www.kernel.org/doc/html/latest/driver-api/basics.html?highlight=printk#c.printk",
     "title": "Driver Basics — The Linux Kernel documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.kernel.org/doc/man-pages/": {
     "url": "https://www.kernel.org/doc/man-pages/",
     "title": "The Linux man-pages project",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.keystone3.com/en/docs/gen2/rabby-wallet/": {
     "url": "https://www.keystone3.com/en/docs/gen2/rabby-wallet/",
@@ -21528,7 +22022,8 @@
     "title": "KotET - Post-Mortem Investigation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.kourakuen.co.jp/": {
     "url": "https://www.kourakuen.co.jp/",
@@ -21634,7 +22129,8 @@
     "title": "Manual:$wgJpegPixelFormat - MediaWiki",
     "description": "",
     "site": "MediaWiki",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.meiji.co.jp/foods/curry/ginza/": {
     "url": "https://www.meiji.co.jp/foods/curry/ginza/",
@@ -21657,14 +22153,16 @@
     "title": "Flame malware collision attack explained",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.microsoft.com/en-us/msrc/blog/2023/09/results-of-major-technical-investigations-for-storm-0558-key-acquisition": {
     "url": "https://www.microsoft.com/en-us/msrc/blog/2023/09/results-of-major-technical-investigations-for-storm-0558-key-acquisition",
     "title": "Results of Major Technical Investigations for Storm-0558 Key Acquisition",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.microsoft.com/en-us/research/publication/gray-failure-achilles-heel-cloud-scale-systems/": {
     "url": "https://www.microsoft.com/en-us/research/publication/gray-failure-achilles-heel-cloud-scale-systems/",
@@ -21713,42 +22211,48 @@
     "title": "クッキー・ビスケット専業メーカー｜イトウ製菓株式会社",
     "description": "イトウ製菓株式会社は、昭和27年の設立以来、クッキー・ビスケット専業メーカーとして「ミスターイトウ」の製品を作り続けています。",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.mr-ito.jp/service/product13.shtml": {
     "url": "https://www.mr-ito.jp/service/product13.shtml",
     "title": "アメリカンソフトクッキー マカダミア｜アメリカンシリーズ｜クッキー・ビスケット専業メーカー｜イトウ製菓株式会社",
     "description": "イトウ製菓株式会社は、昭和27年の設立以来、クッキー・ビスケット専業メーカーとして「ミスターイトウ」の製品を作り続けています。",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.mr-ito.jp/service/product15.shtml": {
     "url": "https://www.mr-ito.jp/service/product15.shtml",
     "title": "いちごのタルト｜タルトシリーズ｜クッキー・ビスケット専業メーカー｜イトウ製菓株式会社",
     "description": "イトウ製菓株式会社は、昭和27年の設立以来、クッキー・ビスケット専業メーカーとして「ミスターイトウ」の製品を作り続けています。",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.mr-ito.jp/service/product58.shtml": {
     "url": "https://www.mr-ito.jp/service/product58.shtml",
     "title": "コンフェッティ ガレットブルトンヌ｜コンフェッティシリーズ｜クッキー・ビスケット専業メーカー｜イトウ製菓株式会社",
     "description": "イトウ製菓株式会社は、昭和27年の設立以来、クッキー・ビスケット専業メーカーとして「ミスターイトウ」の製品を作り続けています。",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.mysql.com/": {
     "url": "https://www.mysql.com/",
     "title": "MySQL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.mysql.com/jp/": {
     "url": "https://www.mysql.com/jp/",
     "title": "MySQL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.nansen.ai/post/bnb-chains-cross-chain-bridge-exploit-explained": {
     "url": "https://www.nansen.ai/post/bnb-chains-cross-chain-bridge-exploit-explained",
@@ -21787,7 +22291,8 @@
     "title": "VC ゼルダの伝説 時のオカリナ",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.nintendo.com/jp/games/switch2/aa9ja/action/index.html": {
     "url": "https://www.nintendo.com/jp/games/switch2/aa9ja/action/index.html",
@@ -21874,7 +22379,8 @@
     "title": "Nomad",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.nvidia.com/ja-jp/geforce/graphics-cards/40-series/rtx-4090/": {
     "url": "https://www.nvidia.com/ja-jp/geforce/graphics-cards/40-series/rtx-4090/",
@@ -21905,28 +22411,32 @@
     "title": "Oils 2016-2024",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.openssh.com/": {
     "url": "https://www.openssh.com/",
     "title": "OpenSSH",
     "description": "the main OpenSSH page",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.openssl.org/": {
     "url": "https://www.openssl.org/",
     "title": "OpenSSL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.openwall.com/lists/oss-security/2024/03/29/4": {
     "url": "https://www.openwall.com/lists/oss-security/2024/03/29/4",
     "title": "oss-security - backdoor in upstream xz/liblzma leading to ssh server compromise",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.openzeppelin.com/news/the-transparent-proxy-pattern": {
     "url": "https://www.openzeppelin.com/news/the-transparent-proxy-pattern",
@@ -21957,7 +22467,8 @@
     "title": "Java SE 日本語ドキュメント | Oracle 日本",
     "description": "Java SE 日本語ドキュメント",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.oreilly.co.jp/books/9784873113760/": {
     "url": "https://www.oreilly.co.jp/books/9784873113760/",
@@ -22012,7 +22523,8 @@
     "title": "寄付する",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.peppercarrot.com": {
     "url": "https://www.peppercarrot.com",
@@ -22027,28 +22539,32 @@
     "title": "PgBouncer - lightweight connection pooler for PostgreSQL",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.pgbouncer.org/changelog.html": {
     "url": "https://www.pgbouncer.org/changelog.html",
     "title": "PgBouncer changelog",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.pgbouncer.org/config.html#max_prepared_statements": {
     "url": "https://www.pgbouncer.org/config.html#max_prepared_statements",
     "title": "PgBouncer config",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.pgbouncer.org/features.html": {
     "url": "https://www.pgbouncer.org/features.html",
     "title": "PgBouncer features",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.php.net/manual/ja/book.image.php": {
     "url": "https://www.php.net/manual/ja/book.image.php",
@@ -22063,7 +22579,8 @@
     "title": "https://pine64.org/devices/pinebook_pro/",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.plex.tv/ja/media-server-downloads/": {
     "url": "https://www.plex.tv/ja/media-server-downloads/",
@@ -22078,14 +22595,16 @@
     "title": "Circuit breaker resilience strategy | Polly",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.postgresql.jp/": {
     "url": "https://www.postgresql.jp/",
     "title": "日本PostgreSQLユーザ会 | 日本PostgreSQLユーザ会",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.postgresql.org/": {
     "url": "https://www.postgresql.org/",
@@ -23076,21 +23595,24 @@
     "title": "PostgreSQL: Release Notes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.postgresql.org/docs/release/12.0/": {
     "url": "https://www.postgresql.org/docs/release/12.0/",
     "title": "PostgreSQL: Release Notes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.postgresql.org/download/linux/debian/": {
     "url": "https://www.postgresql.org/download/linux/debian/",
     "title": "PostgreSQL: Linux downloads (Debian)",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.publickey1.jp/blog/20/_2020_1.html": {
     "url": "https://www.publickey1.jp/blog/20/_2020_1.html",
@@ -23114,7 +23636,8 @@
     "description": "",
     "site": "",
     "fetched": "2026-12-09",
-    "image_url": "https://www.rabbitmq.com/img/rabbitmq-social-media-card.svg"
+    "image_url": "https://www.rabbitmq.com/img/rabbitmq-social-media-card.svg",
+    "thin": true
   },
   "https://www.rakuten-wallet.co.jp/": {
     "url": "https://www.rakuten-wallet.co.jp/",
@@ -23137,28 +23660,32 @@
     "title": "Reddit",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.reddit.com/r/golang/comments/1mymsl1/filesql_a_go_sql_driver_for_csvtsvltsv_files/": {
     "url": "https://www.reddit.com/r/golang/comments/1mymsl1/filesql_a_go_sql_driver_for_csvtsvltsv_files/",
     "title": "Reddit",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.reddit.com/r/golang/comments/rj7e44/mimixbox_mimic_busybox_on_linux/": {
     "url": "https://www.reddit.com/r/golang/comments/rj7e44/mimixbox_mimic_busybox_on_linux/",
     "title": "Reddit",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.reddit.com/r/golang/comments/sxr6jn/gup_update_binaries_installed_by_go_install/": {
     "url": "https://www.reddit.com/r/golang/comments/sxr6jn/gup_update_binaries_installed_by_go_install/",
     "title": "Reddit",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.redox-os.org/": {
     "url": "https://www.redox-os.org/",
@@ -23401,21 +23928,24 @@
     "title": "RFC 9162: Certificate Transparency Version 2.0",
     "description": "This document describes version 2.0 of the Certificate Transparency (CT) protocol for publicly logging the existence of Transport Layer Security (TLS) server certificates as they are issued or observed, in a manner that allows anyone to audit certification authority (CA) activity and notice the issuance of suspect certificates as well as to audit the certificate logs themselves. The intent is that eventually clients would refuse to honor certificates that do not appear in a log, effectively forcing CAs to add all issued certificates to the logs. This document obsoletes RFC 6962. It also specifies a new TLS extension that is used to send various CT log artifacts. Logs are network services that implement the protocol operations for submissions and queries that are defined in this document.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1": {
     "url": "https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1",
     "title": "RFC 9162: Certificate Transparency Version 2.0",
     "description": "This document describes version 2.0 of the Certificate Transparency (CT) protocol for publicly logging the existence of Transport Layer Security (TLS) server certificates as they are issued or observed, in a manner that allows anyone to audit certification authority (CA) activity and notice the issuance of suspect certificates as well as to audit the certificate logs themselves. The intent is that eventually clients would refuse to honor certificates that do not appear in a log, effectively forcing CAs to add all issued certificates to the logs. This document obsoletes RFC 6962. It also specifies a new TLS extension that is used to send various CT log artifacts. Logs are network services that implement the protocol operations for submissions and queries that are defined in this document.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1.1": {
     "url": "https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1.1",
     "title": "RFC 9162: Certificate Transparency Version 2.0",
     "description": "This document describes version 2.0 of the Certificate Transparency (CT) protocol for publicly logging the existence of Transport Layer Security (TLS) server certificates as they are issued or observed, in a manner that allows anyone to audit certification authority (CA) activity and notice the issuance of suspect certificates as well as to audit the certificate logs themselves. The intent is that eventually clients would refuse to honor certificates that do not appear in a log, effectively forcing CAs to add all issued certificates to the logs. This document obsoletes RFC 6962. It also specifies a new TLS extension that is used to send various CT log artifacts. Logs are network services that implement the protocol operations for submissions and queries that are defined in this document.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.rfc-editor.org/rfc/rfc9449.html": {
     "url": "https://www.rfc-editor.org/rfc/rfc9449.html",
@@ -23468,21 +23998,24 @@
     "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
     "description": "This document describes best current security practice for OAuth 2.0. It updates and extends the threat model and security advice given in RFCs 6749, 6750, and 6819 to incorporate practical experiences gathered since OAuth 2.0 was published and covers new threats relevant due to the broader application of OAuth 2.0. Further, it deprecates some modes of operation that are deemed less secure or even insecure.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1": {
     "url": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1",
     "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
     "description": "This document describes best current security practice for OAuth 2.0. It updates and extends the threat model and security advice given in RFCs 6749, 6750, and 6819 to incorporate practical experiences gathered since OAuth 2.0 was published and covers new threats relevant due to the broader application of OAuth 2.0. Further, it deprecates some modes of operation that are deemed less secure or even insecure.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1": {
     "url": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1",
     "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
     "description": "This document describes best current security practice for OAuth 2.0. It updates and extends the threat model and security advice given in RFCs 6749, 6750, and 6819 to incorporate practical experiences gathered since OAuth 2.0 was published and covers new threats relevant due to the broader application of OAuth 2.0. Further, it deprecates some modes of operation that are deemed less secure or even insecure.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.roland.com/jp/products/rp701/": {
     "url": "https://www.roland.com/jp/products/rp701/",
@@ -23613,98 +24146,112 @@
     "title": "SQLite Home Page",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/docs.html": {
     "url": "https://www.sqlite.org/docs.html",
     "title": "SQLite Documentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/eqp.html": {
     "url": "https://www.sqlite.org/eqp.html",
     "title": "EXPLAIN QUERY PLAN",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/faq.html#q18": {
     "url": "https://www.sqlite.org/faq.html#q18",
     "title": "SQLite Frequently Asked Questions",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/foreignkeys.html": {
     "url": "https://www.sqlite.org/foreignkeys.html",
     "title": "SQLite Foreign Key Support",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/lang_createtable.html#the_primary_key": {
     "url": "https://www.sqlite.org/lang_createtable.html#the_primary_key",
     "title": "CREATE TABLE",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/lang_select.html#bare_columns_in_an_aggregate_query": {
     "url": "https://www.sqlite.org/lang_select.html#bare_columns_in_an_aggregate_query",
     "title": "SELECT",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/lang_select.html#orderby": {
     "url": "https://www.sqlite.org/lang_select.html#orderby",
     "title": "SELECT",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/lang_transaction.html": {
     "url": "https://www.sqlite.org/lang_transaction.html",
     "title": "Transaction",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/optoverview.html": {
     "url": "https://www.sqlite.org/optoverview.html",
     "title": "The SQLite Query Optimizer Overview",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/optoverview.html#the_skip_scan_optimization": {
     "url": "https://www.sqlite.org/optoverview.html#the_skip_scan_optimization",
     "title": "The SQLite Query Optimizer Overview",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/partialindex.html": {
     "url": "https://www.sqlite.org/partialindex.html",
     "title": "Partial Indexes",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/pragma.html#pragma_synchronous": {
     "url": "https://www.sqlite.org/pragma.html#pragma_synchronous",
     "title": "Pragma statements supported by SQLite",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sqlite.org/queryplanner-ng.html": {
     "url": "https://www.sqlite.org/queryplanner-ng.html",
     "title": "The Next-Generation Query Planner",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.sublimetext.com/": {
     "url": "https://www.sublimetext.com/",
@@ -23854,7 +24401,8 @@
     "title": "Localization",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.tokyodisneyresort.jp/tdl/attraction/detail/162/": {
     "url": "https://www.tokyodisneyresort.jp/tdl/attraction/detail/162/",
@@ -24020,7 +24568,8 @@
     "title": "Homepage | Ubuntu Japanese Team",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.ucc.co.jp/company/news/2026/rel260915.html": {
     "url": "https://www.ucc.co.jp/company/news/2026/rel260915.html",
@@ -24043,42 +24592,48 @@
     "title": "Index",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.unicode.org/reports/tr11/": {
     "url": "https://www.unicode.org/reports/tr11/",
     "title": "UAX #11: East Asian Width",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.unicode.org/reports/tr29/": {
     "url": "https://www.unicode.org/reports/tr29/",
     "title": "UAX #29: Unicode Text Segmentation",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.unicode.org/reports/tr51/": {
     "url": "https://www.unicode.org/reports/tr51/",
     "title": "UTS #51: Unicode Emoji",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.unicode.org/reports/tr51/#Emoji_ZWJ_Sequences": {
     "url": "https://www.unicode.org/reports/tr51/#Emoji_ZWJ_Sequences",
     "title": "UTS #51: Unicode Emoji",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-2/": {
     "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-2/",
     "title": "Chapter 2 – Unicode 17.0.0",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.unihertz.com/ja-jp/products/titan-2-elite-pro": {
     "url": "https://www.unihertz.com/ja-jp/products/titan-2-elite-pro",
@@ -24173,7 +24728,8 @@
     "title": "Optimizations",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.usj.co.jp/": {
     "url": "https://www.usj.co.jp/",
@@ -24196,77 +24752,88 @@
     "title": "welcome home : vim online",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.virtualbox.org/": {
     "url": "https://www.virtualbox.org/",
     "title": "Oracle VirtualBox",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/css-color-4/#color-conversion-code": {
     "url": "https://www.w3.org/TR/css-color-4/#color-conversion-code",
     "title": "CSS Color Module Level 4",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/css-color-4/#untagged": {
     "url": "https://www.w3.org/TR/css-color-4/#untagged",
     "title": "CSS Color Module Level 4",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/css-images-3/#the-image-orientation": {
     "url": "https://www.w3.org/TR/css-images-3/#the-image-orientation",
     "title": "CSS Images Module Level 3",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/css-images-3/#url-metadata": {
     "url": "https://www.w3.org/TR/css-images-3/#url-metadata",
     "title": "CSS Images Module Level 3",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/png-3/": {
     "url": "https://www.w3.org/TR/png-3/",
     "title": "Portable Network Graphics (PNG) Specification (Third Edition)",
     "description": "This document describes PNG (Portable Network Graphics), an extensible file format for the lossless, portable, well-compressed storage of static and animated raster images. PNG provides a patent-free replacement for GIF and can also replace many common uses of TIFF. Indexed-color, greyscale, and truecolor images are supported, plus an optional alpha channel. Sample depths range from 1 to 16 bits.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/png-3/#12Alpha-channel-creation": {
     "url": "https://www.w3.org/TR/png-3/#12Alpha-channel-creation",
     "title": "Portable Network Graphics (PNG) Specification (Third Edition)",
     "description": "This document describes PNG (Portable Network Graphics), an extensible file format for the lossless, portable, well-compressed storage of static and animated raster images. PNG provides a patent-free replacement for GIF and can also replace many common uses of TIFF. Indexed-color, greyscale, and truecolor images are supported, plus an optional alpha channel. Sample depths range from 1 to 16 bits.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/png-3/#5ChunkOrdering": {
     "url": "https://www.w3.org/TR/png-3/#5ChunkOrdering",
     "title": "Portable Network Graphics (PNG) Specification (Third Edition)",
     "description": "This document describes PNG (Portable Network Graphics), an extensible file format for the lossless, portable, well-compressed storage of static and animated raster images. PNG provides a patent-free replacement for GIF and can also replace many common uses of TIFF. Indexed-color, greyscale, and truecolor images are supported, plus an optional alpha channel. Sample depths range from 1 to 16 bits.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/png-3/#6AlphaRepresentation": {
     "url": "https://www.w3.org/TR/png-3/#6AlphaRepresentation",
     "title": "Portable Network Graphics (PNG) Specification (Third Edition)",
     "description": "This document describes PNG (Portable Network Graphics), an extensible file format for the lossless, portable, well-compressed storage of static and animated raster images. PNG provides a patent-free replacement for GIF and can also replace many common uses of TIFF. Indexed-color, greyscale, and truecolor images are supported, plus an optional alpha channel. Sample depths range from 1 to 16 bits.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/png-3/#8Interlace": {
     "url": "https://www.w3.org/TR/png-3/#8Interlace",
     "title": "Portable Network Graphics (PNG) Specification (Third Edition)",
     "description": "This document describes PNG (Portable Network Graphics), an extensible file format for the lossless, portable, well-compressed storage of static and animated raster images. PNG provides a patent-free replacement for GIF and can also replace many common uses of TIFF. Indexed-color, greyscale, and truecolor images are supported, plus an optional alpha channel. Sample depths range from 1 to 16 bits.",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.w3.org/TR/trace-context/": {
     "url": "https://www.w3.org/TR/trace-context/",
@@ -24295,7 +24862,8 @@
     "title": "GPLv3 ‐ 通信用語の基礎知識",
     "description": "通信用語の基礎知識オンライン検索システム",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.wolfssl.jp/": {
     "url": "https://www.wolfssl.jp/",
@@ -24317,7 +24885,8 @@
     "description": "",
     "site": "xorg",
     "fetched": "2026-12-09",
-    "image_url": "https://www.x.org/icon.png"
+    "image_url": "https://www.x.org/icon.png",
+    "thin": true
   },
   "https://www.xfce.org/": {
     "url": "https://www.xfce.org/",
@@ -24410,14 +24979,16 @@
     "title": "zlib Home Site",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://www.zlib.net/zlib_tech.html": {
     "url": "https://www.zlib.net/zlib_tech.html",
     "title": "zlib Technical Details",
     "description": "",
     "site": "",
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-09",
+    "thin": true
   },
   "https://x.com/ARC_AED": {
     "url": "https://x.com/ARC_AED",

@@ -9,8 +9,8 @@
     {{- $href := replaceRE `^href="(.*)"$` "$1" . | htmlUnescape }}
     {{- if not (in $seen $href) }}
       {{- $seen = $seen | append $href }}
-      {{- /* 題名だけのカードはリンクの文字をくり返すだけなので出さない */}}
-      {{- with index hugo.Data.link_previews $href }}{{ if or .image .description }}
+      {{- /* 題名をくり返すだけのカード（取得時に thin の印を付けたもの）は出さない */}}
+      {{- with index hugo.Data.link_previews $href }}{{ if not .thin }}
         {{- $image := "" }}
         {{- with .image }}{{ $image = printf "link-previews/%s" . | relURL }}{{ end }}
         {{- $external = $external | append (dict "href" $href "title" .title "description" .description "site" .site "fetched" .fetched "image" $image) }}
