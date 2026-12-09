@@ -1,0 +1,50 @@
+{
+  "https://store-jp.nintendo.com/feature/feature_zelda_huzzle/": {
+    "url": "https://store-jp.nintendo.com/feature/feature_zelda_huzzle/",
+    "title": "「はずる ゼルダの伝説」特集",
+    "description": "任天堂の公式オンラインストア。「はずる ゼルダの伝説」特集のページ。Nintendo Switch 2 （ニンテンドースイッチ2）本体やソフト、オリジナルグッズ、公式ストア限定商品などを販売中。",
+    "site": "Nintendo Store",
+    "fetched": "2026-12-09",
+    "image": "card-32f7a907b7.webp"
+  },
+  "https://store-jp.nintendo.com/item/goods/VM_NSJ_8_CCAAA": {
+    "url": "https://store-jp.nintendo.com/item/goods/VM_NSJ_8_CCAAA",
+    "title": "はずる ゼルダの伝説 マスターソード",
+    "description": "任天堂の公式オンラインストア。「はずる ゼルダの伝説 マスターソード」の販売ページ。Nintendo StoreではNintendo Switch 2 （ニンテンドースイッチ2）本体やソフト、オリジナルグッズ、公式ストア限定商品などを販売中。",
+    "site": "Nintendo Store",
+    "fetched": "2026-12-09",
+    "image": "card-3bd5d977ff.webp"
+  },
+  "https://store-jp.nintendo.com/item/goods/VM_NSJ_8_CCAAD": {
+    "url": "https://store-jp.nintendo.com/item/goods/VM_NSJ_8_CCAAD",
+    "title": "はずる ゼルダの伝説 ハイリアの盾",
+    "description": "任天堂の公式オンラインストア。「はずる ゼルダの伝説 ハイリアの盾」の販売ページ。Nintendo StoreではNintendo Switch 2 （ニンテンドースイッチ2）本体やソフト、オリジナルグッズ、公式ストア限定商品などを販売中。",
+    "site": "Nintendo Store",
+    "fetched": "2026-12-09",
+    "image": "card-ab622d370f.webp"
+  },
+  "https://www.nintendo.co.jp/hardware/gamewatch/mario/index.html": {
+    "url": "https://www.nintendo.co.jp/hardware/gamewatch/mario/index.html",
+    "title": "ゲーム&ウオッチ スーパーマリオブラザーズ｜任天堂",
+    "description": "「ゲーム&ウオッチ」でスーパーマリオが遊べる『ゲーム&ウオッチ スーパーマリオブラザーズ』の公式サイトです。",
+    "site": "任天堂ホームページ",
+    "fetched": "2026-12-09",
+    "image": "card-6feb01dffc.webp"
+  },
+  "https://www.nintendo.co.jp/hardware/gamewatch/zelda/index.html": {
+    "url": "https://www.nintendo.co.jp/hardware/gamewatch/zelda/index.html",
+    "title": "ゲーム&ウオッチ ゼルダの伝説｜任天堂",
+    "description": "「ゲーム&ウオッチ」でゼルダの伝説が遊べる『ゲーム&ウオッチ ゼルダの伝説』の公式サイトです。",
+    "site": "任天堂ホームページ",
+    "fetched": "2026-12-09",
+    "image": "card-5bb6e1969e.webp"
+  },
+  "https://www.nintendo.com/jp/games/zelda-links-awakening/index.html": {
+    "url": "https://www.nintendo.com/jp/games/zelda-links-awakening/index.html",
+    "title": "ゼルダの伝説 夢をみる島 | ゲームボーイ | 任天堂",
+    "description": "嵐の夜、その伝説は始まった。『ゼルダの伝説 夢をみる島（ゲームボーイ）』の公式サイトです。",
+    "site": "任天堂ホームページ",
+    "fetched": "2026-12-09",
+    "image": "card-02db3a3830.webp"
+  }
+}

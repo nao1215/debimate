@@ -7,6 +7,8 @@
 {{- $topic := index $topics $position }}
 {{- /* render hook が hasMermaid を立てるのは週ページの Store なので、話題ページにも立てて mermaid.js を読ませる */}}
 {{- if strings.Contains $topic.body `<pre class="mermaid">` }}{{ .Store.Set "hasMermaid" true }}{{ end }}
+{{- /* ホバーのカードが外部リンクを探す本文。週ページは .Content を使う */}}
+{{- .Store.Set "linkPreviewBody" $topic.body }}
 <article class="post-single weeknotes-single">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}

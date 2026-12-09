@@ -28,6 +28,7 @@
     <main class="main">
         {{- block "main" . }}{{ end }}
     </main>
+    {{- partial "link_preview_data.html" . }}
     {{- $hasMermaid := .Store.Get "hasMermaid" | default false -}}
     {{- $hasTwitterEmbed := .Store.Get "hasTwitterEmbed" | default false -}}
     {{- $hasTable := .Store.Get "hasTable" | default false -}}

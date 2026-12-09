@@ -1,0 +1,22 @@
+{{- /* 外部リンクのホバーのカード用のデータ。scripts/fetch_link_previews.py が事前に
+      取得した data/link_previews.json のうち、このページにあるリンクの分だけを埋め込む。
+      閲覧時に外部へは取りに行かない。footer.html は種類ごとにキャッシュされるので、
+      ページごとに変わるこのデータは baseof から直接呼ぶ。 */ -}}
+{{- if and .IsPage (not .Params.searchHidden) }}
+  {{- $external := slice }}
+  {{- $seen := slice }}
+  {{- range findRE `href="https?://[^"]+"` (.Store.Get "linkPreviewBody" | default (string .Content)) }}
+    {{- $href := replaceRE `^href="(.*)"$` "$1" . | htmlUnescape }}
+    {{- if not (in $seen $href) }}
+      {{- $seen = $seen | append $href }}
+      {{- with index hugo.Data.link_previews $href }}
+        {{- $image := "" }}
+        {{- with .image }}{{ $image = printf "link-previews/%s" . | relURL }}{{ end }}
+        {{- $external = $external | append (dict "href" $href "title" .title "description" .description "site" .site "fetched" .fetched "image" $image) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- with $external }}
+<div id="link-preview-external" hidden data-external="{{ jsonify . }}"></div>
+  {{- end }}
+{{- end }}

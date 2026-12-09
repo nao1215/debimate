@@ -116,7 +116,8 @@ class MetaParser(HTMLParser):
 
 def get(url: str, limit: int) -> tuple[bytes, str, str, str]:
     """GET with a short backoff on 429 and 5xx, which image CDNs return now and then."""
-    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "ja,en;q=0.8"})
+    # urllib sends the URL as ASCII; pages and og:image may hold raw Japanese.
+    req = Request(href_key(url), headers={"User-Agent": USER_AGENT, "Accept-Language": "ja,en;q=0.8"})
     for attempt in range(RETRIES):
         try:
             with urlopen(req, timeout=TIMEOUT) as res:
@@ -143,7 +144,8 @@ def decode(body: bytes, charset: str) -> str:
 
 
 def clean(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip()
+    # Broken markup such as content="">Title leaves a stray ">" in front.
+    return re.sub(r"\s+", " ", text).strip().lstrip(">").strip()
 
 
 def tidy(title: str, description: str) -> tuple[str, str]:

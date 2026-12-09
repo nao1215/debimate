@@ -4,7 +4,10 @@
 // - PC だけ (hover できて細かいポインタを持つ端末)。タッチ端末では何もしない
 // - 400ms 止まった時だけ取りに行く。通り過ぎただけでは通信しない
 // - 1 ページ 1 回だけ取得し、結果は開いている間メモリに置く
-// - 外部リンク・ページ内アンカー・画像や PDF などのファイルは対象外
+// - ページ内アンカー・画像や PDF などのファイルは対象外
+// - 外部リンクは、scripts/fetch_link_previews.py が事前に取得した OGP を
+//   Hugo がページに埋め込んだもの (#link-preview-external) だけを出す。
+//   閲覧時に外部サイトへは一切取りに行かない
 // - 例外として github.com/nao1215/<repo> は、デプロイ時に取った GitHub の
 //   repo 一覧 (ビルド時に作る小さな JSON) からカードを出す。
 //   閲覧時に GitHub へは一切取りに行かない
@@ -19,6 +22,11 @@
   const cache = new Map();
   const ossURL = document.currentScript?.dataset.oss || '';
   let ossCatalog = null;
+  let external = new Map();
+  try {
+    const list = JSON.parse(document.getElementById('link-preview-external')?.dataset.external || '[]');
+    external = new Map(list.map(entry => [entry.href, entry]));
+  } catch { /* 埋め込みが壊れていてもカードを出さないだけ */ }
 
   // 本番の絶対 URL も、手元のプレビューでは手元を見に行く。
   const toLocal = href => {
@@ -42,6 +50,8 @@
     if (raw.startsWith('#') || a.hasAttribute('download')) return null;
     const repo = ossRepo(a.href);
     if (repo) return { repo };
+    const ext = external.get(raw);
+    if (ext) return { ext };
     const url = toLocal(a.href);
     if (!url || FILE_EXT.test(url.pathname)) return null;
     if (url.pathname === location.pathname) return null;
@@ -62,6 +72,7 @@
 
   const load = url => {
     if (url.repo) return loadOSS(url.repo);
+    if (url.ext) return Promise.resolve(url.ext);
     const key = url.pathname;
     if (!cache.has(key)) {
       cache.set(key, fetch(url, { credentials: 'same-origin' })
@@ -122,6 +133,14 @@
       if (data.oss.language) meta.append(dot, data.oss.language, '  ');
       meta.append(`★ ${data.oss.stars}`);
       if (data.oss.archived) meta.append('  アーカイブ済み');
+      body.appendChild(meta);
+    }
+    if (data.site || data.fetched) {
+      const meta = document.createElement('div');
+      meta.className = 'link-preview-meta';
+      const [y, m, d] = (data.fetched || '').split('-').map(Number);
+      const fetched = y ? `${y}年${m}月${d}日取得` : '';
+      meta.textContent = [data.site, fetched].filter(Boolean).join('・');
       body.appendChild(meta);
     }
     if (data.description) {
