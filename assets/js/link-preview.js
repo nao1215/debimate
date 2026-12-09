@@ -24,7 +24,7 @@
   let ossCatalog = null;
   let external = new Map();
   try {
-    const list = JSON.parse(document.getElementById('link-preview-external')?.dataset.external || '[]');
+    const list = JSON.parse(document.getElementById('link-preview-external')?.textContent || '[]');
     external = new Map(list.map(entry => [entry.href, entry]));
   } catch { /* 埋め込みが壊れていてもカードを出さないだけ */ }
 
@@ -137,7 +137,7 @@
     }
     if (data.site || data.fetched) {
       const meta = document.createElement('div');
-      meta.className = 'link-preview-meta';
+      meta.className = 'link-preview-meta link-preview-source';
       const [y, m, d] = (data.fetched || '').split('-').map(Number);
       const fetched = y ? `${y}年${m}月${d}日取得` : '';
       meta.textContent = [data.site, fetched].filter(Boolean).join('・');

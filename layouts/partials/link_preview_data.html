@@ -9,14 +9,17 @@
     {{- $href := replaceRE `^href="(.*)"$` "$1" . | htmlUnescape }}
     {{- if not (in $seen $href) }}
       {{- $seen = $seen | append $href }}
-      {{- with index hugo.Data.link_previews $href }}
+      {{- /* 題名だけのカードはリンクの文字をくり返すだけなので出さない */}}
+      {{- with index hugo.Data.link_previews $href }}{{ if or .image .description }}
         {{- $image := "" }}
         {{- with .image }}{{ $image = printf "link-previews/%s" . | relURL }}{{ end }}
         {{- $external = $external | append (dict "href" $href "title" .title "description" .description "site" .site "fetched" .fetched "image" $image) }}
-      {{- end }}
+      {{- end }}{{ end }}
     {{- end }}
   {{- end }}
   {{- with $external }}
-<div id="link-preview-external" hidden data-external="{{ jsonify . }}"></div>
+{{- /* jsonify は < > & を \u003c などにするので、</script> で閉じられない。
+      属性に入れると " が &#34; になって 2 割ほど膨らむため、script に置く。 */}}
+<script type="application/json" id="link-preview-external">{{ jsonify . | safeJS }}</script>
   {{- end }}
 {{- end }}

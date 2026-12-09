@@ -2133,6 +2133,12 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   white-space: pre;
 }
 
+/* 外部リンクのサイト名と取得日。長いサイト名でも取得日が切れないよう折り返す。 */
+.link-preview-meta.link-preview-source {
+  display: block;
+  white-space: normal;
+}
+
 /* 本文の画像の拡大 (assets/js/image-zoom.js)。 */
 .post-content img.is-zoomable,
 .post-single > .entry-cover img.is-zoomable,

@@ -1,0 +1,1142 @@
+{
+  "http://cppcheck.sourceforge.net/": {
+    "error": "TimeoutError: The read operation timed out",
+    "date": "2026-12-09"
+  },
+  "http://get.posixcertified.ieee.org/": {
+    "error": "URLError: <urlopen error timed out>",
+    "date": "2026-12-09"
+  },
+  "http://hackingdistributed.com:80/2016/06/18/analysis-of-the-dao-exploit/": {
+    "error": "URLError: <urlopen error timed out>",
+    "date": "2026-12-09"
+  },
+  "http://jeffcramer.blogspot.com/2013/05/a-very-candid-conversation-": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "http://lawrencelevy.com/": {
+    "error": "RemoteDisconnected: Remote end closed connection without response",
+    "date": "2026-12-09"
+  },
+  "http://packages.ubuntu.com/ja/": {
+    "error": "URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>",
+    "date": "2026-12-09"
+  },
+  "http://raspbian-france.fr/download/gapps.sh": {
+    "error": "ValueError: not HTML (application/octet-stream)",
+    "date": "2026-12-09"
+  },
+  "http://stackoverflow.com/questions/19276701/what-does-initialize-main-argc-argv-do": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "http://uploads.app.localhost:18080": {
+    "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+    "date": "2026-12-09"
+  },
+  "http://www.catb.org/esr/writings/taoup/html/ch10s05.html": {
+    "error": "URLError: <urlopen error timed out>",
+    "date": "2026-12-09"
+  },
+  "http://www.shoeisha.co.jp/book/detail/9784798112831": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://aomediacodec.github.io/av1-spec/": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://askubuntu.com/questions/754809/whats-the-meaning-of-uc-us-options-in-debuild-uc-us": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://axieinfinity.com/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://beaconcha.in/validator/552061": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://blog.coinbase.com/ethereum-classic-etc-is-currently-being-51-attacked-33be13ce32de": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://blog.premint.xyz/p/july-17-2022-incident-update": {
+    "error": "URLError: <urlopen error [Errno -2] Name or service not known>",
+    "date": "2026-12-09"
+  },
+  "https://books.telegraph.co.uk/Product/Ross-J-Maloney/Low-Level-X-Window-Programming--An-Introduction-by-Examples/21736663": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://bugs.mysql.com/bug.php?id=12161": {
+    "error": "HTTP 502",
+    "date": "2026-12-09"
+  },
+  "https://chainid.network/": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://chainsecurity.com/curve-lp-oracle-manipulation-post-mortem/": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://claude.ai/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://commerce.coinbase.com/charges/7GJTJRT2": {
+    "error": "HTTP 502",
+    "date": "2026-12-09"
+  },
+  "https://commons.wikimedia.org/wiki/File:Alaska_Red_Fox_(Vulpes_vulpes": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://commons.wikimedia.org/wiki/File:Eurasian_eagle-owl_(44034": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://commons.wikimedia.org/wiki/File:Radiated_tortoise_(Astrochelys_radiata": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://commons.wikimedia.org/wiki/File:Reformierte_Kirche_Scuol._11-10-2024._(actm": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://commons.wikimedia.org/wiki/File:Southern_burrowing_owl_(Athene_cunicularia_cunicularia": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://crates.io/users/nao1215": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://deepmind.google/models/model-cards/gemini-3-1-pro/": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://design.ubuntu.com/brand": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://developer.android.com/reference/android/hardware/camera2/CaptureRequest#JPEG_ORIENTATION": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://developers.openai.com/api/docs/guides/structured-outputs": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://dl.acm.org/doi/10.1145/22145.22178": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://dl.acm.org/doi/10.1145/3102980.3103005": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://dl.acm.org/doi/10.1145/351240.351266": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://dl.acm.org/doi/10.1145/358198.358210": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://docs.haproxy.org/2.8/configuration.html#4.2-hash-balance-factor": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://docs.haproxy.org/3.0/configuration.html#5.2-on-marked-down": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://docs.opencv.org/": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://docs.opencv.org/4.12.0/da/d54/group__imgproc__transform.html": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://docs.ruby-lang.org/ja/latest/class/Singleton.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1002/col.1049": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1093/comjnl/25.4.465": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1093/llc/17.3.267": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1109/69.273032": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1109/C-M.1978.218136": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1109/TIP.2003.819861": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/1376616.1376690": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/154183.154265": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/226643.226647": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/258533.258660": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/2635868.2635920": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/289.291": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/3149.214121": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/319996.319998": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/359168.359176": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/360363.360369": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/365230.365252": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/38713.38742": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/42282.42283": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/582095.582099": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/582318.582339": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/74850.74870": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/800031.808606": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/800215.806583": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1145/800221.806707": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1186/s13059-016-1044-7": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://doi.org/10.1287/opre.9.3.383": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://etherscan.io/tx/0x762881b07feb63c436dee38edd4ff1f7a74c33091e534af56c9f7d49b5ecac15": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://git.savannah.gnu.org/cgit/gnulib.git/tree/lib/closeout.c": {
+    "error": "HTTP 502",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/binutils": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/coreutils": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/extrautils": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/games": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/ion": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/libextra": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/orbital": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/orbtk": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/pkgutils": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/ralloc": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/sodium": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.redox-os.org/redox-os/tfs": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://gitlab.torproject.org/tpo/network-health/stem": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://gnusha.org/pi/bitcoindev/20130913060758.GC4242@savin/T": {
+    "error": "HTTP 418",
+    "date": "2026-12-09"
+  },
+  "https://gogakumania.com/russian/topics": {
+    "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "date": "2026-12-09"
+  },
+  "https://harrypotter.fandom.com/wiki/Horcrux": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/LICENSE.md": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://kafka.apache.org/39/generated/topic_config.html#topicconfigs_min.insync.replicas": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://labs.quansight.org/blog/github-actions-benchmarks": {
+    "error": "HTTP 429",
+    "date": "2026-12-09"
+  },
+  "https://linux.die.net/man/1/fakechroot": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://lists.haxx.se/listinfo/daniel": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://lxde.org/": {
+    "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'lxde.org'. (_ssl.c:1081)>",
+    "date": "2026-12-09"
+  },
+  "https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://netflixtechblog.com/netflix-tudum-architecture-from-cqrs-with-kafka-to-cqrs-with-raw-hollow-86d141b72e52": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://nxmnpg.lemoda.net/ja/3/syslog": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://opencv.org/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://optimistic.etherscan.io/tx/0x00a3da68f0f6a69cb067f09c3f7e741a01636cbc27a84c603b468f65271d415b": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://optimistic.etherscan.io/tx/0x75a42f240d229518979199f56cd7c82e4fc1f1a20ad9a4864c635354b4a34261": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://packages.ubuntu.com/hirsute/libpam-modules": {
+    "error": "TimeoutError: The read operation timed out",
+    "date": "2026-12-09"
+  },
+  "https://packages.ubuntu.com/ja/focal/base-files": {
+    "error": "TimeoutError: The read operation timed out",
+    "date": "2026-12-09"
+  },
+  "https://packages.ubuntu.com/source/hirsute/pam": {
+    "error": "URLError: <urlopen error timed out>",
+    "date": "2026-12-09"
+  },
+  "https://people.csail.mit.edu/rivest/pubs/Riv99b.lcs35-puzzle-description.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://project.nikkeibp.co.jp/idg/atcl/19/00002/00205/": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://raspberrypi.stackexchange.com/questions/10489/how-does-raspberry-pi-boot": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://reference-data-directory.vercel.app/feeds-mainnet.json": {
+    "error": "ValueError: not HTML (application/json)",
+    "date": "2026-12-09"
+  },
+  "https://ruslife.net/russian%5C_phrases%5C_of%5C_exasperation/": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://solana.com/": {
+    "error": "HTTP 429",
+    "date": "2026-12-09"
+  },
+  "https://solana.com/docs/core/transactions": {
+    "error": "host refused earlier in this run (HTTP 429)",
+    "date": "2026-12-09"
+  },
+  "https://solana.com/docs/tokens/basics/create-token-account": {
+    "error": "host refused earlier in this run (HTTP 429)",
+    "date": "2026-12-09"
+  },
+  "https://solana.com/upgrades/alpenglow": {
+    "error": "host refused earlier in this run (HTTP 429)",
+    "date": "2026-12-09"
+  },
+  "https://stackoverflow.com/questions/11369522/bash-utility-script-library": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://stackoverflow.com/questions/34988277/write-once-in-linux-kernel-lists": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://stackoverflow.com/questions/43028653/rust-file-i-o-is-very-slow-compared-with-c-is-something-wrong": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://stackoverflow.com/questions/52530470/java-11-executing-source-file-via-shebang-is-not-working": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://stackoverflow.com/questions/9576604/what-does-erestartsys-used-while-writing-linux-driver": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://support.metamask.io/token-swaps/user-guide-swaps": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://t.co/W2u6AcBUM8": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://tokyo.mid.ru/web/tokyo-ja/access#Page01": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://tokyo.mid.ru/web/tokyo-ja/access#Page02": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://tokyo.mid.ru/web/tokyo-ja/access#Page03": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://tokyo.mid.ru/web/tokyo-ja/access#Page04": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://tokyo.mid.ru/web/tokyo-ja/access#Page05": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://tokyo.mid.ru/web/tokyo-ja/access#Page06": {
+    "error": "HTTP 404",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC%5C_AED/status/1177817660777582592": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC%5C_AED/status/1177867015270195202": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC%5C_AED/status/1177890905337913344": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC%5C_AED/status/1213092645322420225": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC%5C_AED/status/1213141819896160256": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1250631227733708802?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1268496115520770048?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1268513407407288320?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1269173095555674113?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1324705933365305344?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1325058658783227907?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1329038461328756736?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1340438267498356738?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1342657344711184385?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1358326056193724416?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1451743999249686531?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1461950699441377281?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1491759943997095937?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1491769878151577602?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1496093095641124865?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1519163900540850176?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1522830298672640000?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1523174014650241025?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1525712089251078144?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1581096780967555072?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1625807250500767744?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1641451307302289408?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1647646365059784704?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1647800191226097665?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1690345134385418240?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1692128081694372212?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1734214149151015146?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1804104974957449698?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1827175581815132420?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1901980309266321434?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1937491828120432954?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1986436012919394740?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ARC_AED/status/1998888877919187116?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/Nkzn": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/_m_coder": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/cperciva/status/1469765310681026564?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/ddoniolvalcroze/status/1183094771612389378": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/furusax": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/hashtag/2023%E5%B9%B4%E3%81%AE%E3%81%B5%E3%82%8A%E3%81%8B%E3%81%88%E3%82%8A?src=hash&amp;ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/hashtag/LAPRAS%E3%83%9D%E3%83%BC%E3%83%88%E3%83%95%E3%82%A9%E3%83%AA%E3%82%AA?src=hash&amp;ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/hashtag/golang?src=hash&amp;ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/home": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/mattn_jp": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/mattn_jp/status/1495990584322162693?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/mempty101/status/1523976338503127042?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/shogo82148": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/shogo82148/status/1494306347046748166?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/shogo82148/status/1986428488623267933?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/shogo82148?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/t_wada/status/1880037737392402496?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/yazicivo/status/1469349956880408583?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://twitter.com/yukihiro_matz/status/1066980158429552640?ref_src=twsrc%5Etfw": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://unix.stackexchange.com/questions/167368/what-is-enoano-no-anode-intended-to-be-used-for": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://unsplash.com/license": {
+    "error": "HTTP 401",
+    "date": "2026-12-09"
+  },
+  "https://unsplash.com/photos/GG8i22DQTHw": {
+    "error": "HTTP 401",
+    "date": "2026-12-09"
+  },
+  "https://unsplash.com/photos/hM9XHmpeg7E": {
+    "error": "HTTP 401",
+    "date": "2026-12-09"
+  },
+  "https://unsplash.com/photos/qEfoiYoUp0I": {
+    "error": "HTTP 401",
+    "date": "2026-12-09"
+  },
+  "https://unsplash.com/photos/quQkvAEFVy8": {
+    "error": "HTTP 401",
+    "date": "2026-12-09"
+  },
+  "https://unsplash.com/photos/rDEOVtE7vOs": {
+    "error": "HTTP 401",
+    "date": "2026-12-09"
+  },
+  "https://wa3.i-3-i.info/word11975.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://wiki.gnome.org/Projects/Vala": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://wiki.gnome.org/Projects/Vala/Tutorial": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://wiki.gnome.org/Projects/Valadoc": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://wiki.gnome.org/action/show/Apps/Evince": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://wiki.osdev.org/Expanded_Main_Page": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://wormhole.com/": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.anthropic.com/claude-fable-5-system-card": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.anthropic.com/claude-opus-4-6-system-card": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.anthropic.com/claude-opus-4-7-system-card": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.anthropic.com/claude-opus-4-8-system-card": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.apache.org/licenses/LICENSE-2.0": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.blender.org/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.catb.org/~esr/writings/taoup/html/ch01s06.html": {
+    "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.catb.org'. (_ssl.c:1081)>",
+    "date": "2026-12-09"
+  },
+  "https://www.coindesk.com/business/2024/05/03/exploiter-steals-68m-worth-of-crypto-through-address-poisoning": {
+    "error": "HTTP 429",
+    "date": "2026-12-09"
+  },
+  "https://www.coindesk.com/tech/2022/04/02/defi-lender-inverse-finance-exploited-for-156-million/": {
+    "error": "host refused earlier in this run (HTTP 429)",
+    "date": "2026-12-09"
+  },
+  "https://www.coindesk.com/tech/2023/02/22/polygon-blockchain-suffers-apparent-outage": {
+    "error": "host refused earlier in this run (HTTP 429)",
+    "date": "2026-12-09"
+  },
+  "https://www.coindesk.com/tech/2024/03/28/ethereum-hit-by-blobscriptions-in-first-stress-test-of-blockchains-new-data-system": {
+    "error": "host refused earlier in this run (HTTP 429)",
+    "date": "2026-12-09"
+  },
+  "https://www.crammedia.com/": {
+    "error": "HTTP 503",
+    "date": "2026-12-09"
+  },
+  "https://www.cs.drexel.edu/cgi-bin/manServer.pl/usr/share/man/man1/ischroot.1": {
+    "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
+    "date": "2026-12-09"
+  },
+  "https://www.cve.org/": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.cve.org/CVERecord?id=CVE-2014-9601": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.cve.org/CVERecord?id=CVE-2021-27921": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.cve.org/CVERecord?id=CVE-2021-27922": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.cve.org/CVERecord?id=CVE-2021-27923": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.discogs.com/ja/Dio-A-Special-From-The-Spectrum-Live-Concert-Performance/release/5494574": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.discogs.com/label/240121-Leftfield-Media": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.hackerboards.com/search_boarddb.php": {
+    "error": "HTTP 503",
+    "date": "2026-12-09"
+  },
+  "https://www.metallica.com/store/and-justice-for-all-remastered-deluxe/REAJFADLX.html": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.nccgroup.com/research/in-depth-technical-analysis-of-the-bybit-hack/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.netflix.com/jp/": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.npmjs.com/package/@nao1215/horcrux": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.npmjs.com/~nao1215": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.oreilly.com/library/view/working-effectively-with/0131177052/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.oreilly.com/online-learning/pricing.html": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.plex.tv/ja/": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.psycopg.org/psycopg3/": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.com/software/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org/documentation/configuration/config-txt/": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org/downloads/raspberry-pi-desktop/": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org/downloads/raspberry-pi-os/": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=65022": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org/forums/viewtopic.php?f=91&t=58069": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.raspberrypi.org/software/": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.reactive-streams.org/": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.realvnc.com/en/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc4086.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc4949.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc5116.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc6749.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc6749.html#section-10.12": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc6750.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc6979.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7519.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7617.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7636.html": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7636.html#section-1": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7636.html#section-4.6": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc8446.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc8452.txt": {
+    "error": "ValueError: not HTML (text/plain)",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110#section-15.5": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9113#section-5.2": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9113#section-6.9": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9293": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6.1": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.setlist.fm/search?artist=2bd6acd6&query=tour:%28difficult+to+cure%29": {
+    "error": "ValueError: no title",
+    "date": "2026-12-09"
+  },
+  "https://www.shironekankou.jp/kite_battle/": {
+    "error": "HTTP 503",
+    "date": "2026-12-09"
+  },
+  "https://www.shoeisha.co.jp/book/detail/9784798185996": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.shoeisha.co.jp/book/detail/9784798187716": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.theblock.co/post/118753/bitfinex-just-spent-23-7-million-in-fees-to-make-one-ethereum-transaction": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.theblock.co/post/132909/wormhole-replenishes-its-blockchain-bridge-after-325-million-exploit": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.theblock.co/post/151344/hacker-returns-17-million-op-tokens": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.theblock.co/post/213868/layerzero-sparks-controversy-by-making-it-possible-to-buy-testnet-ether": {
+    "error": "host refused earlier in this run (HTTP 403)",
+    "date": "2026-12-09"
+  },
+  "https://www.uber.com/blog/piranha/": {
+    "error": "HTTP 406",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#client-side-discoverable-credential": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#dom-authenticatorassertionresponse-userhandle": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#dom-publickeycredentialrequestoptions-userverification": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#rp-id": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-code-injection": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-credential-backup": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-credential-loss-key-mobility": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-cryptographic-challenges": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-related-origins": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-sign-counter": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-validating-origin": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.w3.org/TR/webauthn-3/#single-device-credential": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  },
+  "https://www.winehq.org/": {
+    "error": "HTTP 403",
+    "date": "2026-12-09"
+  },
+  "https://www.youtube.com/channel/UCkH3CcMfqww9RsZvPRPkAJA": {
+    "error": "ValueError: larger than 2097152 bytes",
+    "date": "2026-12-09"
+  }
+}

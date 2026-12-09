@@ -38,6 +38,7 @@ serve: ## 使用中のポートを解放してローカル開発サーバ起動 
 	@command -v fuser >/dev/null || (echo "fuser が必要です: sudo apt install psmisc"; exit 1)
 	@fuser -k "$(SERVER_PORT)/tcp" >/dev/null 2>&1 || true
 	@python3 scripts/weeknotes/fetch_link_cards.py || true
+	@python3 scripts/fetch_link_previews.py || true
 	@python3 scripts/weeknotes/fetch_link_cards.py --watch & watcher=$$!; \
 	  trap 'kill $$watcher 2>/dev/null' EXIT INT TERM; \
 	  $(HUGO) server -D -F --disableFastRender --renderToMemory --port $(SERVER_PORT)
