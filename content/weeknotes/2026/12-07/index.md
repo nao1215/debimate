@@ -66,3 +66,21 @@ kago は、下表に示す GUI ライブラリ・ツールで動作確認済み�
 次に買う PC は [Googlebook](https://blog.google/products-and-platforms/platforms/android/meet-googlebook/) を想定していたが、今の開発状況が数ヶ月続くのであればハイスペックな PC を 1 台買うかもしれない。Windows OS も購入して、VM で動かしたい。現行 PC も退役せずに併用する。
 
 もう一つ解決したい課題があり、夜間に PC がファン全開で唸っており、睡眠の質がかなり下がっている。自室にはノート PC を置き、ウォークインクローゼットに PC 2 台を押し込むのが理想ではないかと考えている。お金を稼がないと、実現できない。開発を止めるか、稼ぐかの 2 択だ。
+
+----
+
+#### ゼルダのはずるとゲーム＆ウオッチを購入
+
+{{< figure src="zelda-gamewatch.webp" alt="ハナヤマのはずる ゼルダの伝説 マスターソードとハイリアの盾の箱 2 つと、ゲーム＆ウオッチ ゼルダの伝説の箱" width="700" align="center" >}}
+
+<br>
+
+[時のオカリナリメイクをクリア](/weeknotes/2026-11-30/5f884080f086/)した余韻で、ゼルダグッズを大人買いしてしまった。
+
+- [ゲーム＆ウオッチ ゼルダの伝説](https://www.nintendo.co.jp/hardware/gamewatch/zelda/index.html)
+- [はずる ゼルダの伝説 マスターソード](https://store-jp.nintendo.com/item/goods/VM_NSJ_8_CCAAA)
+- [はずる ゼルダの伝説 ハイリアの盾](https://store-jp.nintendo.com/item/goods/VM_NSJ_8_CCAAD)
+
+はずるは、オブジェ目的で購入した。調べたところ、[ゼルダシリーズのはずるは 6 種類展開](https://store-jp.nintendo.com/feature/feature_zelda_huzzle/)されていた。ゲーム＆ウオッチは、息子がそろそろゲームをする年齢なので、お試しで購入した側面がある。Nintendo Switch のゲームは、幼児には複雑すぎる。なお、私はゲーム＆ウオッチ世代ではないが、タコのゲームを見た記憶がある。予想よりも薄型で、大人の手では小さい。画面も小さい。
+
+不思議なのは、同梱されている[夢をみる島](https://www.nintendo.com/jp/games/zelda-links-awakening/index.html)が DX 版ではないことだ。詳しくない人向けに説明すると、DX 版はカラーだ。今回のゲーム＆ウオッチに入っているのは、白黒だ。無印は 1993 年発売、DX は 1998 年発売なので、ゲーム＆ウオッチ世代（1980 年代）に近い作品を選択したのかもしれない。ゲームとして息子に渡すのであれば、ゲーム性が単純な[マリオのゲーム＆ウオッチがより適切だった](https://www.nintendo.co.jp/hardware/gamewatch/mario/index.html)。とはいえ、時計としてかなり活躍している。デスクシェルフに立てかけて置くと、リンクがちょこちょこ動いて可愛らしい。名前にウオッチが入っているだけはある。
