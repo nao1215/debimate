@@ -438,8 +438,8 @@
       "category": "tui",
       "language": "Rust",
       "kind": "CLI",
-      "tagline": "ターミナルから Bluesky と Misskey を使う",
-      "description": "Bluesky、Misskey ターミナルクライアント。画像や動画もターミナルの中に表示し、kitty graphics・sixel・iTerm2 に対応します。",
+      "tagline": "ターミナルから Bluesky・Misskey・Mastodon・Nostr を使う",
+      "description": "Bluesky（bsky）、Misskey（msky）、Mastodon（mstdn）、Nostr（nstr）のターミナルクライアント。画像や動画もターミナルの中に表示し、kitty graphics・sixel・iTerm2 に対応します。",
       "stars": 6,
       "awesome": {
         "name": "Awesome Nostr",
