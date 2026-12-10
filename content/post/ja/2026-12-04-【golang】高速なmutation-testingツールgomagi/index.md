@@ -239,3 +239,25 @@ Mutation Testing は、ミューテーションスコアが高くても、仕様
 LLM のおかげで Mutation Testing を実施するコストが安価になりました。その一方で、長い実行時間は CI コストに影響します。私は、Public リポジトリで Mutation Testing しているため無料ですが、Private リポジトリの場合は無料枠を超えると金銭コストがかかります。ミューテーションスコアを見ながら、テストを減らす活動も必要になってくるでしょう。
 
 費用対効果を一度考える必要があり、何でもかんでも Mutation Testing する必要はありません。流行りに乗ってメンテ中 OSS に Mutation Testing を導入しまくりましたが、手間の割に効果が薄かったな、という感想です。gomagi を開発する羽目にもなりましたし。
+
+---
+
+### 更新情報（2026 年 12 月 11 日）：gremlins v0.8.0 と gomagi v0.6.1 で再計測
+
+gremlins の [v0.8.0](https://github.com/go-gremlins/gremlins/releases/tag/v0.8.0) が出たので、gomagi v0.6.1 と測り直しました。計測条件は、以前と同等です。gremlins v0.8.0 には、書き換えた行を通るテストだけを流す `--test-selection` が入ったので、その結果も載せました。
+
+| 対象 | gomagi v0.6.1 | gremlins 0.8.0 | gremlins 0.8.0<br>`--test-selection` |
+|---|---:|---:|---:|
+| [spf13/cobra](https://github.com/spf13/cobra/tree/adbc8813901bba65827259daa8e22ff94ec1f30e) | 5.5 秒<br>（607 個、9 ms/個） | 5 分 23 秒<br>（717 個、450 ms/個） | 3 分 6 秒<br>（717 個、260 ms/個） |
+| [spf13/pflag](https://github.com/spf13/pflag/tree/45c23e5380f6004325d018c001c548012bec00aa) | 2.8 秒<br>（415 個、7 ms/個） | 1 分 5 秒<br>（479 個、135 ms/個） | 18.1 秒<br>（479 個、38 ms/個） |
+| [sirupsen/logrus](https://github.com/sirupsen/logrus/tree/954b418844d9dd2b6321f3fa09f8aad97e3015de) | 7.7 秒<br>（194 個、40 ms/個） | 20.4 秒<br>（217 個、94 ms/個） | 15.6 秒<br>（217 個、72 ms/個） |
+| [go-chi/chi](https://github.com/go-chi/chi/tree/c64ed7d6635f33a8b2feaff7dcfa55677023ac7d) | 1 分 39 秒<br>（530 個、187 ms/個） | 16 分 52 秒<br>（600 個、1,686 ms/個） | 8 分 3 秒<br>（600 個、804 ms/個） |
+| [gorilla/mux](https://github.com/gorilla/mux/tree/db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265) | 3.2 秒<br>（246 個、13 ms/個） | 31.6 秒<br>（264 個、120 ms/個） | 19.5 秒<br>（264 個、74 ms/個） |
+| [BurntSushi/toml](https://github.com/BurntSushi/toml/tree/d733fc535e4a9f3c454e421a87b90ade5d49bf31) | 15.2 秒<br>（842 個、18 ms/個） | 1 分 43 秒<br>（916 個、112 ms/個） | 44.6 秒<br>（916 個、49 ms/個） |
+| [google/uuid](https://github.com/google/uuid/tree/2d3c2a9cc518326daf99a383f07c4d3c44317e4d) | 10.8 秒<br>（205 個、53 ms/個） | 24.5 秒<br>（208 個、118 ms/個） | 17.3 秒<br>（208 個、83 ms/個） |
+| [uber-go/zap](https://github.com/uber-go/zap/tree/4892335e05f14bce8a98a69a577fcf3844a42623) | 19.8 秒<br>（428 個、46 ms/個） | 5 分 22 秒<br>（462 個、696 ms/個） | 2 分 33 秒<br>（462 個、332 ms/個） |
+| [gin-gonic/gin](https://github.com/gin-gonic/gin/tree/eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8) | 38.0 秒<br>（939 個、40 ms/個） | 16 分 28 秒<br>（1,016 個、972 ms/個） | 9 分 49 秒<br>（1,016 個、579 ms/個） |
+
+<br>
+
+gomagi は、gremlins の既定の設定より約 2.3〜59 倍、`--test-selection` より約 1.6〜34 倍速い結果でした。toml・zap・logrus が以前の表より遅いのは、より正確な結果を出すために、v0.6.0 から生き残ったミュータントを別パッケージのテストでも試すようにしたためです。
