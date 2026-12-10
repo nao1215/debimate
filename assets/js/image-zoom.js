@@ -88,13 +88,53 @@
     dialog.showModal();
   };
 
-  document.addEventListener('pointerover', e => {
-    // 画面の大きさで結果が変わるので、毎回判定し直す
-    const img = e.target;
-    if (img instanceof HTMLImageElement && img.matches(SCOPE)) {
-      img.classList.toggle('is-zoomable', zoomable(img));
+  // 拡大できる画像の右上に虫眼鏡の印を置く。マウスの無いスマホでも拡大できると分かるように。
+  // 印は画像の直後の兄弟で、親を基準に画像の右上へ置く (画像を包む要素は足さない。
+  // カバー画像などの幅の決め方が変わるため)。印はクリックを受けず、下の画像が受ける。
+  const badges = new Map();
+  const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';
+
+  const place = (img, badge) => {
+    badge.style.top = `${img.offsetTop}px`;
+    badge.style.left = `${img.offsetLeft + img.offsetWidth}px`;
+  };
+
+  const mark = img => {
+    const on = zoomable(img);
+    img.classList.toggle('is-zoomable', on);
+    let badge = badges.get(img);
+    if (!on) {
+      if (badge) badge.hidden = true;
+      return;
     }
-  }, { passive: true });
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'image-zoom-badge';
+      badge.innerHTML = ICON;
+      img.parentElement.classList.add('has-image-zoom-badge');
+      img.after(badge);
+      badges.set(img, badge);
+    }
+    badge.hidden = false;
+    place(img, badge);
+  };
+
+  // 画面の大きさや読み込みで結果が変わるので、そのたびに判定し直す
+  const markAll = () => {
+    for (const img of document.querySelectorAll(SCOPE)) mark(img);
+  };
+  let pending = 0;
+  const markSoon = () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(markAll);
+  };
+  markAll();
+  window.addEventListener('load', markSoon);
+  window.addEventListener('resize', markSoon, { passive: true });
+  // 遅延読み込みの画像は、読み込んだ時に大きさが分かる
+  document.addEventListener('load', e => {
+    if (e.target instanceof HTMLImageElement && e.target.matches(SCOPE)) markSoon();
+  }, true);
 
   document.addEventListener('click', e => {
     const img = e.target;

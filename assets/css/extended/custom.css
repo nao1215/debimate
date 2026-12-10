@@ -2146,6 +2146,36 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
   cursor: zoom-in;
 }
 
+/* 拡大できる画像の右上の虫眼鏡。位置 (画像の右上の角) は JS が入れ、そこから内側へずらす。 */
+.has-image-zoom-badge {
+  position: relative;
+}
+
+.image-zoom-badge {
+  position: absolute;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  margin: 8px 0 0 -40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.image-zoom-badge[hidden] {
+  display: none;
+}
+
+.image-zoom-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
 .image-zoom {
   max-width: none;
   max-height: none;
