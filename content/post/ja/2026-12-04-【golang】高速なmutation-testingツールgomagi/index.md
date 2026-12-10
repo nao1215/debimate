@@ -242,9 +242,11 @@ LLM のおかげで Mutation Testing を実施するコストが安価になり�
 
 ---
 
-### 更新情報（2026 年 12 月 11 日）：gremlins v0.8.0 と gomagi v0.6.1 で再計測
+### 追記（2026/12/11）：gremlins v0.8.0 と gomagi v0.6.1 で再計測
 
 gremlins の [v0.8.0](https://github.com/go-gremlins/gremlins/releases/tag/v0.8.0) が出たので、gomagi v0.6.1 と測り直しました。計測条件は、以前と同等です。gremlins v0.8.0 には、書き換えた行を通るテストだけを流す `--test-selection` が入ったので、その結果も載せました。
+
+gremlins の高速化対応を横目で見ていたので、gomagi も高速化してあります。
 
 | 対象 | gomagi v0.6.1 | gremlins 0.8.0 | gremlins 0.8.0<br>`--test-selection` |
 |---|---:|---:|---:|
