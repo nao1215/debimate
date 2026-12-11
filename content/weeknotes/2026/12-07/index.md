@@ -109,3 +109,13 @@ kago は、下表に示す GUI ライブラリ・ツールで動作確認済み�
 AlternativeTo に申請すれば、必ず掲載されるわけではない。審査キューには、数千件ものアプリが滞留しているらしい。有料の優先審査を申し込まないと、審査の土俵にすら上がれないと書かれていた。何事も経験なので、有料審査（25 USD）をお願いした。ここで勘違いしてはいけないのは、審査してもらえるだけで、掲載は確約されていない点だ。作り込んであるので、掲載されてほしい。
 
 {{< figure src="alternativeto.webp" alt="AlternativeTo の Your app submissions 画面。通常の審査キューは数千件のアプリが滞留していて非常に長いという注意書き、支払い完了と優先審査は通常 1〜2 営業日という案内、rosier が Priority の印付きで優先キューに入っている様子が表示されている" caption="AlternativeTo の申請画面。rosier が優先審査のキューに入った" width="600" align="center" >}}
+
+----
+
+#### Awesome Goにatagoが掲載された
+
+https://github.com/nao1215/atago
+
+[Awesome Go に atago が掲載](https://github.com/avelino/awesome-go/pull/6976)された。しれっと、[Awesome Nostr に social terminal client（nstr）も掲載](https://github.com/aljazceru/awesome-nostr/pull/815) されていた。atago は自分で申請した。その一方で、nstr は他の方がいつの間にか申請を出していたようだった。最近はエゴサしてバグや評判、パッケージマネージャへの登録を追っているため、Awesome 系への登録にも気付けるようになった。
+
+Awesome 系への掲載は合計で8個になった。次回は恐らく、[Mutation Testing ツールの gomagi](https://github.com/nao1215/gomagi) だと想定している。圧倒的な実行速度と導入しやすさで、今のところは競合を凌駕している。競合が追い上げてきているため、半年後は機能差がなくなっているかもしれない。現代は 1 週間もあれば、gomagi の機能を真似できる。優位に立ち続けるのは難しいだろう。

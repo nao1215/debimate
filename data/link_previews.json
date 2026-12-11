@@ -8264,6 +8264,14 @@
     "fetched": "2026-12-09",
     "image": "card-bab6e12b5cac.webp"
   },
+  "https://github.com/aljazceru/awesome-nostr/pull/815": {
+    "url": "https://github.com/aljazceru/awesome-nostr/pull/815",
+    "title": "Add nstr to Other; Add git-nostr.dev to Tools; Add scheduler-dvm to NIP-90 Data vending machines by dn-d3 · Pull Request #815 · aljazceru/awesome-nostr",
+    "description": "Pre-PR checklist Base: aljazceru/awesome-nostr domain=nostr.net ref=upstream/main Diff: two-dot git diff &lt;base&gt;/main HEAD # check result H1 base repo is the one serving the domain PA...",
+    "site": "GitHub",
+    "fetched": "2026-12-11",
+    "image": "card-12bd83c45fb1.webp"
+  },
   "https://github.com/anishathalye/porcupine": {
     "url": "https://github.com/anishathalye/porcupine",
     "title": "anishathalye/porcupine",
@@ -8559,6 +8567,14 @@
     "site": "GitHub",
     "fetched": "2026-12-09",
     "image": "card-8cc783ab0cc0.webp"
+  },
+  "https://github.com/avelino/awesome-go/pull/6976": {
+    "url": "https://github.com/avelino/awesome-go/pull/6976",
+    "title": "Add atago to Testing Frameworks by nao1215 · Pull Request #6976 · avelino/awesome-go",
+    "description": "atago tests a CLI as a black box from YAML specs: it runs the real binary and checks exit codes, output, generated files, snapshots, and interactive terminals through a PTY. How it compares with ru...",
+    "site": "GitHub",
+    "fetched": "2026-12-11",
+    "image": "card-d4d108261d42.webp"
   },
   "https://github.com/avito-tech/go-mutesting": {
     "url": "https://github.com/avito-tech/go-mutesting",

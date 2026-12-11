@@ -195,6 +195,24 @@ def retry_image(card: dict, url: str, bundle: Path) -> bool:
     return True
 
 
+def pad_wide(image: Image.Image) -> Image.Image:
+    """Pad a banner much wider than 1.91:1 up to that ratio.
+
+    The card's height follows the image, so a 3:1 banner leaves the text too
+    little room. Only pad when the top and bottom rows are one flat color, so
+    the added band blends in; otherwise keep the image as it is."""
+    if image.width / image.height <= 2.2:
+        return image
+    rows = [image.getpixel((x, y)) for y in (0, image.height - 1) for x in range(0, image.width, 4)]
+    base = rows[0]
+    if any(max(abs(a - b) for a, b in zip(p, base)) > 12 for p in rows):
+        return image
+    height = round(image.width / 1.91)
+    canvas = Image.new(image.mode, (image.width, height), base)
+    canvas.paste(image, (0, (height - image.height) // 2))
+    return canvas
+
+
 def save_image(image_url: str, page_url: str, bundle: Path) -> str:
     body, _, _, _ = get(image_url, MAX_IMAGE)
     image = Image.open(io.BytesIO(body))
@@ -204,6 +222,7 @@ def save_image(image_url: str, page_url: str, bundle: Path) -> str:
     image = image.convert("RGBA" if image.mode in ("RGBA", "LA", "P") else "RGB")
     if image.width > IMAGE_WIDTH:
         image = image.resize((IMAGE_WIDTH, round(image.height * IMAGE_WIDTH / image.width)), Image.LANCZOS)
+    image = pad_wide(image)
     name = f"card-{hashlib.sha256(page_url.encode()).hexdigest()[:10]}.webp"
     image.save(bundle / name, "WEBP", quality=82, method=6)
     return name

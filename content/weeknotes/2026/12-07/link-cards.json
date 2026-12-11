@@ -1,0 +1,10 @@
+{
+  "https://github.com/nao1215/atago": {
+    "url": "https://github.com/nao1215/atago",
+    "title": "nao1215/atago",
+    "description": "Tests CLI behavior from plain YAML: exit codes, output, files, snapshots, and interactive terminals (PTY/TUI)",
+    "site": "GitHub",
+    "fetched": "2026-12-11",
+    "image": "card-b5a35b3243.webp"
+  }
+}
