@@ -131,7 +131,11 @@
       "description": "終了コード・出力・ファイル差分・スナップショットを実際のバイナリで検証。PTY を使った対話端末や TUI のテストにも。",
       "stars": 18,
       "article": "/post/ja/2026-07-04-CLIにブラックボックステストE2Eを行うatagoを作った話",
-      "website": "https://nao1215.github.io/atago/"
+      "website": "https://nao1215.github.io/atago/",
+      "awesome": {
+        "name": "Awesome Go",
+        "url": "https://github.com/avelino/awesome-go"
+      }
     },
     {
       "name": "himorime",

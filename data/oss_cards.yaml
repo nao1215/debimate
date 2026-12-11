@@ -14,6 +14,7 @@
   repo: https://github.com/nao1215/atago
   lang: Go
   langColor: "#00ADD8"
+  awesome: true
   desc: YAML で定義したテスト条件に基づき、CLI の終了コード・出力・ファイル差分・スナップショット・TUI まで検証する E2E テストツール
 
 - name: markdown
