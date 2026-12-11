@@ -99,3 +99,13 @@ kago は、下表に示す GUI ライブラリ・ツールで動作確認済み�
 <br>
 
 完全に余談だが、[Xiaomi モニター掛け式ライト](https://www.mi.com/jp/product/mi-computer-monitor-light-bar/)をオモチャと一緒に購入していた。デザインが洗練されていて文句はないのだが、感想としては「モニタのホコリが酷い……」だった。机の掃除用に準備した[激落ちくん高密度ブラシ トレループ](https://www.amazon.co.jp/dp/B0HNNVBMTL?th=1&linkCode=ll2&tag=debimate07-22&linkId=fd487e285ffb09adb00801c8e3d0ebd6&ref_=as_li_ss_tl)が早速役立った。
+
+----
+
+#### RosierをAlternativeToに登録申請（有料）
+
+[画像・動画・漫画 Viewer の rosier](https://github.com/nao1215/rosier) を [AlternativeTo](https://alternativeto.net/) に登録申請した。AlternativeTo は、既存のソフトウェアや Web サービス、アプリの代替品・類似ツールをユーザーの評価や投票をもとに探せる無料の検索サイトである。Rosier は、一般ユーザー向けのアプリであるため、普段とは異なる宣伝媒体にトライした。開発者向けツールであれば、Reddit や Hacker News で宣伝している。
+
+AlternativeTo に申請すれば、必ず掲載されるわけではない。審査キューには、数千件ものアプリが滞留しているらしい。有料の優先審査を申し込まないと、審査の土俵にすら上がれないと書かれていた。何事も経験なので、有料審査（25 USD）をお願いした。ここで勘違いしてはいけないのは、審査してもらえるだけで、掲載は確約されていない点だ。作り込んであるので、掲載されてほしい。
+
+{{< figure src="alternativeto.webp" alt="AlternativeTo の Your app submissions 画面。通常の審査キューは数千件のアプリが滞留していて非常に長いという注意書き、支払い完了と優先審査は通常 1〜2 営業日という案内、rosier が Priority の印付きで優先キューに入っている様子が表示されている" caption="AlternativeTo の申請画面。rosier が優先審査のキューに入った" width="600" align="center" >}}

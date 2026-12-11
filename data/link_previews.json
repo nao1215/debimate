@@ -10960,6 +10960,14 @@
     "fetched": "2026-12-09",
     "image": "card-2a7ae495a617.webp"
   },
+  "https://github.com/go-gremlins/gremlins/releases/tag/v0.8.0": {
+    "url": "https://github.com/go-gremlins/gremlins/releases/tag/v0.8.0",
+    "title": "Release v0.8.0 · go-gremlins/gremlins",
+    "description": "v0.8.0 has 66 changes since v0.7.0. Mutants now run through go test -overlay and can run only the tests that reach them, a run that judged nothing no longer passes, and Gremlins ships through Scoop...",
+    "site": "GitHub",
+    "fetched": "2026-12-11",
+    "image": "card-3593c2e7d8e8.webp"
+  },
   "https://github.com/go-playground/validator": {
     "url": "https://github.com/go-playground/validator",
     "title": "go-playground/validator",
@@ -22139,6 +22147,14 @@
     "site": "",
     "fetched": "2026-12-09",
     "image": "card-3ab0b98da557.webp"
+  },
+  "https://www.mi.com/jp/product/mi-computer-monitor-light-bar/": {
+    "url": "https://www.mi.com/jp/product/mi-computer-monitor-light-bar/",
+    "title": "Mi モニター掛け式ライト | Xiaomi 日本 | すべての仕様と機能",
+    "description": "主要仕様、レビュー、最安価格を確認 Mi モニター掛け式ライト : モニター反射防止丨マグネットで回転丨省スペース丨メタルボディ丨2.4GHzワイヤレスリモコン - Xiaomi 日本",
+    "site": "Xiaomi Japan",
+    "fetched": "2026-12-11",
+    "image": "card-3d55e08a537d.webp"
   },
   "https://www.mi.com/jp/product/poco-f6-pro/": {
     "url": "https://www.mi.com/jp/product/poco-f6-pro/",
