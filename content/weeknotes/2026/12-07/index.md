@@ -119,3 +119,23 @@ https://github.com/nao1215/atago
 [Awesome Go に atago が掲載](https://github.com/avelino/awesome-go/pull/6976)された。しれっと、[Awesome Nostr に social terminal client（nstr）も掲載](https://github.com/aljazceru/awesome-nostr/pull/815) されていた。atago は自分で申請した。その一方で、nstr は他の方がいつの間にか申請を出していたようだった。最近はエゴサしてバグや評判、パッケージマネージャへの登録を追っているため、Awesome 系への登録にも気付けるようになった。
 
 Awesome 系への掲載は合計で8個になった。次回は恐らく、[Mutation Testing ツールの gomagi](https://github.com/nao1215/gomagi) だと想定している。圧倒的な実行速度と導入しやすさで、今のところは競合を凌駕している。競合が追い上げてきているため、半年後は機能差がなくなっているかもしれない。現代は 1 週間もあれば、gomagi の機能を真似できる。優位に立ち続けるのは難しいだろう。
+
+----
+
+#### RosierがAlternativeToに掲載&追加宣伝の作業中
+
+[25 USD 支払って申請](/weeknotes/2026-12-07/c994de3934d3/)を出していたが、[Rosier が AlternativeTo に無事掲載](https://alternativeto.net/software/rosier/about/)された。お金で殴るとはこのことだ。申請を進めるために有料フローを用意するビジネスモデルは、将来真似したい。プラットフォーマーは、事あるごとに金銭を要求するイメージがある。
+
+{{< figure src="alternativeto_approved.webp" link="https://alternativeto.net/software/rosier/about/" alt="AlternativeTo に掲載された rosier の About ページ。アイコン、説明文、Free と Open Source (MIT) の表示、出身国 Japan、対応プラットフォーム Windows・Mac・Linux、スクリーンショットのサムネイルが並んでいる" caption="AlternativeTo に掲載された rosier のページ。出典：[AlternativeTo](https://alternativeto.net/software/rosier/about/)" width="700" align="center" >}}
+
+<br>
+
+LLM に「OSS リリース数に比べて、ユーザーに届いていない。君は宣伝も頑張れ（意訳）」と諭されている。宣伝の手を緩めないために、以下の配布サイト、ソフトウェア紹介サイトにも登録申請中である。
+- [公式AppImageHub](https://github.com/AppImage/appimage.github.io)
+  - 掲載基準を満たしているかチェックしている最中に、上流のバグ（X11 + CPU 描画では画面が真っ黒になる）を踏んだ。
+  - 似た Issue が上流にあったため、解決を待つ判断をした。これ以上フォークを増やしたくなかった。
+- [OMG! Ubuntu!](https://www.omgubuntu.co.uk/)
+- [It's FOSS](https://itsfoss.com/)
+- [FreeMediaHeckYeah](https://fmhy.net/)
+
+上記以外にも候補があり、[Microsoft Store](https://apps.microsoft.com/home) という大物も残っている。一気に申請して NG を喰らうよりも段階的に進めて、フィードバックを受けながら改善していく方針とした。あと、単純に申請を出すのが怠い。Microsoft Store は本人確認が必要だったり、Mac App Store は Apple 様に年に一度のお布施を要求されたりする

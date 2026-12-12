@@ -7072,6 +7072,14 @@
     "fetched": "2026-12-09",
     "image": "card-99971c286379.webp"
   },
+  "https://github.com/AppImage/appimage.github.io": {
+    "url": "https://github.com/AppImage/appimage.github.io",
+    "title": "AppImage/appimage.github.io",
+    "description": "Given an URL to an AppImage, the GitHub action in this project inspects the AppImage and puts it into a community-maintained catalog",
+    "site": "GitHub",
+    "fetched": "2026-12-12",
+    "image": "card-733a1789b5a8.webp"
+  },
   "https://github.com/Arachnid/deterministic-deployment-proxy": {
     "url": "https://github.com/Arachnid/deterministic-deployment-proxy",
     "title": "Arachnid/deterministic-deployment-proxy",

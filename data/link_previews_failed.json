@@ -47,6 +47,10 @@
     "error": "HTTP 403",
     "date": "2026-12-11"
   },
+  "https://alternativeto.net/software/rosier/about/": {
+    "error": "HTTP 403",
+    "date": "2026-12-12"
+  },
   "https://aomediacodec.github.io/av1-spec/": {
     "error": "ValueError: larger than 2097152 bytes",
     "date": "2026-12-09"
