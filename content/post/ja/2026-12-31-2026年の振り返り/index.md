@@ -278,7 +278,7 @@ AI 製ではない曲の中では、メリー・ポピンズは名曲が多い..
 
 最近は、会社の要求には応えつつ、独力でどこまでやりきれるのかに興味がでています。私は、マネージメント経験もあり、OSS で一定の開発力を示せています。しかし、会社以外の収入源を安定的に作れた経験がありません。広く認知されている OSS もないため、私個人の存在感は殆ど無いでしょう。
 
-お金を稼ぎたい・有名になりたい欲求とは、少し違います。ブランディングやマーケティング、市場分析などの上流活動を実践したい気持ちが強くなりました。今年の8月ぐらいには[自己ブランディングに思いを馳せており](/weeknotes/2026-08-03/5a63ebc33a9a/)、LLM が職を奪う未来に対策すべきと考え始めました。そんな状況なので、下図のようにアプリの宣伝をし始めました。
+お金を稼ぎたい・有名になりたい欲求とは、少し違います。ブランディングやマーケティング、市場分析などの上流活動を実践したい気持ちが強くなりました。今年の8月ぐらいには[自己ブランディングに思いを馳せており](/weeknotes/2026-08-03/5a63ebc33a9a/)、LLM が職を奪う未来に対策すべきと考え始めました。そんな状況なので、下図のようにアプリの宣伝をし始めました。今まで利用してこなかった [Microsoft Store でのアプリ公開](https://apps.microsoft.com/detail/9mzhbm21ch39)にもトライしました。
 
 {{< figure src="images/2026-alternativeto-rosier.webp" link="https://alternativeto.net/software/rosier/about/" alt="AlternativeTo に掲載された rosier の About ページ。アイコン、説明文、Free と Open Source (MIT) の表示、出身国 Japan、対応プラットフォーム Windows・Mac・Linux、スクリーンショットのサムネイルが並んでいる" caption="AlternativeTo に掲載された rosier のページ。出典：[AlternativeTo](https://alternativeto.net/software/rosier/about/)" width="700" align="center" >}}
 
