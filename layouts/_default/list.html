@@ -57,7 +57,7 @@
 <div class="home-columns">
 {{ partial "home_weeknotes.html" . }}
 {{ partial "home_notes.html" . }}
-<section class="home-posts" aria-labelledby="home-posts-title">
+<section class="home-posts" data-new-limit="3" aria-labelledby="home-posts-title">
 {{ partial "home_section_heading.html" (dict "id" "home-posts-title" "page" (site.GetPage "/post") "href" ("post/" | relURL) "label" "全記事 →") }}
 
 {{- end }}

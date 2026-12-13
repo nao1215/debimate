@@ -28,7 +28,7 @@ try {
       assert.ok(Math.abs(position.bottom - 13) <= 2, `${path}: bottom offset ${position.bottom}`);
       // トップは Weeknotes が先に並ぶので、バッジがどの列にあるかで期限を決める
       const weeknote = path === '/weeknotes/' || await badge.evaluate(node => Boolean(node.closest('.home-weeknotes')));
-      const days = weeknote ? 21 : 14;
+      const days = weeknote ? 10 : 7;
       assert.equal(await badge.getAttribute('data-new-days'), String(days));
       const start = Date.parse(`${date}T00:00:00+09:00`);
       await page.clock.setSystemTime(new Date(start + days * 86400000 - 1000));

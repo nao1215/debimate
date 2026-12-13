@@ -1,4 +1,4 @@
-<section class="home-notes" aria-labelledby="home-notes-title">
+<section class="home-notes" data-new-limit="3" aria-labelledby="home-notes-title">
   {{- partial "home_section_heading.html" (dict "id" "home-notes-title" "page" (site.GetPage "/notes") "href" ("notes/" | relURL) "label" "全ノート →") }}
   {{- $notes := where site.RegularPages "Section" "in" (slice "notes" "ml") -}}
   {{- $notes = where $notes "Params.hiddenInHomeList" "ne" true -}}

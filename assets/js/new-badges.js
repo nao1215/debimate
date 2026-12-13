@@ -9,10 +9,19 @@
       const created = /^\d{4}-\d{2}-\d{2}$/.test(value)
         ? Date.parse(`${value}T00:00:00Z`) : NaN;
       const age = today - created / day;
-      badge.hidden = !(age >= 0 && age < (Number(badge.dataset.newDays) || 14));
+      badge.hidden = !(age >= 0 && age < (Number(badge.dataset.newDays) || 7));
     };
     if (root.matches?.(selector)) apply(root);
     root.querySelectorAll?.(selector).forEach(apply);
+    // A home column keeps NEW on its newest few cards only (cards are newest first).
+    document.querySelectorAll('[data-new-limit]').forEach(list => {
+      let left = Number(list.dataset.newLimit) || 0;
+      list.querySelectorAll(selector).forEach(badge => {
+        if (badge.hidden) return;
+        if (left > 0) left -= 1;
+        else badge.hidden = true;
+      });
+    });
   };
   // Home batches and archive pagination insert cards after the initial render.
   new MutationObserver(records => {

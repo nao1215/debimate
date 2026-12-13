@@ -1,6 +1,6 @@
 {{- /* The browser expires badges without rebuilding. Never use Lastmod. */ -}}
 {{- $date := . -}}
-{{- $days := 14 -}}
+{{- $days := 7 -}}
 {{- if reflect.IsMap . -}}
   {{- $date = .date -}}
   {{- $days = .days -}}
