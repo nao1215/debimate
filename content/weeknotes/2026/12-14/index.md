@@ -12,5 +12,5 @@ date: 2026-12-14T00:00:00+09:00
 {{< figure src="microsoft-store-release.webp" alt="Microsoft Store の Rosier 認定状況。申請は完了し、前処理中と表示されている" caption="申請後の Rosier。認定に合格すると公開が始まる" width="770" align="center" >}}
 
 追記：
-申請報告の weeknotes を書いて布団に潜り込んだら、公開連絡が来た。この手の Store で 5 段階評価されたことがないので、ボロカスに言われたら凹むかもしれない。
-- Store リンク：https://apps.microsoft.com/detail/9mzhbm21ch39
+申請報告の weeknotes を書いて布団に潜り込んだら、公開連絡が来た。数日かかるイメージがあったが、一瞬だった。この手の Store で 5 段階評価されたことがないので、ボロカスに言われたら凹むかもしれない。
+- Store リンク：[https://apps.microsoft.com/detail/9mzhbm21ch39](https://apps.microsoft.com/detail/9mzhbm21ch39)
