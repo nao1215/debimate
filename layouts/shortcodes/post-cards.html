@@ -1,0 +1,34 @@
+{{- /*
+  サイト内の記事を、表紙画像つきのカードで横に並べる（PC は 3 列、狭い画面は 1 列）。
+  1 行に「パス | カードの文」を書く。文を省くと記事のタイトルを出す。
+  パスは記事（/post/...）でも weeknotes の話題（/weeknotes/2026-08-24/c1d7140aef5d/）でもよい。
+  columns="2" で 2 列にする（2 枚・4 枚の時に 1 枚だけ余らせないため）。既定は 3 列。
+
+    {{< post-cards >}}
+    /post/ja/2026-12-04-golang高速なmutation-testingツールgomagi/ | Go 界隈で最速であろう gomagi
+    {{< /post-cards >}}
+
+  表紙画像とタイトルは weeknotes のリンクカードと同じ partial（link_card_internal）で引く。
+*/ -}}
+<div class="post-cards"{{ with .Get "columns" }} style="--post-cards-columns: {{ . }}"{{ end }}>
+{{- range split (trim .Inner "\n ") "\n" }}
+  {{- $line := trim . " " }}
+  {{- if $line }}
+    {{- $parts := split $line "|" }}
+    {{- $path := trim (index $parts 0) " " }}
+    {{- $text := "" }}{{ if gt (len $parts) 1 }}{{ $text = trim (delimit (after 1 $parts) "|") " " }}{{ end }}
+    {{- /* RelPermalink は日本語をエンコードした形なので、デコードした Path 同士で比べてから引く */}}
+    {{- $want := strings.TrimSuffix "/" $path }}
+    {{- $target := "" }}
+    {{- /* weeknotes の話題はページ一覧に入らないので、link_card_internal にパスのまま渡す */}}
+    {{- if findRE `^/weeknotes/\d{4}-\d{2}-\d{2}/[0-9a-f]{12}/?$` $path }}{{ $target = $path | relURL }}{{ end }}
+    {{- range site.RegularPages }}{{ if and (not $target) (eq (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path) $want) }}{{ $target = .RelPermalink }}{{ end }}{{ end }}
+    {{- $card := dict }}{{ with $target }}{{ $card = partial "weeknotes/link_card_internal.html" . }}{{ end }}
+    {{- if not $card.title }}{{ errorf "post-cards: %q のページが見つかりません (%s)" $path $.Position }}{{ end }}
+  <a class="post-card" href="{{ $target }}">
+    {{- with $card.image }}<img class="post-card-image" src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}
+    <span class="post-card-text">{{ $text | default $card.title | markdownify }}</span>
+  </a>
+  {{- end }}
+{{- end }}
+</div>

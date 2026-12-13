@@ -2074,9 +2074,9 @@ html[data-theme="dark"] .game-pick-gozen { background: #263038; color: #eef4f7; 
 
 /* 本文の外部リンクに ↗ を付け、内部リンクと見分けられるようにする。
    http(s) で始まり debimate.jp ではないものが外部。リンクカード・画像や
-   アイコンを包むリンクには付けない (カードはドメインを出しており、
+   アイコンを包むリンク・Sponsor ボタンには付けない (カードはドメインを出しており、
    画像に印が付くと崩れるため)。読み上げでは印を読ませない。 */
-.post-content a[href^="http"]:not([href^="https://debimate.jp"]):not([href^="http://debimate.jp"]):not([href^="https://www.debimate.jp"]):not(.link-card):not(:has(img, svg, picture, video))::after {
+.post-content a[href^="http"]:not([href^="https://debimate.jp"]):not([href^="http://debimate.jp"]):not([href^="https://www.debimate.jp"]):not(.link-card):not(.sponsor-button):not(:has(img, svg, picture, video))::after {
   content: "↗";
   content: "↗" / "";
   margin-left: 0.1em;
@@ -2291,3 +2291,42 @@ main .terms-tags a { font-size: 15px; }
 .logo a img {
   border-radius: 50%;
 }
+
+/* 記事内の GitHub Sponsors の案内カード（shortcode sponsor-button）。ボタンは GitHub の Sponsor ボタンと同じくハートの色で縁取る */
+.post-content .sponsor-card { display: flex; align-items: center; gap: 16px; margin: 1.75rem 0; padding: 16px 20px; border: 1px solid var(--border); border-left: 4px solid #bf3989; border-radius: 8px; background: var(--entry); }
+.post-content img.sponsor-card-avatar { flex: none; width: 48px; height: 48px; margin: 0; border-radius: 50%; border: 1px solid var(--border); }
+.sponsor-card-body { flex: 1; min-width: 0; }
+.post-content .sponsor-card p { margin: 0; }
+.post-content .sponsor-card .sponsor-card-title { color: var(--primary); font-size: 16px; font-weight: 600; line-height: 1.5; }
+.post-content .sponsor-card .sponsor-card-text { color: var(--secondary); font-size: 14px; line-height: 1.6; }
+.sponsor-card-supporters { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--secondary); font-size: 13px; }
+.post-content .sponsor-card-supporters ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.post-content .sponsor-card-supporters li { margin: 0; }
+.post-content .sponsor-card-supporters a { display: block; box-shadow: none; }
+.post-content .sponsor-card-supporters img { width: 24px; height: 24px; margin: 0; border-radius: 50%; border: 1px solid var(--border); background: #fff; }
+.post-content a.sponsor-button:not(.anchor) { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 20px; border: 1px solid #bf3989; border-radius: 8px; background: var(--entry); color: var(--primary); font-size: 15px; font-weight: 600; white-space: nowrap; box-shadow: none; text-decoration-line: none; transition: background-color 0.15s; }
+.post-content a.sponsor-button:not(.anchor):hover { background: rgba(191, 57, 137, 0.08); text-decoration-line: none; }
+.sponsor-button-heart { color: #bf3989; }
+[data-theme="dark"] .post-content .sponsor-card { border-left-color: #db61a2; }
+[data-theme="dark"] .post-content a.sponsor-button:not(.anchor) { border-color: #db61a2; }
+[data-theme="dark"] .post-content a.sponsor-button:not(.anchor):hover { background: rgba(219, 97, 162, 0.12); }
+[data-theme="dark"] .sponsor-button-heart { color: #db61a2; }
+/* 狭い画面ではボタンを本文の下に回す */
+@media (max-width: 640px) {
+  .post-content .sponsor-card { flex-wrap: wrap; }
+  .sponsor-card-body { flex-basis: calc(100% - 64px); }
+  .post-content a.sponsor-button:not(.anchor) { margin-left: 64px; }
+}
+
+/* サイト内の記事を表紙つきのカードで横に並べる（shortcode post-cards）。PC は 3 列、狭い画面は 1 列 */
+.post-content .post-cards { display: grid; grid-template-columns: repeat(var(--post-cards-columns, 3), minmax(0, 1fr)); gap: 0.75rem; margin: 1.5rem 0; }
+.post-content a.post-card:not(.anchor) { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--entry); color: var(--primary); text-decoration-line: none; box-shadow: none; }
+.post-content a.post-card:not(.anchor):hover { border-color: var(--secondary); }
+.post-content img.post-card-image { width: 100%; aspect-ratio: 16 / 10; height: auto; margin: 0; object-fit: cover; border-radius: 0; }
+.post-card-text { padding: 0.6rem 0.75rem 0.75rem; font-size: 0.9rem; font-weight: 600; line-height: 1.5; }
+/* OGP の絵（1200x630 前後）を使うカードは、枠も OGP の比率にして左右を切らない */
+.post-content .post-cards-ogp img.post-card-image { aspect-ratio: 1.91 / 1; }
+.post-card-sub { display: block; color: var(--secondary); font-size: 0.8rem; font-weight: 400; }
+/* カードは外部リンクでも ↗ を付けない（ゲームのカード。カード全体がリンクだと分かるため） */
+.post-content a.post-card::after { content: none !important; }
+@media (max-width: 640px) { .post-content .post-cards { grid-template-columns: minmax(0, 1fr); } }

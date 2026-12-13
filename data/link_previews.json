@@ -518,6 +518,14 @@
     "site": "",
     "fetched": "2026-12-09"
   },
+  "https://apps.microsoft.com/home": {
+    "url": "https://apps.microsoft.com/home",
+    "title": "Microsoft Store - Windows PC用のアプリ、ゲームなどをダウンロード",
+    "description": "Windows のアプリやゲームを Microsoft Store で探してください。限定のクーポン、新しいリリース、お気に入りのコンテンツをすべて 1 か所でお楽しみいただけます。",
+    "site": "Microsoft Store - Windows PC用のアプリ、ゲームなどをダウンロード",
+    "fetched": "2026-12-13",
+    "image": "card-532a0e3e9945.webp"
+  },
   "https://aquarium-teradomari.jp/": {
     "url": "https://aquarium-teradomari.jp/",
     "title": "ご利用案内｜【公式】長岡市寺泊水族博物館",
@@ -6492,6 +6500,14 @@
     "site": "",
     "fetched": "2026-12-09",
     "thin": true
+  },
+  "https://fmhy.net/": {
+    "url": "https://fmhy.net/",
+    "title": "Welcome",
+    "description": "The largest collection of free stuff on the internet!",
+    "site": "",
+    "fetched": "2026-12-13",
+    "image": "card-1a8b215443f3.webp"
   },
   "https://forest.watch.impress.co.jp/docs/news/1462573.html": {
     "url": "https://forest.watch.impress.co.jp/docs/news/1462573.html",
@@ -15139,6 +15155,14 @@
     "fetched": "2026-12-09",
     "image": "card-8a01928d4171.webp"
   },
+  "https://itsfoss.com/": {
+    "url": "https://itsfoss.com/",
+    "title": "It's FOSS",
+    "description": "Help people use Linux since 2012. Discover new open source software, local AI tools with us. Stay updated with relavant news from the Linux world.",
+    "site": "It's FOSS",
+    "fetched": "2026-12-13",
+    "image": "card-85358ccac9e0.webp"
+  },
   "https://ja.libreoffice.org/": {
     "url": "https://ja.libreoffice.org/",
     "title": "自由でプライバシーを守るオフィススイート、AIの強制なし",
@@ -15186,6 +15210,14 @@
     "site": "",
     "fetched": "2026-12-09",
     "thin": true
+  },
+  "https://ja.wikipedia.org/wiki/%E3%82%B8%E3%83%A3%E3%82%AC%E3%82%A4%E3%83%A2%E9%A3%A2%E9%A5%89": {
+    "url": "https://ja.wikipedia.org/wiki/%E3%82%B8%E3%83%A3%E3%82%AC%E3%82%A4%E3%83%A2%E9%A3%A2%E9%A5%89",
+    "title": "ジャガイモ飢饉 - Wikipedia",
+    "description": "",
+    "site": "",
+    "fetched": "2026-12-13",
+    "image": "card-3f87896f7ae1.webp"
   },
   "https://ja.wikipedia.org/wiki/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BBD%E3%83%BB%E3%82%AB%E3%83%BC%E3%83%9E%E3%83%83%E3%82%AF": {
     "url": "https://ja.wikipedia.org/wiki/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BBD%E3%83%BB%E3%82%AB%E3%83%BC%E3%83%9E%E3%83%83%E3%82%AF",
@@ -21177,6 +21209,14 @@
     "fetched": "2026-12-09",
     "image": "card-2b684c55a73e.webp"
   },
+  "https://www.datachain.jp/ja/company": {
+    "url": "https://www.datachain.jp/ja/company",
+    "title": "企業情報 | 株式会社Datachain",
+    "description": "株式会社Datachainは、2018年創業のテックカンパニーです。「世界を透過的にひとつのネットワークとして扱えるようにする」というパーパスを掲げています。",
+    "site": "",
+    "fetched": "2026-12-13",
+    "image": "card-2b684c55a73e.webp"
+  },
   "https://www.debian.or.jp/using/mirror.html": {
     "url": "https://www.debian.or.jp/using/mirror.html",
     "title": "Debian JP Project - ミラーサイトについて",
@@ -21247,12 +21287,26 @@
     "fetched": "2026-12-09",
     "image": "card-cfab867c9c31.webp"
   },
+  "https://www.dinosaur.pref.fukui.jp/": {
+    "url": "https://www.dinosaur.pref.fukui.jp/",
+    "title": "FPDM: 福井県立恐竜博物館",
+    "description": "福井県にある恐竜を中心とする地質古生物学専門の博物館のWebサイト。館内には51体もの恐竜全身骨格をはじめ、化石やジオラマ、大迫力の復元模型等が数多く展示されており、大人も子供も夢中になれます。足跡化石を中心に発掘体験ができる野外恐竜博物館もあります。サイトでは利用案内やイベント情報、恐竜図鑑などが楽しめます。",
+    "site": "",
+    "fetched": "2026-12-13"
+  },
   "https://www.disney.co.jp/": {
     "url": "https://www.disney.co.jp/",
     "title": "【公式】ディズニー｜Disney.jp",
     "description": "ディズニー公式サイト。ディズニーの映画、グッズ、イベント、ゲームの最新情報が満載。ディズニーキャラクターやパークの最新情報も。ディズニーの最新情報をお届けします。－ディズニー公式｜Disney.jp",
     "site": "ディズニー",
     "fetched": "2026-12-09"
+  },
+  "https://www.disney.co.jp/fc/pinocchio": {
+    "url": "https://www.disney.co.jp/fc/pinocchio",
+    "title": "ピノキオ｜ディズニー公式",
+    "description": "『ピノキオ』公式サイト。映画『ピノキオ』に登場するキャラクター、あらすじ、吹き替え声優などアニメーション作品や実写作品の作品情報やグッズ、DVD、映画、配信作品など最新情報を紹介します。ディズニー公式サイト Disney.jp",
+    "site": "ディズニー",
+    "fetched": "2026-12-13"
   },
   "https://www.disney.co.jp/studio/liveaction/1249": {
     "url": "https://www.disney.co.jp/studio/liveaction/1249",
@@ -22453,6 +22507,14 @@
     "site": "",
     "fetched": "2026-12-09",
     "thin": true
+  },
+  "https://www.omgubuntu.co.uk/": {
+    "url": "https://www.omgubuntu.co.uk/",
+    "title": "OMG! Ubuntu - Everything Ubuntu, Since 2009",
+    "description": "Ubuntu news, tips, development updates, features and other great content about the world's most popular desktop Linux OS.",
+    "site": "OMG! Ubuntu",
+    "fetched": "2026-12-13",
+    "image": "card-963693a07a60.webp"
   },
   "https://www.openssh.com/": {
     "url": "https://www.openssh.com/",

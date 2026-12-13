@@ -1,0 +1,34 @@
+{{- /*
+  自作ゲームをカードで横に並べる。中身は /games/ の front matter（games）から引くので、
+  名前・説明・画像・リンクはゲーム紹介ページと常に揃う。見た目は post-cards と同じ。
+  names で出す順番と顔ぶれを決める（省くと /games/ の順に全部）。columns は post-cards と同じ。
+
+    {{< game-cards names="Rabbit Run,Gozen,Succubus Live,lottery6" columns="4" >}}
+
+  画像は各サイトの OGP の絵を使う。/games/ の image が OGP と違うゲームは ogp に OGP の絵を書く。
+  リンク先は、遊べるものはブラウザ版（play）、無いものは公式サイト（website）、最後にリポジトリ（repo）。
+*/ -}}
+{{- $gamesPage := site.GetPage "/games" }}
+{{- $all := $gamesPage.Params.games }}
+{{- $games := slice }}
+{{- with .Get "names" }}
+  {{- range split . "," }}
+    {{- $n := trim . " " }}
+    {{- $found := false }}
+    {{- range $all }}{{ if eq .name $n }}{{ $games = $games | append . }}{{ $found = true }}{{ end }}{{ end }}
+    {{- if not $found }}{{ errorf "game-cards: /games/ に %q がありません (%s)" $n $.Position }}{{ end }}
+  {{- end }}
+{{- else }}
+  {{- $games = $all }}
+{{- end }}
+<div class="post-cards post-cards-ogp"{{ with .Get "columns" }} style="--post-cards-columns: {{ . }}"{{ end }}>
+{{- range $games }}
+  {{- $href := .play | default .website | default .repo }}
+  {{- $img := "" }}
+  {{- with $gamesPage.Resources.Get (.ogp | default .image) }}{{ $img = (.Resize (printf "%dx webp q75" (int (math.Min 480 .Width)))).RelPermalink }}{{ end }}
+  <a class="post-card" href="{{ $href }}">
+    {{- with $img }}<img class="post-card-image" src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}
+    <span class="post-card-text">{{ .name }}<span class="post-card-sub">{{ .label }}</span></span>
+  </a>
+{{- end }}
+</div>

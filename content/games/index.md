@@ -20,6 +20,7 @@ games:
     label: "仮想ライブ配信ゲーム"
     description: "配信を聞きながら、チャットを楽しむ放置ゲーム"
     image: "images/succubus-live-play.webp"
+    ogp: "images/succubus-live.webp" # 記事のカード（shortcode game-cards）用。サイトの og:image と同じ絵
     demo: "media/succubus-live-demo.webp"
     imageSource: "https://nao1215.github.io/succubus-live/"
     repo: "https://github.com/nao1215/succubus-live"

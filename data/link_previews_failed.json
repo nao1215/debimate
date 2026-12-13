@@ -883,6 +883,10 @@
     "error": "HTTP 403",
     "date": "2026-12-09"
   },
+  "https://www.minisforum.jp/products/n5-max-ai-nas-ryzen-ai-max-395": {
+    "error": "HTTP 429",
+    "date": "2026-12-13"
+  },
   "https://www.nccgroup.com/research/in-depth-technical-analysis-of-the-bybit-hack/": {
     "error": "HTTP 403",
     "date": "2026-12-09"

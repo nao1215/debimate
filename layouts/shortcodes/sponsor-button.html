@@ -1,0 +1,21 @@
+{{- /* 記事の中に GitHub Sponsors の案内カードを置く。左に自分のアイコンと一言、右に Sponsor ボタン。
+       支えてくれている人のアイコンは data/sponsors.json（scripts/fetch_sponsors.py がビルドごとに取り直す）から並べる */ -}}
+{{- $sponsors := hugo.Data.sponsors.sponsors }}
+<aside class="sponsor-card" aria-label="GitHub Sponsors">
+  <img class="sponsor-card-avatar" src="https://github.com/nao1215.png?size=96" width="48" height="48" alt="" loading="lazy" referrerpolicy="no-referrer">
+  <div class="sponsor-card-body">
+    <p class="sponsor-card-title">nao1215 の OSS 開発を支援する</p>
+    <p class="sponsor-card-text">GitHub Sponsors で、毎月 1 ドルからの支援と 1 回だけの支援を選べます。</p>
+    {{- with $sponsors }}
+    <div class="sponsor-card-supporters">
+      <span>支援してくれている方</span>
+      <ul>
+        {{- range . }}
+        <li><a href="{{ .url }}" title="{{ .name }}"><img src="{{ .avatar }}" width="24" height="24" alt="{{ .name }}" loading="lazy" referrerpolicy="no-referrer"></a></li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+  </div>
+  <a class="sponsor-button" href="https://github.com/sponsors/nao1215"><span class="sponsor-button-heart" aria-hidden="true">♥</span>Sponsor</a>
+</aside>

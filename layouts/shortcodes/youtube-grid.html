@@ -1,0 +1,13 @@
+{{- /*
+  YouTube の iframe を横に並べる（PC は 3 列、狭い画面は 1 列。端数の段は中央に寄せる）。
+  中身は YouTube の埋め込みコードをそのまま貼る。iframe は本文全体と同じく
+  partials/youtube_facade.html がサムネイルに置き換える。
+
+    {{< youtube-grid >}}
+    <iframe ... src="https://www.youtube.com/embed/..."></iframe>
+    <iframe ... src="https://www.youtube.com/embed/..."></iframe>
+    {{< /youtube-grid >}}
+*/ -}}
+<div class="yt-grid">
+{{ .Inner | safeHTML }}
+</div>
