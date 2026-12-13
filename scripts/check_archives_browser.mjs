@@ -70,9 +70,11 @@ try {
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${origin}/post/ja/`);
   const secondURL = `${origin}/post/ja/page/2/`;
+  // Fail page 2 before opening the list: a short first page preloads it at once
+  // (2026-12-13: a shorter post summary made the request beat the route twice).
   await page.route(secondURL, route => route.fulfill({ status: 503, body: 'Unavailable' }));
+  await page.goto(`${origin}/post/ja/`);
   await page.locator('.archive-scroll-status').scrollIntoViewIfNeeded();
   await page.locator('.archive-scroll-status button').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.listing-card').count(), 20);
