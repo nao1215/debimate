@@ -518,6 +518,14 @@
     "site": "",
     "fetched": "2026-12-09"
   },
+  "https://apps.microsoft.com/detail/9mzhbm21ch39": {
+    "url": "https://apps.microsoft.com/detail/9mzhbm21ch39",
+    "title": "Rosier - Windows に無料でダウンロードしてインストールする | Microsoft Store",
+    "description": "Rosierは、PCに保存した写真、動画、コミックをひとつのライブラリで楽しめるビューアーです。見たいフォルダーを選ぶと、ファイルを元の場所に置いたまま、サムネイルから探せます。 よく似た写真は横に並べて、同じ場所を拡大しながら見比べられます。動画はシークバーにポインターを合わせると、その場面をプレビューできます。コミックは見開きでも縦スクロールでも読めます。お気に入りや星評価、動画の再生位置はPCに保存されます。",
+    "site": "Microsoft Store - Windows PC用のアプリ、ゲームなどをダウンロード",
+    "fetched": "2026-12-14",
+    "image": "card-34082abddb6d.webp"
+  },
   "https://apps.microsoft.com/home": {
     "url": "https://apps.microsoft.com/home",
     "title": "Microsoft Store - Windows PC用のアプリ、ゲームなどをダウンロード",
@@ -3430,6 +3438,14 @@
     "site": "ComfyUI",
     "fetched": "2026-12-09",
     "image": "card-0dfe9020de2c.webp"
+  },
+  "https://docs.comfy.org/ja": {
+    "url": "https://docs.comfy.org/ja",
+    "title": "ComfyUI 公式ドキュメント - ComfyUI",
+    "description": "ComfyUI の公式ドキュメント。オープンソースのノードベース生成 AI アプリケーションで、画像・動画・オーディオ・3D 生成のためのワークフローを構築する方法を学べます。",
+    "site": "ComfyUI",
+    "fetched": "2026-12-13",
+    "image": "card-88bd72f689a0.webp"
   },
   "https://docs.compound.xyz/": {
     "url": "https://docs.compound.xyz/",
