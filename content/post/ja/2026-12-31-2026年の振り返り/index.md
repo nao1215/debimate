@@ -3,6 +3,7 @@ title: 2026年の振り返り & 2027年の抱負
 type: post
 date: 2026-12-31
 draft: false
+description: 毎年恒例、1年の振り返りと来年の抱負をまとめます。
 categories:
 - プログラミング
 aliases:
@@ -11,6 +12,10 @@ cover:
   image: images/pooh.webp
   alt: ディズニーランドにあるプーのアトラクション
   hidden: false
+---
+
+Gopher は Renée French 氏によってデザインされ、[CC BY 4.0 ライセンス](https://creativecommons.org/licenses/by/4.0/)が適用されています。トップ画像のプーさんの権利表記は「© Disney. Based on the "Winnie the Pooh" works by A.A. Milne and E.H. Shepard.」です。
+
 ---
 
 ### 前書き

@@ -41,7 +41,7 @@ date: 2026-11-16T00:00:00+09:00
 
 [Awesome Go に embargo](https://github.com/avelino/awesome-go/pull/6907), [Awesome Ebitengine に gozen](https://github.com/sedyh/awesome-ebitengine/pull/83)が掲載された。殆ど Star が付いていないが、内容で評価されたようで安心した。なお、この裏で GitHub Sponsors が1名減っており、悲しい。
 
-{{< figure src="awesome-embargo-gozen.webp" alt="embargo と gozen の OGP 画像を斜めの線で区切って並べたもの" caption="左：embargo、右：gozen（各リポジトリの OGP 画像）" width="600" align="center" >}}
+{{< figure src="awesome-embargo-gozen.webp" alt="embargo と gozen の OGP 画像を斜めの線で区切って並べたもの" caption="左：embargo、右：gozen（各リポジトリの OGP 画像）。Gopher の原作：[The Go Gopher](https://go.dev/blog/gopher) — Renée French、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。" width="600" align="center" >}}
 
 Awesome 系に登録された OSS は、6件だ。[gup](https://github.com/nao1215/gup), [filesql](https://github.com/nao1215/filesql), [sqly](https://github.com/nao1215/sqly), [markdown](https://github.com/nao1215/markdown), [embargo](https://github.com/nao1215/embargo), [gozen](https://github.com/nao1215/gozen)。gup だけが毎年安定して Star を獲得している。
 
