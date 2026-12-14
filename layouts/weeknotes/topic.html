@@ -12,7 +12,8 @@
 <article class="post-single weeknotes-single">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
-    <h1 class="post-title">{{ .Title }}</h1>
+    {{- /* 週ページの h4 と同じ見た目にするため、見出しも Markdown として描画する（"..." → "…" など） */}}
+    <h1 class="post-title">{{ .Title | .RenderString }}</h1>
     <div class="post-meta"><a href="{{ $topic.week.RelPermalink }}">{{ $topic.week.Title }}</a>&nbsp;·&nbsp;Author: {{ partial "author.html" . }}</div>
   </header>
   <div class="post-content weeknotes-content">{{ partial "weeknotes/optimize_content.html" (dict "body" (partial "weeknotes/link_cards.html" (dict "body" $topic.body "week" $topic.week)) "week" $topic.week "prioritize" true) }}</div>
