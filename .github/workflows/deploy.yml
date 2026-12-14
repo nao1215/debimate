@@ -262,6 +262,7 @@ jobs:
         run: |
           hugo --minify --gc
           node scripts/generate_note_ogp.mjs
+          python3 scripts/gen_weeknotes_topic_redirects.py
 
       # 生成後の public/ を検査する。リンク切れのまま公開すると、直前の
       # デプロイまで正常だったURLが落ちるため、artifact を上げる前に止める。
