@@ -2,6 +2,7 @@
 title: /etc/passwdに記載された/usr/sbin/nologin, /bin/falseとは何か【ログイン禁止】
 type: post
 date: 2020-04-16
+description: /etc/passwd のログインシェル欄にある /usr/sbin/nologin と /bin/false は、システムユーザのログインを拒否するための指定です。両コマンドの仕様と実装、Debian の nologin がメッセージを変えられない理由、2 つの違いを説明します。
 categories:
 - Linux運用
 - スクリプト

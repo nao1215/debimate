@@ -2,6 +2,7 @@
 title: 'Linux Kernel: エラー番号の一覧'
 type: post
 date: 2019-02-24
+description: Linux カーネルのエラー番号（errno）を、名称・値・原文・和訳の表にまとめた一覧です。errno-base.h（1〜34）、errno.h（35〜133）、カーネル空間だけで使う linux/errno.h（512〜530）の定義を扱います。
 categories:
 - Linuxカーネル
 - C

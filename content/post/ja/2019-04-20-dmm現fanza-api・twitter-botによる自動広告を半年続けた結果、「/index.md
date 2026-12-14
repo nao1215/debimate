@@ -2,6 +2,7 @@
 title: DMM(現FANZA) API・Twitter Botによる自動広告を半年続けた結果、「得た収益」と「二度とやらないと誓った理由」
 type: post
 date: 2019-04-20
+description: DMM（現 FANZA）の API と Twitter Bot で、作品の広告を 30 分おきに自動投稿する仕組みを Raspberry Pi 3 で半年動かした結果。約 2 万クリックで購入は 2 件、収益は缶コーヒー 1 本分で、やめた理由もまとめています。
 categories:
 - ブログ運営
 tags:
