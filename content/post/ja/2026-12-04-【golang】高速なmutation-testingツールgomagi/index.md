@@ -266,8 +266,8 @@ gomagi は、gremlins のデフォルトの設定より約 2.3〜59 倍、`--tes
 
 ### 追記（2026/12/18）：gomu・gremlins・go-mutesting と比較
 
-![1 回目の実行時間](https://raw.githubusercontent.com/nao1215/gomagi/main/doc/images/speed-first.png)
+![1 回目の実行時間](./images/speed-first.webp)
 
-![キャッシュがある 2 回目の実行時間](https://raw.githubusercontent.com/nao1215/gomagi/main/doc/images/speed-cached.png)
+![キャッシュがある 2 回目の実行時間](./images/speed-cached.webp)
 
 初回とキャッシュありの 2 回目、どちらも gomagi が最速でした（gomu の 2 回目は結果を出力しません）。変異の種類も 42 個で、比べたツールの中で最多です。
