@@ -439,6 +439,10 @@
     "error": "HTTP 404",
     "date": "2026-12-09"
   },
+  "https://shogo82148.com/": {
+    "error": "URLError: <urlopen error timed out>",
+    "date": "2026-12-19"
+  },
   "https://solana.com/": {
     "error": "HTTP 429",
     "date": "2026-12-09"
