@@ -15,6 +15,8 @@ cover:
   hidden: false
 ---
 
+2026/12/20追記：v0.13.0 の内容に更新しました。
+
 画面に写っている写真・漫画・動画のライセンスは、記事の末尾に記載しています。
 
 ---
@@ -37,7 +39,7 @@ rosier は Rust 製であり、GUI には Zed エディタの GUI ライブラ�
 
 前提ですが、私は Linux ユーザーです。画像・動画ビューアーは、Linux 向けだけでも多数あります。それでも開発した理由は、私の用途にベストなビューアーを探すのが大変だったからです。運よく見つけても、メンテナンスが続くかという問題が付きまといます。ちなみに、試しに 1 つインストールしたら、ディレクトリの選択方法が分かりませんでした。
 
-もう 1 つの動機は、GitHub Sponsors です。不純な動機。GitHub Sponsors の獲得者（国内上位 100 名）を調べたところ、以下の傾向がありました。
+もう 1 つの動機は、GitHub Sponsors と Star です。不純な動機。GitHub Sponsors の獲得者（国内上位 100 名）を調べたところ、以下の傾向がありました。
 
 1. GitHub Sponsors の機能が提供された頃から有効にしている
 2. 何らかのコミュニティに貢献している
@@ -45,21 +47,27 @@ rosier は Rust 製であり、GUI には Zed エディタの GUI ライブラ�
 
 私が短期で狙えるのは 3 です。しかし、私の OSS は開発者向けのものがほとんどです。一般ユーザー（かつ自分）が使うアプリを考えたところ、画像ビューアーが候補に上がりました。競合は多いですが、高速・高解像度・大規模・ユーザーフレンドリーを軸にすれば差を出せると考え、閲覧に特化する方針にしました。
 
-切り抜き、スクショに書き込みなどの機能が個人的には欲しかったのですが、そこは我慢して機能を絞っています。
+大きく稼ぐために開発するわけではなく、私の OSS の中で最も Star を稼ぎ、ついでに Sponsors が増えれば良いという考え方です。他アプリの有料機能を無料で提供すれば存在感を示せるだろうと、ダーティーな戦略を考えています。その一方で、切り抜き、スクショに書き込みなどの機能が個人的には欲しかったのですが、そこは我慢してビューアー機能だけに絞っています。
 
 ---
 
 ### 起動の速さ
 
-写真 1 枚を指定して起動し、写真が表示されるまでの秒数を下図に示します。高速なビューアーとして知られる nsxiv・imv・pqiv・feh も比較対象に加えました。rosier は 12 MP の JPEG を 0.11 秒、50 MP の JPEG を 0.13 秒、12 MP の HEIC を 0.17 秒で表示しました。12 MP の JPEG は nsxiv（0.10 秒）とほぼ同じで、50 MP の JPEG と HEIC は比較した中で最速です。
+写真 1 枚を指定して起動し、写真が表示されるまでの秒数を下図に示します。高速なビューアーとして知られる nsxiv・imv・pqiv・feh も比較対象に加えました。rosier は 12 MP の JPEG を 0.10 秒、50 MP の JPEG を 0.13 秒、12 MP の HEIC を 0.20 秒で表示しました。12 MP の JPEG は nsxiv と同じで、50 MP の JPEG と HEIC は比較した中で最速です。
 
-{{< figure src="images/bench-open.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 1 枚を指定して起動してから表示されるまでの秒数（12 MP JPEG、50 MP JPEG、12 MP HEIC の順）。rosier 0.11、0.13、0.17。nsxiv 0.10、0.28、0.61。imv 0.12、0.24、0.64。pqiv 0.26、0.58、0.75。feh 0.13、0.37、0.64。qimgv 0.21、0.34、HEIC は開けない。qView 0.26、0.55、0.75。geeqie 0.39、0.51、0.90。Gwenview 0.47、0.62、1.34。Loupe 0.50、0.67、1.00" caption="写真 1 枚を開くまでの秒数（10 回の中央値、短いほど速い）" width="700" align="center" >}}
+{{< figure src="images/bench-open.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 1 枚を指定して起動してから表示されるまでの秒数（12 MP JPEG、50 MP JPEG、12 MP HEIC の順）。rosier 0.10、0.13、0.20。nsxiv 0.10、0.28、0.62。imv 0.12、0.28、0.66。pqiv 0.25、0.58、0.75。feh 0.12、0.40、0.63。qimgv 0.22、0.34、HEIC は開けない。qView 0.28、0.57、0.79。geeqie 0.42、0.52、0.94。Gwenview 0.49、0.63、1.36。Loupe 0.55、0.71、1.02" caption="写真 1 枚を開くまでの秒数（10 回の中央値、短いほど速い）" width="700" align="center" >}}
 
 <br>
 
-写真 20,000 枚のフォルダーを指定して起動し、最初の画面にサムネイルが並ぶまでの秒数を下図に示します。rosier は初回 0.18 秒、2 回目 0.09 秒でした。初回は nsxiv と同じで、2 回目は nsxiv の約 1.7 倍の速さです。imv・qView・geeqie・Loupe はサムネイルの一覧を表示する機能がないため、図では「no thumbnail grid」としています。
+写真 20,000 枚のフォルダーを指定して起動し、最初の画面にサムネイルが並ぶまでの秒数を下図に示します。rosier は初回 0.21 秒、2 回目 0.10 秒でした。初回は nsxiv（0.17 秒）に負けましたが、2 回目は nsxiv の約 1.6 倍の速さです。imv・qView・geeqie・Loupe はサムネイルの一覧を表示する機能がないため、図では「no thumbnail grid」としています。
 
-{{< figure src="images/bench-folder.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 20,000 枚のフォルダーを指定して起動してから、最初の画面のサムネイルが並ぶまでの秒数（初回と 2 回目）。rosier 0.18 と 0.09。nsxiv 0.18 と 0.16。pqiv 11.94 と 11.84。feh は 180 秒以内に表示されない。qimgv 0.83 と 0.53。Gwenview 1.66 と 1.68。imv・qView・geeqie・Loupe はサムネイル一覧の機能がない" caption="写真 20,000 枚のフォルダーを開くまでの秒数" width="700" align="center" >}}
+{{< figure src="images/bench-folder.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 20,000 枚のフォルダーを指定して起動してから、最初の画面のサムネイルが並ぶまでの秒数（初回と 2 回目）。rosier 0.21 と 0.10。nsxiv 0.17 と 0.16。pqiv 11.93 と 11.89。feh は 180 秒以内に表示されない。qimgv 0.86 と 0.54。Gwenview 1.79 と 1.76。imv・qView・geeqie・Loupe はサムネイル一覧の機能がない" caption="写真 20,000 枚のフォルダーを開くまでの秒数" width="700" align="center" >}}
+
+<br>
+
+一方で、メモリは他のビューアーより多く使います。表示している写真の前後をあらかじめデコードしておき、次の写真をすぐに出すためです。メモリと引き換えに、速さを得ています。
+
+{{< figure src="images/bench-memory.webp" link="https://github.com/nao1215/rosier#faster-than-the-viewers-you-know" alt="写真 1 枚を開くときのメモリの最大値（MB、12 MP JPEG、50 MP JPEG、12 MP HEIC の順）。rosier 736、755、790。nsxiv 50、202、119。imv 87、245、138。pqiv 124、500、144。feh 54、201、112。qimgv 120、267、HEIC は開けない。qView 329、505、612。geeqie 263、329、273。Gwenview 199、334、253。Loupe 431、470、373" caption="写真 1 枚を開くときのメモリ（10 回の中央値、小さいほど少ない）" width="700" align="center" >}}
 
 <br>
 
@@ -70,6 +78,7 @@ rosier は Rust 製であり、GUI には Zed エディタの GUI ライブラ�
 | PC | Ubuntu 26.04、AMD Ryzen AI Max+ 395 |
 | ウィンドウ | 各ビューアーを 1920 × 1080 で最大化 |
 | 計測方法 | 起動から画面が変わらなくなるまで、10 回の中央値 |
+| メモリ | ビューアーと、ビューアーが起動したプロセスの合計（PSS）の最大値、10 回の中央値 |
 | バージョン | nsxiv 33、imv 5.0.1、pqiv 2.13.3、feh 3.11.2、qimgv 1.0.2、qView 7.1、geeqie 2.6.1、Gwenview 25.12.3、Loupe 50.0 |
 | キャッシュ | 初回はビューアーのキャッシュを空にし、2 回目は前回の起動で作ったキャッシュを使用。GPU ドライバーのシェーダーキャッシュは、デスクトップと同じく残す |
 | 計測用の画像 | [scripts/bench/inputs.py](https://github.com/nao1215/rosier/blob/main/scripts/bench/inputs.py) で毎回同じものを生成 |
@@ -101,7 +110,19 @@ rosier の主な工夫を下表に示します。基本的には、キャッシ�
 
 ### ライブラリ機能
 
-フォルダーを登録すると、写真と動画をサムネイルで一覧します。名前・撮影日・更新日・サイズで並べ替えられ、お気に入りと星（1〜5）を付けられます。透過した画像は、背景を市松模様で表示します（標準的な仕組み）。起動中にフォルダーへ追加したファイルも、自動で同期して一覧に表示します。
+フォルダーを登録すると、写真と動画をサムネイルで一覧します。名前・撮影日・更新日・サイズで並べ替えられ、お気に入りと星（1〜5）を付けられます。サムネイルは正方形のほか、写真の縦横比を保ったまま行に詰めて並べることもできます。透過した画像は、背景を市松模様で表示します（標準的な仕組み）。起動中にフォルダーへ追加したファイルも、自動で同期して一覧に表示します。
+
+サイドバーには、フォルダーをツリーで表示します。画面はシステムの設定に合わせてライトとダークが切り替わり、ステータスバーのボタンで固定もできます。
+
+{{< figure src="images/library-light.webp" link="https://github.com/nao1215/rosier#features" alt="上のライブラリ画面を、ライトの配色で表示したもの" caption="ライトの配色" width="700" align="center" >}}
+
+<br>
+
+下図は、23,112 枚の写真をスクロールしている様子です。
+
+{{< figure src="images/library-23k.webp" link="https://github.com/nao1215/rosier#features" alt="23,112 枚の写真をスクロールし、末尾まで飛び、タイルの大きさを変えて、写真を拡大する様子" caption="23,112 枚の写真をスクロールする（実際の速さのまま）" width="700" align="center" >}}
+
+<br>
 
 {{< figure src="images/library.webp" link="https://github.com/nao1215/rosier#features" alt="ライブラリの画面。透過した背景の花が市松模様の上に並び、女性・フクロウ・ウミガメ・海の写真もある" caption="ライブラリ（透過した画像は市松模様の上に表示）" width="700" align="center" >}}
 
@@ -129,9 +150,9 @@ rosier の主な工夫を下表に示します。基本的には、キャッシ�
 
 ---
 
-### 撮影情報（EXIF）の表示
+### 撮影情報（EXIF）とプロンプトの表示
 
-写真の撮影情報（カメラ、レンズ、絞り、シャッター速度、ISO 感度、撮影日）を表示できます。
+写真の撮影情報（カメラ、レンズ、絞り、シャッター速度、ISO 感度、撮影日）とヒストグラムを表示できます。画像生成 AI で作った画像なら、プロンプト・ネガティブプロンプト・シードなどの設定も表示します（AUTOMATIC1111、Forge、ComfyUI、NovelAI が画像に書き込んだもの）。
 
 {{< figure src="images/info.webp" link="https://github.com/nao1215/rosier#features" alt="砂丘の写真と情報パネル。Canon EOS 5DS R、24-105 mm、f/11、1/50 秒、ISO 100" caption="撮影情報のパネル" width="700" align="center" >}}
 
@@ -153,7 +174,7 @@ rosier の主な工夫を下表に示します。基本的には、キャッシ�
 
 ### 動画再生
 
-libmpv で再生できる動画なら再生できます。再生速度は 0.25〜4 倍で、コマ送り、音声トラック、字幕、チャプターに対応しています。シークバーにポインターを置くと、その位置のコマを表示します。
+MP4、MKV、MOV、WebM など、libmpv で再生できる動画を再生できます。再生速度は 0.25〜4 倍で、コマ送り、音声トラック、字幕、チャプター、A-B リピートに対応しています。音の小さい動画向けに、音量は 150% まで上げられます。シークバーにポインターを置くと、その位置のコマを表示します。
 
 {{< figure src="images/video.webp" link="https://github.com/nao1215/rosier#features" alt="Big Buck Bunny を再生し、操作バーを出して、シークバーに沿ってポインターを動かすと各位置のコマが表示され、クリックでそこへ飛ぶ様子" caption="動画の再生（映像は Big Buck Bunny）" width="700" align="center" >}}
 
@@ -169,7 +190,7 @@ libmpv で再生できる動画なら再生できます。再生速度は 0.25�
 
 <br>
 
-動く写真（モーションフォト）は、開くと数秒の動きを 1 回再生し、静止画に戻ります。
+動く写真（モーションフォト）は、開くと数秒の動きを 1 回再生し、静止画に戻ります。360° と VR180 の写真・動画は、ヘッドセットが無くても、ドラッグで向きを変えて見回せます。
 
 {{< figure src="images/motion-photo.webp" link="https://github.com/nao1215/rosier#features" alt="モーションフォトを開くと、静止画の上で数秒の動きが 1 回再生され、静止画に戻る様子" caption="モーションフォト" width="700" align="center" >}}
 
@@ -177,7 +198,9 @@ libmpv で再生できる動画なら再生できます。再生速度は 0.25�
 
 ### 漫画
 
-漫画のアーカイブ（ZIP、CBZ）と、画像の EPUB を読めます。1 ページずつ、2 ページの見開き、縦に長くつなげたスクロールの 3 通りで表示でき、右開きと左開きを選べます。スキャン画像のフォルダーも読めます。
+漫画のアーカイブ（ZIP・CBZ、RAR・CBR、7z・CB7）と、画像の EPUB・PDF を読めます。1 ページずつ、2 ページの見開き、縦に長くつなげたスクロールの 3 通りで表示でき、右開きと左開きを選べます。スキャン画像のフォルダーも読めます。
+
+Kindle のようなしおりを挟め、前回読んだページから再開します。最後のページまで読むと、同じフォルダーにある次の巻を開きます。見開きのスキャン（2 ページで 1 枚の画像）は 1 枚で表示するか 2 つに分けるかを選べ、ページの白い余白を切り落として表示することもできます。
 
 {{< figure src="images/comics.webp" link="https://github.com/nao1215/rosier#features" alt="Pepper&Carrot の各話がページ数付きで本棚に並び、1 話を表紙から開いて、2 ページずつめくる様子" caption="見開きで読む（漫画は Pepper&Carrot）" width="700" align="center" >}}
 
@@ -191,27 +214,28 @@ libmpv で再生できる動画なら再生できます。再生速度は 0.25�
 
 | 項目 | 内容 |
 |---|---|
-| 画像 | JPEG、PNG、GIF・WebP（アニメーションを含む）、BMP、TIFF、AVIF、HEIC、JPEG XL、SVG、PSD、カメラの RAW（CR2、NEF、ARW、DNG。カメラが埋め込んだプレビューを表示）。埋め込みの色プロファイル（Display P3、Adobe RGB）に従って表示 |
-| 本 | ZIP、CBZ、画像の EPUB、スキャン画像のフォルダー |
-| 動画 | libmpv で再生できるもの |
-| 状態の保存 | 画面の分割、ライブラリの表示、各動画の再生位置 |
+| 画像 | JPEG、PNG（APNG を含む）、GIF・WebP（アニメーションを含む）、BMP、TIFF、AVIF、HEIC、JPEG XL、SVG、PSD、Netpbm、カメラの RAW（CR2、NEF、ARW、DNG。カメラが埋め込んだプレビューを表示）。埋め込みの色プロファイル（Display P3、Adobe RGB）に従って表示し、HDR の画像はトーンマッピングして表示 |
+| 本 | ZIP・CBZ、RAR・CBR、7z・CB7、画像の EPUB・PDF、スキャン画像のフォルダー |
+| 動画 | MP4、MKV、MOV、WebM、AVI、MPEG-TS、WMV、FLV など、libmpv で再生できるもの |
+| 状態の保存 | 画面の分割、ライブラリの表示、各動画の再生位置、各本の読んだページ |
+| プライベートモード | Ctrl + Shift + N。オンの間は、再生位置・続きを見る・前回の表示を記録しない |
 | 言語 | 11 言語（システムの設定に従う） |
 
 <br>
 
-キー操作は、rosier の中で `?` を押すと一覧できます。
+キー操作は、rosier の中で `?` を押すと一覧できます。ウィンドウを開かずに、フォルダーをライブラリに追加する `rosier add` や、スキャンする `rosier scan` などのコマンドもあります。
 
 ---
 
 ### インストール
 
-[Releases](https://github.com/nao1215/rosier/releases) から、OS に合うファイルをダウンロードします。どの OS にも x86_64 版と aarch64 版があります。
+Windows は Microsoft Store から、macOS は Homebrew からインストールできます。Linux は [Releases](https://github.com/nao1215/rosier/releases) から OS に合うファイルをダウンロードします。
 
 | OS | 形式 |
 |---|---|
-| Linux | `.deb`、`.rpm`、`.apk`（Alpine Linux）、`.AppImage`、`.tar.gz` |
-| Windows | zip（libmpv を同梱） |
-| macOS | `.dmg`、zip（libmpv を同梱）、Homebrew |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9mzhbm21ch39)（x64）、Scoop、zip（libmpv を同梱） |
+| macOS | Homebrew（Apple silicon）、`.dmg`、zip（libmpv を同梱） |
+| Linux | `.deb`、`.rpm`、`.apk`（Alpine Linux）、`.AppImage`、`.tar.gz`、crates.io |
 
 <br>
 
@@ -227,7 +251,7 @@ macOS では Homebrew でもインストールできます。
 brew install --cask nao1215/tap/rosier
 ```
 
-Windows のプログラムには署名が無く、macOS のアプリは Apple の公証を受けていないので、初回の起動で警告が出ます。起動の手順は README に書いています。
+Windows の zip に入ったプログラムには署名が無く、macOS の `.dmg` と zip のアプリは Apple の公証を受けていないので、初回の起動で警告が出ます。起動の手順は README に書いています。
 
 ---
 
