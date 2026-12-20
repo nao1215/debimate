@@ -113,3 +113,64 @@ gomagi で高速に実行できないテスト形式を Issue にまとめ、一
 正直な心持ちを明かすと、gomagi は Mutation Testing ツール界隈の速度改善に一定の貢献ができたら、パブリックアーカイブしたい。開発のキッカケは、他のツールが遅かったからだ。つまり、高速なツールが登場すれば、自作である必要はない。
 
 速度、セキュリティ、クロスプラットフォーム対応、リソース管理まで私と同じ水準で揃い、しかもメンテナンスが続いているツールがあれば、そのツールにコントリビュートしたい。今のところ見当たらないので、アーカイブの日は遠そう。私は、もう暫く床で寝ることになりそうだ。いやじゃー！
+
+----
+
+#### ビッグマック指数、のり弁指数
+
+[ビッグマック指数](https://www.economist.com/big-mac-index)は、各国のビッグマック価格をもとに通貨の購買力平価や物価水準を簡易的に比べるために用いられる。消費者として物価を意識する時、私はのり弁を無意識に指標にしている。[ウオロク（新潟のスーパー）](https://www.uoroku.co.jp/)、[ローソン](https://www.lawson.co.jp/)、[ほっともっと](https://www.hottomotto.com/)でのり弁を見て、「うわっ、たっか！」と驚いて物価上昇を実感する。
+
+のり弁はビッグマックと比較して、ステルス値上げがしやすい。例えば、のりの下からおかかが消えたりする。指標としては適切ではないが、私にとってはビッグマックより身近だ。
+
+以下の 3 つの指数で、ローソンとほっともっとを比べた。ウオロクは、新潟ローカルで過去の価格の公式情報がないので外した。
+- 名目のり弁指数：販売価格の推移
+- 実質のり弁指数：重量・栄養成分・具材構成を補正した価格の推移（図は 100 kcal 当たりの価格で代用）
+- のり弁購買力指数：最低賃金で1時間働いて買えるのり弁の個数
+
+{{< figure src="noriben-nominal.webp" alt="名目のり弁指数。2017〜2026 年の税込価格は、ほっともっとが 330 円から 470 円、ローソンが 360 円から 697 円" caption="名目のり弁指数（各年 1 時点の税込価格）" width="770" align="center" >}}
+
+{{< figure src="noriben-real.webp" alt="実質のり弁指数の参考値。100 kcal 当たりの税込価格は、ほっともっとが 48.5 円から 68.4 円、ローソンが 61.9 円から 88.8 円" caption="実質のり弁指数の参考値（重量・具材の量が非公開のため、100 kcal 当たりの税込価格で代用）" width="770" align="center" >}}
+
+{{< figure src="noriben-purchasing-power.webp" alt="のり弁購買力指数。新潟県の最低賃金 1 時間分で買える個数は、ほっともっとが 2.28 個から 2.36 個、ローソンが 2.09 個から 1.59 個" caption="のり弁購買力指数（調査月の新潟県最低賃金で 1 時間働いて買える個数）" width="770" align="center" >}}
+
+最低賃金で割ると、ほっともっとは 2017 年とほぼ変わらず、買える個数が減ったのはローソンだけだ。ローソンだけ値上がりしている印象と合う。ただし、ローソンは内容物がコロコロ変わるので、指数だけで判断してはいけない点に注意してほしい。
+
+<details><summary>ほっともっとの計算に使った数字と出典</summary>
+
+| 年月 | 税込（円） | 熱量（kcal） | 時給（円） | 出典 |
+|:--|--:|--:|--:|:--|
+| 2017/03 | 330 | 681 | 753 | [地域別価格](https://netatopi.jp/article/1000104.html)・[改定前の価格](https://netatopi.jp/article/1117093.html)・[普通盛の熱量](https://ysb-freeman.com/hotto-motto-290yen-bento-sale-start/) |
+| 2018/05 | 300 | 681 | 778 | [価格改定](https://kyodonewsprwire.jp/release/201804132916)・[熱量の記録](https://neage.jp/gaisyoku/takeout/hottomotto.html) |
+| 2019/12 | 300 | 673 | 830 | [価格と熱量の記録](https://neage.jp/gaisyoku/takeout/hottomotto.html) |
+| 2020/06 | 330 | 675 | 830 | [リニューアル](https://prtimes.jp/main/html/rd/p/000000027.000054093.html)・[熱量の記録](https://neage.jp/gaisyoku/takeout/hottomotto.html) |
+| 2021/05 | 330 | 675 | 831 | [当時のメニュー](https://menucoupon.net/hottomotto-menu) |
+| 2022/07 | 360 | 731 | 859 | [リニューアル](https://prtimes.jp/main/html/rd/p/000000280.000054093.html)・[熱量の記録](https://neage.jp/gaisyoku/takeout/hottomotto.html) |
+| 2023/09 | 390 | 706 | 890 | [価格と熱量の記録](https://neage.jp/gaisyoku/takeout/hottomotto.html) |
+| 2024/09 | 400 | 706 | 931 | [価格と熱量の記録](https://neage.jp/gaisyoku/takeout/hottomotto.html) |
+| 2025/04 | 460 | 741 | 985 | [リニューアル](https://www.hottomotto.com/contents/news/20250325_new.html)・[普通盛の熱量](https://foodfighter.jp/hottomotto-noriben-2025) |
+| 2026/12 | 470 | 687 | 1,108 | [新潟県のメニュー（並盛）](https://www.hottomotto.com/menu_list/view/15/2661) |
+
+</details>
+
+<details><summary>ローソンの計算に使った数字と出典</summary>
+
+| 年月 | 税込（円） | 熱量（kcal） | 時給（円） | 商品・出典 |
+|:--|--:|--:|--:|:--|
+| 2017/03 | 360 | 582 | 753 | [白身フライのり弁当](https://mognavi.jp/food/1441238) |
+| 2018/09 | 420 | 712 | 778 | [これが のり弁当](https://fuutarou-blog.com/gourmet/convenience-store/lawson-koreganoriben-180918/) |
+| 2019/04 | 420 | 722 | 803 | [これが のり弁当](https://s.mognavi.jp/food/1910905) |
+| 2020/12 | 450 | 818 | 831 | [白身フライのり弁当](https://mognavi.jp/food/2307780) |
+| 2021/03 | 450 | 802 | 831 | [白身フライのり弁当](https://doramaga.jp/lawson-bento-august2021/) |
+| 2022/12 | 549 | 807 | 890 | [これがのり弁当](https://www.lawson.co.jp/lab/tsuushin/art/1462041_4659.html)・[熱量](https://s.mognavi.jp/food/2794516) |
+| 2023/11 | 549 | 895 | 931 | [これがのり弁当](https://www.lawson.co.jp/lab/tsuushin/art/1476821_4659.html)・[熱量](https://netatopi.jp/article/1550398.html) |
+| 2024/04 | 549 | 918 | 931 | [これがのり弁当](https://netatopi.jp/article/1585559.html) |
+| 2025/12 | 599 | 836 | 1,050 | [だしご飯の海苔弁当](https://www.lawson.co.jp/company/news/detail/1513884_2504.html)・[熱量](https://konbinidb.com/ja/product/rice-bento-sushi/35557/) |
+| 2026/12 | 697 | 785 | 1,108 | [オールスター海苔弁当](https://www.lawson.co.jp/sp/recommend/original/detail/1533370_2168.html) |
+
+</details>
+
+最低賃金の出典：[新潟労働局の最低賃金額の推移](https://jsite.mhlw.go.jp/niigata-roudoukyoku/content/contents/E08_R070805_5_.pdf)・[新潟県の改定のお知らせ](https://www.pref.niigata.lg.jp/sec/shigototeijyu/1317606873248.html)
+
+<br>
+
+真面目な話をすると、最近は仕事で「データ分析から事実を認識し、着想を得る」ことが大事だと再認識したので、普段の生活でもデータを集める癖をつけようとしている。

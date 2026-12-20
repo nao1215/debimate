@@ -367,6 +367,10 @@
     "error": "ValueError: no title",
     "date": "2026-12-09"
   },
+  "https://konbinidb.com/ja/product/rice-bento-sushi/35557/": {
+    "error": "HTTP 403",
+    "date": "2026-12-20"
+  },
   "https://labs.quansight.org/blog/github-actions-benchmarks": {
     "error": "HTTP 429",
     "date": "2026-12-09"
@@ -878,6 +882,10 @@
   "https://www.discogs.com/label/240121-Leftfield-Media": {
     "error": "HTTP 403",
     "date": "2026-12-09"
+  },
+  "https://www.economist.com/big-mac-index": {
+    "error": "HTTP 403",
+    "date": "2026-12-20"
   },
   "https://www.hackerboards.com/search_boarddb.php": {
     "error": "HTTP 503",
