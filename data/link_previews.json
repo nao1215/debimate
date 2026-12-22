@@ -6976,6 +6976,22 @@
     "fetched": "2026-12-09",
     "thin": true
   },
+  "https://git-wrapped.com/": {
+    "url": "https://git-wrapped.com/",
+    "title": "GitHub Wrapped 2026 – Your Year in Code on GitHub",
+    "description": "GitHub Wrapped 2026: type a GitHub username and watch your year in code as a story. Commits, longest streak, best month, stars and top languages, then a card to share. Free, no sign-up.",
+    "site": "GitHub Wrapped",
+    "fetched": "2026-12-22",
+    "image": "card-b6ed020d76ce.webp"
+  },
+  "https://git-wrapped.com/profiles/nao1215": {
+    "url": "https://git-wrapped.com/profiles/nao1215",
+    "title": "@nao1215's GitHub Wrapped 2026: 31,935 commits, 73-day streak",
+    "description": "CHIKAMATSU's 2026 on GitHub: 31,935 commits, a 73-day longest streak, most active in November, top language Go. Watch the story and get your own GitHub Wrapped 2026.",
+    "site": "GitHub Wrapped",
+    "fetched": "2026-12-22",
+    "image": "card-886b6f0631d9.webp"
+  },
   "https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/": {
     "url": "https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/",
     "title": "Upcoming access restrictions to public API endpoints and UI views",
@@ -22416,6 +22432,14 @@
     "site": "新潟市水族館 マリンピア日本海",
     "fetched": "2026-12-09",
     "image": "card-9768c2bcb078.webp"
+  },
+  "https://www.marugame.com/menu/udon/yakikamonegi/": {
+    "url": "https://www.marugame.com/menu/udon/yakikamonegi/",
+    "title": "焼き鴨ねぎうどん｜うどん｜丸亀製麺",
+    "description": "丸亀製麺は全店に製麺機を置いて、打ち立て、茹でたての味を実現。 国産小麦100％にこだわった讃岐うどんのおいしさを、心ゆくまでご堪能ください。",
+    "site": "",
+    "fetched": "2026-12-22",
+    "image": "card-d31c52b9d135.webp"
   },
   "https://www.mcdonalds.co.jp/company/news/2026/1102a/": {
     "url": "https://www.mcdonalds.co.jp/company/news/2026/1102a/",
