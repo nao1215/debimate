@@ -7168,6 +7168,14 @@
     "fetched": "2026-12-09",
     "image": "card-9c08cba01020.webp"
   },
+  "https://github.com/Axorax/awesome-free-apps/pull/819": {
+    "url": "https://github.com/Axorax/awesome-free-apps/pull/819",
+    "title": "Add: Rosier by nao1215 · Pull Request #819 · Axorax/awesome-free-apps",
+    "description": "Type of change Add a new app Update an existing app Remove an app Other App information App name: Rosier Official website: https://nao1215.github.io/rosier/ Category: Image Viewers Descriptio...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-f7bf3edbcf1f.webp"
+  },
   "https://github.com/Azure/alzlib": {
     "url": "https://github.com/Azure/alzlib",
     "title": "Azure/alzlib",
@@ -10744,6 +10752,14 @@
     "fetched": "2026-12-09",
     "image": "card-457bff0b33e1.webp"
   },
+  "https://github.com/fmhy/edit/issues/7798": {
+    "url": "https://github.com/fmhy/edit/issues/7798",
+    "title": "Site suggestion: rosier (image, video, comic & manga viewer) · Issue #7798 · fmhy/edit",
+    "description": "Type Site suggestion Add additional context I'm the developer, submitting my own app. Suggested section: Image Tools → Image Viewers * [rosier](https://github.com/nao1215/rosier) / Windows, macOS, ...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-5f2ed5f036b6.webp"
+  },
   "https://github.com/foundry-rs/foundry": {
     "url": "https://github.com/foundry-rs/foundry",
     "title": "foundry-rs/foundry",
@@ -11439,6 +11455,30 @@
     "site": "GitHub",
     "fetched": "2026-12-09",
     "image": "card-009f8c2f7b6f.webp"
+  },
+  "https://github.com/jaywcjlove/awesome-mac/pull/6606": {
+    "url": "https://github.com/jaywcjlove/awesome-mac/pull/6606",
+    "title": "Add Rosier to Ebooks (EN/ZH/JA/KO) by nao1215 · Pull Request #6606 · jaywcjlove/awesome-mac",
+    "description": "Types of Changes New addition to list Fixing bug in existing item in list Removing item from list Changing structure (organization) of list Proposed Changes Adds Rosier to Ebooks, before Scri...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-e45341307200.webp"
+  },
+  "https://github.com/jaywcjlove/awesome-rust-apps": {
+    "url": "https://github.com/jaywcjlove/awesome-rust-apps",
+    "title": "jaywcjlove/awesome-rust-apps",
+    "description": "A curated list of applications built with Rust. Contribute to jaywcjlove/awesome-rust-apps development by creating an account on GitHub.",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-deec399b5f54.webp"
+  },
+  "https://github.com/jaywcjlove/awesome-rust-apps/pull/92": {
+    "url": "https://github.com/jaywcjlove/awesome-rust-apps/pull/92",
+    "title": "Add Rosier to Reading & Research by nao1215 · Pull Request #92 · jaywcjlove/awesome-rust-apps",
+    "description": "Adds Rosier to Reading &amp; Research in README.md, with the same two badges as the other entries. Rosier is an open-source (MIT) desktop viewer for comics (CBZ, CBR, CB7, PDF), pictures and videos...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-7e7c4aa4d946.webp"
   },
   "https://github.com/jdx/mise": {
     "url": "https://github.com/jdx/mise",
@@ -13112,6 +13152,14 @@
     "fetched": "2026-12-09",
     "image": "card-0be91813d12c.webp"
   },
+  "https://github.com/rustyardorg/rustyard/pull/537": {
+    "url": "https://github.com/rustyardorg/rustyard/pull/537",
+    "title": "feat(registry): add rosier by nao1215 · Pull Request #537 · rustyardorg/rustyard",
+    "description": "What this changes Adds rosier, a desktop viewer for folders full of pictures, videos and comics, built with Rust and GPUI. It&#39;s MIT licensed, with builds for Windows, Linux and Apple silicon Ma...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-4cca13d5023e.webp"
+  },
   "https://github.com/s-rah/onionscan": {
     "url": "https://github.com/s-rah/onionscan",
     "title": "s-rah/onionscan",
@@ -13320,6 +13368,14 @@
     "fetched": "2026-12-09",
     "image": "card-9c4e4fd40d52.webp"
   },
+  "https://github.com/serhii-londar/open-source-mac-os-apps/pull/3235": {
+    "url": "https://github.com/serhii-londar/open-source-mac-os-apps/pull/3235",
+    "title": "Add Rosier by nao1215 · Pull Request #3235 · serhii-londar/open-source-mac-os-apps",
+    "description": "Project URL https://github.com/nao1215/rosier Category images Description Rosier is a desktop viewer for folders of pictures, videos and comics, written in Rust with GPUI. It opens CBZ, CBR, CB7 an...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-d98532e7fae4.webp"
+  },
   "https://github.com/sgreben/jp": {
     "url": "https://github.com/sgreben/jp",
     "title": "sgreben/jp",
@@ -13423,6 +13479,14 @@
     "site": "GitHub",
     "fetched": "2026-12-09",
     "image": "card-f661dbc95b88.webp"
+  },
+  "https://github.com/shrink-glitch/Awesome-Rust-Apps-for-Windows/pull/21": {
+    "url": "https://github.com/shrink-glitch/Awesome-Rust-Apps-for-Windows/pull/21",
+    "title": "Add Rosier to Reading & Research by nao1215 · Pull Request #21 · shrink-glitch/Awesome-Rust-Apps-for-Windows",
+    "description": "I maintain Rosier, an open-source (MIT) viewer for comics, pictures and videos, written in Rust with GPUI. This adds it under Reading &amp; Research. It runs on Windows 10 22H2 and later. You can g...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-a8a6cde4bec0.webp"
   },
   "https://github.com/sidekiq/sidekiq/wiki/Problems-and-Troubleshooting": {
     "url": "https://github.com/sidekiq/sidekiq/wiki/Problems-and-Troubleshooting",
@@ -14191,6 +14255,14 @@
     "site": "GitHub",
     "fetched": "2026-12-09",
     "image": "card-fb49f20ec37f.webp"
+  },
+  "https://github.com/zed-industries/awesome-gpui/pull/588": {
+    "url": "https://github.com/zed-industries/awesome-gpui/pull/588",
+    "title": "Add Rosier by nao1215 · Pull Request #588 · zed-industries/awesome-gpui",
+    "description": "Rosier is a free viewer for pictures, videos and comics on Windows, macOS and Linux. On my Linux PC (Ryzen AI Max+ 395), v0.16.0 shows the first thumbnails of a folder of 20,000 photos about 0.3 s ...",
+    "site": "GitHub",
+    "fetched": "2026-12-26",
+    "image": "card-0eeb8fd8255f.webp"
   },
   "https://github.com/zemuldo/iso_8583": {
     "url": "https://github.com/zemuldo/iso_8583",
@@ -19396,6 +19468,22 @@
     "description": "Discover games in the Ronin ecosystem.",
     "site": "",
     "fetched": "2026-12-09"
+  },
+  "https://rosierviewer.com/": {
+    "url": "https://rosierviewer.com/",
+    "title": "Rosier, a fast viewer for pictures, videos and comics",
+    "description": "A fast, free and open source viewer for pictures, videos and comics on Windows, macOS and Linux. It opens folders with tens of thousands of files.",
+    "site": "Rosier",
+    "fetched": "2026-12-26",
+    "image": "card-2f6f46486898.webp"
+  },
+  "https://rosierviewer.com/specs/": {
+    "url": "https://rosierviewer.com/specs/",
+    "title": "Rosier specs, file types and features",
+    "description": "The file extensions Rosier opens, what it can do, and the systems it runs on.",
+    "site": "Rosier",
+    "fetched": "2026-12-26",
+    "image": "card-2f6f46486898.webp"
   },
   "https://rtomayko.github.io/ronn/": {
     "url": "https://rtomayko.github.io/ronn/",
@@ -25377,6 +25465,14 @@
     "site": "X (formerly Twitter)",
     "fetched": "2026-12-09",
     "image": "card-13efbf5b526b.webp"
+  },
+  "https://x.com/jaywcjlove/status/2136089803729039378": {
+    "url": "https://x.com/jaywcjlove/status/2136089803729039378",
+    "title": "X",
+    "description": "",
+    "site": "",
+    "fetched": "2026-12-26",
+    "thin": true
   },
   "https://x.com/konifar": {
     "url": "https://x.com/konifar",

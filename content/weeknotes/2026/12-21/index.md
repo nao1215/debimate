@@ -101,3 +101,13 @@ date: 2026-12-21T00:00:00+09:00
 
 
 背景の写真は Wikimedia Commons の素材で、作者とライセンスは [rosier の docs/images/CREDITS.md](https://github.com/nao1215/rosier/blob/main/docs/images/CREDITS.md) にまとめてある。
+
+----
+
+#### 画像・動画・漫画ビューワーRosier用のドメインを取得
+
+画像・動画・漫画ビューワー Rosier は一般ユーザー向けを目指している。そこで、GitHub Pages で公開している Rosier の紹介サイトを、カスタムドメインで運用することにした。ドメインは AWS Route 53 で購入し、年 16 USD だ。
+
+{{< figure src="rosierviewer-card.webp" link="https://rosierviewer.com/" alt="rosierviewer.com の OGP 画像。Rosier のアイコンと「A fast viewer for pictures, videos and comics.」「Free on Windows, macOS and Linux」の文字の下に、ウミガメ・海の鳥居・砂丘・山の写真がサムネイルで並ぶ Rosier の画面がある" caption="rosierviewer.com の OGP 画像<br>出典：[Rosier 公式サイト](https://rosierviewer.com/)" width="600" align="center" >}}
+
+[スペックを記載したページ](https://rosierviewer.com/specs/)を見ると分かるが、基本機能はもう十分な水準に達した。現在の想定ユーザー層は、一眼ユーザー、海外の漫画ユーザー、お絵描きユーザー、AI 画像生成ユーザー、やたらコレクションを持っている男性だ。次は、電子書籍や日本の同人誌ユーザー向けの機能、各種パッケージマネージャへの登録あたりを狙っている。
