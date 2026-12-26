@@ -58,3 +58,46 @@ date: 2026-12-21T00:00:00+09:00
 仕事でもここまで真剣に迫ってくる人はなかなかいない。OSS 活動の楽しい一面だった。
 
 {{< figure src="folders.webp" alt="Rosier の画面。左のサイドバーに Pictures 配下のフォルダ（alpha、animals、books、comics、flowers など）が件数付きで並び、右に花・ラズベリー・動物の画像がサムネイルで並ぶ。flowers に青、owls に紫の丸い色タグがフォルダ名の横に付く" caption="フォルダ名の横に付いた色タグ" width="480" align="center" >}}
+
+#### 画像・動画・漫画ビューワーRosierを宣伝したらStarが付き始めた
+
+[画像・動画・漫画ビューワー Rosier](https://github.com/nao1215/rosier) を以下で宣伝したら、今年開発した OSS の中で一番 Star が付いた。[awesome-rust-apps](https://github.com/jaywcjlove/awesome-rust-apps) に掲載された後に[リストの管理者に X で紹介してもらい](https://x.com/jaywcjlove/status/2136089803729039378)、流入があった。
+
+- [Microsoft Store](https://apps.microsoft.com/detail/9mzhbm21ch39)（公開済み）
+- [AlternativeTo](https://alternativeto.net/software/rosier/about/)（掲載済み）
+- [FMHY](https://github.com/fmhy/edit/issues/7798)（Discord で審査中）
+- [zed-industries/awesome-gpui](https://github.com/zed-industries/awesome-gpui/pull/588)（掲載済み）
+- [jaywcjlove/awesome-rust-apps](https://github.com/jaywcjlove/awesome-rust-apps/pull/92)（掲載済み）
+- [jaywcjlove/awesome-mac](https://github.com/jaywcjlove/awesome-mac/pull/6606)（PR 審査中）
+- [serhii-londar/open-source-mac-os-apps](https://github.com/serhii-londar/open-source-mac-os-apps/pull/3235)（PR 審査中）
+- [Axorax/awesome-free-apps](https://github.com/Axorax/awesome-free-apps/pull/819)（PR 審査中）
+- [shrink-glitch/Awesome-Rust-Apps-for-Windows](https://github.com/shrink-glitch/Awesome-Rust-Apps-for-Windows/pull/21)（PR 審査中）
+- [rustyardorg/rustyard](https://github.com/rustyardorg/rustyard/pull/537)（PR 審査中）
+
+{{< figure src="rosier-star-history.webp" link="https://star-history.com/#nao1215/rosier&Date" alt="rosier の GitHub Star の推移。12 月初めに公開してから Dec 20 ごろまでに 10 個まで増え、しばらく横ばいの後、終盤に急増して 26 個近くに達している" caption="rosier の GitHub Star の推移<br>出典：[Star History](https://star-history.com/#nao1215/rosier&Date)" width="600" align="center" >}}
+
+機能開発も続けている。漫画を読みやすくしたり、プライバシー機能（ロックやぼかし）や細かい設定を足したりした。速度やメモリ使用量も定期的に改善しており、速度は上位（ほぼトップ）だ。外付け HDD 利用者の環境もチェックしている（NAS は環境がないので試せていない。作れるけど）。メモリ使用量は 300 MB 程度だが、もう削れなさそう。軽量なアプリは 50 MB 程度で、流石に勝てない。
+
+<br>
+
+個人的に工夫したのは、設定画面。最初は Linux でありがちなトグルを多用していたが、分かりやすさを重視して絵で表現した。AI っぽいカラフルさがある。しかし、macOS の設定画面も似た感じなので大丈夫だろう。昔、イケているデザイナー兼社長の方が「良いデザインは設定画面に表れる」的な内容を説明していたけど、残念なことに話をキチンと聞いていなかった。今回、良い設定画面デザインから逸脱した可能性がある。
+
+以下、設定画面。
+{{< figure src="rosier-settings-1-general.webp" alt="設定の一般ページ。言語の選択、外観（システム・ライト・ダーク）、起動時の画面（前回の画面・ライブラリ）を、それぞれ画面の絵で選ぶ" caption="一般：言語、外観、起動時の画面" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-2-viewer-move.webp" alt="設定のビューアページの動画。ホイールと Ctrl+ホイールの動きを、横に流れる絵（前後の画像へ移動）と寄って戻る絵（拡大・縮小）から選ぶ。フィルムストリップと拡大鏡の大きさをスライダーで変えると絵も大きさが変わり、フィルムストリップを消して戻す。下に拡大時にシャープのスイッチがある" caption="ビューア：ホイールの動き、フィルムストリップと拡大鏡の大きさ（拡大時にシャープは次のバージョンで入る予定）" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-3-books.webp" alt="設定の漫画・本ページ。初めて開く本の読む方向（右開き・左開き）、ページ表示（1 ページ・見開き・縦スクロール）、余白をカットと横長ページを分割のスイッチ" caption="漫画・本：読む方向、ページ表示、余白のカット、横長ページの分割" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-4-library-move.webp" alt="設定のライブラリページの動画。動画と漫画・本のサムネイルを動かすかを 3 つの絵から選ぶ。動かさないの絵は止まったまま、カーソルを合わせたときの絵はカーソルが載った 1 枚だけ、すべて動かすの絵は 6 枚とも動く。下に RAW と JPEG・連写を 1 枚にまとめるスイッチがある" caption="ライブラリ：サムネイルを動かすか、写真をまとめるか（写真をまとめる機能は次のバージョンで入る予定）" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-5-search.webp" alt="設定の検索ページ。AI 画像のプロンプトも検索するスイッチ" caption="検索：AI 画像のプロンプトも検索" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-6-privacy-blur.webp" alt="設定のプライバシーページの動画。ロック画面の絵、ロック、パスワード、プライベートモードが並ぶ。サムネイルをぼかすをオンにして強さを変えると、背景のライブラリのサムネイルもぼける" caption="プライバシー：ロック画面の絵、ロック、パスワード、サムネイルのぼかし、プライベートモード" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-7-support.webp" alt="設定の支援ページ。GitHub Sponsors で支援するボタンと GitHub で Star を付けるボタン" caption="支援" width="770" align="center" >}}
+
+{{< figure src="rosier-settings-8-about.webp" alt="設定の Rosier についてページ。バージョン 0.21.0、ソースコード、プライバシーポリシー、オープンソースライセンスへの入口" caption="Rosier について" width="770" align="center" >}}
+
+
+背景の写真は Wikimedia Commons の素材で、作者とライセンスは [rosier の docs/images/CREDITS.md](https://github.com/nao1215/rosier/blob/main/docs/images/CREDITS.md) にまとめてある。

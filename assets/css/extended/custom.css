@@ -1251,8 +1251,21 @@ body.home .post-entry .entry-header h2 {
   object-fit: contain;
 }
 
+/* figures fit="height": 高さを揃えて並べる指定を weeknotes でも効かせる。
+   weeknotes は .post-content.weeknotes-content img の height: auto が勝ち、
+   幅も srcset の sizes="auto" の仮の値 (300px) になって大きさがばらつく。
+   既存の weeknotes の見た目を変えないよう、指定したものだけに効かせる */
+.post-content .figure-row.figure-row-fit-height figure img {
+  width: auto;
+  height: var(--figure-row-height, 16rem);
+}
+
 /* 横に 2 枚並べると 1 枚あたりが小さくなりすぎる幅では、縦へ積む */
 @media (max-width: 480px) {
+  .post-content .figure-row.figure-row-fit-height figure img {
+    width: 100%;
+    height: auto;
+  }
   .figure-row figure img {
     width: 100%;
     height: auto;
