@@ -255,8 +255,8 @@ def raft_figure():
             if t >= t_elect:
                 msgs.append((f"{t_elect:.1f} 秒: 残りの 2 台が {new_leader} を Leader に選んだ（term 3）", INK))
             if t >= t_lin:
-                msgs.append((f"{leader0} から読む: 既定の linearizable は失敗、serializable は v1" if t >= t_ser
-                             else f"{leader0} から読む: 既定の linearizable は失敗", RED))
+                msgs.append((f"{leader0} から読む: デフォルトの linearizable は失敗、serializable は v1" if t >= t_ser
+                             else f"{leader0} から読む: デフォルトの linearizable は失敗", RED))
         else:
             msgs = [(f"戻した {leader0} は term 3 の Follower になり、k は v-new", INK),
                     (f"{leader0} のログにあった v-old は、term 3 のエントリで上書きされた", RED)]
@@ -307,7 +307,7 @@ def commit_points_figure():
         ax.annotate("", xy=(b - 0.05, 2.12), xytext=(a + 2.0, 2.12),
                     arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.4))
     # COMMIT が返る位置
-    marks = [("非同期\n（既定）", 0), ("同期\nremote_write", 1), ("同期\non", 2), ("同期\nremote_apply", 3)]
+    marks = [("非同期\n（デフォルト）", 0), ("同期\nremote_write", 1), ("同期\non", 2), ("同期\nremote_apply", 3)]
     for label, i in marks:
         x = xs[i] + 0.975
         ax.annotate("", xy=(x, 2.75), xytext=(x, 3.45), arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=1.6))
@@ -329,7 +329,7 @@ def stale_read_figure():
     _style()
     r = json.loads((LAB / "out_stale_read.json").read_text(encoding="utf-8"))
     names = list(r)
-    labels = {"async": "非同期（既定）", "sync(on)": "同期 on", "sync(remote_apply)": "同期 remote_apply",
+    labels = {"async": "非同期（デフォルト）", "sync(on)": "同期 on", "sync(remote_apply)": "同期 remote_apply",
               "async + LSN を待つ": "非同期 + LSN を待つ"}
     fig, ax = plt.subplots(figsize=(10, 3.6))
     ys = list(range(len(names)))[::-1]

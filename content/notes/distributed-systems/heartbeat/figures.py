@@ -210,7 +210,7 @@ def phi_figure():
         ax.plot([cross], [8], "o", color=color)
         ax.annotate(f"{cross:.1f} 秒", (cross, 8), xytext=(cross + 0.35, 7.0), color=color, fontsize=11)
     ax.axhline(8, color=RED, lw=1, ls=":")
-    ax.text(0.2, 8.25, "閾値 8（どちらも既定）", color=RED, fontsize=10)
+    ax.text(0.2, 8.25, "閾値 8（どちらもデフォルト）", color=RED, fontsize=10)
     ax.annotate("Pekko は平均に猶予の 3 秒を足すので、\n4 秒近くまで φ はほぼ 0", (3.6, 0.08), xytext=(9.6, 0.5),
                 color=ACCENT, fontsize=10, arrowprops=dict(arrowstyle="->", color=ACCENT, lw=1))
     ax.set_xlim(0, 21)

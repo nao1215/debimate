@@ -97,7 +97,7 @@ def dirty_figure():
         ax.text(pages[k] + 60, y, f"{len(blocks[k]):,} / {pages[k]:,}", va="center", fontsize=9)
     ax.set_yticks(range(len(rows)), [r[1] for r in rows])
     ax.set_xlim(0, 5700)
-    ax.set_xlabel("索引のファイルの中のブロックの番号（灰色の帯が索引の全体）")
+    ax.set_xlabel("インデックスファイル内のブロック番号（灰色の帯がインデックスの全体）")
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
     fig.tight_layout()
@@ -185,7 +185,7 @@ def insert_figure():
         s.line(cx, y - 28, cx, y - 4, color, 4)
         s.p.append(f'<path d="M{cx-7},{y-12} L{cx},{y-2} L{cx+7},{y-12} z" fill="{color}"/>')
     s.text(x0 + 9 * (w + 8) + w / 2, 160, "新しい値は全てここ", 16, cls="sub")
-    s.text(x0 + 4 * (w + 8), 310, "新しい値ごとに別の葉（1 万件で索引のブロックの 86%）", 16, cls="sub")
+    s.text(x0 + 4 * (w + 8), 310, "新しい値ごとに別の葉（1 万件でインデックスブロックの 86%）", 16, cls="sub")
     s.save("uuidv7-primary-key_insert.webp")
 
 

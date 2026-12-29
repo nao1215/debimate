@@ -33,5 +33,5 @@
 <text x="824" y="399" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#666666">…</text>
 <line x1="630.0" y1="92" x2="630.0" y2="430" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 7"/>
 <text x="630.0" y="72" font-size="26" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">6 回目に推定コストを比較</text>
-<text x="510" y="490" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">EXECUTE の回数（パラメータ付き・既定設定で generic plan の方が安い場合）</text>
+<text x="510" y="490" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#666666">EXECUTE の回数（パラメータ付き・デフォルト設定で generic plan の方が安い場合）</text>
 </svg>

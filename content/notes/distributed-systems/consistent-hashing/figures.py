@@ -129,7 +129,7 @@ def trials():
     ax.text(25.8, ax.get_ylim()[1] * 0.92, "1/4（25%）", fontsize=11, va="top")
     ax.axvline(R["add"]["ring1"]["moved"] * 100, color="#e15759", lw=2)
     ax.text(R["add"]["ring1"]["moved"] * 100 + 0.8, ax.get_ylim()[1] * 0.70,
-            f"冒頭で担当が変わったキー\n（{R['add']['ring1']['moved'] * 100:.1f}%）", fontsize=11, va="top", color="#b03030")
+            f"最初の実験で担当が変わったキー\n（{R['add']['ring1']['moved'] * 100:.1f}%）", fontsize=11, va="top", color="#b03030")
     ax.set_xlabel("4 台目が受け持つ弧の割合（%）")
     ax.set_ylabel("回数（全 1,000 回）")
     ax.set_xlim(0, 90)
@@ -216,7 +216,7 @@ def replica():
         if len(distinct) == 3:
             break
     ax.text(4, -0.62, f"次の 3 点を取る: {', '.join(sv)}", ha="center", fontsize=11.5)
-    ax.text(4, -0.85, f"同じサーバーを飛ばす: {', '.join(x[-1] for x in distinct)}", ha="center", fontsize=11.5)
+    ax.text(4, -0.85, f"同じサーバーをスキップする: {', '.join(x[-1] for x in distinct)}", ha="center", fontsize=11.5)
     ax.text(-0.5, -0.32, "サーバー", ha="right", va="center", fontsize=10.5, color=SUB)
     ax.set_xlim(-1.6, len(window) - 0.3)
     ax.set_ylim(-1.0, 0.85)

@@ -114,5 +114,5 @@
 <rect x="591" y="390" width="28" height="28" rx="4" fill="#f8eed8" stroke="#d4a24c" stroke-width="2"/>
 <rect x="625" y="390" width="28" height="28" rx="4" fill="#f8eed8" stroke="#d4a24c" stroke-width="2"/>
 <text x="710" y="480" font-size="28" text-anchor="middle" style="fill:#1f1f1f">延べ 103 枚</text>
-<text x="480" y="524" font-size="24" text-anchor="middle" style="fill:#666666">索引か表のページに 1 回触れると 1 マス。どちらも返したのは同じ 100 件</text>
+<text x="480" y="524" font-size="24" text-anchor="middle" style="fill:#666666">インデックスか表のページに 1 回触れると 1 マス。どちらも返したのは同じ 100 件</text>
 </svg>

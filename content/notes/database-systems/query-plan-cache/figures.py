@@ -94,7 +94,7 @@ def concept_figure():
     f.text(xs[-1] + 74, rows["実行"] + 9, "…", 26, SUB)
     f.line(cut, 92, cut, 430, INK, sw=3, dash="8 7")
     f.text(cut, 72, "6 回目に推定コストを比較", 26, INK)
-    f.text(510, 490, "EXECUTE の回数（パラメータ付き・既定設定で generic plan の方が安い場合）", 24, SUB)
+    f.text(510, 490, "EXECUTE の回数（パラメータ付き・デフォルト設定で generic plan の方が安い場合）", 22, SUB)
     f.save(HERE / "images" / "query-plan-cache_concept.svg")
 
 
@@ -148,12 +148,12 @@ def times_figure():
 
 def invalidation_figure():
     f = Svg(960, 540, "保存した計画を捨てる合図が出る変更と、出ない変更")
-    cols = [(40, "DDL（索引の追加・削除など）", "レコード数が変わる ANALYZE", "pg_class などを更新"),
+    cols = [(40, "DDL（インデックスの追加・削除など）", "レコード数が変わる ANALYZE", "pg_class などを更新"),
             (500, "n_distinct = 2 を反映する", "ANALYZE", "pg_statistic を更新")]
     for i, (x, a, b, c) in enumerate(cols):
         cx = x + 210
         f.box(x, 40, 420, 104, FILL, SUB)
-        f.text(cx, 84, a, 26)
+        f.text(cx, 84, a, 22 if len(a) > 16 else 26)  # インデックスは 26 だと枠を超える
         f.text(cx, 122, b, 26)
         f.line(cx, 146, cx, 206, SUB, arrow="sub")
         f.box(x + 40, 212, 340, 70, FILL, SUB)
@@ -169,7 +169,7 @@ def invalidation_figure():
             f.text(cx + 16, 346, "計画の無効化なし", 24, SUB, anchor="start")
             f.box(x + 40, 400, 340, 96, OCHRE_PALE, OCHRE, sw=3)
             f.text(cx, 440, "古い計画のまま", 26)
-            f.text(cx, 476, "rows=3891 の見積もり", 24, SUB)
+            f.text(cx, 476, "rows=3891 の推定", 24, SUB)
     f.save(HERE / "images" / "query-plan-cache_invalidation.svg")
 
 

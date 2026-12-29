@@ -131,7 +131,7 @@ def fig_counter_example():
     for k in range(42):
         x = (k + 0.5) * 60 / 42
         ax.plot([x, x], [0.3, 0.42], color=OCHRE, lw=0.9)
-    ax.text(7.5, 0.62, "数えない", ha="center", va="center", fontsize=9.5, color=SUB)
+    ax.text(7.5, 0.62, "集計しない", ha="center", va="center", fontsize=9.5, color=SUB)
     ax.text(37.5, 0.62, "42 × 45/60 = 31.5", ha="center", va="center", fontsize=10.5)
     ax.text(67.5, 0.62, "18", ha="center", va="center", fontsize=10.5)
     ax.annotate("", (75, 1.12), (15, 1.12), arrowprops=dict(arrowstyle="<->", color=SUB, lw=1))
@@ -223,7 +223,7 @@ def fig_tokens():
 def fig_split(rows):
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     ps = [r["p"] for r in rows]
-    ax.plot(ps, [r["central"] for r in rows], color=BLUE, lw=2, marker="o", ms=4, label="中央で 60 件を数える")
+    ax.plot(ps, [r["central"] for r in rows], color=BLUE, lw=2, marker="o", ms=4, label="中央で 60 件をカウントする")
     ax.plot(ps, [r["split"] for r in rows], color=OCHRE, lw=2, marker="o", ms=4, label="2 台で 30 件ずつ分け合う")
     ax.set_ylim(0, 70)
     ax.set_xlim(0.48, 1.02)

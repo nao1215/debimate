@@ -27,11 +27,11 @@
 <text x="598" y="372" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">member_id=NULL</text>
 <text x="598" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">参照だけ外れる</text>
 <text x="836" y="104" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">SET DEFAULT</text>
-<text x="836" y="134" font-size="20" font-weight="normal" text-anchor="middle" style="fill:#666666">既定値は別の会員 ID</text>
+<text x="836" y="134" font-size="20" font-weight="normal" text-anchor="middle" style="fill:#666666">デフォルト値は別会員 ID</text>
 <rect x="731" y="170" width="210" height="60" rx="8" fill="#ffffff" stroke="#666666" stroke-width="2" stroke-dasharray="7 6"/>
 <text x="836" y="209" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">会員 42</text>
 <rect x="720" y="300" width="232" height="90" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
 <text x="836" y="336" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">注文</text>
-<text x="836" y="372" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">member_id=既定値</text>
-<text x="836" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">既定値に替わる</text>
+<text x="836" y="372" font-size="17" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">member_id=デフォルト値</text>
+<text x="836" y="460" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">デフォルト値になる</text>
 </svg>

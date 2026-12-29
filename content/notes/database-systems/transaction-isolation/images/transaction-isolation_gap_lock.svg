@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img"><title>レコードのロック・gap lock・next-key lock が覆う索引の範囲</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img"><title>レコードのロック・gap lock・next-key lock が覆うインデックスの範囲</title>
 <style>text{font-family:'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif;fill:#1f1f1f}</style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e15759"/></marker></defs>
 <rect width="960" height="540" fill="#ffffff"/>
-<text x="575.0" y="62" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">索引に並んだキー</text>
+<text x="575.0" y="62" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">インデックスに並んだキー</text>
 <text x="880" y="62" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">15 の挿入</text>
 <text x="40" y="150" font-size="24" font-weight="normal" text-anchor="start" style="fill:#1f1f1f">レコードのロック</text>
 <line x1="270" y1="140.0" x2="824" y2="140.0" stroke="#c8c8c8" stroke-width="2.5" stroke-linecap="round"/>

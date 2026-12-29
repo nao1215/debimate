@@ -100,7 +100,7 @@ def pages_figure():
                      f'fill="#ffffff" stroke="#d6d6d6" stroke-width="2"/>')
         grid(x0 + 23, 84, n, fill, stroke)
         text(x0 + 210, 480, f"延べ {n} 枚", 28)
-    text(480, 524, "索引か表のページに 1 回触れると 1 マス。どちらも返したのは同じ 100 件", 24, SUB)
+    text(480, 524, "インデックスか表のページに 1 回触れると 1 マス。どちらも返したのは同じ 100 件", 24, SUB)
     parts.append("</svg>")
     (HERE / "images" / "index-scan_pages.svg").write_text("\n".join(parts) + "\n", encoding="utf-8")
 

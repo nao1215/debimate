@@ -74,10 +74,10 @@ def limit_figure():
         ax.spines[s].set_visible(False)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
-    ax.bar(0, 0, color=RED, label="主キーの索引を id の順に読み、user_id で捨てる")
+    ax.bar(0, 0, color=RED, label="主キーのインデックスを id の順に読み、user_id で捨てる")
     ax.bar(0, 0, color=RED, hatch="///", edgecolor="#ffffff", linewidth=0,
            label="同じ読み方を複数のプロセスで分けて読む（並列）")
-    ax.bar(0, 0, color=BLUE, label="user_id の索引で 10,000 行を集めて並べ替える")
+    ax.bar(0, 0, color=BLUE, label="user_id のインデックスで 10,000 行を集めて並べ替える")
     ax.legend(loc="upper right", frameon=False, fontsize=11)
     save(fig, "qp_limit")
 
@@ -125,9 +125,9 @@ def pull_figure():
     sp = R["spread_vs_tail"]["500"]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
     panels = [
-        ("LIMIT 1（利用者 500）", ["Limit", "Index Scan\n（主キーの索引を id 順）"],
+        ("LIMIT 1（利用者 500）", ["Limit", "Index Scan\n（主キーの\nインデックスを id 順）"],
          f"{sp['removed'] + 1:,} 行を読んだ所で\n1 行目が見つかり、止まる", RED),
-        ("LIMIT 3,000（利用者 1）", ["Limit", "Sort（id で並べる）", "Bitmap Heap Scan\n（user_id の索引）"],
+        ("LIMIT 3,000（利用者 1）", ["Limit", "Sort（id で並べる）", "Bitmap Heap Scan\n（user_id の\nインデックス）"],
          "Sort は 10,000 行を全部\n受け取るまで 1 行目を返せない", BLUE),
     ]
     for ax, (title, nodes, note, color) in zip(axes, panels):
@@ -186,7 +186,7 @@ def bet_figure():
     ax.text(total, 28.6, f"id = {total:,}", ha="right", va="center", fontsize=10, color=SUB)
     ax.annotate("", xy=(3.9e6, 28.6), xytext=(0.6e6, 28.6),
                 arrowprops=dict(arrowstyle="-|>", color=SUB, lw=1.0))
-    ax.text(2.25e6, 29.6, "主キーの索引を読む向き", ha="center", va="bottom", fontsize=10,
+    ax.text(2.25e6, 29.6, "主キーのインデックスを読む向き", ha="center", va="bottom", fontsize=10,
             color=SUB)
     save(fig, "qp_bet")
 
@@ -213,8 +213,8 @@ def estimate_figure():
         ax.spines[s].set_visible(False)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
-    ax.bar(0, 0, color=RED, label="見積もり（列ごとの統計だけ）")
-    ax.bar(0, 0, color=BLUE, label="見積もり（拡張統計情報を足した後）")
+    ax.bar(0, 0, color=RED, label="推定（列ごとの統計だけ）")
+    ax.bar(0, 0, color=BLUE, label="推定（拡張統計情報を足した後）")
     ax.bar(0, 0, color="#9a9a9a", label="実際")
     ax.legend(loc="upper left", frameon=False, fontsize=11)
     ax.set_title("条件: WHERE city = 7 AND pref = 0 AND region = 0", fontsize=12,

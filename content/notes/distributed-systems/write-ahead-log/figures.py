@@ -101,7 +101,7 @@ def _kill_runs():
 
 def kill_figure():
     runs = _kill_runs()
-    order = [("default", "既定\n（両方 on）"), ("synchronous_commit=off", "synchronous_commit\n= off"),
+    order = [("default", "デフォルト\n（両方 on）"), ("synchronous_commit=off", "synchronous_commit\n= off"),
              ("fsync=off", "fsync\n= off")]
     _style()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.2, 3.2), gridspec_kw={"width_ratios": [1, 1.15]})
@@ -145,7 +145,7 @@ def layers_figure():
     s.text(688, 108, "fsync", 16, SUB)
     s.text(40, 36, "設定ごとに成功を返すまでに待つ位置", 18, SUB, "start")
     # 設定ごとに成功を返す位置
-    for label, cx in [("synchronous_commit = off", 180), ("fsync = off", 520), ("既定（両方 on）", 860)]:
+    for label, cx in [("synchronous_commit = off", 180), ("fsync = off", 520), ("デフォルト（両方 on）", 860)]:
         s.line(cx, 194, cx, 222, SUB, 1.5, dash="3,4")
         s.box(cx - 135, 226, 270, 76, "#ffffff", ACCENT, 2, rx=14)
         s.text(cx, 258, label, 17, ACCENT)
@@ -208,7 +208,7 @@ def async_animation():
                font=font(19), fill=INK)
         left = end - t
         d.text((20 * S, 46 * S), f"最後の成功応答まで {left:5.0f} ms（実測の時刻を {speed} 倍速で再生）"
-               if kind == "run" else "止めた後（起動し直して数えた）", font=font(16), fill=SUB)
+               if kind == "run" else "止めた後（起動し直してカウントした）", font=font(16), fill=SUB)
         # 時間の帯
         d.rectangle([X0 * S, 78 * S, X1 * S, 86 * S], fill=FILL)
         d.rectangle([X0 * S, 78 * S, (X0 + (X1 - X0) * (t - t0) / window) * S, 86 * S], fill=SUB)
@@ -335,8 +335,8 @@ def group_figure():
     _style()
     fig, ax = plt.subplots(figsize=(7.4, 3.6))
     ax.plot(n, [r[2] for r in off], marker="^", color=SUB, ls="--", label="1 秒あたりのコミット（synchronous_commit = off）")
-    ax.plot(n, [r[2] for r in rows], marker="o", color=ACCENT, label="1 秒あたりのコミット（既定）")
-    ax.plot(n, [r[4] for r in rows], marker="s", color=INK, label="1 秒あたりの WAL の fsync（既定）")
+    ax.plot(n, [r[2] for r in rows], marker="o", color=ACCENT, label="1 秒あたりのコミット（デフォルト）")
+    ax.plot(n, [r[4] for r in rows], marker="s", color=INK, label="1 秒あたりの WAL の fsync（デフォルト）")
     for r in rows:
         ax.text(r[0], r[2] * 0.62, f"{r[5]:.0f}" if r[5] >= 2 else f"{r[5]:.1f}", ha="center",
                 fontsize=8.5, color=ACCENT)
@@ -344,7 +344,7 @@ def group_figure():
     ax.set_yscale("log")
     ax.set_xticks(n, [f"{int(v)}" for v in n])
     ax.set_ylim(300, 2000000)
-    ax.set_xlabel("同時に INSERT を送るクライアントの数（青い数字は既定での fsync 1 回あたりのコミット）")
+    ax.set_xlabel("同時に INSERT を送るクライアントの数（青い数字はデフォルトでの fsync 1 回あたりのコミット）")
     ax.set_ylabel("回数（対数）")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(loc="upper left", frameon=False, fontsize=8.5)
@@ -406,7 +406,7 @@ def positions_figure():
 
 def leader_change_figure():
     """High-Water Mark より後ろの記録は、新しい Leader が持っていれば残る。"""
-    s = Svg(960, 520, "Leader の交代で High-Water Mark より後ろの記録がどうなるか")
+    s = Svg(960, 520, "Leader の交代で High-Water Mark より後の記録がどうなるか")
     cell, x0 = 104, 300
     idx = [40, 41, 42, 43, 44, 45]
     rows = [(70, "旧 Leader", 6), (210, "新 Leader", 4)]

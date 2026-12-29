@@ -143,7 +143,7 @@ def margin_figure():
     yg = 100
     text(30, yg + 34, "Grantor", 28, "start")
     rect(X(1), yg, X(11) - X(1), 50, OCHRE_PALE, OCHRE, 2.5)
-    text((X(1) + X(11)) / 2, yg + 34, "レスポンス送信から数える", 24)
+    text((X(1) + X(11)) / 2, yg + 34, "レスポンス送信からカウントする", 24)
     text(X(11), yg + 84, "期限", 24, color=SUB)
     rect(X(11), yg, X(12) - X(11), 50, "#ffffff", OCHRE, 2.5, "7 5")
     text(X(12), yg - 14, "次に貸す", 24, color=SUB)
@@ -163,7 +163,7 @@ def margin_figure():
     p.append(f'<line x1="{X(1)}" y1="{yg + 56}" x2="{X(2)}" y2="{yh - 4}" stroke="{SUB}" '
              f'stroke-width="3" marker-end="url(#m-sub)"/>')
     text(X(0), yh + 66, "リクエスト送信", 24, color=SUB)
-    text(X(0), yh + 98, "期限を数え始める", 24, color=SUB)
+    text(X(0), yh + 98, "期限をカウントし始める", 24, color=SUB)
 
     # Legend for the dashed part.
     rect(220, 470, 44, 30, "#ffffff", SUB, 2.5, "7 5", rx=4)

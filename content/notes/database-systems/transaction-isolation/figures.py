@@ -128,11 +128,11 @@ def lost_update_figure():
 
 def gap_lock_figure():
     """Record lock, gap lock and next-key lock on the keys of one index."""
-    f = Svg(960, 540, "レコードのロック・gap lock・next-key lock が覆う索引の範囲")
+    f = Svg(960, 540, "レコードのロック・gap lock・next-key lock が覆うインデックスの範囲")
     keys = [10, 20, 30, 40]
     kx = [330 + i * 140 for i in range(4)]  # left edge of each key box
     kw, kh = 70, 60
-    f.text(kx[0] + (kx[-1] + kw - kx[0]) / 2, 62, "索引に並んだキー", 24, SUB)
+    f.text(kx[0] + (kx[-1] + kw - kx[0]) / 2, 62, "インデックスに並んだキー", 24, SUB)
     f.text(880, 62, "15 の挿入", 24, SUB)
     rows = [
         ("レコードのロック", True, False, "通る"),

@@ -104,7 +104,7 @@ def save(fig, name):
 
 def concept_figure():
     """アプリに同時に 256 件の問い合わせがある時、接続を増やすと待つ場所がアプリから DB の中に移る。"""
-    s = Svg(1000, 470, "アプリに同時に 256 件の問い合わせがある時。左は接続 256 本で、2 件が CPU で動き、254 件が DB の中で CPU を待つ。"
+    s = Svg(1000, 470, "アプリに同時に 256 件のクエリがある時。左は接続 256 本で、2 件が CPU で動き、254 件が DB の中で CPU を待つ。"
                        "右は接続 8 本で、248 件はアプリの接続プールの前で待ち、DB の中では 2 件が動いて 6 件が CPU を待つ")
 
     def panel(x0, title, n_conn, app_wait):
@@ -113,7 +113,7 @@ def concept_figure():
         if app_wait:
             for k in range(36):
                 s.box(x0 + 20 + (k % 6) * 14, 100 + (k // 6) * 22, 10, 16, OCHRE_PALE, OCHRE, rx=2, sw=1)
-            s.text(x0 + 10, 360, f"アプリで待つ問い合わせ {app_wait} 件（箱 1 つで約 7 件）", 14, anchor="start", cls="sub")
+            s.text(x0 + 10, 360, f"アプリで待つクエリ {app_wait} 件（箱 1 つで約 7 件）", 14, anchor="start", cls="sub")
         else:
             s.text(x0 + 60, 200, "待ちはない", 15, cls="sub")
         lines = min(n_conn, 32)
@@ -137,7 +137,7 @@ def concept_figure():
 
     panel(30, "接続を多く張る", 256, 0)
     panel(510, "接続を絞り、プールで待たせる", 8, 248)
-    s.text(500, 414, "256 件の問い合わせが同時に CPU を必要とする場合。DB は 2 コアで、同時に CPU で動くのは 2 件", 17)
+    s.text(500, 414, "256 件のクエリが同時に CPU を必要とする場合。DB は 2 コアで、同時に CPU で動くのは 2 件", 17)
     s.text(500, 444, "（左は DB の中で CPU と内部の資源を奪い合い、右は 248 件がアプリで接続を待ち、6 件が DB で CPU を待つ）", 16, cls="sub")
     s.save("connection-pool_concept.webp")
 

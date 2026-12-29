@@ -125,7 +125,7 @@ def one_round():
                         f'stroke="{stroke}" stroke-width="2.5"/>')
             body.append(text(x + 160, y + 48, f"split: {split}/{cases}", 28))
             body.append(text(x + 160, y + 86, f"nobody_prepared: {halt}/{cases}", 24, SUB))
-    body.append(text(480, 518, "嘘つきは 1 台で、送り先ごとの振る舞いを全通り試した結果", 24, SUB))
+    body.append(text(480, 518, "嘘つきは 1 台で、送り先ごとの挙動を全通り試した結果", 24, SUB))
     write_svg("bft_one_round.svg", 960, 540, body)
 
 

@@ -7,7 +7,7 @@
 <text x="787.0" y="432" font-size="24" text-anchor="middle" style="fill:#666666">次に貸すまで</text>
 <text x="30" y="134" font-size="28" text-anchor="start" style="fill:#1f1f1f">Grantor</text>
 <rect x="274" y="100" width="540" height="50" rx="8" fill="#f8eed8" stroke="#d4a24c" stroke-width="2.5"/>
-<text x="544.0" y="134" font-size="24" text-anchor="middle" style="fill:#1f1f1f">レスポンス送信から数える</text>
+<text x="544.0" y="134" font-size="24" text-anchor="middle" style="fill:#1f1f1f">レスポンス送信からカウントする</text>
 <text x="814" y="184" font-size="24" text-anchor="middle" style="fill:#666666">期限</text>
 <rect x="814" y="100" width="54" height="50" rx="8" fill="#ffffff" stroke="#d4a24c" stroke-width="2.5" stroke-dasharray="7 5"/>
 <text x="868" y="86" font-size="24" text-anchor="middle" style="fill:#666666">次に貸す</text>
@@ -20,7 +20,7 @@
 <line x1="220" y1="250" x2="274" y2="156" stroke="#666666" stroke-width="3" marker-end="url(#m-sub)"/>
 <line x1="274" y1="156" x2="328" y2="246" stroke="#666666" stroke-width="3" marker-end="url(#m-sub)"/>
 <text x="220" y="316" font-size="24" text-anchor="middle" style="fill:#666666">リクエスト送信</text>
-<text x="220" y="348" font-size="24" text-anchor="middle" style="fill:#666666">期限を数え始める</text>
+<text x="220" y="348" font-size="24" text-anchor="middle" style="fill:#666666">期限をカウントし始める</text>
 <rect x="220" y="470" width="44" height="30" rx="4" fill="#ffffff" stroke="#666666" stroke-width="2.5" stroke-dasharray="7 5"/>
 <text x="276" y="494" font-size="24" text-anchor="start" style="fill:#666666">時計のずれに見込むマージン</text>
 </svg>

@@ -98,7 +98,7 @@ def concept_figure():
 
     f.line(480, 40, 480, 510, "#dddddd", sw=2)
 
-    f.text(720, 66, "外部キーあり（既定の NO ACTION）", 26, weight="normal")
+    f.text(720, 66, "外部キーあり（デフォルトの NO ACTION）", 26, weight="normal")
     tables(f, 480, with_fk=True)
     f.text(720, 460, "DELETE はエラーで止まる", 26, INK)
     f.text(720, 500, "子が残る限り親は消えない", 24, SUB)
@@ -146,7 +146,7 @@ def on_delete_figure():
         (("NO ACTION /", "RESTRICT"), True, "member_id=42", "DELETE はエラー", RED),
         (("CASCADE",), False, None, "子も消える", INK),
         (("SET NULL", "member_id は NULL 可"), False, "member_id=NULL", "参照だけ外れる", INK),
-        (("SET DEFAULT", "既定値は別の会員 ID"), False, "member_id=既定値", "既定値に替わる", INK),
+        (("SET DEFAULT", "デフォルト値は別会員 ID"), False, "member_id=デフォルト値", "デフォルト値になる", INK),
     ]
     f.text(480, 46, "会員 42 の削除を試みた結果", 26)
     for k, (head, parent_left, child, result, color) in enumerate(cols):
@@ -165,7 +165,7 @@ def on_delete_figure():
         if child:
             f.box(cx - 116, 300, 232, 90, OCHRE_PALE, OCHRE)
             f.text(cx, 336, "注文", 24)
-            f.text(cx, 372, child, 24)
+            f.text(cx, 372, child, 17 if len(child) > 14 else 24)  # デフォルト値は 24 だと枠を超える
         else:
             f.box(cx - 116, 300, 232, 90, "#ffffff", SUB, sw=2, dash="7 6")
             f.text(cx, 354, "注文", 24, SUB)

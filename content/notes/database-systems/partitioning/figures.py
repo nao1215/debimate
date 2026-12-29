@@ -146,7 +146,7 @@ def concept_figure():
         arrow(c1, 82, 170, OCHRE, "arrow-ochre"),
         jtext(c3 + 40, 66, "3 月の範囲を指定", 26, INK),
         arrow(c3, 82, 170, INK, "arrow-ink"),
-        jtext(480, 472, "検索時にほかの月を読み飛ばす（刈り込み）", 26, GRAY),
+        jtext(480, 472, "検索時にほかの月をスキップする（刈り込み）", 26, GRAY),
     ]
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" '
            f'height="{h}" role="img"><title>月ごとのパーティションと刈り込み・DROP</title>'
@@ -222,7 +222,7 @@ def save_svg(name, title, body, w=960, h=540):
 def pruning_figure():
     """Which monthly partitions each of the three queries in 02_pruning.sql scanned."""
     rows = [("== (1) 範囲で書いた条件", "(1) 範囲で書いた条件", "プランの段階で外す"),
-            ("== (2) 関数で包んだ条件", "(2) 関数で包んだ条件", "全て読み、3 月だけ数える"),
+            ("== (2) 関数で包んだ条件", "(2) 関数で包んだ条件", "全て読み、3 月だけカウント"),
             ("== (3) パラメータを後から渡す generic plan", "(3) generic plan", "実行の開始時に外す")]
     body = []
     x0, cw, gap = 346, 88, 9
@@ -246,7 +246,7 @@ def pruning_figure():
     ly = 488
     for x, (fill, stroke, dash, label) in zip(
             (40, 330, 640),
-            ((PALE, ACCENT, None, "読んで数えた"), (OCHRE_PALE, OCHRE, None, "読んで全て捨てた"),
+            ((PALE, ACCENT, None, "読んでカウントした"), (OCHRE_PALE, OCHRE, None, "読んで全て捨てた"),
              ("#ffffff", GRAY, "6 5", "読まなかった"))):
         body.append(rect(x, ly - 24, 40, 32, fill=fill, stroke=stroke, dash=dash, sw=2.5))
         body.append(jtext_at(x + 54, ly, label, 24, INK, "start"))
