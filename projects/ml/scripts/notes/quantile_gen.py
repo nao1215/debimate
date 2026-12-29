@@ -73,7 +73,7 @@ save(fig, "q_cover.webp")
 
 # ---- 実験 2: 9 番目と 10 番目の間のどこを取るか ----
 n = len(latency_ms)
-pos = {"percentile_disc など": 9.0, "NumPy の既定など": (n - 1) * 0.9 + 1,
+pos = {"percentile_disc など": 9.0, "NumPy のデフォルトなど": (n - 1) * 0.9 + 1,
        "hazen（approx_quantile と同じ値）": n * 0.9 + 0.5, "PERCENTILE.EXC": (n + 1) * 0.9}
 print("位置:", {k: round(v, 2) for k, v in pos.items()})
 
@@ -98,7 +98,7 @@ save(fig, "q_positions.webp")
 # ---- 実験 2b: 各方法が順位に割り当てる割合（目盛り）----
 scales = [
     ("percentile_disc など", BLUE, None),  # 段で描く
-    ("NumPy の既定など（linear）", GREEN, lambda i: (i - 1) / (n - 1)),
+    ("NumPy のデフォルトなど（linear）", GREEN, lambda i: (i - 1) / (n - 1)),
     ("approx_quantile と同じ値（hazen）", ORANGE, lambda i: (i - 0.5) / n),
     ("PERCENTILE.EXC（weibull）", RED, lambda i: i / (n + 1)),
 ]
@@ -270,6 +270,6 @@ ax.plot(grid.ravel(), q_med.predict(grid), color=RED, label="q = 0.5 の予測�
 ax.set_xlabel("x")
 ax.set_ylabel("y")
 ax.legend(frameon=False, fontsize=9, loc="upper left")
-ax.set_title(f"区間に収まった割合: 学習データ {inside.mean():.0%}、同じ式で作った新しいデータ 5,000 点 {inside_new.mean():.0%}",
+ax.set_title(f"区間内に入った割合: 学習データ {inside.mean():.0%}、同じ式で作った新しいデータ 5,000 点 {inside_new.mean():.0%}",
              fontsize=10, loc="left")
 save(fig, "q_regression.webp")

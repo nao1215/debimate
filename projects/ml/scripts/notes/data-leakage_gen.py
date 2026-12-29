@@ -135,7 +135,7 @@ ax.set_yticklabels(names[::-1])
 ax.set_xlim(0.28, 1.02)
 ax.set_ylim(-0.6, len(names) - 0.3)
 ax.set_xlabel("5 分割の交差検証の正解率（点線の 0.5 が偶然の水準）")
-ax.set_title("正解と無関係なデータで、手順ごとに 20 回測った正解率", fontsize=10)
+ax.set_title("正解と無関係なデータで、手順ごとに 20 回計測した正解率", fontsize=10)
 ax.legend(loc="upper right", fontsize=8.5, frameon=False)
 fig.tight_layout()
 save(fig, "data-leakage_cover.webp")
@@ -366,7 +366,7 @@ print("正解を行ごとに並べ替えて KFold:", np.round(perm, 3))
 cols = [("契約した月", -5.0, -5.0),
         ("先月の利用回数", -1.0, 0.0),
         ("直近 3 か月の問い合わせ回数", -3.0, 0.0),
-        ("同じ列を表の作成日から数えた", -1.0, 2.0),
+        ("同じ列を表の作成日から集計した", -1.0, 2.0),
         ("解約の申し込み日", 0.8, 0.8),
         ("解約アンケートの回答", 1.6, 1.6)]
 fig, ax = plt.subplots(figsize=(7.6, 3.4))

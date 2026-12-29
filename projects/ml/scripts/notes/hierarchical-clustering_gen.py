@@ -396,7 +396,7 @@ sub = len(m.subcluster_centers_) if algo.startswith("birch") else None
 print(json.dumps({"sec": sec, "peak_mb": peak / 1024, "before_mb": before / 1024, "sub": sub}))
 """
 ns = [1000, 2000, 5000, 10000, 20000]
-algos = {"ward": "ward", "kmeans": "k-means", "birch": "Birch（既定）", "birch3": "Birch（threshold=3.0）"}
+algos = {"ward": "ward", "kmeans": "k-means", "birch": "Birch（デフォルト）", "birch3": "Birch（threshold=3.0）"}
 scale = {a: [] for a in algos}
 for a in ([] if "--no-scale" in sys.argv else algos):
     for n in ns:
@@ -427,7 +427,7 @@ if all(scale.values()):  # --no-scale の時は計測も図の保存もしない
     axes[0].set_yticklabels(["0.01", "0.1", "1", "10"])
     axes[1].set_ylabel("プロセスのピークのメモリ（GB）")
     axes[1].set_ylim(0, 3.5)
-    axes[1].text(20000, scale["ward"][-1]["peak_mb"] / 1024, "ward と Birch（既定）\nがほぼ重なる  ",
+    axes[1].text(20000, scale["ward"][-1]["peak_mb"] / 1024, "ward と Birch\n（デフォルト）がほぼ重なる  ",
                  ha="right", va="top", fontsize=9, color=INK)
     for ax in axes:
         ax.set_xscale("log")

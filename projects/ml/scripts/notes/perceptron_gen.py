@@ -206,7 +206,7 @@ ax.set_ylim(-1.2, 1.2)
 ax.set_aspect("equal")
 ax.grid(True, alpha=0.25)
 ax.legend(loc="upper right", fontsize=8.5)
-ax.set_title("16 点で見た R と γ（原点 (0, 0) から測る）", loc="left", fontsize=10)
+ax.set_title("16 点で見た R と γ（原点 (0, 0) から計測する）", loc="left", fontsize=10)
 save(fig, "pc_gamma.webp")
 
 # ============================================================
@@ -263,7 +263,7 @@ print(f"breast_cancer: 学習データの正解率（線形 SVM、C=1e8）{svm_h
 print(f"breast_cancer: γ={gamma_bc:.4f} R={R_bc:.2f} 上限 {(R_bc / gamma_bc) ** 2:.0f}、実際 {n_bc} 回（{ep_bc} エポック）")
 
 fig, ax = plt.subplots(figsize=(7.2, 4.2))
-ax.loglog(gaps, bounds, "o--", color=GRAY, label="上限 (R/γ)²（点を作った線で測る、20 回の中央値）")
+ax.loglog(gaps, bounds, "o--", color=GRAY, label="上限 (R/γ)²（点を作った線で計測する、20 回の中央値）")
 ax.loglog(gaps, max_upd, "s-", color=RED, ms=5, label="実際に更新した回数（20 回の最大）")
 ax.loglog(gaps, med_upd, "o-", color=BLUE, label="実際に更新した回数（20 回の中央値）")
 for g, v in zip(gaps, bounds):
@@ -330,7 +330,7 @@ ep = np.arange(1, 401)
 ax.plot(ep, train_err, color=BLUE, lw=1.2)
 ax.axvline(default.n_iter_, color=RED, lw=1.5, ls="--")
 ax.text(default.n_iter_ + 22, max(train_err) * 0.97,
-        f"既定の tol=1e-3 で\n止まる所（エポック {default.n_iter_}、誤り {train_err[default.n_iter_ - 1]} 行）",
+        f"デフォルトの tol=1e-3 で\n止まる所（エポック {default.n_iter_}、誤り {train_err[default.n_iter_ - 1]} 行）",
         color=RED, fontsize=9, va="top")
 ax.axvline(first_zero, color=INK, lw=1.2, ls=":")
 ax.text(first_zero + 3, max(train_err) * 0.55, f"誤りが初めて 0\n（エポック {first_zero}）", color=INK, fontsize=9, va="top")
@@ -338,7 +338,7 @@ ax.set_xlabel("エポック（学習データを 1 周した回数）")
 ax.set_ylabel("学習データ 426 行の誤り")
 ax.grid(True, alpha=0.25)
 ax.set_title("下: 学習データの誤りの数（エポック 1〜400）", loc="left", fontsize=10)
-fig.suptitle("breast_cancer で eta0=1、random_state=0 の時、エポックごとに測った値", x=0.01, ha="left", fontsize=11)
+fig.suptitle("breast_cancer で eta0=1、random_state=0 の時、エポックごとに計測した値", x=0.01, ha="left", fontsize=11)
 fig.tight_layout()
 save(fig, "pc_stop.webp")
 
@@ -346,11 +346,11 @@ save(fig, "pc_stop.webp")
 # 実験 5: 乱数ごとのテストの正解率（50 通り）
 # ============================================================
 print("\n# 実験 5: random_state を 50 通り変える")
-results = {"既定（tol=1e-3）": [], "誤り 0 まで（tol=None）": [], "平均化（average=True）": []}
+results = {"デフォルト（tol=1e-3）": [], "誤り 0 まで（tol=None）": [], "平均化（average=True）": []}
 iters = []
 for s in range(50):
     m = Perceptron(random_state=s).fit(X_train, y_train)
-    results["既定（tol=1e-3）"].append(m.score(X_test, y_test))
+    results["デフォルト（tol=1e-3）"].append(m.score(X_test, y_test))
     iters.append(m.n_iter_)
     m = Perceptron(tol=None, max_iter=1000, random_state=s).fit(X_train, y_train)
     assert m.score(X_train, y_train) == 1.0

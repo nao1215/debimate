@@ -165,7 +165,7 @@ for pi in [0.5, 0.2, 0.05, 0.01, 0.005]:
 fig, ax = plt.subplots(figsize=(6.2, 4.0))
 ax.plot(grid, formula, color=INK, lw=1.6, label="ベイズの定理（Recall と偽陽性率は固定）")
 mx, my = zip(*measured)
-ax.scatter(mx, my, color=RED, zorder=3, s=36, label="テストから選び直して数えた値（200 回の平均）")
+ax.scatter(mx, my, color=RED, zorder=3, s=36, label="テストから選び直してカウントした値（200 回の平均）")
 ax.scatter([prev], [tp / (tp + fp)], color=BLUE, zorder=3, s=46, marker="D", label=f"テストそのまま（{prev:.1%}）")
 ax.set_xscale("log"); ax.set_ylim(0, 1)
 ax.set_xticks([0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5], ["0.2%", "0.5%", "1%", "2%", "5%", "10%", "20%", "50%"])

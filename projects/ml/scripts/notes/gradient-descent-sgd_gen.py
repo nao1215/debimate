@@ -330,7 +330,7 @@ ax.set_ylim(-0.6, len(names) - 0.2)
 ax.set_xlim(-1e31, 3e3)
 ax.set_xticks([-1e30, -1e20, -1e10, -1e3, -1, 1])
 ax.set_xticklabels([r"$-10^{30}$", r"$-10^{20}$", r"$-10^{10}$", r"$-1000$", r"$-1$", r"$1$"])
-ax.set_xlabel("テストデータの R²（$-1$ より左は左ほど桁で縮めた目盛。灰色の実線は R² = 0）")
+ax.set_xlabel("テストデータの R²（$-1$ より左は左ほど桁で縮小した目盛。灰色の実線は R² = 0）")
 fig.tight_layout()
 save(fig, "gd_cover.webp")
 

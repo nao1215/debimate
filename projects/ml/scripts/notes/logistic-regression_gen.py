@@ -159,7 +159,7 @@ save(fig, "lr_odds.webp")
 # ============================================================
 fits = {
     "正則化なし（C=np.inf）": LogisticRegression(C=np.inf, max_iter=10000),
-    "既定（lbfgs、C=1.0）": LogisticRegression(max_iter=10000),
+    "デフォルト（lbfgs、C=1.0）": LogisticRegression(max_iter=10000),
     "liblinear（C=1.0）": LogisticRegression(solver="liblinear"),
 }
 ratio = {}
@@ -177,10 +177,10 @@ for name in list(fits)[1:]:
 labels = [JP[c] for c in cols] + ["切片"]
 fig, ax = plt.subplots(figsize=(7.6, 4.0))
 pos = np.arange(len(labels))[::-1]
-ax.barh(pos + 0.19, ratio["既定（lbfgs、C=1.0）"] * 100, height=0.36, color=BLUE, label="既定（lbfgs、C=1.0）")
+ax.barh(pos + 0.19, ratio["デフォルト（lbfgs、C=1.0）"] * 100, height=0.36, color=BLUE, label="デフォルト（lbfgs、C=1.0）")
 ax.barh(pos - 0.19, ratio["liblinear（C=1.0）"] * 100, height=0.36, color=RED, label="solver=\"liblinear\"（C=1.0）")
 for k in range(len(labels)):
-    for off, name in [(0.19, "既定（lbfgs、C=1.0）"), (-0.19, "liblinear（C=1.0）")]:
+    for off, name in [(0.19, "デフォルト（lbfgs、C=1.0）"), (-0.19, "liblinear（C=1.0）")]:
         v = ratio[name][k] * 100
         x_text = 103 if v > 88 else v + 1.5  # 100% の点線に重ならないよう、点線の右に置く
         ax.text(x_text, pos[k] + off, f"{v:.1f}%", va="center", fontsize=8.5, color=INK)
@@ -222,7 +222,7 @@ for ax, (title, path) in zip(axes, paths.items()):
     for k, c in enumerate(cols):
         ax.plot(Cs, path[:, k], color=colors[k], lw=2, label=JP[c])
     ax.axvline(1.0, color=INK, lw=0.8, ls=":")
-    ax.text(1.15, 5, "既定の C=1.0", fontsize=8.5, color=INK)
+    ax.text(1.15, 5, "デフォルトの C=1.0", fontsize=8.5, color=INK)
     ax.set_xscale("log")
     ax.set_xlabel("C（左ほど正則化が強い）")
     ax.set_title(title, fontsize=10)
@@ -260,7 +260,7 @@ fig, ax = plt.subplots(figsize=(7.2, 3.8))
 for (label, curve), color, ls in zip(curves.items(), [BLUE, RED, INK], ["-", "-", "--"]):
     ax.plot(Cs, curve, color=color, lw=2, ls=ls, label=label)
 ax.axvline(1.0, color=GRAY, lw=0.8, ls=":")
-ax.text(0.85, 0.505, "既定の C=1.0", fontsize=8.5, color=INK, ha="right")
+ax.text(0.85, 0.505, "デフォルトの C=1.0", fontsize=8.5, color=INK, ha="right")
 ax.set_xscale("log")
 ax.set_xlabel("C（左ほど正則化が強い）")
 ax.set_ylabel("交差検証の log loss（小さいほど良い）")
@@ -313,7 +313,7 @@ for i, v in enumerate([1, 10, 100]):
 ax.set_yscale("log")
 ax.set_ylim(1e-3, 600)
 ax.set_xticks(xs)
-ax.set_xticklabels(["intercept_scaling=1（既定）", "10", "100"])
+ax.set_xticklabels(["intercept_scaling=1（デフォルト）", "10", "100"])
 ax.set_ylabel("ペナルティ 0.5 × 係数² の和（対数目盛）")
 ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.86), fontsize=9, frameon=False)
 ax.grid(True, axis="y", alpha=0.25)
@@ -341,7 +341,7 @@ for ax, (title, extra) in zip(axes, [("lbfgs など", False), ("liblinear", True
     ax.text(0.2, 0.8, "X の列（752 行）と、その下は列ごとの係数", fontsize=8.5, color=GRAY)
     tx = 9.2 if extra else 7.8
     if extra:
-        ax.text(tx, 4.85, "s: 値が一定の列（intercept_scaling、既定 1）", fontsize=9, color=RED)
+        ax.text(tx, 4.85, "s: 値が一定の列（intercept_scaling、デフォルト 1）", fontsize=9, color=RED)
         ax.text(tx, 4.0, "切片 b = s × w0", fontsize=10, color=INK)
         ax.text(tx, 3.2, "ペナルティ = 0.5 ×（w1² + … + w5² + w0²）", fontsize=9, color=INK)
         ax.text(tx, 2.4, f"s = 1 なら w0 = b。最尤推定の b = {mle.intercept_[0]:.2f} では", fontsize=9, color=INK)
@@ -429,9 +429,9 @@ print(f"既定の C=1.0    : 係数の長さ {np.linalg.norm(m1.coef_):7.1f}、�
       f"テストの正解率 {m1.score(X_te, y_te):.3f}、テストの log loss {log_loss(y_te, m1.predict_proba(X_te)):.3f}")
 
 fig, ax = plt.subplots(figsize=(7.2, 3.6))
-ax.plot(tols, norm["lbfgs"], "o-", color=RED, lw=2, label="C=np.inf、solver=\"lbfgs\"（既定）")
+ax.plot(tols, norm["lbfgs"], "o-", color=RED, lw=2, label="C=np.inf、solver=\"lbfgs\"（デフォルト）")
 ax.plot(tols, norm["newton-cg"], "s-", color="#f28e2b", lw=2, label="C=np.inf、solver=\"newton-cg\"")
-ax.axhline(np.linalg.norm(m1.coef_), color=BLUE, lw=2, label="既定の C=1.0（tol に依らない）")
+ax.axhline(np.linalg.norm(m1.coef_), color=BLUE, lw=2, label="デフォルトの C=1.0（tol に依らない）")
 for t, v in zip(tols, norm["lbfgs"]):
     ax.text(t, v * 1.18, f"{v:.0f}", ha="center", fontsize=8.5, color=RED)
 for t, v in zip(tols, norm["newton-cg"]):
@@ -455,12 +455,12 @@ Xs = StandardScaler().fit_transform(X)
 full = np.linalg.norm(LogisticRegression(C=np.inf).fit(Xs, y).coef_)
 rng = np.random.default_rng(0)
 sizes = [40, 80, 160, 320]
-res = {"正則化なし（C=np.inf）": [], "既定（C=1.0）": []}
+res = {"正則化なし（C=np.inf）": [], "デフォルト（C=1.0）": []}
 for n in sizes:
     r = {k: [] for k in res}
     for _ in range(300):
         i = rng.choice(len(y), n, replace=False)       # 752 人から n 人を選ぶ
-        for name, C in [("正則化なし（C=np.inf）", np.inf), ("既定（C=1.0）", 1.0)]:
+        for name, C in [("正則化なし（C=np.inf）", np.inf), ("デフォルト（C=1.0）", 1.0)]:
             coef = LogisticRegression(C=C, max_iter=1000).fit(Xs[i], y[i]).coef_
             r[name].append(np.linalg.norm(coef) / full)
     for name in res:
@@ -469,7 +469,7 @@ for n in sizes:
               f"中央値 {np.median(r[name]):.2f}、90% 点 {np.percentile(r[name], 90):.2f}")
 
 fig, ax = plt.subplots(figsize=(7.2, 3.6))
-for name, c, off in [("正則化なし（C=np.inf）", RED, -0.03), ("既定（C=1.0）", BLUE, 0.03)]:
+for name, c, off in [("正則化なし（C=np.inf）", RED, -0.03), ("デフォルト（C=1.0）", BLUE, 0.03)]:
     q = np.array(res[name])
     xs_n = np.array(sizes) * (1 + off)
     ax.fill_between(xs_n, q[:, 0], q[:, 2], color=c, alpha=0.15)

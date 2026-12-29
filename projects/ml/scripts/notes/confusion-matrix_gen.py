@@ -82,7 +82,7 @@ for t in grid:
     rec_default.append(recall_score(y_test, y_pred))
     rec_malignant.append(recall_score(y_test, y_pred, pos_label=0))
 fig, ax = plt.subplots(figsize=(7, 3.6))
-ax.plot(grid, rec_default, color=GRAY, linewidth=2, label="recall_score の既定（陽性 = 良性）")
+ax.plot(grid, rec_default, color=GRAY, linewidth=2, label="recall_score のデフォルト（陽性 = 良性）")
 ax.plot(grid, rec_malignant, color=RED, linewidth=2, label="pos_label=0 の Recall（陽性 = 悪性）")
 for t in [0.5, 0.1]:
     ax.axvline(t, color="#bbbbbb", linestyle=":", linewidth=1)

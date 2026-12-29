@@ -223,7 +223,7 @@ for ax, cls in zip(axes, [Lasso, Ridge]):
         print(f"{cls.__name__} {label}: R^2 が最大の alpha {alphas[int(np.argmax(scores))]:.4g}、"
               f"alpha=1 の R^2 {scores[list(np.round(alphas, 6)).index(1.0)]:.3f}")
     ax.axvline(1.0, color=GRAY, lw=1, ls="--")
-    ax.text(1.15, 0.53, "既定の alpha=1.0", fontsize=8, color=GRAY)
+    ax.text(1.15, 0.53, "デフォルトの alpha=1.0", fontsize=8, color=GRAY)
     ax.set_title(cls.__name__, fontsize=10)
     ax.set_xlabel("alpha（対数の軸）")
     ax.set_ylim(0, 0.58)

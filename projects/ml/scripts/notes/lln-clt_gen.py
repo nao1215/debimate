@@ -254,7 +254,7 @@ ax.set_xticks(pos, [f"{n} 件\n±{1.96 * np.sqrt(p * (1 - p) / n):.1%}" for n in
 ax.set_xlim(-0.5, len(ns_acc) - 0.5)
 ax.set_xlabel("テストに使う件数（下段は赤い棒の幅）")
 ax.set_ylabel("正解率")
-ax.set_title(r"同じモデルを、別の n 件で測り直した正解率（点）と $p \pm 1.96\sqrt{p(1-p)/n}$（赤）", fontsize=10)
+ax.set_title(r"同じモデルを別の n 件で計測し直した正解率（点）と $p \pm 1.96\sqrt{p(1-p)/n}$（赤）", fontsize=10)
 ax.grid(True, axis="y", alpha=0.25)
 save(fig, "lln_accuracy.webp")
 

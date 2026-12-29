@@ -464,8 +464,8 @@ def fig_pairs():
     plt = plt_setup()
     fig, axes = plt.subplots(2, 6, figsize=(12.5, 4.9))
     top = [("元画像の切り出し", Image.fromarray(hr)),
-           ("縮めただけ", degrade_bicubic(hr, rng)),
-           ("縮めて JPEG（品質 40 の例）", jpeg(degrade_bicubic(hr, rng), 40)),
+           ("縮小しただけ", degrade_bicubic(hr, rng)),
+           ("縮小して JPEG\n（品質 40 の例）", jpeg(degrade_bicubic(hr, rng), 40)),
            ("Real-ESRGAN 風の劣化", steps[-1][1])]
     # Real-ESRGAN 風の劣化の途中（1 回目の 4 つと、2 回目の拡大縮小・ノイズ）
     bottom = [(f"{'1' if i < 4 else '2'} 回目の{steps[i][0]}", steps[i][1]) for i in (0, 1, 2, 3, 5, 6)]
@@ -662,7 +662,7 @@ def fig_candidates(n_cand=50, box=(300, 160, 64, 64)):
     axes = list(axes[0]) + list(axes[1])
     axes[-1].axis("off")
     show = [(cands[0], "候補 1（元画像）"), (cands[1], "候補 2"), (cands[2], "候補 3"), (cands[3], "候補 4"),
-            (np.asarray(lr.resize((w, h), Image.Resampling.NEAREST), dtype=np.float64), "縮めた画像\n（4 候補とも同じ）"),
+            (np.asarray(lr.resize((w, h), Image.Resampling.NEAREST), dtype=np.float64), "縮小した画像\n（4 候補とも同じ）"),
             (mean, f"候補 {n_cand} 個の平均\n（L2 の答え）"), (med, f"候補 {n_cand} 個の中央値\n（L1 の答え）")]
     for ax, (a, t) in zip(axes, show):
         ax.imshow(np.clip(a, 0, 255).round().astype(np.uint8))
@@ -706,7 +706,7 @@ def fig_jpeg(crops):
     """劣化の作り方だけを変えた 3 つのモデルに、JPEG で保存し直した入力を渡す。"""
     runs = ["gt", "input", "l1", "jpeg_l1", "real_l1"]
     rows = [[cut(sr_image(r, "jpeg", img), box, 2) for r in runs] for img, box in crops]
-    grid(rows, len(runs), ["元画像", "JPEG の入力", "縮めただけで学習", "縮めて JPEG で学習", "Real-ESRGAN 風の劣化で学習"],
+    grid(rows, len(runs), ["元画像", "JPEG の入力", "縮小しただけで学習", "縮小して JPEG で学習", "Real-ESRGAN 風の劣化で学習"],
          "sr_jpeg.webp", cell_w=2.4)
 
 

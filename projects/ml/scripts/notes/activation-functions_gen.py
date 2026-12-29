@@ -96,7 +96,7 @@ print("2 層目で 0 しか返さないユニットの、入る前の値の最�
 fig, axes = plt.subplots(2, 1, figsize=(7, 5.6), sharex=True,
                          gridspec_kw={"height_ratios": [1.1, 1]})
 ax = axes[0]
-for key, color, label in [("tanh", BLUE, "tanh"), ("relu", RED, "ReLU（既定）")]:
+for key, color, label in [("tanh", BLUE, "tanh"), ("relu", RED, "ReLU（デフォルト）")]:
     a = np.array(res[key])
     ax.fill_between(lrs, a.min(1), a.max(1), color=color, alpha=0.2)
     ax.plot(lrs, np.median(a, 1), "o-", color=color, label=label)
@@ -119,7 +119,7 @@ ax.set_ylim(0, 70)
 ax.set_xscale("log")
 ax.set_xticks(lrs)
 ax.set_xticklabels([str(v) for v in lrs])
-ax.set_xlabel("learning_rate_init（既定は 0.001）")
+ax.set_xlabel("learning_rate_init（デフォルトは 0.001）")
 save(fig, "af_cover.webp")
 
 # ============================================================
@@ -198,9 +198,9 @@ save(fig, "af_shapes.webp")
 # 実験 4: sigmoid の MLP が止まる様子（既定の停止と、待った時）
 # ============================================================
 curves = {}
-for label, act, patience in [("logistic、既定", "logistic", 10),
+for label, act, patience in [("logistic、デフォルト", "logistic", 10),
                              ("logistic、n_iter_no_change=3000", "logistic", 3000),
-                             ("tanh、既定", "tanh", 10), ("relu、既定", "relu", 10)]:
+                             ("tanh、デフォルト", "tanh", 10), ("relu、デフォルト", "relu", 10)]:
     mdl = MLPClassifier(hidden_layer_sizes=(16, 16, 16), activation=act, max_iter=3000,
                         n_iter_no_change=patience, random_state=0).fit(Xc, yc)
     lc = np.array(mdl.loss_curve_)
@@ -211,12 +211,12 @@ for label, act, patience in [("logistic、既定", "logistic", 10),
 print("log(2) =", round(float(np.log(2)), 4))
 
 fig, ax = plt.subplots(figsize=(8, 3.8))
-style = {"logistic、既定": (BLUE, "-", 2.6), "logistic、n_iter_no_change=3000": (BLUE, "--", 1.4),
-         "tanh、既定": (GREEN, "-", 1.4), "relu、既定": (RED, "-", 1.4)}
+style = {"logistic、デフォルト": (BLUE, "-", 2.6), "logistic、n_iter_no_change=3000": (BLUE, "--", 1.4),
+         "tanh、デフォルト": (GREEN, "-", 1.4), "relu、デフォルト": (RED, "-", 1.4)}
 for label, lc in curves.items():
     color, ls, lw = style[label]
     ax.plot(np.arange(1, len(lc) + 1), lc, color=color, ls=ls, lw=lw, label=label)
-end = curves["logistic、既定"]
+end = curves["logistic、デフォルト"]
 ax.plot(len(end), end[-1], "o", color=BLUE, ms=7)
 ax.annotate(f"{len(end)} エポックで「収束」として停止", (len(end), end[-1]), (40, 0.95),
             color=BLUE, fontsize=9, arrowprops={"arrowstyle": "->", "color": BLUE})

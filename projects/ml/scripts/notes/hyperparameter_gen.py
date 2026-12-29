@@ -330,8 +330,8 @@ for i, label, dx, dy in [(i_tr, "訓練の R² で選ぶとこれ", -0.2, -0.03)
                 fontsize=9, arrowprops={"arrowstyle": "->", "color": INK, "lw": 0.8})
 ax.set_xlim(0.4, 1.01)
 ax.set_ylim(0.4, 0.9)
-ax.set_xlabel("訓練の R²（学習に使った行で測る）")
-ax.set_ylabel("交差検証の R²（学習に使っていない行で測る）")
+ax.set_xlabel("訓練の R²（学習に使った行で計測する）")
+ax.set_ylabel("交差検証の R²（学習に使っていない行で計測する）")
 ax.grid(True, alpha=0.25)
 ax.legend(loc="upper left", fontsize=8.5)
 fig.tight_layout()
@@ -445,8 +445,8 @@ print(f"min_samples_leaf が 64 以上の候補の 1 回目の R²: 異なる値
       f"（{r0_score[big].min():.5f}〜{r0_score[big].max():.5f}）")
 print("学習データ全体で 1 位の候補が測られた回:", [it + 1 for it, a in enumerate(surv1) if top in a])
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharex=True)
-for ax, sc, title in [(axes[0], r0_score, "1 回目（191 行の 3 分割）で測った R²"),
-                      (axes[1], full, "学習データ全体（15480 行の 3 分割）で測った R²")]:
+for ax, sc, title in [(axes[0], r0_score, "1 回目（191 行の 3 分割）で計測した R²"),
+                      (axes[1], full, "学習データ全体（15480 行の 3 分割）で計測した R²")]:
     ax.scatter(msl[~big], sc[~big], s=24, color=BLUE, alpha=0.85)
     ax.scatter(msl[big], sc[big], s=24, color=RED, alpha=0.85)
     ax.axvline(64, color=GRAY, lw=1, ls="--")
@@ -514,17 +514,17 @@ def anim_frame(it, sub_t, final=False):
                 color=RED, fontsize=9)
     ax.set_xlim(-1, 84)
     ax.set_ylim(full.min() - 0.03, full.max() + 0.03)
-    ax.set_xlabel("81 候補を、学習データ全体で測った交差検証の R² が高い順に並べた順位")
+    ax.set_xlabel("81 候補を学習データ全体で計測した交差検証の R² が高い順に並べた順位")
     ax.set_ylabel("学習データ全体での R²")
     ax.grid(True, alpha=0.25)
     if it < len(n_res):
-        msg = f"{it + 1} 回目: {n_cand[it]} 候補を {n_res[it]} 行で測る"
+        msg = f"{it + 1} 回目: {n_cand[it]} 候補を {n_res[it]} 行で計測する"
         if it + 1 < len(n_res):
             msg += f" → 上位 {n_cand[it + 1]} 候補が次へ"
     else:
         msg = "最後に残った 1 候補を選ぶ"
     ax.set_title(msg, fontsize=10.5, loc="left")
-    ax.text(84, full.max() + 0.025, "青: この回で測る候補　灰: 落ちた候補", ha="right", va="top", fontsize=8.5, color=INK)
+    ax.text(84, full.max() + 0.025, "青: この回で計測する候補　灰: 落ちた候補", ha="right", va="top", fontsize=8.5, color=INK)
     return to_image(fig, dpi=100)
 
 
@@ -565,7 +565,7 @@ ax.set_yticks([0, 1], ["最初の行数を 1719 行に\n（1719 行から 3 回�
                        f"最初の行数を自動で決める\n（{H[0]['exhaust']['n_resources'][0]} 行から 5 回）"])
 ax.set_ylim(-0.7, 1.8)
 ax.set_xlim(-0.0005, 0.02)
-ax.set_xlabel("学習データ全体で測った R² の、81 候補の 1 位と選ばれた候補の差")
+ax.set_xlabel("学習データ全体で計測した R² で、81 候補の 1 位と選ばれた候補の差")
 ax.grid(True, axis="x", alpha=0.25)
 fig.tight_layout()
 save(fig, "hp_halving_rank.webp")

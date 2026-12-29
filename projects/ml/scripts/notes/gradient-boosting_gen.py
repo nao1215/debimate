@@ -244,7 +244,7 @@ ax.text(1.0, np.mean(r2_default[10000]) + 0.0025, "10 回とも同じ値\n（10 
 ax.text(5.0, min(min(v) for v in r2_default.values()) - 0.0025,
         "10 回とも違う値（学習のたびに検証用の行を乱数で選ぶ）", color=RED, ha="center", fontsize=9)
 ax.set_ylim(min(min(v) for v in r2_default.values()) - 0.004, max(max(v) for v in r2_default.values()) + 0.004)
-ax.set_title("HistGradientBoostingRegressor を既定の設定のまま 10 回ずつ学習", fontsize=10)
+ax.set_title("HistGradientBoostingRegressor をデフォルト設定のまま 10 回ずつ学習", fontsize=10)
 fig.tight_layout()
 save(fig, "gradient-boosting_cover.webp")
 

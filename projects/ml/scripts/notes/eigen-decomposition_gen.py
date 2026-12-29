@@ -238,7 +238,7 @@ print("1000 日後       :", x.round(4))
 fig, ax = plt.subplots(figsize=(7.5, 3.6))
 labels = ["晴", "曇", "雨"]
 rows = [("1000 日分の遷移を掛けた結果", x, INK), ("eig", pi_eig, BLUE),
-        (f"eigh（既定の下三角、最大の固有値 {lam_l[-1]:.3f}）", pi_l, RED),
+        (f"eigh（デフォルトの下三角、最大の固有値 {lam_l[-1]:.3f}）", pi_l, RED),
         (f"eigh（UPLO=\"U\"、最大の固有値 {lam_u[-1]:.3f}）", pi_u, "#f0a3a4")]
 wbar = 0.2
 for k, (name, vals, c) in enumerate(rows):

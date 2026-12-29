@@ -218,7 +218,7 @@ km_good = KMeans(n_clusters=16, n_init=10, random_state=bad_seed).fit(Xg)
 print(f"random_state={bad_seed} のイナーシャ: 既定 {km_bad.inertia_:.1f}、n_init=10 {km_good.inertia_:.1f}")
 fig, axes = plt.subplots(1, 2, figsize=(9, 4.2))
 cols16 = [PALETTE[i % 8] for i in range(16)]
-for ax, (title, km) in zip(axes, [(f"既定（初期化 1 回）、random_state={bad_seed}", km_bad),
+for ax, (title, km) in zip(axes, [(f"デフォルト（初期化 1 回）、random_state={bad_seed}", km_bad),
                                   (f"n_init=10、random_state={bad_seed}", km_good)]):
     scatter_clusters(ax, Xg, km.labels_, km.cluster_centers_, colors=cols16, s=4)
     ax.set_title(f"{title}\nイナーシャ {km.inertia_:.1f}", fontsize=10)

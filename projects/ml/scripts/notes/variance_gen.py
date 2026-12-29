@@ -337,9 +337,9 @@ for yy, data, m, lab in ((1.0, vals, old_mean, "届く前（3 個）"), (0.0, va
     ax.text(m, yy + 0.22, f"平均 {m:.0f}", color=BLUE, ha="center", va="bottom", fontsize=9)
     ax.text(58, yy, lab, ha="right", va="center", fontsize=9)
 ax.annotate("", xy=(v, 0.55), xytext=(old_mean, 0.55), arrowprops=dict(arrowstyle="->", color=RED, lw=1.4))
-ax.text((v + old_mean) / 2, 0.6, f"更新前の平均から測った差 {delta:.0f}", color=RED, ha="center", va="bottom", fontsize=9)
+ax.text((v + old_mean) / 2, 0.6, f"更新前の平均から計測した差 {delta:.0f}", color=RED, ha="center", va="bottom", fontsize=9)
 ax.annotate("", xy=(v, -0.42), xytext=(new_mean, -0.42), arrowprops=dict(arrowstyle="->", color=GREEN, lw=1.4))
-ax.text((v + new_mean) / 2, -0.47, f"更新後の平均から測った差 {after:.0f}", color=GREEN, ha="center", va="top", fontsize=9)
+ax.text((v + new_mean) / 2, -0.47, f"更新後の平均から計測した差 {after:.0f}", color=GREEN, ha="center", va="top", fontsize=9)
 ax.set_xlim(12, 160)
 ax.set_ylim(-0.75, 1.5)
 ax.axis("off")
@@ -347,8 +347,8 @@ ax.set_title("値が 1 件届くと平均が 100 から 110 へ動く", fontsize
 ax = axes[1]
 ax.add_patch(plt.Rectangle((0, 0), delta, after, facecolor=RED, alpha=0.25, edgecolor=RED))
 ax.text(delta / 2, after / 2, f"{delta:.0f} × {after:.0f}\n= {delta * after:.0f}", ha="center", va="center", fontsize=10)
-ax.text(delta / 2, -2, f"更新前の平均から測った差 {delta:.0f}", ha="center", va="top", fontsize=9, color=RED)
-ax.text(-2, after / 2, f"更新後の\n平均から\n測った差\n{after:.0f}", ha="right", va="center", fontsize=9, color=GREEN)
+ax.text(delta / 2, -2, f"更新前の平均から計測した差 {delta:.0f}", ha="center", va="top", fontsize=9, color=RED)
+ax.text(-2, after / 2, f"更新後の\n平均から\n計測した差\n{after:.0f}", ha="right", va="center", fontsize=9, color=GREEN)
 ax.text(delta / 2, after + 3, f"偏差の 2 乗の合計 {old_m2:.0f} + {delta * after:.0f} = {new_m2:.0f}",
         ha="center", va="bottom", fontsize=9)
 ax.set_xlim(-22, delta + 6)

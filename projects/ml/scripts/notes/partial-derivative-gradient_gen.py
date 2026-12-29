@@ -213,7 +213,7 @@ for name, c in curves.items():
     i = np.argmin(c)
     ax.plot(hs[i], c[i], "o", color=color, ms=6)
 ax.axvline(1.4901161193847656e-08, color=GRAY, lw=1, ls=":")
-ax.text(1.2e-8, 1e-11, "SciPy の check_grad の\n既定の h（1.49e-8）", fontsize=8.5, color=INK)
+ax.text(1.2e-8, 1e-11, "SciPy の check_grad\nデフォルトの h（1.49e-8）", fontsize=8.5, color=INK)
 ax.axhline(1, color=GRAY, lw=0.8)
 ax.text(3e-10, 1.6, "誤差 1 = 勾配と同じ大きさの誤差", fontsize=8.5, color=INK)
 ax.set_xscale("log")
@@ -308,7 +308,7 @@ print("  epsilon=1e-3 にした時の相対誤差:", rel_err(a32ok))
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), sharex=True)
 lim = [-0.5, 0.5]
-for ax, est, title in [(axes[0], a32, "既定の epsilon（1.49e-8）"),
+for ax, est, title in [(axes[0], a32, "デフォルトの epsilon（1.49e-8）"),
                        (axes[1], a32ok, "epsilon = 1e-3")]:
     ax.plot(lim, lim, color=GRAY, lw=1.2, ls=":", label="数値微分 = 式の勾配となる線（正しい値）")
     ax.plot(g, est, "o", color=RED if est is a32 else BLUE, ms=5, alpha=0.8)
