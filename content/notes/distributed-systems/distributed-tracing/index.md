@@ -51,7 +51,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
 分散トレーシングの記録は、Trace と Span の 2 段でできています。Span は 1 つの処理（1 回の HTTP 呼び出しや、1 件のメッセージの処理）の記録で、Trace は 1 つのリクエストから派生した Span の集まりです。
 
-同じ Trace の Span は同じ trace ID を持ち、Span ごとに自分の span ID と、自分を呼んだ Span の ID（parent span ID）を持ちます。親を持たない Span を root span と呼び、木の根になります。以下は、実験の構成を 4 つの Span に縮めて、ID の関係だけを描いた図です。
+同じ Trace の Span は同じ trace ID を持ち、Span ごとに自分の span ID と、自分を呼んだ Span の ID（parent span ID）を持ちます。親を持たない Span を root span と呼び、木の根になります。以下は、実験の構成を 4 つの Span に縮小して、ID の関係だけを描いた図です。
 
 {{< figure src="images/distributed_tracing_ids.svg" alt="灰色の枠が 1 つの Trace で、中の Span は全て同じ trace ID を持つ。gateway の Span は span ID が A で親が無い root span。その下に親が A の orders の Span（span ID B）があり、さらにその下に親が B の inventory の Span（C）と mailer の Span（D）が並ぶ" caption="trace ID と parent span ID で組み立てる Span の木" align="center" >}}
 
@@ -65,12 +65,12 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 | 種類（SpanKind） | リクエストを受けた側（SERVER）、送った側（CLIENT）、キューに送った側（PRODUCER）、取り出した側（CONSUMER）、内部の処理（INTERNAL） | 実験では記録していない |
 | trace ID・span ID | 所属する Trace と、自分の識別子 | 16 バイト・8 バイトの乱数 |
 | 親 | 呼び出し元の Span。root span には無い | orders の `reserve` |
-| 開始・終了時刻 | 記録したホストの時計で測った時刻 | ミリ秒の UNIX 時刻 |
+| 開始・終了時刻 | 記録したホストの時計で計測した時刻 | ミリ秒の UNIX 時刻 |
 | 属性（attributes） | キーと値のペア。HTTP のステータスや再試行の回数など | `http.request.resend_count=1` |
 | ステータス（status） | 未設定（Unset）・成功（Ok）・失敗（Error）の 3 値 | `ERROR` |
 | link | 親子ではない別の Span への参照 | 後述 |
 
-Context は、サービスの境界を越えて渡す最小限の情報です。中身は trace ID・span ID・trace flags（記録するかどうかを示す sampled フラグなど）と、製品ごとの追加情報（tracestate）で、開始時刻や属性は渡しません。冒頭のヘッダは、この Context のうち tracestate を除いた値を 1 行の文字列にしたものです。
+Context は、サービスの境界を越えて渡す最小限の情報です。中身は trace ID・span ID・trace flags（記録するかどうかを示す sampled フラグなど）と、製品ごとの追加情報（tracestate）で、開始時刻や属性は渡しません。最初のヘッダは、この Context のうち tracestate を除いた値を 1 行の文字列にしたものです。
 
 | 位置 | 値 | 意味 |
 |---|---|---|
@@ -112,11 +112,11 @@ sequenceDiagram
     Note over Q,M: 実験の記録では、取り出した時点で<br/>orders の処理は終わっていた
 ```
 
-実験の記録では、mailer がメッセージを取り出した時に、送った側の Span は既に終わっていました。HTTP の子は親の時間の内側に収まりますが、送った側は、キューから取り出した側の処理が終わるのを待たないので、その処理は親が終わった後も続くことがあります。この形は異常ではありません。
+実験の記録では、mailer がメッセージを取り出した時に、送った側の Span は既に終わっていました。HTTP の子は親が処理する時間の範囲内ですが、送った側は、キューから取り出した側の処理が終わるのを待たないので、その処理は親が終わった後も続くことがあります。この形は異常ではありません。
 
 キューの先の処理は、送った側の子になるとは限りません。1 回の取り出しで 100 件のメッセージをまとめて処理すると、その処理には親の候補が 100 個ありますが、Span の親は 1 つしか持てません。このような場合、親子ではなく link で関係を記録します。
 
-link は「この Span は、あの Span と関係がある」という参照で、別の Trace の Span も指せます。メッセージングの規約は link を既定にし、1 件だけを処理する場合に限って、作成時の Context を親にしてもよいとしています。実験は 1 件ずつ処理するので、親子で記録しています。
+link は「この Span は、あの Span と関係がある」という参照で、別の Trace の Span も指せます。メッセージングの規約は link をデフォルトにし、1 件だけを処理する場合に限って、作成時の Context を親にしてもよいとしています。実験は 1 件ずつ処理するので、親子で記録しています。
 
 ---
 
@@ -200,7 +200,7 @@ def call(tracer, parent, url, name, **attrs):
 
 `call` は、呼び出しごとに新しい Span を作り、その span ID をヘッダに入れて送ります。受け取った側の `parse_traceparent` は、ヘッダの trace-id・parent-id・trace-flags を親の Context として返すだけで、自分の span ID は `start` が作ります。
 
-gateway には、冒頭のヘッダをそのまま付けたリクエストを送りました。そのため、記録した Trace の trace ID は冒頭の値と一致し、記録の一番上にある `POST /checkout` の親は、記録に無い `00f067aa0ba902b7` になります。
+gateway には、最初のヘッダをそのまま付けたリクエストを送りました。そのため、記録した Trace の trace ID は最初の値と一致し、記録の一番上にある `POST /checkout` の親は、記録に無い `00f067aa0ba902b7` になります。
 
 このコードでは、ID の生成に `os.urandom`、時刻に `time.time()`（壁時計）を使い、Span をファイルに直接書いています。実際のトレーサーは Span をバッファに貯めて収集サーバーに送りますが、記録の構造は同じです。`app.delivery_attempt` は、実験のために付けた独自の属性名で、OpenTelemetry の規約にある名前ではありません。
 
@@ -269,7 +269,7 @@ POST /checkout [gateway] start=+0ms dur=62ms OK
 
 2 つの `process order.created` は同じ親を持ち、実際にメールを送る処理なら、利用者には同じメールが 2 通届きます。少なくとも 1 回届けるキューでは、この重複を前提にして処理を冪等にします。送る側で DB の更新とメッセージ送信が食い違う問題には、[Transactional Outbox](../transactional-outbox/) で対処します。
 
-重複した Span は、件数の集計も狂わせます。Span の数から「在庫引き当ての回数」を数えると、実際の注文の数より多くなります。業務の回数を数えるなら、業務側の記録から数えます。再試行が増えると下流へのリクエストも増えるので、[Circuit Breaker](/notes/software-architecture/circuit-breaker/) で呼び出しを止める判断と組み合わせて読みます。
+重複した Span は、件数の集計も狂わせます。Span の数から「在庫引き当ての回数」をカウントすると、実際の注文の数より多くなります。業務の回数をカウントするなら、業務側の記録からカウントします。再試行が増えると下流へのリクエストも増えるので、[Circuit Breaker](/notes/software-architecture/circuit-breaker/) で呼び出しを止める判断と組み合わせて読みます。
 
 ---
 
@@ -296,21 +296,21 @@ tail sampling は、判断を Trace の終わりまで遅らせることで、�
 
 ### Clock Skew
 
-Span の開始・終了時刻は、その Span を記録したホストの時計で測ります。ホストごとの時計は完全には揃わず、このずれを Clock Skew と呼びます。実験の 2 回目では、inventory の時計を 100 ms 遅らせただけで、子が親より前に始まる Trace ができました。
+Span の開始・終了時刻は、その Span を記録したホストの時計で計測します。ホストごとの時計は完全には揃わず、このずれを Clock Skew と呼びます。実験の 2 回目では、inventory の時計を 100 ms 遅らせただけで、子が親より前に始まる Trace ができました。
 
 {{< figure src="images/distributed_tracing_skew.svg" alt="orders の reserve が +2 ms に始まるのに、子である inventory の POST /reserve が -97 ms に始まって見える図" caption="inventory の時計を 100 ms 遅らせた時の Trace" align="center" >}}
 
-上記の図で、`POST /reserve` の棒の長さは 20 ms と 21 ms で、時計をずらさなかった 1 回目の実行（21 ms と 20 ms）とほぼ同じです。同じホストの時計で測った開始と終了の差は、ずれの影響を受けません。狂うのは、別のホストで測った時刻同士を比べた時だけです。
+上記の図で、`POST /reserve` の棒の長さは 20 ms と 21 ms で、時計をずらさなかった 1 回目の実行（21 ms と 20 ms）とほぼ同じです。同じホストの時計で計測した開始と終了の差は、ずれの影響を受けません。狂うのは、別のホストで計測した時刻同士を比べた時だけです。
 
 そのため、Trace の時刻は次のように読みます。
 
-- Span の長さ（終了 − 開始）は信頼できる。ただし、壁時計の時刻で測っていると、記録の途中で時刻が跳んだ時に長さも狂う。時計を合わせる [NTP](https://www.rfc-editor.org/rfc/rfc5905) の実装は通常、時計の進む速さを変えて少しずつ合わせるが、ずれが大きい時の一括補正（step）や手動の変更では時刻が跳ぶ（[Heartbeat](../heartbeat/) の単調増加する時計の話と同じ）
+- Span の長さ（終了 − 開始）は信頼できる。ただし、壁時計の時刻で計測していると、記録の途中で時刻が跳んだ時に長さも狂う。時計を合わせる [NTP](https://www.rfc-editor.org/rfc/rfc5905) の実装は通常、時計の進む速さを変えて少しずつ合わせるが、ずれが大きい時の一括補正（step）や手動の変更では時刻が跳ぶ（[Heartbeat](../heartbeat/) の単調増加する時計の話と同じ）
 - 呼ぶ側の Span と呼ばれた側の Span の開始時刻の差は、そのままネットワークの遅延とは読めない。差には時計のずれが混ざる
 - 呼ぶ側は呼ばれる側より先に送り、呼ばれる側はレスポンスを返すより先に受け取るので、呼ばれた側の Span は呼ぶ側の Span の内側にあるはずである。外にはみ出していたら、時計のずれを疑う。ただし、キューの先の処理は親の外にはみ出すのが通常なので、この見方は HTTP のような同期の呼び出しに限る
 
-同期の呼び出しで子が親の内側に収まる性質は、Dapper の論文でも、サーバー側の時刻の上限と下限を決めるために使われています。表示する側のツールによっては、この性質を使って子の Span の位置を補正します。
+同期の呼び出しで子が親の範囲内である性質は、Dapper の論文でも、サーバー側の時刻の上限と下限を決めるために使われています。表示する側のツールによっては、この性質を使って子の Span の位置を補正します。
 
-例えば、[Jaeger](https://www.jaegertracing.io/docs/2.23/deployment/configuration/#clock-skew-adjustment) は問い合わせを受ける側で補正し、補正した Span に画面上で警告を出します。補正の上限は `max_clock_skew_adjust` で決め、`0s` にすると補正しません。そのため、画面の並びが記録された生の時刻と違う場合があります。
+例えば、[Jaeger](https://www.jaegertracing.io/docs/2.23/deployment/configuration/#clock-skew-adjustment) はクエリを受ける側で補正し、補正した Span に画面上で警告を出します。補正の上限は `max_clock_skew_adjust` で決め、`0s` にすると補正しません。そのため、画面の並びが記録された生の時刻と違う場合があります。
 
 ---
 

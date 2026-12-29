@@ -22,13 +22,13 @@ fsync = off
 
 <br>
 
-消えたのは synchronous_commit = off の方でした。fsync = off は、5 回試して 5 回とも 1 行も失いませんでした。以下は、ローカルの PostgreSQL 18.6 で、既定の設定と 2 つの設定を 5 回ずつ試した結果です。
+消えたのは synchronous_commit = off の方でした。fsync = off は、5 回試して 5 回とも 1 行も失いませんでした。以下は、ローカルの PostgreSQL 18.6 で、デフォルトの設定と 2 つの設定を 5 回ずつ試した結果です。
 
-{{< figure src="images/wal_kill_result.webp" alt="左は 1 秒あたりに成功が返った INSERT の数の中央値で、既定は 1,438、synchronous_commit = off は 16,590、fsync = off は 16,668。右は docker kill の後に消えていた、成功が返った行の数で、既定と fsync = off は 5 回とも 0 行、synchronous_commit = off は 5 回とも消え、33 行から 6,087 行だった" caption="3 つの設定で 1 行ずつ INSERT し、docker kill で止めた結果（5 回ずつ）" align="center" >}}
+{{< figure src="images/wal_kill_result.webp" alt="左は 1 秒あたりに成功が返った INSERT の数の中央値で、デフォルトは 1,438、synchronous_commit = off は 16,590、fsync = off は 16,668。右は docker kill の後に消えていた、成功が返った行の数で、デフォルトと fsync = off は 5 回とも 0 行、synchronous_commit = off は 5 回とも消え、33 行から 6,087 行だった" caption="3 つの設定で 1 行ずつ INSERT し、docker kill で止めた結果（5 回ずつ）" align="center" >}}
 
 名前だけを見ると、fsync を止める方が危なそうです。違いは、成功を返す時点で、コミットの記録がどこまで届いているかにあります。その記録を残す仕組みが WAL です。
 
-[WAL](https://www.postgresql.org/docs/18/wal-intro.html)（Write-Ahead Log、ログ先行書き込み）は、表や索引のデータを書き換える前に、変更の内容を追記するだけのログに書いておく仕組みです。落ちた後は、このログを読み直して、データに反映されていなかった変更をやり直します。
+[WAL](https://www.postgresql.org/docs/18/wal-intro.html)（Write-Ahead Log、ログ先行書き込み）は、表やインデックスのデータを書き換える前に、変更の内容を追記するだけのログに書いておく仕組みです。落ちた後は、このログを読み直して、データに反映されていなかった変更をやり直します。
 
 WAL は PostgreSQL や SQLite の WAL モードで使われ、MySQL の InnoDB では同じ役割のログを redo log と呼びます。[LSM-Tree](/notes/database-systems/lsm-tree/) を使うストレージや、[Leader and Followers](/notes/distributed-systems/leader-and-followers/) で複製する仕組みも、同じ形のログを中心に置きます。
 
@@ -49,17 +49,17 @@ WAL は PostgreSQL や SQLite の WAL モードで使われ、MySQL の InnoDB �
 
 ### コミットが返った時にディスクにあるもの
 
-最初に、ログを使わずに表のデータを直接書き換える場合を考えます。1 行の INSERT でも、表のページと、主キーを引く索引のページという、ファイルの離れた位置を書き換えます。成功を返す前にそれぞれをディスクへ書き出すと、離れた位置への書き出しを何回も待つことになります。
+最初に、ログを使わずに表のデータを直接書き換える場合を考えます。1 行の INSERT でも、表のページと、主キーを引くインデックスのページという、ファイルの離れた位置を書き換えます。成功を返す前にそれぞれをディスクへ書き出すと、離れた位置への書き出しを何回も待つことになります。
 
-途中で止まると、索引だけが新しく表が古い、という組み合わせが残ります。どちらのページも単体では正しく読めるので、壊れたことに気付けません。[B-Tree](/notes/database-systems/b-tree/) のページ分割のように、1 回の変更で書き換えるページが増えるほど、この問題は大きくなります。
+途中で止まると、インデックスだけが新しく表が古い、という組み合わせが残ります。どちらのページも単体では正しく読めるので、壊れたことに気付けません。[B-Tree](/notes/database-systems/b-tree/) のページ分割のように、1 回の変更で書き換えるページが増えるほど、この問題は大きくなります。
 
-WAL は、変更の内容をログの末尾に順に追記し、成功を返す前にはログだけをディスクへ書き出します。表や索引のページは、後でまとめて書き出します。この書き出しを checkpoint と呼びます。落ちた時に表のページが古くても、ログが残っていれば変更をやり直せます。
+WAL は、変更の内容をログの末尾に順に追記し、成功を返す前にはログだけをディスクへ書き出します。表やインデックスのページは、後でまとめて書き出します。この書き出しを checkpoint と呼びます。落ちた時に表のページが古くても、ログが残っていれば変更をやり直せます。
 
 WAL が決めているのは、ディスクに書き出す順番です。メモリ上のページはいつ書き換えてもよく、そのページをディスクに書き出す前に、対応するログがディスクに届いていれば良い、という規則です。
 
 <br>
 
-PostgreSQL に付属する [pg_waldump](https://www.postgresql.org/docs/18/pgwaldump.html) を使うと、ログの中身を読めます。checkpoint の直後に、索引の無い列（残高）を 400 から 500 に変える UPDATE を 1 回だけ実行した時のログは、次の 3 件でした（出力は列を一部省略）。手順と省略前の出力は [waldump.sh](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/waldump.sh) にあります。
+PostgreSQL に付属する [pg_waldump](https://www.postgresql.org/docs/18/pgwaldump.html) を使うと、ログの中身を読めます。checkpoint の直後に、インデックスの無い列（残高）を 400 から 500 に変える UPDATE を 1 回だけ実行した時のログは、次の 3 件でした（出力は列を一部省略）。手順と省略前の出力は [waldump.sh](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/waldump.sh) にあります。
 
 ```text
 rmgr: XLOG        len (rec/tot):  49/ 109, tx:   0, lsn: 0/01793FC0, desc: FPI_FOR_HINT , blkref #0: rel 1663/5/16384 blk 0 FPW
@@ -67,7 +67,7 @@ rmgr: Heap        len (rec/tot):  71/  71, tx: 755, lsn: 0/01794048, desc: HOT_U
 rmgr: Transaction len (rec/tot):  34/  34, tx: 755, lsn: 0/01794090, desc: COMMIT 2026-11-17 13:04:10.395431 UTC
 ```
 
-1 件目は、checkpoint の後で初めて手を入れたページの中身を丸ごとログに写した記録です。この回は、UPDATE が行を読んだ時に、その行が見えるかどうかの目印（ヒントビット）をページに書いたので、その時点でページの中身が丸ごとログに写されました。ページを書き出している途中で OS が止まると、新旧の中身が混ざったページが残ることがあるので、その時はログに写したこのページの中身から戻します。
+1 件目は、checkpoint の後で初めて手を入れたページの中身を丸ごとログにコピーした記録です。この回は、UPDATE が行を読んだ時に、その行が見えるかどうかの目印（ヒントビット）をページに書いたので、その時点でページの中身が丸ごとログにコピーされました。ページを書き出している途中で OS が止まると、新旧の中身が混ざったページが残ることがあるので、その時はログにコピーしたこのページの中身から戻します。
 
 2 件目が行の更新、3 件目がコミットの記録です。PostgreSQL の WAL に書かれるのは SQL の文ではなく、どのページをどう変えたかです。[etcd](https://etcd.io/) のように、状態を変えるコマンドをそのまま書く実装もあります。各行の `lsn` は、ログの先頭からのバイト位置を表す番号です。
 
@@ -77,9 +77,9 @@ rmgr: Transaction len (rec/tot):  34/  34, tx: 755, lsn: 0/01794090, desc: COMMI
 
 「ディスクに届いた」には段階があります。PostgreSQL がログを書くと、記録はまず PostgreSQL のメモリにある WAL バッファに入り、`write` で OS に渡され、`fsync` でディスクに届きます。以下は、3 つの置き場と、設定ごとに成功を返す位置を描いた図です。
 
-{{< figure src="images/wal_layers.webp" alt="左から PostgreSQL のメモリ（WAL バッファ）、OS のメモリ（ページキャッシュ）、ディスク（WAL のファイル）の 3 つの箱が write と fsync の矢印でつながる。synchronous_commit = off は WAL バッファ、fsync = off はページキャッシュ、既定はディスクまで届くのを待って成功を返す。PostgreSQL が落ちると WAL バッファの中身が消え、OS が落ちる・電源が切れるとページキャッシュの中身も消える。ディスクの中身はどちらでも残る" caption="コミットの記録が通る 3 つの置き場と、設定ごとに成功を返すまでに待つ位置" align="center" >}}
+{{< figure src="images/wal_layers.webp" alt="左から PostgreSQL のメモリ（WAL バッファ）、OS のメモリ（ページキャッシュ）、ディスク（WAL のファイル）の 3 つの箱が write と fsync の矢印でつながる。synchronous_commit = off は WAL バッファ、fsync = off はページキャッシュ、デフォルトはディスクまで届くのを待って成功を返す。PostgreSQL が落ちると WAL バッファの中身が消え、OS が落ちる・電源が切れるとページキャッシュの中身も消える。ディスクの中身はどちらでも残る" caption="コミットの記録が通る 3 つの置き場と、設定ごとに成功を返すまでに待つ位置" align="center" >}}
 
-PostgreSQL のプロセスが落ちると、そのメモリにある WAL バッファが消えます。OS のページキャッシュは OS のメモリなので、PostgreSQL が落ちても残り、後で OS がディスクへ書き出します。OS が止まったり電源が切れたりすると、ページキャッシュも消えます。冒頭の `docker kill` はプロセスを止めるだけなので、消えるのは図で左にある箱だけです。
+PostgreSQL のプロセスが落ちると、そのメモリにある WAL バッファが消えます。OS のページキャッシュは OS のメモリなので、PostgreSQL が落ちても残り、後で OS がディスクへ書き出します。OS が止まったり電源が切れたりすると、ページキャッシュも消えます。最初の `docker kill` はプロセスを止めるだけなので、消えるのは図で左にある箱だけです。
 
 ディスクに届いた後に落ちても、別の問題が残ります。コミットが済んでから成功のレスポンスがクライアントに届くまでの間に落ちると、クライアントからは成功したかどうかが分かりません。そのリクエストを送り直すと、同じ変更が 2 回適用されることがあります。WAL はこの重複を防がないので、[Idempotency](/notes/distributed-systems/idempotency/) のように、送り直しても結果が変わらない作りが別に必要です。
 
@@ -89,9 +89,9 @@ PostgreSQL のプロセスが落ちると、そのメモリにある WAL バッ�
 
 [synchronous_commit](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT) = off にすると、PostgreSQL はコミットの記録を WAL バッファに入れた時点で成功を返します。
 
-バッファの中身は、WAL writer というバックグラウンドのプロセスが `wal_writer_delay`（既定 200 ms）ごとに書き出します。書き出す前に落ちて失い得る範囲は、[最大で `wal_writer_delay` の 3 倍](https://www.postgresql.org/docs/18/wal-async-commit.html)です。
+バッファの中身は、WAL writer というバックグラウンドのプロセスが `wal_writer_delay`（デフォルト 200 ms）ごとに書き出します。書き出す前に落ちて失い得る範囲は、[最大で `wal_writer_delay` の 3 倍](https://www.postgresql.org/docs/18/wal-async-commit.html)です。
 
-冒頭の実験は [Go](https://go.dev/) で書き、1 本の接続で 1 行ずつ INSERT を送り、2 秒後に別の goroutine から `docker kill` を呼びました。以下は、その部分の抜粋です。全体は [killtest/main.go](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/killtest/main.go) にあります。
+最初の実験は [Go](https://go.dev/) で書き、1 本の接続で 1 行ずつ INSERT を送り、2 秒後に別の goroutine から `docker kill` を呼びました。以下は、その部分の抜粋です。全体は [killtest/main.go](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/killtest/main.go) にあります。
 
 ```go
 go func() {
@@ -116,11 +116,11 @@ INSERT と一緒に受け取る `pg_current_wal_insert_lsn()` は、COMMIT の�
 
 {{< figure src="images/wal_async_loss.webp" alt="動く図。上の帯は成功が返った行、下の帯は観測した書き出し位置から求めた行で、行番号 16,964 から 33,287 までを横に並べる。最後に成功が返る 1 秒前から、成功が返った行は滑らかに伸びるが、下の帯は段を付けて遅れて伸び、その差が数千行ある。止めた後、成功が返った行のうち、消えていた 6,087 行を赤く示す" caption="synchronous_commit = off で最後の成功応答までの 1 秒（実測の時刻を 0.2 倍速で再生）" align="center" >}}
 
-成功が返った行と、OS に渡した行の差は、多い時で数千行ありました。消えていた 6,087 行は、最後の成功応答までの約 359 ms に成功が返った行で、ドキュメントが示す上限の 600 ms に収まっています。10 行おきに残した記録で突き合わせると、消えた行の境目と、最後に OS へ渡した位置は、同じ 10 行の間にありました。
+成功が返った行と、OS に渡した行の差は、多い時で数千行ありました。消えていた 6,087 行は、最後の成功応答までの約 359 ms に成功が返った行で、ドキュメントが示す上限の 600 ms 以内です。10 行おきに残した記録で突き合わせると、消えた行の境目と、最後に OS へ渡した位置は、同じ 10 行の間にありました。
 
 <br>
 
-1 行単位で比べるために、同じ設定でもう 1 回止め、今度は成功が返った行を全て残しました。この回は 172 行が消え、その 172 行は、INSERT 中に読んだ挿入位置が最後に観測した書き出し位置（0/1A1A000）より後ろにある行と 1 行の違いもなく一致しました。突き合わせの出力は [killtest_async_check.txt](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/killtest_async_check.txt) にあります。
+1 行単位で比べるために、同じ設定でもう 1 回止め、今度は成功が返った行を全て残しました。この回は 172 行が消え、その 172 行は、INSERT 中に読んだ挿入位置が最後に観測した書き出し位置（0/1A1A000）より後にある行と 1 行の違いもなく一致しました。突き合わせの出力は [killtest_async_check.txt](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/killtest_async_check.txt) にあります。
 
 <br>
 
@@ -133,11 +133,11 @@ LOG:  invalid magic number 0000 in WAL segment 000000010000000000000001, LSN 0/1
 LOG:  redo done at 0/1A19FB8 system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.01 s
 ```
 
-ログのファイルは 0/1A1A000 から先が書かれずに 0 のままで、PostgreSQL はそこをログの終わりとして読み直しを終えます。0/1A1A000 は、最後に OS へ渡した位置と同じです。消えた行は、この終わりより後ろにあるはずだった記録です。記録はコミットの順に並んでいるので、後のトランザクションだけが残って前が消えることはありません。synchronous_commit = off で起きるのは直近のコミットを失うことで、DB が壊れることではありません。
+ログのファイルは 0/1A1A000 から先が書かれずに 0 のままで、PostgreSQL はそこをログの終わりとして読み直しを終えます。0/1A1A000 は、最後に OS へ渡した位置と同じです。消えた行は、この終わりより後にあるはずだった記録です。記録はコミットの順に並んでいるので、後のトランザクションだけが残って前が消えることはありません。synchronous_commit = off で起きるのは直近のコミットを失うことで、DB が壊れることではありません。
 
 #### fsync = off が手放すもの
 
-fsync = off の PostgreSQL は、コミットの時に `write` で OS に渡すところまでは済ませ、`fsync` だけを省きます。プロセスが落ちても記録はページキャッシュに残るので、冒頭の実験では 1 行も消えませんでした。手放しているのは、OS が止まった時と電源が切れた時の備えです。
+fsync = off の PostgreSQL は、コミットの時に `write` で OS に渡すところまでは済ませ、`fsync` だけを省きます。プロセスが落ちても記録はページキャッシュに残るので、最初の実験では 1 行も消えませんでした。手放しているのは、OS が止まった時と電源が切れた時の備えです。
 
 この備えが無いと、失うのは直近のコミットだけでは済みません。[fsync](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-FSYNC) を止めると、ログを表のページより先にディスクへ届ける、という WAL の規則も OS 任せになります。そのため、OS やマシンが止まった時には、回復できない形で DB が壊れ得ます。fsync を off にして良いのは、外のデータから DB を作り直せる時だけです。
 
@@ -149,10 +149,10 @@ fsync = off の PostgreSQL は、コミットの時に `write` で OS に渡す�
 
 | DB | 設定 | 成功を返すまでに待つ位置 | docker kill で消えた行 |
 |---|---|---|---|
-| PostgreSQL | 既定 | ディスク | 0・0・0・0・0 |
+| PostgreSQL | デフォルト | ディスク | 0・0・0・0・0 |
 | PostgreSQL | synchronous_commit = off | PostgreSQL のメモリ | 33〜6,087 |
 | PostgreSQL | fsync = off | OS のメモリ | 0・0・0・0・0 |
-| MySQL | 1（既定） | ディスク | 0・0・0 |
+| MySQL | 1（デフォルト） | ディスク | 0・0・0 |
 | MySQL | 2 | OS のメモリ | 0・0・0 |
 | MySQL | 0 | MySQL のメモリ | 7・4・8 |
 
@@ -166,9 +166,9 @@ MySQL の 2 は PostgreSQL の fsync = off に、0 は synchronous_commit = off 
 
 ### 1 件ずつ同期するのに速くなる理由
 
-既定の設定は、冒頭の実験で 1 秒あたり 1,438 行しか成功を返しませんでした。1 本の接続では、1 件のコミットごとに `fsync` を 1 回待つからです。実験に使った NVMe SSD では、`fsync` を含めて 1 回のコミットに 1 ms 弱掛かっていました。
+デフォルトの設定は、最初の実験で 1 秒あたり 1,438 行しか成功を返しませんでした。1 本の接続では、1 件のコミットごとに `fsync` を 1 回待つからです。実験に使った NVMe SSD では、`fsync` を含めて 1 回のコミットに 1 ms 弱掛かっていました。
 
-ところが、同時に送るクライアントの数を増やすと、既定のままでもコミットの数が増えていきます。PostgreSQL に付属するベンチマークのツール [pgbench](https://www.postgresql.org/docs/18/pgbench.html) で 1 行の INSERT を 1 トランザクションとして 10 秒ずつ流し、[pg_stat_io](https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-IO-VIEW) から、WAL を `fsync` した回数を数えました。
+ところが、同時に送るクライアントの数を増やすと、デフォルトのままでもコミットの数が増えていきます。PostgreSQL に付属するベンチマークのツール [pgbench](https://www.postgresql.org/docs/18/pgbench.html) で 1 行の INSERT を 1 トランザクションとして 10 秒ずつ流し、[pg_stat_io](https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-IO-VIEW) から、WAL を `fsync` した回数をカウントしました。
 
 ```sh
 for n in 1 2 4 8 16 32 64; do
@@ -178,7 +178,7 @@ for n in 1 2 4 8 16 32 64; do
 done
 ```
 
-{{< figure src="images/wal_group_commit.webp" alt="横軸は同時に INSERT を送るクライアントの数（1 から 64）、縦軸は対数の回数。既定の 1 秒あたりに WAL を fsync した回数は約 1,000〜1,400 回でほぼ横ばいだが、1 秒あたりのコミットは 1 と 2 では fsync と同じで、4 から先はクライアントの数に比例して増え、64 では 43,136 回。fsync 1 回あたりのコミットは 1.0、1.0、2、4、8、15、30。synchronous_commit = off のコミットは 1 で 34,068 回、64 で 239,043 回" caption="同時に送るクライアントの数と、コミット数・WAL を fsync した回数" align="center" >}}
+{{< figure src="images/wal_group_commit.webp" alt="横軸は同時に INSERT を送るクライアントの数（1 から 64）、縦軸は対数の回数。デフォルトの 1 秒あたりに WAL を fsync した回数は約 1,000〜1,400 回でほぼ横ばいだが、1 秒あたりのコミットは 1 と 2 では fsync と同じで、4 から先はクライアントの数に比例して増え、64 では 43,136 回。fsync 1 回あたりのコミットは 1.0、1.0、2、4、8、15、30。synchronous_commit = off のコミットは 1 で 34,068 回、64 で 239,043 回" caption="同時に送るクライアントの数と、コミット数・WAL を fsync した回数" align="center" >}}
 
 `fsync` の回数は 1 秒あたり約 1,000〜1,400 回でほぼ変わらないのに、コミットは 64 クライアントで 43,136 回になりました。1 回の `fsync` で、平均 30 件のコミットがディスクに届いています。
 
@@ -192,7 +192,7 @@ PostgreSQL では設定が無くてもこの形になり、[commit_delay](https:
 
 2 クライアントで 1 回あたり 1.0 のままなのも、2 つのグループがそれぞれ 1 クライアントになるので、この推測と合います。
 
-synchronous_commit = off との差も、同時に送る数で変わります。この pgbench での比較では、1 クライアントでは off の方が 34 倍速く、64 クライアントでは 5.5 倍でした。off にする前に、本番で同時に何本のコミットが走るかを見ておくと、得られる速さを見積もれます。
+synchronous_commit = off との差も、同時に送る数で変わります。この pgbench での比較では、1 クライアントでは off の方が 34 倍速く、64 クライアントでは 5.5 倍でした。off にする前に、本番で同時に何本のコミットが走るかを見ておくと、得られる速さを推定できます。
 
 ---
 
@@ -220,7 +220,7 @@ sequenceDiagram
     Note over P: checkpoint を終えたものとして扱う
 ```
 
-2019 年 2 月 14 日に出た [PostgreSQL 11.2](https://www.postgresql.org/docs/release/11.2/) からは、既定で、データファイルの `fsync` が失敗したら再試行せず、サーバーを PANIC で止めます。再起動すると WAL から変更をやり直すので、捨てられたページの中身はログから戻ります。その時、失われたデータが残っているのは WAL だけ、ということもあり得ます。同じ修正は、9.4〜10 の更新にも入りました。
+2019 年 2 月 14 日に出た [PostgreSQL 11.2](https://www.postgresql.org/docs/release/11.2/) からは、デフォルトで、データファイルの `fsync` が失敗したら再試行せず、サーバーを PANIC で止めます。再起動すると WAL から変更をやり直すので、捨てられたページの中身はログから戻ります。その時、失われたデータが残っているのは WAL だけ、ということもあり得ます。同じ修正は、9.4〜10 の更新にも入りました。
 
 元の動きに戻す [data_sync_retry](https://www.postgresql.org/docs/18/runtime-config-error-handling.html#GUC-DATA-SYNC-RETRY) という設定もありますが、カーネルが中身を捨てないと確信できる時だけ使うものです。
 
@@ -230,7 +230,7 @@ sequenceDiagram
 
 #### ログを自分で書く時に守ること
 
-ログを使う仕組みを自分で書くなら、この件を含めて守ることが 4 つあります。1 つ目は、`write` や `fsync` が失敗したら、再試行で成功したことにせず、追記を止めることです。失敗した後、ファイルの末尾がどうなっているかは分からないので、その後ろに継ぎ足しません。
+ログを使う仕組みを自分で書くなら、この件を含めて守ることが 4 つあります。1 つ目は、`write` や `fsync` が失敗したら、再試行で成功したことにせず、追記を止めることです。失敗した後、ファイルの末尾がどうなっているかは分からないので、その末尾に継ぎ足しません。
 
 2 つ目は、読み直す時の判断です。各記録に長さとチェックサム（CRC など）を付けておけば、途中で切れた記録や中身が変わった記録を見つけられます。CRC が見つけるのは偶然の破損で、意図した書き換えは防げません。
 
@@ -256,7 +256,7 @@ if err := d.Sync(); err != nil { // 新しいファイルの名前をディス�
 }
 ```
 
-4 つ目は、同じ記録を 2 回読む場合への備えです。読み直しでは、スナップショットや表に反映済みの記録をもう一度読むことがあります。同じ記録を 2 回適用しても結果が変わらないよう、適用済みの位置を状態と一緒に保存して読み飛ばすか、「残高を 100 増やす」ではなく「残高を 500 にする」のように書きます。後者の書き方でも、記録の順番と適用済みの位置は管理します。
+4 つ目は、同じ記録を 2 回読む場合への備えです。読み直しでは、スナップショットや表に反映済みの記録をもう一度読むことがあります。同じ記録を 2 回適用しても結果が変わらないよう、適用済みの位置を状態と一緒に保存してスキップするか、「残高を 100 増やす」ではなく「残高を 500 にする」のように書きます。後者の書き方でも、記録の順番と適用済みの位置は管理します。
 
 ---
 
@@ -270,7 +270,7 @@ checkpoint で表のページを書き出し終えると、その checkpoint が
 
 相手がいなくなった slot が残ると、その位置から先のログが消せなくなります。
 
-slot が無い場合と、使われていない slot が 1 つある場合で、20 万行を足して CHECKPOINT するのを 10 回繰り返し、pg_wal の大きさを測りました（[slot.sh](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/slot.sh)）。
+slot が無い場合と、使われていない slot が 1 つある場合で、20 万行を足して CHECKPOINT するのを 10 回繰り返し、pg_wal の大きさを計測しました（[slot.sh](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/write-ahead-log/lab/slot.sh)）。
 
 ```sh
 q "SELECT pg_create_physical_replication_slot('standby1', true)"  # slot がある場合だけ
@@ -285,7 +285,7 @@ done
 
 slot が無ければ、653 MB 書いても pg_wal は 96 MB で止まりました。使われていない slot が 1 つあるだけで、書いた量とほぼ同じ 672 MB まで増え続け、slot を消して CHECKPOINT すると 144 MB に戻りました。本番では、止めたレプリカや、使わなくなった CDC の slot を消し忘れると、この線がディスクの容量まで伸びます。
 
-上限を決める [max_slot_wal_keep_size](https://www.postgresql.org/docs/18/runtime-config-replication.html#GUC-MAX-SLOT-WAL-KEEP-SIZE) の既定は -1 で、上限がありません。256 MB にすると、上限を超えた所で slot の `wal_status` が `lost` になり、pg_wal は 160 MB 前後で止まりました。
+上限を決める [max_slot_wal_keep_size](https://www.postgresql.org/docs/18/runtime-config-replication.html#GUC-MAX-SLOT-WAL-KEEP-SIZE) のデフォルトは -1 で、上限がありません。256 MB にすると、上限を超えた所で slot の `wal_status` が `lost` になり、pg_wal は 160 MB 前後で止まりました。
 
 代わりに、その slot を使っていたレプリカは、続きのログが消えたので読めなくなり、作り直しになります。ディスクを守るか、遅れたレプリカを守るかの選択です。PostgreSQL 18 には、使われていない時間で slot を無効にする [idle_replication_slot_timeout](https://www.postgresql.org/docs/18/runtime-config-replication.html#GUC-IDLE-REPLICATION-SLOT-TIMEOUT) も入りました。
 
@@ -293,7 +293,7 @@ slot が無ければ、653 MB 書いても pg_wal は 96 MB で止まりまし�
 
 ここより前は消して良い、という位置は、Unmesh Joshi 氏がまとめた分散システムのパターン集で [Low-Water Mark](https://martinfowler.com/articles/patterns-of-distributed-systems/low-watermark.html) と呼ばれています。位置の決め方は、スナップショットや checkpoint に反映し終えた所で決める方法と、保持する期間や量で決める方法の 2 つです。後者だけで決めると、遅れたレプリカがまだ読んでいないログまで消えます。上の 256 MB の上限は、後者の決め方でした。
 
-どちらの決め方でも、次の節で扱う High-Water Mark より後ろの、まだ確定していない記録は消しません。
+どちらの決め方でも、次の節で扱う High-Water Mark より後の、まだ確定していない記録は消しません。
 
 ---
 
@@ -305,17 +305,17 @@ slot が無ければ、653 MB 書いても pg_wal は 96 MB で止まりまし�
 
 複製では、1 台の Leader がログの末尾に記録を追記し、他のレプリカ（Follower）へ送ります。Leader が追記したばかりの記録は、Follower に届く前に Leader が落ちると、新しい Leader に引き継がれず消えることがあります。
 
-そこで、複製が確定した最後の位置を [High-Water Mark](https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html) とし、そこまでの記録に成功を返します。そこより後ろはクライアントに見せません。確定の条件は実装で違い、多くは過半数のレプリカに届くことです。Kafka では過半数ではなく、ISR と呼ぶ、Leader に追いついているレプリカの全員に届くことです。
+そこで、複製が確定した最後の位置を [High-Water Mark](https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html) とし、そこまでの記録に成功を返します。そこより後はクライアントに見せません。確定の条件は実装で違い、多くは過半数のレプリカに届くことです。Kafka では過半数ではなく、ISR と呼ぶ、Leader に追いついているレプリカの全員に届くことです。
 
 [Raft](https://raft.github.io/raft.pdf) ではコミットのインデックスがこれに当たります。[Quorum](/notes/distributed-systems/quorum/) の重なりと、ログの古い候補を Leader に選ばない規則を組み合わせて、どの Leader に代わっても残るようにしています。
 
 ただし Raft は、過半数に届いただけでは確定と扱いません。今の Leader が自分の任期（term）で書いた記録が過半数に届いた時に、その記録と、それより前の記録をまとめて確定します。前の任期で書いた記録を数だけで確定と扱うと、後から選ばれた Leader に上書きされる経路が残るからです。この例は Raft 論文の Figure 8 にあります。
 
-High-Water Mark より後ろの記録は、新しい Leader が持っていれば後で確定することがあり、持っていなければ上書きされて消えます。以下は、High-Water Mark が 42 の時に、43 までしか持たない Follower が新しい Leader になった例です。
+High-Water Mark より後の記録は、新しい Leader が持っていれば後で確定することがあり、持っていなければ上書きされて消えます。以下は、High-Water Mark が 42 の時に、43 までしか持たない Follower が新しい Leader になった例です。
 
-{{< figure src="images/wal_leader_change.webp" alt="上段の旧 Leader は 40〜45 を持ち、下段の新 Leader（元 Follower）は 40〜43 を持つ。42 と 43 の間に交代時の High-Water Mark = 42 の縦線がある。43 は青で、下に「43 は新 Leader にある、交代時は未確定。後で確定し得る」。44 と 45 は黄土色で、下に「44・45 は新 Leader にない、上書きされて消える」" caption="Leader の交代と、High-Water Mark より後ろの記録" align="center" >}}
+{{< figure src="images/wal_leader_change.webp" alt="上段の旧 Leader は 40〜45 を持ち、下段の新 Leader（元 Follower）は 40〜43 を持つ。42 と 43 の間に交代時の High-Water Mark = 42 の縦線がある。43 は青で、下に「43 は新 Leader にある、交代時は未確定。後で確定し得る」。44 と 45 は黄土色で、下に「44・45 は新 Leader にない、上書きされて消える」" caption="Leader の交代と、High-Water Mark より後の記録" align="center" >}}
 
-High-Water Mark は、ここまでなら見せて良いという保証ではなく、ここより後ろは見せてはいけないという上限です。
+High-Water Mark は、ここまでなら見せて良いという保証ではなく、ここより後は見せてはいけないという上限です。
 
 ただ、High-Water Mark までなら読ませて良い、とは限りません。Raft で最新の値を返すには、Leader が自分の任期で書いた記録を確定させ、まだ Leader であることを過半数との通信で確認し、確定した位置まで状態に適用してから答える必要があります。この手順は Raft 論文の 8 節にあります。
 
@@ -325,8 +325,8 @@ PostgreSQL の同期レプリケーションでは、synchronous_commit の値�
 
 | 値 | 成功を返す時点 | standby の OS が落ちても standby に残るか |
 |---|---|---|
-| remote_apply | standby で適用し、問い合わせから見える | 残る |
-| on（既定） | standby のディスクに届いた | 残る |
+| remote_apply | standby で適用し、クエリから見える | 残る |
+| on（デフォルト） | standby のディスクに届いた | 残る |
 | remote_write | standby の OS に渡した | 消え得る |
 | local | 自分のディスクに届いた（standby は待たない） | 消え得る |
 
@@ -361,7 +361,7 @@ sequenceDiagram
 
 ### 設定を選ぶ前に確認すること
 
-冒頭の 2 つの設定に戻ると、どちらも速さは同じくらいで、守るものが違いました。synchronous_commit = off は PostgreSQL が落ちた時に直近の数百 ms のコミットを失い、fsync = off は OS や電源が落ちた時に DB ごと壊れ得ます。選ぶ前に確認することは、次の 4 つです。
+最初の 2 つの設定に戻ると、どちらも速さは同じくらいで、守るものが違いました。synchronous_commit = off は PostgreSQL が落ちた時に直近の数百 ms のコミットを失い、fsync = off は OS や電源が落ちた時に DB ごと壊れ得ます。選ぶ前に確認することは、次の 4 つです。
 
 最初は、成功のレスポンスを受けて、外へ何かをするかです。メールを送る、在庫を引き当てる、他のシステムに通知するといった処理が、成功を前提に動くなら、synchronous_commit = off は使えません。例えば、ATM が現金を出したことを記録するトランザクションがこれに当たります。
 
@@ -369,7 +369,7 @@ synchronous_commit はトランザクションごとに変えられるので、�
 
 次は、同時に何本のコミットが走るかです。グループコミットの実験では、64 クライアントで off との差が 5.5 倍まで縮まりました。同時に送る数が多い本番なら、設定を変えずに得られる速さが大きくなります。
 
-3 つ目は、pg_wal を誰が膨らませているかです。次の問い合わせで、今 `active` が false の slot と、各 slot の `restart_lsn` から現在位置までのログの量を見ます。
+3 つ目は、pg_wal を誰が膨らませているかです。次のクエリで、今 `active` が false の slot と、各 slot の `restart_lsn` から現在位置までのログの量を見ます。
 
 ```sql
 SELECT slot_name, active, wal_status,
@@ -379,6 +379,6 @@ FROM pg_replication_slots;
 
 レプリカや CDC が今後も使うかを確かめ、使う予定のない slot を消したうえで、max_slot_wal_keep_size で上限を決めておきます。上限を決めるなら、遅れたレプリカを作り直す手順も用意しておきます。
 
-最後は、`fsync` の失敗を成功にしないことです。PostgreSQL では data_sync_retry を既定の off のまま使い、ログを自分で書くなら、失敗した後は書き込みを止めて、ログから読み直す道を残します。テスト用に毎回作り直す DB なら、ここに挙げたどれも気にせず、fsync = off で速さを取って構いません。
+最後は、`fsync` の失敗を成功にしないことです。PostgreSQL では data_sync_retry をデフォルトの off のまま使い、ログを自分で書くなら、失敗した後は書き込みを止めて、ログから読み直す道を残します。テスト用に毎回作り直す DB なら、ここに挙げたどれも気にせず、fsync = off で速さを取って構いません。
 
 実験のコード・実行用のスクリプト・出力の全体は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/distributed-systems/write-ahead-log/lab) にあります。

@@ -41,7 +41,7 @@ Producer の到着率（1 秒あたりに届く件数）を λ、Consumer の処
 
 待ち時間もキュー長に比例して伸びます。キューが先入れ先出し（FIFO）なら、新しく並んだリクエストは、前にいる n 件が処理率 μ で処理し終わるまで待つので、待ち時間はおよそ n ÷ μ 秒です。例えば μ = 100 件/秒で 400 件が並んでいれば、最後尾のリクエストは約 4 秒待ちます。
 
-キュー長が一定に落ち着いている状態では、平均キュー長 L、キューに入る率 λ、平均待ち時間 W の間に [Little の法則](https://doi.org/10.1287/opre.9.3.383) L = λW が成り立ちます。上限のあるキューが満杯で張り付いている時は、キューに入れる率が μ まで下がるので、W = L ÷ μ として待ち時間を見積もれます。λ が μ を上回り続ける間、上限の無いキューは落ち着く点を持たないので、L と W は時間に比例して伸び続けます。
+キュー長が一定に落ち着いている状態では、平均キュー長 L、キューに入る率 λ、平均待ち時間 W の間に [Little の法則](https://doi.org/10.1287/opre.9.3.383) L = λW が成り立ちます。上限のあるキューが満杯で張り付いている時は、キューに入れる率が μ まで下がるので、W = L ÷ μ として待ち時間を推定できます。λ が μ を上回り続ける間、上限の無いキューは落ち着く点を持たないので、L と W は時間に比例して伸び続けます。
 
 ---
 
@@ -49,11 +49,11 @@ Producer の到着率（1 秒あたりに届く件数）を λ、Consumer の処
 
 Python 標準ライブラリの [asyncio.Queue](https://docs.python.org/3/library/asyncio-queue.html) で、速度差が溜まる様子を確認します。`asyncio.Queue` は `maxsize=0` で上限なし、正の値で上限ありのキューになり、満杯の時に `await put()` は空きが出るまで待ち、`put_nowait()` は `QueueFull` を送出します。
 
-実験の条件は次の通りです。到着は 5 ms ごと（200 件/秒）、処理は 1 件 10 ms（100 件/秒）で、4 秒間だけリクエストを作ります。1 件には 10 KB のデータを持たせ、`tracemalloc` で Python が確保したメモリの最大値を測ります。
+実験の条件は次の通りです。到着は 5 ms ごと（200 件/秒）、処理は 1 件 10 ms（100 件/秒）で、4 秒間だけリクエストを作ります。1 件には 10 KB のデータを持たせ、`tracemalloc` で Python が確保したメモリの最大値を計測します。
 
 比べるのは、上限なし（unbounded）、上限 50 件で満杯なら Producer を待たせる（block）、上限 50 件で満杯なら断る（reject）の 3 つです。
 
-以下は [queue_experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/backpressure/lab/queue_experiment.py) の、Producer がキューに入れる部分の抜粋です。block だけは、待たされた分だけ次のリクエストを作る時刻も後ろへずれます。
+以下は [queue_experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/backpressure/lab/queue_experiment.py) の、Producer がキューに入れる部分の抜粋です。block だけは、待たされた分だけ次のリクエストを作る時刻も遅くなります。
 
 ```python
 if mode == "reject":
@@ -170,17 +170,17 @@ block        430        0   379    50       0.54        0.50      0.6
 reject       800      372   377    50       0.54        0.50      0.6
 ```
 
-列の意味は、`sent` が Producer の作った件数、`rejected` が断った件数、`done` が処理を終えた件数、`left` が 4 秒の時点でまだ並んでいる件数です。`max_wait_s` はリクエストを作ってから Consumer が取り出すまでの実測時間の最大値、`last_wait_s` は `left` の件数を公称の 1 件 10 ms で処理した場合に、実験終了時点から最後尾の処理を始めるまでの時間の見積もりです。
+列の意味は、`sent` が Producer の作った件数、`rejected` が断った件数、`done` が処理を終えた件数、`left` が 4 秒の時点でまだ並んでいる件数です。`max_wait_s` はリクエストを作ってから Consumer が取り出すまでの実測時間の最大値、`last_wait_s` は `left` の件数を公称の 1 件 10 ms で処理した場合に、実験終了時点から最後尾の処理を始めるまでの時間の推定です。
 
 キュー長と待ち時間を時系列で描くと、以下の通りです。
 
-{{< figure src="images/queue_growth.svg" alt="到着 200 件/秒・処理 100 件/秒で 4 秒動かした結果。上限なしのキューは長さも待ち時間も直線的に伸び、上限 50 件のキューは block と reject のどちらも 50 件と約 0.5 秒で頭打ちになる" caption="3 種類のキューで測ったキュー長と待ち時間の推移" align="center" >}}
+{{< figure src="images/queue_growth.svg" alt="到着 200 件/秒・処理 100 件/秒で 4 秒動かした結果。上限なしのキューは長さも待ち時間も直線的に伸び、上限 50 件のキューは block と reject のどちらも 50 件と約 0.5 秒で頭打ちになる" caption="3 種類のキューで計測したキュー長と待ち時間の推移" align="center" >}}
 
 上限なしのキュー（図の unbounded）は、800 件全てを受け付け、1 件も断っていません。しかし処理を終えたのは 376 件、処理中が 1 件で、423 件はメモリ上に並んだまま、最後尾は 4 秒以上待つ見込みです。Python が確保したメモリの最大値も 4.4 MB と、上限ありの 7 倍に増えました。4 秒で止めたので小さな値ですが、この速度差が続く限り、キュー長と待ち時間の線は伸び続けます。
 
 上限ありの 2 つ（図の bounded: block と bounded: reject）は、キュー長が 50 件、待ち時間が約 0.5 秒で止まりました。設定は 100 件/秒ですが、`asyncio.sleep` が指定より少し長く眠るので、1 件は約 10.6 ms かかり、処理率は約 94 件/秒（4 秒で 377 件）に下がりました。
 
-満杯の時にキューに入れる率はこの処理率と同じなので、Little の法則からキュー内での平均待ち時間は W = 50 ÷ 94 ≒ 0.53 秒となり、測った最大値の 0.54 秒に近い値です。処理率が保たれる間は、上限の長さが待ち時間の上限を決めます。
+満杯の時にキューに入れる率はこの処理率と同じなので、Little の法則からキュー内での平均待ち時間は W = 50 ÷ 94 ≒ 0.53 秒となり、計測した最大値の 0.54 秒に近い値です。処理率が保たれる間は、上限の長さが待ち時間の上限を決めます。
 
 ---
 
@@ -219,13 +219,13 @@ block は、Producer が自分の速度を変えられる時に、何も失わ�
 
 キューの外では、Producer と Consumer の間で「どれだけ送って良いか」を誰が決めるか、3 つの例で比べます。以下の図では、黄土色の積み上がりが、処理や送信を待つリクエストの場所を表します。
 
-{{< figure src="images/backpressure_flow_control.svg" alt="3 段の図。Push は Producer が作った分だけ Consumer に送り、Consumer の手前にリクエストが積み上がる。Pull は Consumer が fetch した分だけが届く。Credit-based は Consumer が request(n) で許可し、Producer は n 件までを送り、残りは Producer の手元で待つ" caption="Push・Pull・Credit-based の送る量の決め方" align="center" >}}
+{{< figure src="images/backpressure_flow_control.svg" alt="3 段の図。Push は Producer が作った分だけ Consumer に送り、Consumer の手前にリクエストが積み上がる。Pull は Consumer が fetch した分だけが届く。Credit-based は Consumer が request(n) で許可し、Producer は n 件までを送り、残りは Producer のローカルで待つ" caption="Push・Pull・Credit-based の送る量の決め方" align="center" >}}
 
 Push は、Webhook（イベントを相手の URL に POST する仕組み）のように Producer が作った分だけ送る方式です。届くまでの遅延が小さい代わりに、Consumer の処理速度が生産速度を下回ると、超過分が Consumer 側に溜まります。
 
 [Apache Kafka](https://kafka.apache.org/42/design/design/) が Consumer に取りに行かせる Pull 型を選んだ理由の 1 つも、Push 型ではこの状態で Consumer が溢れることです。[Transactional Outbox](../transactional-outbox/) で outbox テーブルからメッセージを取り出して送る処理（relay）も、テーブルから自分の間隔で取り出しに行く Pull 型です。
 
-その代わりに、Pull 型ではデータが無い時も問い合わせを繰り返す無駄が生じます。Kafka は、データが届くまでリクエストを待たせておく long poll でこの無駄を避けています。
+その代わりに、Pull 型ではデータが無い時もクエリを繰り返す無駄が生じます。Kafka は、データが届くまでリクエストを待たせておく long poll でこの無駄を避けています。
 
 Credit-based は、Push の速さを残したまま Pull と同じ上限を付ける方式です。[Reactive Streams](https://www.reactive-streams.org/) では送り手を Publisher、受け手を Subscriber と呼び、Subscriber が `Subscription.request(n)` で受け取れる件数を伝え、[仕様](https://github.com/reactive-streams/reactive-streams-jvm/blob/v1.0.4/README.md)のルール 1.1 で、Publisher が送る `onNext` の総数はそれまでに要求された総数以下と定めています。
 
@@ -247,7 +247,7 @@ sequenceDiagram
 
 なお、`request(Long.MAX_VALUE)` は「事実上無制限」とみなして良いとルール 3.17 にあり、これを呼ぶと、送る件数の上限は Push と変わりません。
 
-TCP も同じ構造です。[RFC 9293](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6) では、受信側が各セグメントで受け取れるシーケンス番号の範囲（受信ウィンドウ）を広告し、送信側はその範囲に収まるように送ります。アプリケーションが受信バッファを読まなければウィンドウは 0 まで縮み、送信側は新しいデータを送れなくなります。
+TCP も同じ構造です。[RFC 9293](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6) では、受信側が各セグメントで受け取れるシーケンス番号の範囲（受信ウィンドウ）を広告し、送信側はその範囲内で送ります。アプリケーションが受信バッファを読まなければウィンドウは 0 まで縮み、送信側は新しいデータを送れなくなります。
 
 ちなみに [RFC 9293 の 3.8.6.1](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6.1) では、受信側がウィンドウを閉じたまま無期限に待つ場面として、RFC 1122 にある「プリンタの紙切れ」の例が引かれています。紙が補充されるまで、送信側はウィンドウが開いたかを確認する小さなセグメント（zero-window probe）を定期的に送りながら接続を保ちます。
 
@@ -335,7 +335,7 @@ AWS の [Timeouts, retries, and backoff with jitter](https://builder.aws.com/con
 増幅を抑える方法のうち 2 つは、上記の出力にある右 2 列に対応します。
 
 - 再試行する層を 1 つに絞る。拒否した層の直上だけが再試行し、それより上には「過負荷なので再試行しない」というエラーを返す（SRE 本の [Handling Overload](https://sre.google/sre-book/handling-overload/)）
-- 再試行の回数に上限（retry budget）を設ける。同じ章の例は、1 リクエストあたり最大 3 回に加えて、クライアントごとに再試行をリクエスト数の 10% までに抑える形で、上記の計算では 5 層でも約 1.6 倍に収まる
+- 再試行の回数に上限（retry budget）を設ける。同じ章の例は、1 リクエストあたり最大 3 回に加えて、クライアントごとに再試行をリクエスト数の 10% までに抑える形で、上記の計算では 5 層でも約 1.6 倍以内になる
 - 再試行の間隔を指数的に延ばし（[指数バックオフ](../retry-backoff/)）、乱数で散らす（jitter）。散らさないと、同時に失敗したクライアントが同時に再送し、負荷の山が周期的に戻ってくる
 
 ---

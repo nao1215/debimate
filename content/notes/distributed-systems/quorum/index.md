@@ -46,7 +46,7 @@ Cassandra を使っていてこのエラーに出会った人も、[etcd](https:
 
 過半数を使う理由は、過半数の集まりを 2 つ選ぶと、必ず 1 台は両方に入ることです。例えば 3 台なら 2 台と 2 台、5 台なら 3 台と 3 台で、どう選んでも合計が台数を超えるので、重ならない選び方がありません。
 
-Cassandra のように、どのノードでも書き込みを受け付ける構成では、この重なりを読み書きに使います。冒頭で述べた coordinator は、書き込みを全てのレプリカに送り、決めた数のレスポンスが集まった時点でクライアントに成功を返します。読む時も同じで、決めた数のレプリカから値を集め、新しい方を返します。
+Cassandra のように、どのノードでも書き込みを受け付ける構成では、この重なりを読み書きに使います。最初で述べた coordinator は、書き込みを全てのレプリカに送り、決めた数のレスポンスが集まった時点でクライアントに成功を返します。読む時も同じで、決めた数のレプリカから値を集め、新しい方を返します。
 
 レプリカの数を N、書き込みで待つレスポンスの数を W、読み取りで集めるレスポンスの数を R とすると、W + R > N なら、読んだ台のうち少なくとも 1 台は最新の成功した書き込みを受け取っています。以下は、3 台で W と R を変えた時の図です。
 
@@ -72,7 +72,7 @@ Cassandra では、W と R をクエリごとに consistency level で指定し�
 
 Cassandra の QUORUM はバージョン番号を読まずに時刻を付けて書くだけなので、同時に来た 2 つの書き込みはどちらも成功を返し、読む時には時刻の新しい方が選ばれます。片方だけを成立させたいなら、`UPDATE ... IF` のような[条件付きの書き込み](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/dml.html#update-statement)を使います。条件の判定に Paxos を使うので、普通の書き込みより遅くなります。
 
-Dynamo は、止まったノードの代わりにレプリカを持つはずのない台へ書く sloppy quorum を使うので、障害の間は読み書きの重なりも保証されません。Cassandra の QUORUM が数えるのは、そのデータを持つはずのレプリカから届いたレスポンスだけです。
+Dynamo は、止まったノードの代わりにレプリカを持つはずのない台へ書く sloppy quorum を使うので、障害の間は読み書きの重なりも保証されません。Cassandra の QUORUM がカウントするのは、そのデータを持つはずのレプリカから届いたレスポンスだけです。
 
 </details>
 
@@ -97,7 +97,7 @@ Dynamo は、止まったノードの代わりにレプリカを持つはずの�
 
 ネットワークが分断された時も同じです。4 台が 2 台と 2 台に分かれると、どちらも過半数に届かず、書けません。5 台なら、3 台と 2 台に分かれても 3 台のほうは書けますが、2 台・2 台・1 台に割れると全体が止まります。[etcd の FAQ](https://etcd.io/docs/v3.5/faq/) が台数を奇数にするよう勧めているのは、このためです。台数を増やすと複製先が増えて書き込みが遅くなるので、同じ FAQ は 7 台以下を勧め、多くの場合は 2 台の障害に耐える 5 台で足りるとしています。
 
-Cassandra では、過半数をクラスタの台数ではなく、データごとのレプリカの数で数えます。例えば 6 台のクラスタでも、レプリカの数が 3 なら、データごとに 3 台のうち 2 台が応答すれば足ります。逆に、どこか 2 台が止まれば、その 2 台にレプリカを持つデータだけが QUORUM で読み書きできなくなります。どのデータをどのノードが持つかは、ノードとデータのキーを同じ円の上に並べる [Consistent Hashing](/notes/distributed-systems/consistent-hashing/) で決まります。
+Cassandra では、過半数をクラスタの台数ではなく、データごとのレプリカの数でカウントします。例えば 6 台のクラスタでも、レプリカの数が 3 なら、データごとに 3 台のうち 2 台が応答すれば足ります。逆に、どこか 2 台が止まれば、その 2 台にレプリカを持つデータだけが QUORUM で読み書きできなくなります。どのデータをどのノードが持つかは、ノードとデータのキーを同じ円の上に並べる [Consistent Hashing](/notes/distributed-systems/consistent-hashing/) で決まります。
 
 データセンターをまたいでレプリカを置き、coordinator と同じデータセンターのレプリカだけでは全体の過半数に届かない時は、QUORUM は遠いデータセンターのレスポンスも待つので、その往復の時間が待ち時間に加わります。coordinator と同じデータセンターにあるレプリカから過半数を待つ LOCAL_QUORUM があるのは、このためです。
 
@@ -105,7 +105,7 @@ Cassandra では、過半数をクラスタの台数ではなく、データご�
 
 ### エラーになった書き込みの行方
 
-冒頭の記録を取った実験を説明します。Docker で Cassandra 5.0.6 を 3 台（q1・q2・q3）動かし、レプリカの数を 3 にした表へ、Python の [cassandra-driver](https://github.com/datastax/python-driver) 3.29.2 から書きました。coordinator は q1 に固定し、ドライバーが自動で再試行しないようにしています。
+最初の記録を取った実験を説明します。Docker で Cassandra 5.0.6 を 3 台（q1・q2・q3）動かし、レプリカの数を 3 にした表へ、Python の [cassandra-driver](https://github.com/datastax/python-driver) 3.29.2 から書きました。coordinator は q1 に固定し、ドライバーが自動で再試行しないようにしています。
 
 各台がどの値を持つかを見分けるため、読み取りの時に古いレプリカを直す [read repair](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html) と、別の台へ投機的に読みに行く speculative retry は切っています。以下は、止めて書いて読む部分の抜粋です。
 
@@ -135,7 +135,7 @@ docker("unpause", "q2", "q3")           # 2 台を戻し、0.5 秒ごとに各�
  26.71s  ONE q1=v2 q2=v2 q3=v2  QUORUM via q2=v2
 ```
 
-v2 の書き込みは、ちょうど 2 秒で WriteTimeout になりました。2 秒は、Cassandra 5.0.6 で `write_request_timeout` が既定で持つ値です。Cassandra の書き込みは consistency level に関係なく全てのレプリカに送られ、consistency level は coordinator が何台のレスポンスを待ってから返事をするかを決めるだけです。
+v2 の書き込みは、ちょうど 2 秒で WriteTimeout になりました。2 秒は、Cassandra 5.0.6 で `write_request_timeout` がデフォルトで持つ値です。Cassandra の書き込みは consistency level に関係なく全てのレプリカに送られ、consistency level は coordinator が何台のレスポンスを待ってから返事をするかを決めるだけです。
 
 そのため、q1 は自分のレプリカに v2 を書き終えていて、q2 と q3 のレスポンスだけが来ませんでした。レスポンスが足りなくても、q1 に書いた v2 はそのまま残ります。
 
@@ -158,11 +158,11 @@ q1: Finished hinted handoff of file cb7dde32-...-2.hints to endpoint /172.22.0.4
 
 q2 は 23 秒前に送られた書き込みを捨て、その後に q1 が q2（172.22.0.3）と q3（172.22.0.4）へ hint を送り終えています。
 
-こうして、クライアントにはエラーになった v2 が、hint の到着後は 3 台のどこから読んでも返る値になりました。逆に、q1 が故障して hint ごと失われれば、v2 はどこにも広がりません。止まった台への書き込みを新たに hint として溜めるのは、既定では停止後 3 時間（`max_hint_window`）までです。WriteTimeout の後に v2 が残るかどうかは、クライアントからは分かりません。
+こうして、クライアントにはエラーになった v2 が、hint の到着後は 3 台のどこから読んでも返る値になりました。逆に、q1 が故障して hint ごと失われれば、v2 はどこにも広がりません。止まった台への書き込みを新たに hint として溜めるのは、デフォルトでは停止後 3 時間（`max_hint_window`）までです。WriteTimeout の後に v2 が残るかどうかは、クライアントからは分かりません。
 
 #### 読み取りでも広がる
 
-本記事の実験では read repair を切りましたが、表を既定のまま作ると read repair が働きます。例えば戻した直後の q2 から QUORUM で読み、相手に q1 を選べば、q1 と q2 で値が違うと分かり、q2 に v2 が書き戻されます。エラーになった書き込みは、hint を待たなくても、v2 を持つ台を含めて誰かが QUORUM で読んだだけで、読んだ台へ広がることがあります。
+本記事の実験では read repair を切りましたが、表をデフォルトのまま作ると read repair が働きます。例えば戻した直後の q2 から QUORUM で読み、相手に q1 を選べば、q1 と q2 で値が違うと分かり、q2 に v2 が書き戻されます。エラーになった書き込みは、hint を待たなくても、v2 を持つ台を含めて誰かが QUORUM で読んだだけで、読んだ台へ広がることがあります。
 
 <br>
 
@@ -178,7 +178,7 @@ q2 は 23 秒前に送られた書き込みを捨て、その後に q1 が q2（
 
 | エラー | 返るまで | coordinator が知っていたこと | 書き込み |
 |---|---|---|---|
-| WriteTimeout | 待つ時間の上限（既定 2 秒）の後 | 送った後にレスポンスが足りなかった | 一部の台に残りうる |
+| WriteTimeout | 待つ時間の上限（デフォルト 2 秒）の後 | 送った後にレスポンスが足りなかった | 一部の台に残りうる |
 | Unavailable | すぐ | 送る前に、生きている台が足りない | どの台にも送らない |
 
 Unavailable は、coordinator が送る前に「過半数のレプリカが生きていない」と判断した時に返ります。cassandra-driver が再試行の方針を決める[ソースコード](https://github.com/datastax/python-driver/blob/3.29.2/cassandra/policies.py)の説明にも、Unavailable の時は読み書きがどのレプリカにも送られていない、と書かれています。
@@ -197,7 +197,7 @@ WriteTimeout は「失敗」ではなく、「成功したかどうか分から�
 
 何度受け取っても 1 回分の結果に保つ設計は、[Idempotency](/notes/distributed-systems/idempotency/) で扱っています。再試行の間隔は [Retry and Backoff](/notes/distributed-systems/retry-backoff/) の考え方で決めます。
 
-cassandra-driver 3.29.2 は、既定では WriteTimeout になった書き込みを再試行せず、エラーとしてアプリケーションに返します。以下は既定の方針（`RetryPolicy`）の抜粋で、再試行するのは、書き込みの種類（`write_type`）が `BATCH_LOG` で、しかも 1 回目のタイムアウトだけです。`BATCH_LOG` は、複数の書き込みをまとめる BATCH を実行する前に、その中身を記録しておく書き込みです。
+cassandra-driver 3.29.2 は、デフォルトでは WriteTimeout になった書き込みを再試行せず、エラーとしてアプリケーションに返します。以下はデフォルトの方針（`RetryPolicy`）の抜粋で、再試行するのは、書き込みの種類（`write_type`）が `BATCH_LOG` で、しかも 1 回目のタイムアウトだけです。`BATCH_LOG` は、複数の書き込みをまとめる BATCH を実行する前に、その中身を記録しておく書き込みです。
 
 ```python
 def on_write_timeout(self, query, consistency, write_type,
@@ -216,7 +216,7 @@ def on_write_timeout(self, query, consistency, write_type,
 
 <details><summary>余談: 2 秒で返る失敗を「失敗」と表示した場合</summary>
 
-冒頭の実験で書いた v2 が注文の確定のような書き込みなら、利用者には「保存できませんでした」と表示したのに、止まった台が戻ると、その注文は全ての台から読めるようになります。利用者がもう一度注文すれば、注文は 2 件になります。Cassandra に限らず、レスポンスを待つ時間に上限を設けた書き込みでは、同じことが起こりえます。[2PC](/notes/distributed-systems/two-phase-commit/) で、準備を終えた参加者が最終の決定を待ち続けるのも、成功したかどうか分からない状態を勝手に失敗と見なせないからです。
+最初の実験で書いた v2 が注文の確定のような書き込みなら、利用者には「保存できませんでした」と表示したのに、止まった台が戻ると、その注文は全ての台から読めるようになります。利用者がもう一度注文すれば、注文は 2 件になります。Cassandra に限らず、レスポンスを待つ時間に上限を設けた書き込みでは、同じことが起こりえます。[2PC](/notes/distributed-systems/two-phase-commit/) で、準備を終えた参加者が最終の決定を待ち続けるのも、成功したかどうか分からない状態を勝手に失敗と見なせないからです。
 
 </details>
 
@@ -240,7 +240,7 @@ def on_write_timeout(self, query, consistency, write_type,
 
 Kafka は過半数を使いません。メッセージをパーティションごとのログ（追記だけで書く記録）に書き、Leader に追いついているレプリカの集まり（ISR）を保ちます。`acks=all` の書き込みは、ISR の全てが受け取った時にコミットします。過半数なら f 台の故障に耐えるには 2f + 1 台が必要ですが、[設計の文書](https://kafka.apache.org/39/design/design/)にある通り、ISR なら f + 1 台で足ります。遅れた台を ISR から外すのは Leader、止まった台を外すのはコントローラーです。
 
-ISR が小さくなりすぎないように、[`min.insync.replicas`](https://kafka.apache.org/39/generated/topic_config.html#topicconfigs_min.insync.replicas) で下限を決めます。既定は 1 で、典型はレプリカ 3 つ・下限 2・`acks=all` です。
+ISR が小さくなりすぎないように、[`min.insync.replicas`](https://kafka.apache.org/39/generated/topic_config.html#topicconfigs_min.insync.replicas) で下限を決めます。デフォルトは 1 で、典型はレプリカ 3 つ・下限 2・`acks=all` です。
 
 Kafka にも、Cassandra と同じ 2 種類の失敗があります。[NotEnoughReplicas](https://kafka.apache.org/39/javadoc/org/apache/kafka/common/errors/NotEnoughReplicasException.html) は、ISR が下限を下回っていて書けなかった時のエラーです。[NotEnoughReplicasAfterAppend](https://kafka.apache.org/39/javadoc/org/apache/kafka/common/errors/NotEnoughReplicasAfterAppendException.html) は、ログに追記した後で ISR の不足に気づいた時のエラーで、説明には「再試行すると重複する」とあります。3 つを並べると次の通りです。
 
@@ -266,9 +266,9 @@ Raft のように Leader を選んでから値を書く合意の方式でも、�
 
 ### 書き込みのエラーを見た時に確認すること
 
-冒頭の WriteTimeout に出会った人も、これから台数を決める人も、確認することは 4 つです。
+最初の WriteTimeout に出会った人も、これから台数を決める人も、確認することは 4 つです。
 
-まず、エラーの種類を分けます。Unavailable はどの台にも送っていないので、失敗として扱えます。WriteTimeout は、冒頭の図で見た v2 のように、後から全ての台で読める値になりえます。cassandra-driver では、2 つは別の例外として届きます。
+まず、エラーの種類を分けます。Unavailable はどの台にも送っていないので、失敗として扱えます。WriteTimeout は、最初の図で見た v2 のように、後から全ての台で読める値になりえます。cassandra-driver では、2 つは別の例外として届きます。
 
 ```python
 from cassandra import Unavailable, WriteTimeout
@@ -285,10 +285,10 @@ except WriteTimeout as e:
 
 次に、WriteTimeout の書き込みを再試行して良いかは、書き込みの中身で決めます。値の置き換えは間に別の更新がなければ再試行できますが、増やす・足す書き込みは 1 回目が反映されていれば 2 回分になります。再試行できない書き込みは、リクエストごとに一意な ID（冪等キー）を付けて受け取った側で重複を捨てるなど、2 回届いても 1 回分になる形に変えます。
 
-再試行の前に QUORUM で読み直して、書いた値が見えれば、書き込みは残っています。見えなくても、残っていないとは言えません。冒頭の v2 のように 1 台にしかない値は、読む台の選び方次第で見えず、後から hint で広がることもあるからです。
+再試行の前に QUORUM で読み直して、書いた値が見えれば、書き込みは残っています。見えなくても、残っていないとは言えません。最初の v2 のように 1 台にしかない値は、読む台の選び方次第で見えず、後から hint で広がることもあるからです。
 
 3 つ目に、読み取りと書き込みの consistency level の組み合わせが W + R > N を満たすかを見ます。例えば、書いた直後の値を読む必要がある所で読み書きとも ONE を使うと、古い値が返ることがあります。満たす組み合わせは QUORUM どうしだけではなく、ALL で書いて ONE で読む組み合わせも 3 + 1 > 3 です。ただし、この組み合わせでは 1 台止まっただけで書き込みが全て失敗し、ONE で書いて ALL で読めば読み取りが全て失敗します。3 台で読み書きの重なりを保証し、両方が 1 台の障害に耐えるのは、QUORUM どうしの組み合わせです。
 
-最後に、台数は奇数にし、Cassandra ならクラスタの台数ではなくレプリカの数で、何台まで止まれるかを数えます。
+最後に、台数は奇数にし、Cassandra ならクラスタの台数ではなくレプリカの数で、何台まで止まれるかをカウントします。
 
 実験のスクリプトと出力の全体は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/distributed-systems/quorum/lab) にあります。

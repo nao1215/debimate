@@ -46,7 +46,7 @@ relay の作りは、前回読んだ最大の id より大きい行を読めば�
 本記事では、outbox をこれから入れる人と、既存のシステムで outbox の表と relay に出会った人に向けて、次の疑問に答えます。
 
 - outbox を使わずに、コミットしてから送ると何が起きるのか。
-- relay が id の順に読むと、なぜコミット済みの行を飛ばすのか。
+- relay が id の順に読むと、なぜコミット済みの行をスキップするのか。
 - 取りこぼさない読み方は、何と引き換えになるのか。
 - 同じイベントが 2 回届くのは、なぜか。
 - relay を増やすと、イベントの順番はどうなるのか。
@@ -108,9 +108,9 @@ DB とブローカーを 1 つのトランザクションにまとめる手段�
 
 ---
 
-### id の順に読む relay が飛ばす行
+### id の順に読む relay がスキップする行 {#id-の順に読む-relay-が飛ばす行}
 
-outbox の行を書くまでは、上記のとおり簡単です。冒頭の図で行を取りこぼしたのは、行を読む側でした。以下は、冒頭の図で 342 件を取りこぼした relay のコードです。0.05 秒ごとに、前回読んだ最大の id より大きい行を読みます。実験では、送る代わりに、送った id を `sent` に記録しています。
+outbox の行を書くまでは、上記のとおり簡単です。最初の図で行を取りこぼしたのは、行を読む側でした。以下は、最初の図で 342 件を取りこぼした relay のコードです。0.05 秒ごとに、前回読んだ最大の id より大きい行を読みます。実験では、送る代わりに、送った id を `sent` に記録しています。
 
 ```python
 def relay_by_id(stop, sent):
@@ -134,11 +134,11 @@ outbox の id は `bigserial` で、PostgreSQL のシーケンスが番号を配
 
 2 つの注文で、この食い違いを起こしてみました。トランザクション A は 0.02 秒に outbox へ INSERT して id 1 を取り、在庫の確認などで 1.5 秒掛かってからコミットします。トランザクション B は 0.33 秒に id 2 を取り、すぐにコミットします。relay は、この実験では 0.5 秒ごとに読みます。以下は、その時刻を 0.5 倍速で再生した図です。
 
-{{< figure src="images/outbox_overtake.webp" alt="動く図。左に未コミットの行も含む outbox の表、右に relay が読んだ行の箱があり、上に経過時間の帯がある。0.02 秒に id 1 が未コミットの破線で現れ、0.33 秒に id 2 がコミット済みで現れる。0.52 秒に relay が WHERE id > 0 で読むと、見えるのは id 2 だけで、右の箱に id 2 が入り、条件は WHERE id > 2 になる。1.53 秒に id 1 がコミットされるが、以降の読み取りは id > 2 なので、3.03 秒まで id 1 は読まれず、赤い枠で「コミット済み・読まれない」と表示される" caption="id の順に読む relay が、遅れてコミットした id 1 を飛ばす様子（実測した時刻を 0.5 倍速で再生）" align="center" >}}
+{{< figure src="images/outbox_overtake.webp" alt="動く図。左に未コミットの行も含む outbox の表、右に relay が読んだ行の箱があり、上に経過時間の帯がある。0.02 秒に id 1 が未コミットの破線で現れ、0.33 秒に id 2 がコミット済みで現れる。0.52 秒に relay が WHERE id > 0 で読むと、見えるのは id 2 だけで、右の箱に id 2 が入り、条件は WHERE id > 2 になる。1.53 秒に id 1 がコミットされるが、以降の読み取りは id > 2 なので、3.03 秒まで id 1 は読まれず、赤い枠で「コミット済み・読まれない」と表示される" caption="id の順に読む relay が、遅れてコミットした id 1 をスキップする様子（実測した時刻を 0.5 倍速で再生）" align="center" >}}
 
 relay が 0.52 秒に読んだ時、id 1 の行はまだコミットされていないので見えず、id 2 だけを送ってカーソルを 2 に進めます。1.53 秒に id 1 がコミットされても、relay の条件は `id > 2` なので、この行が読まれることはありません。
 
-冒頭の図で、INSERT からコミットまでの処理を長くするほど抜けが増えたのは、この追い越しが起きる幅が広がるからです。0 ms でも 2 件抜けた回があり、処理を何も挟まなくても追い越しは起きます。同じ問題は、Postgres の変更を配信する [Sequin のブログ](https://blog.sequinstream.com/postgres-sequences-can-commit-out-of-order/)でも、カーソルで読む時の落とし穴として紹介されています。
+最初の図で、INSERT からコミットまでの処理を長くするほど抜けが増えたのは、この追い越しが起きる幅が広がるからです。0 ms でも 2 件抜けた回があり、処理を何も挟まなくても追い越しは起きます。同じ問題は、Postgres の変更を配信する [Sequin のブログ](https://blog.sequinstream.com/postgres-sequences-can-commit-out-of-order/)でも、カーソルで読む時の落とし穴として紹介されています。
 
 id の代わりに、INSERT の時刻を入れた `created_at` や、時刻順に並ぶ [UUIDv7](/notes/database-systems/uuidv7-primary-key/) で読んでも、値が決まるのは INSERT の時なので、同じことが起きます。前のページの最後のキーから続きを読む [Keyset Pagination](/notes/database-systems/keyset-pagination/) で、書き込みの続く表を読む時も、同じ食い違いに注意が必要です。
 
@@ -146,7 +146,7 @@ id の代わりに、INSERT の時刻を入れた `created_at` や、時刻順�
 
 ### 取りこぼさない 2 つの読み方
 
-冒頭の図で 1 行も取りこぼさなかった 2 つの relay は、行を「id がカーソルより後か」で選びません。1 つは、送ったかどうかの印を行に持たせる読み方です。
+最初の図で 1 行も取りこぼさなかった 2 つの relay は、行を「id がカーソルより後か」で選びません。1 つは、送ったかどうかの印を行に持たせる読み方です。
 
 ```python
 def relay_by_flag(stop, sent):
@@ -165,7 +165,7 @@ def relay_by_flag(stop, sent):
             time.sleep(0.05)
 ```
 
-遅れてコミットした id 1 も、`published` が false のまま表に現れるので、次に読んだ時に送られます。[FOR UPDATE SKIP LOCKED](https://www.postgresql.org/docs/18/sql-select.html#SQL-FOR-UPDATE-SHARE) は、読んだ行をロックし、他の relay がロックしている行は飛ばす指定で、relay を複数動かしても同じ行を取り合いません。
+遅れてコミットした id 1 も、`published` が false のまま表に現れるので、次に読んだ時に送られます。[FOR UPDATE SKIP LOCKED](https://www.postgresql.org/docs/18/sql-select.html#SQL-FOR-UPDATE-SHARE) は、読んだ行をロックし、他の relay がロックしている行はスキップする指定で、relay を複数動かしても同じ行を取り合いません。
 
 代わりに、送った行の全てを UPDATE します。PostgreSQL の UPDATE は更新前の行を残すので、送った数だけ VACUUM が片付ける行が増えます。送った行を UPDATE せずに DELETE する実装もありますが、消した行が VACUUM まで残るのは同じで、その影響は [MVCC と VACUUM](/notes/database-systems/mvcc-vacuum/) で扱っています。読む時は、未送信の行だけに張った[部分インデックス](https://www.postgresql.org/docs/18/indexes-partial.html)を使えば、送った行が増えても読む量は増えません。送った行を調査のためにいつまで残すかは決まっていないので、削除の周期は運用で決めます。
 
@@ -194,9 +194,9 @@ def relay_by_xmin(stop, sent):
             time.sleep(0.05)
 ```
 
-`pg_snapshot_xmin(pg_current_snapshot())` は、その時点でまだ終わっていないトランザクションの中で最も小さい ID です。[公式ドキュメント](https://www.postgresql.org/docs/18/functions-info.html#FUNCTIONS-PG-SNAPSHOT)によると、それより小さい ID のトランザクションは、全てコミット済みかロールバック済みです。この境界より前の行は、後から増えることがありません。そのため、カーソルで読んでも、遅れてコミットした行を飛ばさないわけです。
+`pg_snapshot_xmin(pg_current_snapshot())` は、その時点でまだ終わっていないトランザクションの中で最も小さい ID です。[公式ドキュメント](https://www.postgresql.org/docs/18/functions-info.html#FUNCTIONS-PG-SNAPSHOT)によると、それより小さい ID のトランザクションは、全てコミット済みかロールバック済みです。この境界より前の行は、後から増えることがありません。そのため、カーソルで読んでも、遅れてコミットした行をスキップしないわけです。
 
-カーソルに tx と id を並べた `(tx, id)` を使うのは、1 つのトランザクションが outbox に複数の行を書くと、同じ tx の行が並ぶからです。tx だけをカーソルにすると、`LIMIT 500` で途中まで読んだトランザクションの残りの行が、次の `tx > カーソル` の条件から外れて飛ばされます。
+カーソルに tx と id を並べた `(tx, id)` を使うのは、1 つのトランザクションが outbox に複数の行を書くと、同じ tx の行が並ぶからです。tx だけをカーソルにすると、`LIMIT 500` で途中まで読んだトランザクションの残りの行が、次の `tx > カーソル` の条件から外れてスキップされます。
 
 代わりに、境界を進めないトランザクションが 1 つあると、relay はその境界以上の ID を持つトランザクションが書いた行を送れません。以下は、outbox と関係の無い集計の表に INSERT したまま 3 秒開いておくトランザクションと、0.5 秒ごとにコミットされる注文を並べた実験です。
 
@@ -254,7 +254,7 @@ rows = c.execute("SELECT id, order_id, type FROM outbox WHERE NOT published" + w
                  " ORDER BY id LIMIT 10 FOR UPDATE SKIP LOCKED").fetchall()
 ```
 
-送り先が Kafka なら、同じキーのイベントは同じパーティションに入り、[公式の説明](https://kafka.apache.org/intro)によると、パーティションの中では書いた順に読まれます。注文の番号をキーにすれば、ブローカーの中でも注文ごとの順番が保たれます。順番が必要なのは注文ごとで、全ての注文をまたいだ順番まで必要なことは少ないので、その単位で分けるのが現実的です。受け取る側が届いたイベントを並行して処理する時にも同じ入れ替わりが起き、読み取り用の表が古い値で止まる様子は [CQRS](/notes/software-architecture/cqrs/) のノートで測っています。
+送り先が Kafka なら、同じキーのイベントは同じパーティションに入り、[公式の説明](https://kafka.apache.org/intro)によると、パーティションの中では書いた順に読まれます。注文の番号をキーにすれば、ブローカーの中でも注文ごとの順番が保たれます。順番が必要なのは注文ごとで、全ての注文をまたいだ順番まで必要なことは少ないので、その単位で分けるのが現実的です。受け取る側が届いたイベントを並行して処理する時にも同じ入れ替わりが起き、読み取り用の表が古い値で止まる様子は [CQRS](/notes/software-architecture/cqrs/) のノートで計測しています。
 
 ---
 
@@ -278,7 +278,7 @@ id は前後しますが、4,000 行の全てを 1 行も取りこぼさずに�
 SELECT だけのトランザクションが開いている間にコミットした 5 行のうち、同じ条件で読める行: 5 行（そのトランザクションの ID: 割り当て無し）
 ```
 
-この方式を製品にしたものに、[Debezium](https://debezium.io/) があります。WAL から拾った outbox の行は、[Outbox Event Router](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html) が Kafka のメッセージに組み直します。既定では `aggregateid` の列を Kafka のキーに使います。outbox の表の `order_id` をこの列に入れれば、前の節の注文ごとの順番も保たれます。このように DB の変更の記録を外へ流す仕組みは、CDC（Change Data Capture）と呼ばれます。MySQL では変更の記録である[バイナリログ](https://dev.mysql.com/doc/refman/8.4/en/binary-log.html)を読む形になり、Debezium にも [MySQL 用のコネクタ](https://debezium.io/documentation/reference/stable/connectors/mysql.html)があります。
+この方式を製品にしたものに、[Debezium](https://debezium.io/) があります。WAL から拾った outbox の行は、[Outbox Event Router](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html) が Kafka のメッセージに組み直します。デフォルトでは `aggregateid` の列を Kafka のキーに使います。outbox の表の `order_id` をこの列に入れれば、前の節の注文ごとの順番も保たれます。このように DB の変更の記録を外へ流す仕組みは、CDC（Change Data Capture）と呼ばれます。MySQL では変更の記録である[バイナリログ](https://dev.mysql.com/doc/refman/8.4/en/binary-log.html)を読む形になり、Debezium にも [MySQL 用のコネクタ](https://debezium.io/documentation/reference/stable/connectors/mysql.html)があります。
 
 [event-driven.io のブログ](https://event-driven.io/en/push_based_outbox_pattern_with_postgres_logical_replication/)でも、表を定期的に読む代わりに、PostgreSQL の論理レプリケーションで変更を DB 側から送る方式として紹介されています。論理レプリケーションは、論理デコーディングで読み出した変更を購読する側へ流す PostgreSQL の機能です。
 
@@ -303,7 +303,7 @@ SELECT だけのトランザクションが開いている間にコミットし�
 
 <br>
 
-outbox を入れる人も、既存の relay に出会った人も、最初に見るのは relay の SQL です。以下のように、INSERT の時に決まる値をカーソルにして読んでいれば、冒頭の図の赤い棒と同じ取りこぼしが起きます。
+outbox を入れる人も、既存の relay に出会った人も、最初に見るのは relay の SQL です。以下のように、INSERT の時に決まる値をカーソルにして読んでいれば、最初の図にある赤い棒と同じ取りこぼしが起きます。
 
 ```sql
 -- どちらも、カーソルを進めた後でコミットされた、カーソルより小さい値の行を読まない
@@ -311,9 +311,9 @@ SELECT * FROM outbox WHERE id > $1 ORDER BY id LIMIT 500;
 SELECT * FROM outbox WHERE created_at > $1 ORDER BY created_at LIMIT 500;
 ```
 
-冒頭の実験では待ち時間を加えない時の取りこぼしが 0〜2 件で、負荷の低い時間帯やローカルのテストでは気づきにくいことがあります。未送信の印かトランザクション ID で読む形に変えるか、WAL から読む方式に移します。
+最初の実験では待ち時間を加えない時の取りこぼしが 0〜2 件で、負荷の低い時間帯やローカルのテストでは気づきにくいことがあります。未送信の印かトランザクション ID で読む形に変えるか、WAL から読む方式に移します。
 
-次に、受け取る側が同じイベントの 2 回目を捨てられるかを確認します。outbox の relay は、どの読み方でも落ちた時に同じイベントを送り直します。冒頭の図で取りこぼしていない 2 つの relay も、送った後、印を付けるかカーソルを保存する前に止まれば重複を出します。
+次に、受け取る側が同じイベントの 2 回目を捨てられるかを確認します。outbox の relay は、どの読み方でも落ちた時に同じイベントを送り直します。最初の図で取りこぼしていない 2 つの relay も、送った後、印を付けるかカーソルを保存する前に止まれば重複を出します。
 
 順番が必要なら、その単位を決めます。同じ注文のイベントを 1 件ずつ順に書いてコミットし、注文の番号で担当する relay と Kafka のパーティションを決めれば、relay を増やしてもブローカーからその順に読めます。
 

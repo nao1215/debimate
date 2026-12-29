@@ -41,7 +41,7 @@ OAuth 2.0 の access token は、resource server に対して「この client �
 
 OAuth 2.0 が標準化したのは後者で、[RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) には、ログインした利用者を client に伝える仕組みがありません（[OAuth.net の解説](https://oauth.net/articles/authentication/)）。
 
-access token は [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html) の Bearer Token として使われることが多く、持っている相手なら誰でも使えます。持っていることが権限になるという点で、[Capability-based Security](../capability-based-security/) の capability と同じ性質です。そのため、token を受け取った側（写真アプリ）からは「誰がこの token を持ち込んだか」は分かりません。冒頭の事故の流れは以下の通りです。
+access token は [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html) の Bearer Token として使われることが多く、持っている相手なら誰でも使えます。持っていることが権限になるという点で、[Capability-based Security](../capability-based-security/) の capability と同じ性質です。そのため、token を受け取った側（写真アプリ）からは「誰がこの token を持ち込んだか」は分かりません。最初に示した事故の流れは以下の通りです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -61,7 +61,7 @@ sequenceDiagram
 
 access token は refresh token から利用者のいない所で発行し直すこともできるので、持っているだけではログインの証明になりません。この壊れ方は、前述の解説で access token の注入と audience restriction（宛先の制限）の欠如として説明されており、token substitution とも呼ばれます。
 
-OIDC の ID Token は、この穴を埋めるために client 宛てに発行される、署名付きの認証結果です。[OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken) は、ID Token の `aud`（audience、宛先）に client の `client_id` を含めることを必須にしています。クイズアプリ向けの ID Token の `aud` はクイズアプリなので、写真アプリが `aud` を確認すれば、冒頭の事故は起きません。
+OIDC の ID Token は、この穴を埋めるために client 宛てに発行される、署名付きの認証結果です。[OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken) は、ID Token の `aud`（audience、宛先）に client の `client_id` を含めることを必須にしています。クイズアプリ向けの ID Token の `aud` はクイズアプリなので、写真アプリが `aud` を確認すれば、最初の事故は起きません。
 
 ---
 
@@ -166,7 +166,7 @@ def login_with_id_token(self, session, id_token):
 
 (a) と (b) は、alice のログインで返った code を攻撃者が横取りして `/token` に送るケース、(c) は攻撃者 mallory が自分のアカウントで code を取り、交換する前に、ログインを始めた被害者のブラウザにその code を含む URL を開かせるケースです。
 
-(d) は冒頭の事故で、クイズアプリが受け取った alice の token を写真アプリに持ち込みます。access token を受け付ける `login_with_access_token()` は、`/userinfo` が返した利用者名でログインを許します。
+(d) は最初の事故で、クイズアプリが受け取った alice の token を写真アプリに持ち込みます。access token を受け付ける `login_with_access_token()` は、`/userinfo` が返した利用者名でログインを許します。
 
 ```sh
 python3 lab/run.py
@@ -219,7 +219,7 @@ redirect URI（code を送り返す先の URL）は、authorization server が�
 
 state は、client がログインの開始時にセッションに保存しておく推測できない値で、callback で戻ってきた値と比べます（[RFC 6749 §10.12](https://www.rfc-editor.org/rfc/rfc6749.html#section-10.12)）。[RFC 9700 §2.1](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1) は、authorization server が PKCE に対応していることを確認した client なら、PKCE による CSRF 対策に頼って良いとしています。上記の downgrade 対策も、その対応に含まれます。
 
-nonce は OIDC の値で、client が認証リクエストに入れ、authorization server が ID Token の `nonce` クレームにそのまま写します。nonce の目的は、client のセッションと ID Token を結び付け、[replay](/notes/blockchain-systems/replay-protection/)（過去の値を送り直す攻撃）を緩和することです（[OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken)）。
+nonce は OIDC の値で、client が認証リクエストに入れ、authorization server が ID Token の `nonce` クレームにそのままコピーします。nonce の目的は、client のセッションと ID Token を結び付け、[replay](/notes/blockchain-systems/replay-protection/)（過去の値を送り直す攻撃）を緩和することです（[OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken)）。
 
 RFC 9700 §2.1 によると、OIDC のフローでは nonce が CSRF 対策になります。nonce はログインを始めたセッションに保存され、ID Token に写った値と比べられるので、他人のログインで発行された ID Token は一致しないからです。replay を防ぐ値として予測できないことが必要になる点は、[Nonce](../nonce/) のノートで見た認証の challenge と同じです。
 

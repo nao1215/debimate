@@ -1,5 +1,5 @@
 ---
-title: "SHA-256 - 区切ったブロックを内部状態に混ぜ続けて 256 bit に縮める"
+title: "SHA-256 - 区切ったブロックを内部状態に混ぜ続けて 256 bit に縮小する"
 date: 2026-09-04
 draft: false
 series: ["技術ノート", "Security"]
@@ -39,7 +39,7 @@ note.txt は 1 byte、disk.img は 64 MiB ですが、SHA-256 の出力はどち
 
 本記事では、長さの決まっていない入力から 256 bit のハッシュ値ができるまでの手順を説明します。取り上げるのは次の疑問です。
 
-- 先頭を切り出すような素朴な縮め方では、なぜ足りないのか。
+- 先頭を切り出すような素朴な縮小方法では、なぜ足りないのか。
 - 入力は、どのようにブロックへ分けられるのか。
 - 内部状態は、ブロックごとにどう更新されるのか。
 - 1 bit の違いが、なぜ出力全体に広がるのか。
@@ -47,9 +47,9 @@ note.txt は 1 byte、disk.img は 64 MiB ですが、SHA-256 の出力はどち
 
 ---
 
-### 素朴な縮め方の限界
+### 素朴な縮小方法の限界
 
-固定長に縮めるだけなら、32 byte 以上のデータから先頭 32 byte を取り出す、全 byte を足し合わせて下位 1 byte だけを残す、といった方法でも実現できます。しかし、どちらの方法でも、同じ値になる別のデータを手で作れます。
+固定長に縮小するだけなら、32 byte 以上のデータから先頭 32 byte を取り出す、全 byte を足し合わせて下位 1 byte だけを残す、といった方法でも実現できます。しかし、どちらの方法でも、同じ値になる別のデータを手で作れます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -63,13 +63,13 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-配布物の検証では、信頼できる経路で入手したハッシュ値と手元で計算した値の一致を根拠に同じデータだと判断します。攻撃者が、配布物と同じ値を持つ別のファイルを作れるなら、この判断は成り立ちません。検証に必要なのは、与えられたデータと同じハッシュ値を持つ別のデータを見つけにくいことです。
+配布物の検証では、信頼できる経路で入手したハッシュ値とローカルで計算した値の一致を根拠に同じデータだと判断します。攻撃者が、配布物と同じ値を持つ別のファイルを作れるなら、この判断は成り立ちません。検証に必要なのは、与えられたデータと同じハッシュ値を持つ別のデータを見つけにくいことです。
 
 ---
 
 ### padding とブロック分割
 
-SHA-256 の内部にある圧縮処理は、512 bit 単位でブロックを受け取ります。そのため、入力の後ろに bit を加え、全体を 512 の倍数にします。
+SHA-256 の内部にある圧縮処理は、512 bit 単位でブロックを受け取ります。そのため、入力の末尾に bit を加え、全体を 512 の倍数にします。
 
 この手順は padding（詰め物）と呼ばれ、[FIPS 180-4](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf) §5.1.1 が定めています。メッセージの長さを l bit とします。まず 1 の bit を 1 個加え、続けて 0 の bit を k 個加え、最後に l 自身を 64 bit で書きます。k は `l + 1 + k ≡ 448 (mod 512)`（512 で割った余りが、長さを書く 64 bit を除いた 448）を満たす 0 以上の整数のうち、最も小さい値です。
 
@@ -97,7 +97,7 @@ SHA-256 は 32 bit の word 8 個、合わせて 256 bit の値を持ち、ブ�
 
 512 bit のブロックと 256 bit の内部状態から次の 256 bit を作るので、この処理を圧縮関数と呼びます（同 §6.2.2）。圧縮関数は、8 個の作業変数 a〜h を内部状態で初期化し、ラウンドごとに別の word と定数を使う同じ手順で 64 回（64 ラウンド）更新します。回し終えた作業変数と、更新前の内部状態を word ごとに足した結果が、次の内部状態です。
 
-この足し算は `2^32` で割った余りを取り、32 bit に収まらない上位の桁を捨てます。これを `2^32` を法とする加算と呼びます。
+この足し算は `2^32` で割った余りを取り、32 bit を超える上位の桁を捨てます。これを `2^32` を法とする加算と呼びます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -140,7 +140,7 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-出力の各 bit が 1/2 の確率で独立に反転するなら、違う bit の数は平均 128 になります。32 byte の入力で 1 bit だけ違う入力を 2000 組作り、ハッシュ値で異なる bit の数を数えました。以下は、その計算部分です。
+出力の各 bit が 1/2 の確率で独立に反転するなら、違う bit の数は平均 128 になります。32 byte の入力で 1 bit だけ違う入力を 2000 組作り、ハッシュ値で異なる bit の数をカウントしました。以下は、その計算部分です。
 
 ```python
 import hashlib
@@ -166,7 +166,7 @@ print(f"mean={counts.mean():.2f} min={counts.min()} max={counts.max()}")
 mean=127.90 min=103 max=155
 ```
 
-{{< figure src="images/hash_function_avalanche.svg" alt="32 byte の入力で 1 bit だけ違う 2000 組について、SHA-256 のハッシュ値で異なる bit 数を数えたヒストグラム。平均は 127.9 で、256 bit の半分である 128 の周りに山が立つ。最小は 103、最大は 155" caption="1 bit だけ違う 2000 組で、ハッシュ値の異なる bit 数" align="center" >}}
+{{< figure src="images/hash_function_avalanche.svg" alt="32 byte の入力で 1 bit だけ違う 2000 組について、SHA-256 のハッシュ値で異なる bit 数をカウントしたヒストグラム。平均は 127.9 で、256 bit の半分である 128 の周りに山が立つ。最小は 103、最大は 155" caption="1 bit だけ違う 2000 組で、ハッシュ値の異なる bit 数" align="center" >}}
 
 ただし、bit がよく混ざることは、狙ったハッシュ値になる入力を効率よく作れないことの証明にはなりません。
 
@@ -184,7 +184,7 @@ mean=127.90 min=103 max=155
 
 衝突探索だけが `2^128` で済むのは、攻撃者が 2 つの入力をどちらも選べるからです。原像探索は与えられた 1 つのハッシュ値に当てる必要がありますが、衝突探索は自分で計算したハッシュ値を溜めていき、溜めた中のどれか 2 つが一致すれば成功します。一致し得るペアの数は溜めた個数の 2 乗に比例して増えるため、出力が `2^256` 通りあっても、`2^128` 個ほど溜めると、どれか 2 つが一致する確率が無視できなくなります。
 
-23 人集まれば誕生日が同じ 2 人が約 50% の確率で現れるのも、同じ数え方です。この探し方を誕生日攻撃と呼びます。
+23 人集まれば誕生日が同じ 2 人が約 50% の確率で現れるのも、同じカウント方法です。この探し方を誕生日攻撃と呼びます。
 
 3 つの性質がそれぞれどの場面で必要になるかは、Blockchain Systems セクションの [Hash Function](../../blockchain-systems/hash-function/) のノートで扱っています。
 

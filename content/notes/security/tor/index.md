@@ -97,7 +97,7 @@ flowchart TB
 
 この差をシミュレーションで確認します。攻撃者が Guard と Exit の帯域のそれぞれ割合 c を持ち、リレーは帯域に比例して選ばれ、Guard と Exit の選択は互いに独立とします。
 
-Guard を選び直す場合、1 本の回線で両端が攻撃者になる確率は c^2 で、C 本作ると [guard 仕様](https://spec.torproject.org/guard-spec/index.html)の冒頭が示す `1-(1-F)^C`（F = c^2）になります。Guard を固定する場合は、最初に攻撃者の Guard を引いた割合 c の利用者だけが対象です。
+Guard を選び直す場合、1 本の回線で両端が攻撃者になる確率は c^2 で、C 本作ると [guard 仕様](https://spec.torproject.org/guard-spec/index.html)の最初が示す `1-(1-F)^C`（F = c^2）になります。Guard を固定する場合は、最初に攻撃者の Guard を引いた割合 c の利用者だけが対象です。
 
 期間中に Guard は入れ替えないと仮定し、利用者 20,000 人を seed 固定の乱数で動かしました（抜粋。全体は [lab/guard_exposure.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/tor/lab/guard_exposure.py)）。
 
@@ -219,7 +219,7 @@ sequenceDiagram
 
 上記の図にある Rendezvous Point は、クライアントが選んだ待ち合わせ役で、クライアントが張った回線で 3 台目に当たるリレーです。クライアントとサービスはそれぞれ自分の回線を張った先で落ち合うので、Rendezvous Point から見えるのは両方の回線で自分の直前にいるリレーだけです。クライアントとサービスのどちらの IP アドレスも分かりません。
 
-通常、接続は待ち合わせ役を含めてクライアントが選ぶ 3 台と、サービスが別に選ぶ 3 台の、合計 6 台を経由します。既定の構成では、クライアントとサービスも互いの IP アドレスを知らないまま通信できます。
+通常、接続は待ち合わせ役を含めてクライアントが選ぶ 3 台と、サービスが別に選ぶ 3 台の、合計 6 台を経由します。デフォルトの構成では、クライアントとサービスも互いの IP アドレスを知らないまま通信できます。
 
 [Tor Project の案内](https://support.torproject.org/tor-browser/features/onion-services/)によると、Tor ユーザーから Onion Service 側の Tor までの通信は、HTTP で接続しても End-to-End に暗号化されます。
 

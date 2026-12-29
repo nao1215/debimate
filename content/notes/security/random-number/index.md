@@ -39,7 +39,7 @@ flowchart LR
 本記事では、暗号で使う乱数について、予測できない値の作り方と壊れ方を説明します。手掛かりにするのは、次の 5 つの問いです。
 
 - 鍵の長さではなく seed の情報量が、なぜ安全性を決めるのか。
-- 予測できなさの量は、どう見積もるのか。
+- 予測できなさの量は、どう推定するのか。
 - entropy source と DRBG は、それぞれ何を受け持つのか。
 - 起動直後に OS の乱数で作った鍵は、なぜ他の機器と重なるのか。
 - 乱数生成器は、どのように壊れるのか。
@@ -56,9 +56,9 @@ flowchart LR
 
 <br>
 
-seed のエントロピーが減る事故は、配布された製品でも起きています。例えば、Debian の OpenSSL では、valgrind（メモリの誤用を検査するツール）の警告を消すためにコメントアウトした `md_rand.c` の 2 行のうち 1 行が、[エントロピー](/ml/math/information-theory/)（entropy。予測できなさを bit で数えた量）をプール（集めたエントロピーをためておく領域）に追加する呼び出しでした（CVE-2008-0166）。
+seed のエントロピーが減る事故は、配布された製品でも起きています。例えば、Debian の OpenSSL では、valgrind（メモリの誤用を検査するツール）の警告を消すためにコメントアウトした `md_rand.c` の 2 行のうち 1 行が、[エントロピー](/ml/math/information-theory/)（entropy。予測できなさを bit でカウントした量）をプール（集めたエントロピーをためておく領域）に追加する呼び出しでした（CVE-2008-0166）。
 
-その結果、seed に残ったのはプロセス ID だけで、範囲は 1 から 32767 です。乱数列はアーキテクチャごとに 32767 通りに収まりました（[Debian Wiki SSLkeys](https://wiki.debian.org/SSLkeys)）。影響は SSH・OpenVPN・DNSSEC の鍵、[X.509 証明書](../pki/)で使う鍵材料、SSL/TLS の session key に及んでいます（[DSA-1571-1](https://www.debian.org/security/2008/dsa-1571)）。
+その結果、seed に残ったのはプロセス ID だけで、範囲は 1 から 32767 です。乱数列はアーキテクチャごとに 32767 通り以内でした（[Debian Wiki SSLkeys](https://wiki.debian.org/SSLkeys)）。影響は SSH・OpenVPN・DNSSEC の鍵、[X.509 証明書](../pki/)で使う鍵材料、SSL/TLS の session key に及んでいます（[DSA-1571-1](https://www.debian.org/security/2008/dsa-1571)）。
 
 攻撃者は、同じ生成器をローカルで再現して seed を総当たりします。
 
@@ -81,9 +81,9 @@ sequenceDiagram
 
 ---
 
-### min-entropy による見積もり
+### min-entropy による推定
 
-min-entropy は、最も出やすい値の確率を `p_max` とした時の `-log2(p_max)` で、最も出やすい値を 1 回で当てる推測を想定した保守的な見積もりです（NIST の SP（Special Publication）[800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final) §2.1）。
+min-entropy は、最も出やすい値の確率を `p_max` とした時の `-log2(p_max)` で、最も出やすい値を 1 回で当てる推測を想定した保守的な推定です（NIST の SP（Special Publication）[800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final) §2.1）。
 
 つまり min-entropy が H bit なら、どの値が観測される確率も `2^-H` 以下で、1 回目で当たる確率も `2^-H` を超えません。k 通りの値を取る変数では min-entropy の上限が `log2 k` で、この上限に届くのは分布が一様な場合だけです。
 
@@ -123,7 +123,7 @@ flowchart LR
 
 90B の health test が対象にするのは entropy source で、DRBG 側には 90A が別に self-test を求めています。破線の reseed は、新しいエントロピーを内部状態へ入れ直します。
 
-noise source は、entropy source と乱数生成器全体にとっての root of security（安全性の根）です。ここが予測できる出力しか作らない場合、後ろのどの部品もその不足を補えないので、この生成器を使うアプリケーションの安全性は確保できません（[NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final) §2.2.1）。
+noise source は、entropy source と乱数生成器全体にとっての root of security（安全性の根）です。ここが予測できる出力しか作らない場合、後段のどの部品もその不足を補えないので、この生成器を使うアプリケーションの安全性は確保できません（[NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final) §2.2.1）。
 
 reseed するまでは、出力の予測できなさは seed のエントロピーを超えません。90A は、seed に入れるエントロピーが、名乗る security strength（破るのに必要な計算量を bit で表した値。128 bit なら約 2^128 回の演算）以上であることを求めています。
 
@@ -160,7 +160,7 @@ sequenceDiagram
 
 [`getrandom(2)`](https://man7.org/linux/man-pages/man2/getrandom.2.html) はカーネルの乱数生成器（urandom source）から読み出した値でバッファを埋めるシステムコールで、乱数生成器の seed としても暗号の用途としても使えます。要求どおりの長さが埋まる保証があるのは、プールが初期化済みで、かつ 256 byte 以下を読む場合だけです。それより大きい要求は途中で返ることがあるので、戻り値を確認して残りを読み出します。
 
-`/dev/urandom` は同じ source から読み出せるデバイスファイルです。違いは、プールが初期化されるまでの振る舞いに出ます。
+`/dev/urandom` は同じ source から読み出せるデバイスファイルです。違いは、プールが初期化されるまでの挙動に出ます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -185,7 +185,7 @@ stateDiagram-v2
 
 SSH ホストの 1.03% では、署名ごとの k が別の署名と重なり、署名方式 DSA の秘密鍵を求められました。弱い鍵を持つホストのほとんどは、キーボードなどの入力装置を持たないことが多いネットワーク機器などの組み込み機器でした。
 
-調査チームが計測した Ubuntu Server 10.04 の起動では、`/dev/urandom` にエントロピーが混ざり始めるのは起動から 66 秒後で、OpenSSH はそれより前に seed を読み出していました。この環境では、初期化前でも値を返す `/dev/urandom` の振る舞いが、そのまま鍵の弱さになりました。
+調査チームが計測した Ubuntu Server 10.04 の起動では、`/dev/urandom` にエントロピーが混ざり始めるのは起動から 66 秒後で、OpenSSH はそれより前に seed を読み出していました。この環境では、初期化前でも値を返す `/dev/urandom` の挙動が、そのまま鍵の弱さになりました。
 
 停止時にプールから作った値を seed ファイルに保存し、次の起動で読み込んで起動時の不足を補う OS でも、[同じディスクイメージから複製したホスト](https://systemd.io/RANDOM_SEEDS/)は同じ seed ファイルから始まります。
 
@@ -244,7 +244,7 @@ func main() {
 
 0 から 55 の値は 56 から 199 に比べて 2 倍出やすく、この偏りは modulo bias と呼ばれます。具体的には、最頻値の確率が 2/256 なので min-entropy は 7 bit になり、一様に選べた場合の 7.64 bit を下回ります。
 
-偏りを消すのは、範囲に収まらない値を捨てて引き直す rejection sampling です。0 から 255 のうち 200 以上の 56 個を捨てれば、残る 200 通りが同じ確率で出ます。Go の `crypto/rand.Int` は、この方法で値を引き直します。以下は、剰余と `Int` で 0 から 199 を 100 万回ずつ選び、0 と 100 が出た回数を比べるコードです。
+偏りを消すのは、範囲外の値を捨てて引き直す rejection sampling です。0 から 255 のうち 200 以上の 56 個を捨てれば、残る 200 通りが同じ確率で出ます。Go の `crypto/rand.Int` は、この方法で値を引き直します。以下は、剰余と `Int` で 0 から 199 を 100 万回ずつ選び、0 と 100 が出た回数を比べるコードです。
 
 ```go
 package main
@@ -334,7 +334,7 @@ sequenceDiagram
 
 - エントロピーの収集と乱数生成器の管理を OS に任せられる
 - security strength に足りる seed があれば、DRBG がそこから必要な長さの bit 列を作れる
-- min-entropy で予測できなさを bit で数え、鍵長と seed のエントロピーを比べられる
+- min-entropy で予測できなさを bit でカウントし、鍵長と seed のエントロピーを比べられる
 - backtracking resistance と reseed で、内部状態の漏洩が過去と将来の出力へ及ぶ範囲を抑えられる
 - rejection sampling で有限の範囲から一様に選ぶ手順は、用途を問わず同じ形で使える
 

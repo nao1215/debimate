@@ -12,7 +12,7 @@ crossTopics:
   software-architecture: ["Release / Migration"]
 ---
 
-サーバーを入れ替えるたびに、ロードバランサーが 502 Bad Gateway を数十件返すことがあります。サーバーは停止を求めるシグナルの SIGTERM を受けてから止まっていて、ログにも異常はありません。以下は、ロードバランサーの後ろに Go の HTTP サーバーを A と B の 2 台置き、A に SIGTERM を送った時、A に振られたリクエストの成否を送信時刻順に並べた図で、サーバーの止め方を 4 通りに変えています。
+サーバーを入れ替えるたびに、ロードバランサーが 502 Bad Gateway を数十件返すことがあります。サーバーは停止を求めるシグナルの SIGTERM を受けてから止まっていて、ログにも異常はありません。以下は、ロードバランサーの背後に Go の HTTP サーバーを A と B の 2 台置き、A に SIGTERM を送った時、A に振られたリクエストの成否を送信時刻順に並べた図で、サーバーの止め方を 4 通りに変えています。
 
 {{< figure src="images/rolling_results.webp" alt="横軸は負荷をかけ始めてからの秒数。2.52 秒に A へ SIGTERM を送り、4.02 秒にロードバランサーが A を外す。シグナルを扱わない場合と、Shutdown を呼ぶが main が先に終わる場合は、SIGTERM の直前に送った処理中のリクエストが切られ、SIGTERM から外されるまでのリクエストが接続を拒否され、失敗は 91 件と 90 件。Shutdown の完了を待つ場合は処理中のリクエストは終わるが、外されるまでのリクエストが拒否され 75 件。ヘルスチェックにだけ 503 を返し、外されてから Shutdown する場合は 0 件" caption="1 台に SIGTERM を送った時、止め方ごとに A に振られたリクエストの成否" align="center" >}}
 
@@ -107,9 +107,9 @@ drain         898   898        0      0       0  SIGTERM to A=2.52s lb removed A
 
 `sent` はクライアントがロードバランサーへ送ったリクエストの合計（100 件/秒 × 約 9 秒）、`ok` は成功したリクエストです。
 
-`refused` は A への接続が拒否されたリクエスト、`reset` は A への接続がレスポンスを受け取る前に切れたリクエスト（connection reset・broken pipe・EOF）で、どちらもロードバランサーが 502 を返しました。`other` はそれ以外の失敗です。冒頭の図の「失敗 91 件」は、`refused` と `reset` の合計です。
+`refused` は A への接続が拒否されたリクエスト、`reset` は A への接続がレスポンスを受け取る前に切れたリクエスト（connection reset・broken pipe・EOF）で、どちらもロードバランサーが 502 を返しました。`other` はそれ以外の失敗です。最初の図の「失敗 91 件」は、`refused` と `reset` の合計です。
 
-`events` は、SIGTERM を送った時刻、ロードバランサーが A を外した時刻、A のプロセスが終わった時刻です。冒頭の図は、この結果のうち A に振られたリクエストだけを送った時刻に並べたものです。
+`events` は、SIGTERM を送った時刻、ロードバランサーが A を外した時刻、A のプロセスが終わった時刻です。最初の図は、この結果のうち A に振られたリクエストだけを送った時刻に並べたものです。
 
 ---
 
@@ -196,7 +196,7 @@ Kubernetes でも、同じ時間差が起きます。Kubernetes では、コン�
 
 {{< figure src="images/k8s_paths.webp" alt="Pod の削除が決まると、上の経路では kubelet が preStop を実行し、SIGTERM を送り、アプリが待ち受けを閉じる。下の経路ではコントロールプレーンが EndpointSlice で Pod を終了中にし、kube-proxy と Ingress のコントローラーがそれぞれの間隔で振り分けを変える。2 つは同時に始まり、どちらが先に終わるかは決まっていない。変更が伝わる前にアプリが待ち受けを閉じると、新しい接続は拒否される。EndpointSlice を見ずに自分で /healthz を呼ぶクラウドのロードバランサーも、アプリにリクエストを送る" caption="Pod の削除が決まった後の 2 つの経路" align="center" >}}
 
-例えば、Phil Pearl 氏は 2019 年に、Google Cloud の Kubernetes（GKE）で Ingress の後ろに置いた Pod を入れ替えるたびに 502 が出る問題を[報告](https://philpearl.github.io/post/k8s_ingress/)しました。原因は、Pod が SIGTERM ですぐに新しい接続を断り、Ingress が振り分け先を変えるのはそれより遅かったことでした。
+例えば、Phil Pearl 氏は 2019 年に、Google Cloud の Kubernetes（GKE）で Ingress の背後に置いた Pod を入れ替えるたびに 502 が出る問題を[報告](https://philpearl.github.io/post/k8s_ingress/)しました。原因は、Pod が SIGTERM ですぐに新しい接続を断り、Ingress が振り分け先を変えるのはそれより遅かったことでした。
 
 <br>
 
@@ -256,7 +256,7 @@ Pod の削除が決まれば EndpointSlice は自動で終了中になるので�
 
 [stream/main.go](https://github.com/nao1215/debimate/blob/main/content/notes/distributed-systems/graceful-shutdown/lab/stream/main.go) で、200 ms ごとにデータを送り続けるストリームを 1 本開き、0.5 秒に普通のリクエストを 1 件送り、1 秒後に上限 5 秒の `Shutdown` を呼びました。
 
-普通のリクエストは、DB への問い合わせの代わりに、context を見ながら 1 秒待つ処理です。止まることをハンドラに伝える形は、3 通りに変えています。
+普通のリクエストは、DB へのクエリの代わりに、context を見ながら 1 秒待つ処理です。止まることをハンドラに伝える形は、3 通りに変えています。
 
 ```text
 $ go run ./stream
@@ -310,7 +310,7 @@ case <-t.C:
 
 ### 猶予期間への収め方
 
-止まるまで待つ時間にも上限があります。Kubernetes は Pod の削除を決めると猶予期間（`terminationGracePeriodSeconds`、既定は 30 秒）を数え始め、尽きたらコンテナのプロセスを SIGKILL で強制終了します（[Pod の終了](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)）。preStop で待つ時間も、この 30 秒に含まれます。猶予期間が尽きた時に preStop がまだ動いていれば、1 回だけ 2 秒延ばします。
+止まるまで待つ時間にも上限があります。Kubernetes は Pod の削除を決めると猶予期間（`terminationGracePeriodSeconds`、デフォルトは 30 秒）をカウントし始め、尽きたらコンテナのプロセスを SIGKILL で強制終了します（[Pod の終了](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)）。preStop で待つ時間も、この 30 秒に含まれます。猶予期間が尽きた時に preStop がまだ動いていれば、1 回だけ 2 秒延ばします。
 
 SIGKILL は捕まえられないので、それまでに終わらなかったリクエストは、`none` と同じく切られます。SIGKILL で終わったコンテナは終了コード 137 で記録され、同じ時間切れの例を [Sidecar](/notes/software-architecture/sidecar/) のノートで実験しています。
 
@@ -318,13 +318,13 @@ SIGKILL は捕まえられないので、それまでに終わらなかったリ
 
 そのため、止まる手順の待ち時間は、足し合わせて猶予期間に収めます。以下の図は、ロードバランサーが外すまで 5 秒待ち、`Shutdown` の上限を 15 秒、DB などを閉じるのに 3 秒を見込み、残りの 7 秒を余裕にした例です。
 
-{{< figure src="images/budget.webp" alt="横軸は Pod の削除が決まってからの秒数。上の段は割り当ての例で、0〜5 秒は preStop で待ち、5 秒に SIGTERM、5〜20 秒は処理中のリクエストを待つ（Shutdown の上限 15 秒）、20〜23 秒は DB などを閉じ、見込みどおりなら 23 秒以内にプロセスが終わり、23〜30 秒は使わずに残る。30 秒でまだ動いていれば SIGKILL。下の段は preStop が終わらない例で、30 秒を過ぎると 1 回だけ 2 秒延ばし、32 秒に SIGKILL" caption="既定の猶予期間 30 秒に止まる手順を割り当てた例と、preStop が終わらない例" align="center" >}}
+{{< figure src="images/budget.webp" alt="横軸は Pod の削除が決まってからの秒数。上の段は割り当ての例で、0〜5 秒は preStop で待ち、5 秒に SIGTERM、5〜20 秒は処理中のリクエストを待つ（Shutdown の上限 15 秒）、20〜23 秒は DB などを閉じ、見込みどおりなら 23 秒以内にプロセスが終わり、23〜30 秒は使わずに残る。30 秒でまだ動いていれば SIGKILL。下の段は preStop が終わらない例で、30 秒を過ぎると 1 回だけ 2 秒延ばし、32 秒に SIGKILL" caption="デフォルトの猶予期間 30 秒に止まる手順を割り当てた例と、preStop が終わらない例" align="center" >}}
 
 この例で後始末まで見込みどおりに進めば、プロセスは 23 秒以内に終わるので、30 秒の SIGKILL は届きません。下の段は、preStop が 30 秒を過ぎても終わらない場合で、1 回だけ 2 秒延ばしてから SIGKILL を送ります。
 
 DB の接続プールやメッセージキューへの接続は、`Shutdown` が返り、それらを使うハンドラの処理が終わってから閉じます。先に閉じると、まだ処理中のリクエストが DB を使えずに失敗します。作った時と逆の順に閉じると、使う側が使われる側より先に止まります。
 
-`docker stop` も同じ形で、SIGTERM を送ってから既定で（Linux のコンテナでは）10 秒待ち、終わらなければ SIGKILL を送ります。止まるまでに長くかかるサーバーでは、`docker stop -t` や `terminationGracePeriodSeconds` を延ばすか、待ち時間を縮めます。
+`docker stop` も同じ形で、SIGTERM を送ってからデフォルトで（Linux のコンテナでは）10 秒待ち、終わらなければ SIGKILL を送ります。止まるまでに長くかかるサーバーでは、`docker stop -t` や `terminationGracePeriodSeconds` を延ばすか、待ち時間を短縮します。
 
 ---
 
@@ -338,6 +338,6 @@ DB の接続プールやメッセージキューへの接続は、`Shutdown` が
 - `Shutdown` が返るまで `main` が終わらないか
 - ロードバランサーが振り分け先から外すまで待ってから、待ち受けを閉じているか
 - 終わらないリクエストに、止まることを伝えているか
-- 待ち時間の合計が、猶予期間に収まっているか
+- 待ち時間の合計が、猶予期間以内か
 
 `Shutdown` を呼ぶことは、この一覧の 1 つでしかありません。サーバーの中だけで完結する手順ではなく、ロードバランサーが振り分け先を変えるのを待ってから待ち受けを閉じるまでが graceful shutdown です。

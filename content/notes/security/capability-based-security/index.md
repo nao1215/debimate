@@ -35,7 +35,7 @@ ACL は列を対象に付け、行は capability の一覧として主体に持�
 
 - ACL や RBAC と比べて、権限をどこに置き、何で判断するのか。
 - コンパイラはなぜ課金ファイルを上書きできたのか。
-- 渡した権限は、複製・委譲・漏洩・取り消しでどう振る舞うのか。
+- 渡した権限は、複製・委譲・漏洩・取り消しでどう動作するのか。
 - ファイルディスクリプタ、WASI、署名付き URL は、どこまで capability として働くのか。
 
 CPU が capability を扱うハードウェア（[CHERI](https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/) など）は、本記事では説明しません。

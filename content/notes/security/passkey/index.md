@@ -9,7 +9,7 @@ wrapTables: true
 topics: ["Authentication / Identity"]
 ---
 
-Passkey（パスキー）は、パスワードの代わりに、利用者の端末に入っている秘密鍵で署名してログインする仕組みです。業界団体の FIDO Alliance は、[passkey](https://fidoalliance.org/passkeys/) を FIDO の標準に基づく認証の資格情報と位置付けています。ブラウザから使う API は W3C の [WebAuthn](https://www.w3.org/TR/webauthn-3/) で決まっています。[Google のアカウント](https://blog.google/technology/safety-security/passkeys-default-google-accounts/)では、2023 年 10 月から既定でパスキーを使えるようになりました。
+Passkey（パスキー）は、パスワードの代わりに、利用者の端末に入っている秘密鍵で署名してログインする仕組みです。業界団体の FIDO Alliance は、[passkey](https://fidoalliance.org/passkeys/) を FIDO の標準に基づく認証の資格情報と位置付けています。ブラウザから使う API は W3C の [WebAuthn](https://www.w3.org/TR/webauthn-3/) で決まっています。[Google のアカウント](https://blog.google/technology/safety-security/passkeys-default-google-accounts/)では、2023 年 10 月からデフォルトでパスキーを使えるようになりました。
 
 自分のサービスで、ログインに Passkey を足そうとすると、次の前提を置きがちです。
 
@@ -67,7 +67,7 @@ sequenceDiagram
     S->>S: challenge・origin などを照合し、対応する公開鍵で署名を検証
 ```
 
-登録の時、認証器は鍵ペアを作り、公開鍵と、その鍵を指す credential ID をサーバーに返します。サーバーは登録の応答でも、ログインと同じく challenge・origin・rpIdHash を照合してから、この 2 つを保存します。秘密鍵は認証器に残ります。鍵を同期する認証器では、パスキーを保存するソフト（Passkey Provider）が同じ利用者の端末に秘密鍵を写しますが、その場合もサーバーには届きません。
+登録の時、認証器は鍵ペアを作り、公開鍵と、その鍵を指す credential ID をサーバーに返します。サーバーは登録の応答でも、ログインと同じく challenge・origin・rpIdHash を照合してから、この 2 つを保存します。秘密鍵は認証器に残ります。鍵を同期する認証器では、パスキーを保存するソフト（Passkey Provider）が同じ利用者の端末に秘密鍵をコピーしますが、その場合もサーバーには届きません。
 
 パスワードのハッシュ値は、漏れると総当たりで元の値を探す対象になります。一方、公開鍵から秘密鍵を求めることは現実的な時間では困難です。また、鍵はサービスごとに別に作るので、パスワードの使い回しのように 1 か所の漏洩が他のサービスに広がることもありません。
 
@@ -75,7 +75,7 @@ sequenceDiagram
 
 ログインの時は、サーバーが毎回新しい乱数を challenge として渡します。この値を[推測できないようにする理由](../random-number/)は、乱数のノートで扱っています。ブラウザは challenge と、今開いているページの origin を JSON にまとめます。
 
-認証器は、どのサービス向けの鍵かを表す rpId の[ハッシュ値](/notes/blockchain-systems/hash-function/)などを並べた authenticatorData を作り、その後ろに JSON（clientDataJSON）の SHA-256 ハッシュ値をつないで秘密鍵で署名します。この署名と、付随するデータをまとめたものを assertion と呼び、以降は応答と書きます。
+認証器は、どのサービス向けの鍵かを表す rpId の[ハッシュ値](/notes/blockchain-systems/hash-function/)などを並べた authenticatorData を作り、その末尾に JSON（clientDataJSON）の SHA-256 ハッシュ値をつないで秘密鍵で署名します。この署名と、付随するデータをまとめたものを assertion と呼び、以降は応答と書きます。
 
 {{< figure src="images/passkey_signed_bytes.webp" alt="署名の対象となる 69 byte の並び。左から authenticatorData の rpIdHash 32 byte、flags 1 byte、signCount 4 byte、続いてブラウザが作る clientDataJSON の SHA-256 32 byte。clientDataJSON には type、challenge、origin が入る" caption="拡張機能を使わないログインで署名する 69 byte" align="center" >}}
 
@@ -95,7 +95,7 @@ UV を求めるかは、RP がログインを求める時に渡す [userVerifica
 
 Passkey でよく使われる ECDSA（P-256）の署名は、暗号化ではありません。公開鍵で分かるのは、署名がこの 69 byte に対して、対応する秘密鍵で作られたかどうかだけです。署名と暗号化の違いは[デジタル署名](/notes/blockchain-systems/digital-signature/)のノートで扱っています。
 
-冒頭の図で一番下の行は、登録していない鍵で署名した応答です。サーバーの DB（データベース）から公開鍵が漏れても、秘密鍵が無ければ、この行と同じく署名のチェックで止まります。つまり、2 つ目の前提にあった「サーバーが預かる秘密」は、Passkey では存在しないのです。
+最初の図で一番下の行は、登録していない鍵で署名した応答です。サーバーの DB（データベース）から公開鍵が漏れても、秘密鍵が無ければ、この行と同じく署名のチェックで止まります。つまり、2 つ目の前提にあった「サーバーが預かる秘密」は、Passkey では存在しないのです。
 
 #### 利用者名の要らないログイン
 
@@ -187,7 +187,7 @@ for (const [host, rpId] of cases) {
 
 WebAuthn の仕様では、[コードの注入](https://www.w3.org/TR/webauthn-3/#sctn-code-injection)を扱う節で `usercontent.example.org` と `example.org` がこの例として挙げられ、[origin のチェック](https://www.w3.org/TR/webauthn-3/#sctn-validating-origin)が MUST とされています。
 
-冒頭の図は、このチェックを Python で書いて試した結果です。ブラウザと認証器の役も Python で書き、正規の応答と、条件を 1 つずつ変えた応答を作りました。チェックの順は仕様の [7.2 節](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion)の主な手順に合わせました。サーバーは UV を `required` にした設定で、署名は [cryptography](https://cryptography.io/) の ECDSA（P-256）で作っています。
+最初の図は、このチェックを Python で書いて試した結果です。ブラウザと認証器の役も Python で書き、正規の応答と、条件を 1 つずつ変えた応答を作りました。チェックの順は仕様の [7.2 節](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion)の主な手順に合わせました。サーバーは UV を `required` にした設定で、署名は [cryptography](https://cryptography.io/) の ECDSA（P-256）で作っています。
 
 ```python
 # 抜粋。全体は lab/verify.py
@@ -231,11 +231,11 @@ ch = rp.new_challenge()
 rp.verify(dev.sign(client_data(ch, "https://uploads.app.example")))
 ```
 
-`check_origin=False` は、冒頭の図で右の列に当たります。7 通りのうち、challenge・rpIdHash・UV フラグ・署名で止まる 5 通りは、origin のチェックが無くても止まりました。サブドメインの応答だけは、署名の検証から見ると正規の応答と区別が付かず、origin の 1 行が無いと通ります。
+`check_origin=False` は、最初の図で右の列に当たります。7 通りのうち、challenge・rpIdHash・UV フラグ・署名で止まる 5 通りは、origin のチェックが無くても止まりました。サブドメインの応答だけは、署名の検証から見ると正規の応答と区別が付かず、origin の 1 行が無いと通ります。
 
 前回の challenge を使い回した応答が止まるのは、サーバーが challenge を 1 回ごとに作り直しているからです。使い回しを防ぐ値の作り方は [Nonce](../nonce/) のノートで扱っています。
 
-なお、ライブラリを使えば、このチェックを書き忘れることはまず無いです。例えば [py_webauthn](https://github.com/duo-labs/py_webauthn)（3.0.1）の `verify_authentication_response` は `expected_origin` が必須の引数で、文字列なら完全一致、リストならそのどれかとの一致を見ます。危ないのは、ログインのページを増やした時に、許す origin を「`app.example` で終わる名前」のように広げる時です。広げた範囲に利用者のページを配る名前が入ると、冒頭の図で右の列と同じことが起きます。
+なお、ライブラリを使えば、このチェックを書き忘れることはまず無いです。例えば [py_webauthn](https://github.com/duo-labs/py_webauthn)（3.0.1）の `verify_authentication_response` は `expected_origin` が必須の引数で、文字列なら完全一致、リストならそのどれかとの一致を見ます。危ないのは、ログインのページを増やした時に、許す origin を「`app.example` で終わる名前」のように広げる時です。広げた範囲に利用者のページを配る名前が入ると、最初の図で右の列と同じことが起きます。
 
 ---
 
@@ -256,11 +256,11 @@ lab/verify.py の `counters()` では、同じ秘密鍵を持つ 2 台目の端�
   端末 B signCount=0 -> 通す
 ```
 
-{{< figure src="images/passkey_counter.webp" alt="上の段は 1 台の中で数える鍵で、端末 A の 1 回目が signCount=1、2 回目が 2、端末 B の 3 回目が 1 になり複製の疑い（赤）。下の段はカウンタを 0 で返す鍵で、3 回とも signCount=0 で通す" caption="同じ秘密鍵を持つ 2 台目の端末と署名カウンタ（lab/verify.py の実測）" align="center" >}}
+{{< figure src="images/passkey_counter.webp" alt="上の段は 1 台の中でカウントする鍵で、端末 A の 1 回目が signCount=1、2 回目が 2、端末 B の 3 回目が 1 になり複製の疑い（赤）。下の段はカウンタを 0 で返す鍵で、3 回とも signCount=0 で通す" caption="同じ秘密鍵を持つ 2 台目の端末と署名カウンタ（lab/verify.py の実測）" align="center" >}}
 
-1 台の中で数える鍵では、端末 B の 1 が端末 A の 2 を下回り、複製を疑えました。カウンタを 0 で返す鍵では、3 回とも 0 で比べる材料がありません。
+1 台の中でカウントする鍵では、端末 B の 1 が端末 A の 2 を下回り、複製を疑えました。カウンタを 0 で返す鍵では、3 回とも 0 で比べる材料がありません。
 
-複数の端末で同じ鍵を使うパスキーでは、端末ごとに数えた値を 1 つの増え続ける数に揃えるのは難しいと考えられ、0 を返すのは仕様が認めた形です。1 台の鍵でも、同時に走ったログインの応答が届く順が入れ替わると、値は前後します。ちなみに、どの製品が 0 を返すかは測っていないです。前の節で使った Chrome の仮想認証器は、出力の通り 2、3 と数を増やしました。サーバーは、カウンタを止める条件ではなく記録として持ち、0 が来た時に比べられないことを前提にします。
+複数の端末で同じ鍵を使うパスキーでは、端末ごとにカウントした値を 1 つの増え続ける数に揃えるのは難しいと考えられ、0 を返すのは仕様が認めた形です。1 台の鍵でも、同時に走ったログインの応答が届く順が入れ替わると、値は前後します。ちなみに、どの製品が 0 を返すかは計測していないです。前の節で使った Chrome の仮想認証器は、出力の通り 2、3 と数を増やしました。サーバーは、カウンタを止める条件ではなく記録として持ち、0 が来た時に比べられないことを前提にします。
 
 ---
 
@@ -300,7 +300,7 @@ Hacker News では、2026 年 10 月に「[Passkeys are a trap](https://nonfunct
 
 ### 足す前に
 
-冒頭の図で赤く塗ったマスは、origin をチェックしないサーバーが、正規のサイトとは別の名前で作られた応答を通すことを示していました。Passkey の強さは、署名の数学よりも、サーバーが何をチェックし、何を残すかで決まります。そのため、足す前に次の順で決めておくと迷わずに済みます。
+最初の図で赤く塗ったマスは、origin をチェックしないサーバーが、正規のサイトとは別の名前で作られた応答を通すことを示していました。Passkey の強さは、署名の数学よりも、サーバーが何をチェックし、何を残すかで決まります。そのため、足す前に次の順で決めておくと迷わずに済みます。
 
 1. 登録とログインの両方で、許す origin を完全一致の一覧で決め、利用者のページを配る名前を入れない
 2. challenge はログインのたびにサーバーで作り、使ったら消す

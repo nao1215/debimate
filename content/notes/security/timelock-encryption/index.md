@@ -157,9 +157,9 @@ LCS35 の t を同じ速度で解くと: 30.1 年
 
 ### コア数と 2 乗の所要時間
 
-コアを増やすと 2 乗にかかる時間がどう変わるかを実測します。各ワーカーを別の物理コアに固定し、それぞれに別の初期値から 200,000 回の 2 乗の鎖を解かせて、各ワーカーが測ったループ時間の最小値を採りました。比較として、互いに依存しない 200,000 回の 2 乗をワーカーに等分し、親プロセスが全件の終了を待った時間も測っています。他の処理が動いている PC なので、5 回のうち最速の値を採りました。
+コアを増やすと 2 乗にかかる時間がどう変わるかを実測します。各ワーカーを別の物理コアに固定し、それぞれに別の初期値から 200,000 回の 2 乗の鎖を解かせて、各ワーカーが計測したループ時間の最小値を採りました。比較として、互いに依存しない 200,000 回の 2 乗をワーカーに等分し、親プロセスが全件の終了を待った時間も計測しています。他の処理が動いている PC なので、5 回のうち最速の値を採りました。
 
-以下は、測った 2 つの計算の抜粋です（全体は [lab/squaring_time.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/timelock-encryption/lab/squaring_time.py)）。
+以下は、計測した 2 つの計算の抜粋です（全体は [lab/squaring_time.py](https://github.com/nao1215/debimate/blob/main/content/notes/security/timelock-encryption/lab/squaring_time.py)）。
 
 ```python
 def chain(args):  # 鎖は分けられないので、ワーカーごとに別の puzzle を解く
@@ -211,7 +211,7 @@ part 2: t=200,000, wall time until one result
 
 [LCS35](https://people.csail.mit.edu/rivest/pubs/Riv99b.lcs35-puzzle-description.txt) は、Rivest 氏が 1999 年に MIT の LCS（Laboratory for Computer Science）の 35 周年に合わせて作った puzzle です。1999 年に毎秒 3,000 回の 2 乗から始め、毎年最速の計算機に買い替えて 35 年かかるように、t を約 80 兆回に決めていました。
 
-実際には、2019 年 4 月に Bernard Fabrot 氏が家庭用 PC の CPU（Intel Core i7-6700）と多倍長演算ライブラリの [GMP](https://gmplib.org/) で解きました。想定より 15 年早い解読です。計算期間は [3 年 3 か月](https://people.csail.mit.edu/rivest/pubs/Riv19f.pdf)で、t をこの期間で割ると毎秒 78 万回ほどになり、最初に測った Python より 1 桁速い計算です。
+実際には、2019 年 4 月に Bernard Fabrot 氏が家庭用 PC の CPU（Intel Core i7-6700）と多倍長演算ライブラリの [GMP](https://gmplib.org/) で解きました。想定より 15 年早い解読です。計算期間は [3 年 3 か月](https://people.csail.mit.edu/rivest/pubs/Riv19f.pdf)で、t をこの期間で割ると毎秒 78 万回ほどになり、最初に計測した Python より 1 桁速い計算です。
 
 続いて、FPGA（回路を書き換えられる半導体）を使った Cryptophage のチームも 2 か月で解いています。2 乗の回数を減らす近道は見つかっておらず、Rivest 氏は [1 回の 2 乗に必要な資源が予想よりはるかに減った](https://www.csail.mit.edu/news/programmers-solve-mits-20-year-old-cryptographic-puzzle)と述べています。
 
@@ -219,7 +219,7 @@ part 2: t=200,000, wall time until one result
 
 一般化すると、puzzle が指定できるのは 2 乗の回数 t だけで、公開から何秒後に解けるかは、解く人の計算速度（図の faster hardware）と、計算を始めた時刻（later start）で決まります。
 
-{{< figure src="images/timelock_puzzle_unlock_time.svg" alt="横軸が公開からの経過時間、縦軸が終えた 2 乗の回数を表す概念図。想定した速度で公開直後に始めた線は T の位置で必要な回数 t に届き、速いハードウェアの線はそれより手前で、開始が遅れた線はそれより後ろで t に届く。軸には絶対的な目盛りがない" caption="計算の速さと開始時刻で、解ける時刻がずれる（概念図）" align="center" >}}
+{{< figure src="images/timelock_puzzle_unlock_time.svg" alt="横軸が公開からの経過時間、縦軸が終えた 2 乗の回数を表す概念図。想定した速度で公開直後に始めた線は T の位置で必要な回数 t に届き、速いハードウェアの線はそれより手前で、開始が遅れた線はそれより遅い時刻に t に届く。軸には絶対的な目盛りがない" caption="計算の速さと開始時刻で、解ける時刻がずれる（概念図）" align="center" >}}
 
 上記の図は傾向だけを示す概念図で、傾きの比も含めて数値には意味がありません。つまり Time-lock Puzzle は絶対時刻を保証せず、できるのは、公開直後から計算を始める想定で「およそ何時間後」を狙うことまでです。
 
