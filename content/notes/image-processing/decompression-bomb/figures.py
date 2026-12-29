@@ -116,11 +116,11 @@ def cover():
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     h = [
-        plt.Line2D([], [], marker="X", color=RED, ls="", markersize=8, label="既定の閾値では Image.open で止まる"),
-        plt.Line2D([], [], marker="o", color=OCHRE, ls="", markersize=7, label="既定の閾値では警告だけでデコードされる"),
+        plt.Line2D([], [], marker="X", color=RED, ls="", markersize=8, label="デフォルトの閾値では Image.open で止まる"),
+        plt.Line2D([], [], marker="o", color=OCHRE, ls="", markersize=7, label="デフォルトの閾値では警告だけでデコードされる"),
     ]
     ax.legend(handles=h, loc="upper right", fontsize=8, frameon=False)
-    ax.set_title("Pillow 13.0.0 でデコードした時のメモリ（止まる画像は MAX_IMAGE_PIXELS = None で測った値）", fontsize=10, color=INK, loc="left")
+    ax.set_title("Pillow 13.0.0 でデコードした時のメモリ（止まる画像は MAX_IMAGE_PIXELS = None で計測した値）", fontsize=10, color=INK, loc="left")
     save_plot(fig, "cover.webp")
 
 
@@ -249,7 +249,7 @@ def thresholds():
     ax.set_ylabel("RSS のピーク（MB）")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.set_title("Pillow 13.0.0 の既定の MAX_IMAGE_PIXELS で RGBA の PNG を load した結果", fontsize=10, color=INK,
+    ax.set_title("Pillow 13.0.0、デフォルトの MAX_IMAGE_PIXELS で RGBA の PNG を load した結果", fontsize=10, color=INK,
                  loc="left")
     save_plot(fig, "thresholds.webp")
 
@@ -270,7 +270,7 @@ def stop():
 
     ax.text(0.1, 4.3, "cgroup の上限（systemd-run -p MemoryMax）", fontsize=9.5, color=INK)
     box(0.1, 2.9, 2.2, 1.0, "デコードが\n画素配列に書き込む", PALE_BLUE)
-    box(3.0, 2.9, 2.6, 1.0, "使ったメモリが上限に届き\n回収しても収まらない", PALE_OCHRE)
+    box(3.0, 2.9, 2.6, 1.0, "使ったメモリが上限に届き\n回収しても\n上限以内にならない", PALE_OCHRE)
     box(6.3, 2.9, 3.6, 1.0, "カーネルの OOM killer が\nSIGKILL で止める（例外は出ない）", PALE_RED, color=RED)
     arrow(2.3, 3.4, 3.0, 3.4)
     arrow(5.6, 3.4, 6.3, 3.4)
@@ -281,7 +281,7 @@ def stop():
     box(6.3, 0.6, 3.6, 1.0, "プロセスの中でエラーになる\n（Pillow は MemoryError）", PALE_GREEN, color=GREEN)
     arrow(2.3, 1.1, 3.0, 1.1)
     arrow(5.6, 1.1, 6.3, 1.1)
-    ax.text(0.1, -0.05, "cgroup は実際に使ったメモリ、アドレス空間は確保した量（スレッドのスタックなど、まだ使っていない分も含む）で数える。\n回収は、カーネルがファイルのキャッシュなどを捨ててメモリを空けること",
+    ax.text(0.1, -0.05, "cgroup は実際に使ったメモリ、アドレス空間は確保した量（スレッドのスタックなど、まだ使っていない分も含む）でカウントする。\n回収は、カーネルがファイルのキャッシュなどを捨ててメモリを空けること",
             fontsize=7.6, color=SUB)
     save_plot(fig, "stop.webp")
 
@@ -408,7 +408,7 @@ def rss_animation():
             d.text((xy[0] * S, xy[1] * S), s, font=font, fill=fill, anchor=anchor)
 
         T((20, 14), f"起動から {t:.2f} 秒", f_big)
-        T((160, 18), "（10 ms ごとに測った RSS を 0.25 倍速で再生）", f_small, sub)
+        T((160, 18), "（10 ms ごとに計測した RSS を 0.25 倍速で再生）", f_small, sub)
         T((20, 46), "20000×20000、RGBA の PNG（1.5 MB）を処理する", f_mid)
         # 時間の帯
         d.line([(px0 * S, 80 * S), (px1 * S, 80 * S)], fill=grey, width=3 * S)

@@ -130,8 +130,8 @@ def signal():
     colors = ["#7aa6c2", "#d4a24c", "#8fae86"]
     for i in range(3):
         ax.plot(x, cands[i], color=colors[i], lw=1.6, label=f"大きい画像の候補 {i + 1}")
-    ax.step(np.arange(0, n + 1, k), np.r_[lr, lr[-1]], where="post", color=INK, lw=2.2, label="縮めた画像（4 画素ずつの平均）")
-    ax.set_title("縮めると、どれも同じ画像になる", color=INK, fontsize=12)
+    ax.step(np.arange(0, n + 1, k), np.r_[lr, lr[-1]], where="post", color=INK, lw=2.2, label="縮小した画像（4 画素ずつの平均）")
+    ax.set_title("縮小すると、どれも同じ画像になる", color=INK, fontsize=12)
     ax.legend(fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
     ax = axes[1]
     ax.plot(x, cands[1], color="#d4a24c", lw=1.6, label="候補の 1 つ（細部がある）")
@@ -171,7 +171,7 @@ def tradeoff():
     ax.invert_yaxis()
     ax.set_xlabel("PSNR（dB、右ほど元画像と画素の値が近い）")
     ax.set_ylabel("LPIPS（上ほど見た目が元画像に近い）")
-    ax.scatter([], [], s=60, color=SUB, label="縮めただけの入力")
+    ax.scatter([], [], s=60, color=SUB, label="縮小しただけの入力")
     ax.scatter([], [], s=60, facecolor="white", edgecolor=SUB, label="JPEG で保存し直した入力")
     ax.legend(frameon=False, fontsize=9.5, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False)

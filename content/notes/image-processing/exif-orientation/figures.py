@@ -64,7 +64,7 @@ def cover():
     items = [
         ("Chrome の img", "タグに従って回す", chrome(src), True),
         ("Pillow の Image.open", "画素をそのまま使う", Image.open(src), False),
-        ("Pillow で縮めて保存", "保存でタグが消える", shown(OUT / "pillow_thumbnail.jpg"), False),
+        ("Pillow で縮小・保存", "保存でタグが消える", shown(OUT / "pillow_thumbnail.jpg"), False),
         ("exiftool -all=", "メタデータを全て消す", shown(OUT / "exiftool_all.jpg"), False),
         ("回した後に元の Exif", "タグが戻り 2 回回る", shown(OUT / "pillow_transpose_old_exif.jpg"), False),
     ]
@@ -126,7 +126,7 @@ def hexdump():
         (20, 24, "APP1 の始まりと長さ（0x22 = 34 バイト）", INK),
         (24, 30, "「Exif」と 0 が 2 つ", INK),
         (30, 34, "バイト順（MM は上位バイトが先）と 42（0x2A、TIFF の目印）", INK),
-        (34, 38, "最初の IFD の位置（MM から数えて 8 バイト目）", INK),
+        (34, 38, "最初の IFD の位置（MM からカウントして 8 バイト目）", INK),
         (38, 40, "IFD に入っているエントリの数（1 個）", INK),
         (40, 42, "タグ番号 0x0112（Orientation）", OCHRE),
         (42, 44, "値の型 3（16 ビットの整数）", OCHRE),
@@ -189,7 +189,7 @@ def eight():
 
 def browser():
     items = [
-        ("既定（from-image）", "同じオリジン", chrome(OUT / "owl_o6.jpg"), True),
+        ("デフォルト（from-image）", "同じオリジン", chrome(OUT / "owl_o6.jpg"), True),
         ("image-orientation: none", "同じオリジン", chrome(OUT / "owl_o6.jpg", "image-orientation:none"), False),
         ("image-orientation: none", "file:// で開く（別オリジン）",
          chrome(OUT / "owl_o6.jpg", "image-orientation:none", origin="file"), True),
@@ -215,7 +215,7 @@ def browser():
 def chunks():
     rows = [
         ("eXIf が IDAT の前（仕様どおり）", ["IHDR", "iCCP", "eXIf", "IDAT", "IEND"], 3, True),
-        ("eXIf を IDAT の後ろへ移した", ["IHDR", "iCCP", "IDAT", "eXIf", "IEND"], 2, False),
+        ("eXIf を IDAT の後段へ移した", ["IHDR", "iCCP", "IDAT", "eXIf", "IEND"], 2, False),
     ]
     bw, bh, gap, pad = 120 * S, 56 * S, 18 * S, 28 * S
     left = 300 * S
@@ -239,7 +239,7 @@ def chunks():
         xs = pad + left + start * (bw + gap) - gap / 2
         d.line((xs, y - 10 * S, xs, y + bh + 10 * S), fill=RED, width=3 * S)
         msg = ("赤い線（画像データの開始位置）より前に eXIf → Chrome は回して表示" if ok
-               else "赤い線（画像データの開始位置）より後ろに eXIf → Chrome は回さずに表示")
+               else "赤い線（画像データの開始位置）より後段に eXIf → Chrome は回さずに表示")
         d.text((pad + left, y + bh + 16 * S), msg, font=font(16), fill=BLUE if ok else RED)
     save(c, "chunks.webp")
 

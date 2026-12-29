@@ -174,7 +174,7 @@ def steps():
         ax.barh(y, 1 - start, left=start, height=0.45, color="#7f9fbf", zorder=2)
         if start > 0:
             ax.barh(y, start, left=0, height=0.45, color="#e8e8e8", zorder=1)
-            ax.text(start / 2 + (pose / 2 if start > pose * 1.5 else 0.02), y, "飛ばす", ha="center", va="center",
+            ax.text(start / 2 + (pose / 2 if start > pose * 1.5 else 0.02), y, "スキップする", ha="center", va="center",
                     fontsize=9, color=SUB, zorder=3)
         ax.text(-0.02, y, lab, ha="right", va="center", fontsize=10, color=INK)
         ax.text(start + 0.01, y + 0.3, f"{start * 100:.0f}% から描く", ha="left", va="bottom", fontsize=8, color=SUB)

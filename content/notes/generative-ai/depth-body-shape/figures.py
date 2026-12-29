@@ -133,7 +133,7 @@ def dolls(depth):
     x = 20
     for im, kind, n in panels:
         c.paste(im, (x, 70))
-        name = "標準体型（MPFB の既定）" if kind == "real" else "アニメ体型（脚を長く、頭を小さく）"
+        name = "標準体型（MPFB のデフォルト）" if kind == "real" else "アニメ体型（脚を長く、頭を小さく）"
         d.text((x + im.width // 2, 22), name, font=font(24), fill=INK, anchor="mm")
         d.text((x + im.width // 2, 52), f"{n:.1f} 頭身", font=font(22), fill="#e15759", anchor="mm")
         x += im.width + 20

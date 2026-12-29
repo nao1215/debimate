@@ -73,7 +73,7 @@ def concept_figure():
         o.append(rect(x, bot_c - h / 2, bw, h, OCHRE, OCHRE_F))
     for a, b in zip(copy_x, copy_x[1:]):
         o.append(line(a, bot_c, b + bw, bot_c, arrow=True))
-    o.append(text(640, 510, "学習するコピー（縮める段と中央）", 24, INK))
+    o.append(text(640, 510, "学習するコピー（縮小する段と中央）", 24, INK))
     o.append(rect(860, bot_c - 60, 80, 120, BLUE, BLUE_F))
     o.append(text(900, bot_c - 18, "条件の", 20, INK))
     o.append(text(900, bot_c + 14, "画像", 20, INK))

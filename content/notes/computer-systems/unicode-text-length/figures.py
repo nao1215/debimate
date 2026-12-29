@@ -117,7 +117,7 @@ def units_figure():
              '<span class="emoji tchar">👨‍👩‍👧</span></div>')
     body = (
         '<div class="wrap">'
-        '<div class="title" style="font-size:28px">同じ 1 つの絵文字（家族 👨‍👩‍👧）を、5 つの単位で数える</div>'
+        '<div class="title" style="font-size:28px">同じ 1 つの絵文字（家族 👨‍👩‍👧）を 5 つの単位でカウントする</div>'
         + row("UTF-8 のバイト", "18", utf8, "Go の len、Rust の len()")
         + row("UTF-16 のコード単位", "8", utf16, "JavaScript の length")
         + row("コードポイント", "5", cps, "Python の len、<br>SQLite の length")
@@ -303,10 +303,10 @@ def width_figure():
 
     body = (
         '<div class="wrap">'
-        '<div class="title">端末が描いた位置と、プログラムが数えた位置</div>'
+        '<div class="title">端末が描いた位置と、プログラムがカウントした位置</div>'
         '<div class="head">a、タブ、b と入力した後のカーソル（prompt の修正前）</div>'
         + row("端末が描く", grid({0: "a", 8: "b"}, 9))
-        + row("runewidth で数える<br><span class='sub'>タブ = 0 セル</span>", grid({0: "a", 1: "b"}, 2, tone="ghost"))
+        + row("runewidth でカウントする<br><span class='sub'>タブ = 0 セル</span>", grid({0: "a", 1: "b"}, 2, tone="ghost"))
         + '<div class="head" style="margin-top:20px">ｶﾞ の後に x を描く（bsky と unicode-width 0.2.3）</div>'
         + row("端末が描く", grid({0: "ｶ", 1: "ﾞ", 2: "x"}, -1))
         + row("ratatui の計算<br><span class='sub'>ﾞ = 1 + 1 セル</span>", grid({0: "ｶ", 1: "ﾞ", 3: "x"}, -1, tone="ghost"))
@@ -462,7 +462,7 @@ def fold_figure():
         '<div class="row"><div class="label">畳んだ文字列<br><span class="sub">ここで @ を探す</span></div>'
         f'<div class="track">{fcells()}</div></div>'
         '<div class="note">下の段の「→ 数字」が位置の対応表です。全角の ＠ は 3 バイトなので、'
-        '＠ より後ろは 2 バイトずれます。<br>畳んだ文字列で見つけた範囲（終わりを含まない 10〜27）は、対応表で元の 10〜29 に戻してから伏せます。27 と 29 は図より右の位置です。</div>'
+        '＠ に後続する部分は 2 バイトずれます。<br>畳んだ文字列で見つけた範囲（終わりを含まない 10〜27）は、対応表で元の 10〜29 に戻してから伏せます。27 と 29 は図より右の位置です。</div>'
         '</div>')
     css = f"""
     .wrap {{ padding: 26px 32px; }}

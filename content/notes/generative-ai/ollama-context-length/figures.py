@@ -140,11 +140,11 @@ def default_figure():
     """GPU のメモリから既定の num_ctx が決まり、モデルの上限で頭打ちになる流れ（同じ PC で読み込まれていた 2 つのモデル）。"""
     s = Svg(960, 420, "既定の num_ctx は GPU のメモリで決まり、モデルの上限で頭打ちになる")
     s.rect(30, 40, 900, 64, "#ffffff", SUB, 2)
-    s.text(480, 82, "GPU のメモリ 94.7 GiB（48 GiB 以上）→ 既定の num_ctx は 262,144", 26)
+    s.text(480, 82, "GPU のメモリ 94.7 GiB（48 GiB 以上）→ デフォルトの num_ctx は 262,144", 24)
     x0, scale = 290, 600 / 262144
     rows = (("Qwen3-1.7B", 40960, "上限 40,960 で頭打ち", 2 * 28 * 8 * 128 * 2),
             ("Qwen3-4B", 262144, "上限と同じ", 2 * 36 * 8 * 128 * 2))
-    s.text(x0, 150, "読み込んだ num_ctx（点線は既定の 262,144）", 22, "start", "sub")
+    s.text(x0, 150, "読み込んだ num_ctx（点線はデフォルトの 262,144）", 22, "start", "sub")
     for i, (name, ctx, note, per) in enumerate(rows):
         y = 175 + i * 110
         s.text(30, y + 40, name, 26, "start")

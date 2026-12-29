@@ -340,7 +340,7 @@ def read_per_token_figure():
     s = Svg(960, 400, "生成の 1 トークンごとに読む量と、実測の生成の速さ")
     x0, scale = 250, 80
     s.text(30, 52, "入力の長さ", 24, "start", "sub")
-    s.text(x0, 52, "生成開始時に読む量（見積もり）", 24, "start", "sub")
+    s.text(x0, 52, "生成開始時に読む量（推定）", 24, "start", "sub")
     s.text(930, 52, "実測の速さ（64 トークン）", 24, "end", "sub")
     for i, k in enumerate(ends):
         y = 84 + i * 130

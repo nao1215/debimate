@@ -45,7 +45,7 @@ def main():
     plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 11,
                          "text.color": INK})
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.7))
-    titles = ["元の画像", "髪の領域（CLIPSeg）", f"青緑と数えた画素（髪の {share * 100:.1f}%）"]
+    titles = ["元の画像", "髪の領域（CLIPSeg）", f"青緑とカウントした画素\n（髪の {share * 100:.1f}%）"]
     for ax, im, t in zip(axes, (a, region, counted), titles):
         ax.imshow(np.clip(im, 0, 1))
         ax.set_title(t, fontsize=11, color=INK)

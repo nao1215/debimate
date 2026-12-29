@@ -171,7 +171,7 @@ def handoff_figure():
     text(719, 170, "履歴を", 20, cls="sub")
     text(719, 194, "全部渡す", 20, cls="sub")
     arrow(672, 206, 766, 206)
-    text(719, 236, "（既定）", 20, cls="sub")
+    text(719, 236, "デフォルト", 18, cls="sub")
     text(720, 375, "以後はエージェント B が答える", 22)
     text(720, 408, "input_filter で渡す履歴を絞ることもできる", 20, cls="sub")
     svg_to_webp("\n".join(p + ["</svg>"]) + "\n", w, h, "subagent_handoff.webp")

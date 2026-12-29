@@ -210,7 +210,7 @@ def idr():
     w, h, gap = 66 * S, 50 * S, 14 * S
     rows = [("キーフレームの I（IDR）", 140 * S, False), ("キーフレームでない I", 320 * S, True)]
     seq = ["P", "B", "P", "I", "B", "B", "P"]
-    d.text((24 * S, 20 * S), "I より後ろのコマが、I より前のコマを参照できるか（表示する順に並べた）", font=font(15), fill=INK)
+    d.text((24 * S, 20 * S), "I に後続するコマが、I より前のコマを参照できるか（表示する順に並べた）", font=font(15), fill=INK)
     for name, y, ok in rows:
         d.text((24 * S, y + h / 2), name, font=font(14), fill=INK, anchor="lm")
         x0 = 250 * S
@@ -225,12 +225,12 @@ def idr():
         mid = (cx[5] + cx[2]) / 2
         if ok:
             d.text((mid, y - 90 * S), "参照できる", font=font(13), fill=BLUE, anchor="mm")
-            d.text((x0, y + h + 22 * S), "この I から始めると、矢印の先のコマが無いので後ろの B を作れない",
+            d.text((x0, y + h + 22 * S), "この I から始めると、矢印の先のコマが無いので後続の B を作れない",
                    font=font(12), fill=SUB)
         else:
             d.text((mid, y - 58 * S), "×", font=font(22), fill=RED, anchor="mm")
             d.text((mid + 20 * S, y - 76 * S), "参照できない", font=font(13), fill=RED, anchor="lm")
-            d.text((x0, y + h + 22 * S), "この I から始めれば、後ろのコマは全て作れる", font=font(12), fill=SUB)
+            d.text((x0, y + h + 22 * S), "この I から始めれば、後続のコマは全て作れる", font=font(12), fill=SUB)
     save_pil(img, "idr.webp")
 
 

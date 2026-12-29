@@ -105,7 +105,7 @@ def concept_figure():
         p.append(f'<rect x="{bx}" y="{y}" width="200" height="{bh}" rx="8" fill="{FILL}" '
                  f'stroke="{SUB}" stroke-width="1.5"/>')
         text(bx + 100, y + 35, f"{wd} の出力", 20)
-    text(bx + 100, ys[-1] + bh + 58, "前の語だけが後ろの出力に混ざる", 18, cls="sub")
+    text(bx + 100, ys[-1] + bh + 58, "前の語だけが後続の出力に混ざる", 18, cls="sub")
 
     # Column C: the image. Hair, face, eyes.
     cx, cy = 880, 280

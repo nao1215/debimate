@@ -61,7 +61,7 @@
 <text x="486.695652173913" y="74" font-size="26" text-anchor="start">denoise 0.6</text>
 <text x="486.695652173913" y="108" font-size="24" text-anchor="start" class="sub">下絵 + ノイズから</text>
 <path d="M62.0,422 L62.0,434 L384.7,434 L384.7,422" fill="none" stroke="#999999" stroke-width="2.5"/>
-<text x="223.3478260869565" y="470" font-size="26" text-anchor="middle">飛ばす 18 段</text>
+<text x="223.3478260869565" y="470" font-size="26" text-anchor="middle">スキップする 18 段</text>
 <path d="M390.7,422 L390.7,434 L898.0,434 L898.0,422" fill="none" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="644.3478260869565" y="470" font-size="26" text-anchor="middle">描く 28 段</text>
 <text x="60" y="520" font-size="24" text-anchor="start" class="sub">ノイズが多い</text>

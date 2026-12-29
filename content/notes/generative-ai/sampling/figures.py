@@ -39,7 +39,7 @@ def repeat_figure():
     """同じ問いを 30 回投げた結果。同じ出力は同じ色の点になる。"""
     text = (HERE / "lab" / "output_repeat.txt").read_text()
     blocks = re.findall(r"== (.+?): (\d+) 回 → (\d+) 種類\n((?:\s+\d+ 回 \[\w+\].*\n)+)", text)
-    labels = ["指定なし（モデルの既定）", "temperature 0",
+    labels = ["指定なし（モデルのデフォルト）", "temperature 0",
               "temperature 0、8 件並行で送信\n（サーバーは 1 件ずつ処理）", "temperature 0.6、seed 42"]
     hashes = sorted({h for b in blocks for h in re.findall(r"\[(\w+)\]", b[3])})
     colors = {h: colorsys.hsv_to_rgb((i * 0.618) % 1, 0.55, 0.85) for i, h in enumerate(hashes)}
@@ -174,7 +174,7 @@ def order_figure():
     ax.text(gx + w / 2, 2.15, "ロジットが\n最大の 1 つを選ぶ", ha="center", va="center", fontsize=9, color=SUB, linespacing=1.4)
     ax.annotate("", xy=(gx - 0.03, 2.35), xytext=(w / 2, 1.5),
                 arrowprops=dict(arrowstyle="->", color=RED, lw=1.3, ls="--", connectionstyle="angle,angleA=90,angleB=0,rad=8"))
-    ax.text(3 * (w + gap) + w / 2, 2.47, "temperature が 0 なら、途中を飛ばす", ha="center", fontsize=11, color=RED)
+    ax.text(3 * (w + gap) + w / 2, 2.47, "temperature が 0 なら、途中をスキップする", ha="center", fontsize=11, color=RED)
     ax.set_xlim(-0.1, 7 * (w + gap))
     ax.set_ylim(0.2, 3.0)
     ax.axis("off")

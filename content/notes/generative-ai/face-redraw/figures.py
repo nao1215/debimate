@@ -143,7 +143,7 @@ def steps():
     shown = Image.composite(Image.new("RGB", (side, side), (230, 140, 20)), small, m.point(lambda v: v * 0.35))
     final = load(name).crop((x, y, x + side, y + side))
     panels([[cut, big, redo, shown, final]],
-           [f"1. 切り抜く（{side}）", "2. 拡大（1024）", "3. 描き直す（1024）", f"4. 縮める（{side}）", "5. 色の所を貼り戻す"],
+           [f"1. 切り抜く（{side}）", "2. 拡大（1024）", "3. 描き直す（1024）", f"4. 縮小する（{side}）", "5. 色の所を貼り戻す"],
            "fr_steps.webp", (300, 300))
 
 
@@ -191,7 +191,7 @@ def detect():
     c = Image.new("RGB", (im.width + 420, 640), "white")
     c.paste(im, (0, 0))
     d = ImageDraw.Draw(c)
-    rows = [((220, 40, 40), "MediaPipe（short、既定）"), ((40, 120, 230), "MediaPipe（full）"),
+    rows = [((220, 40, 40), "MediaPipe\n（short、デフォルト）"), ((40, 120, 230), "MediaPipe（full）"),
             ((30, 160, 60), "face_yolov8n")]
     for i, (col, lab) in enumerate(rows):
         y = 250 + i * 60
@@ -233,7 +233,7 @@ def lines():
     names = (f"base_{seed}", f"face_{seed}_same_d45_c30", f"hires_{seed}")
     tiles = [load(n).crop(area).resize((400, 300), Image.NEAREST) for n in names]
     w = [m[k]["line_display"] for k in ("base", "same_d45_c30", "hires")]
-    panels([tiles], [f"描いたまま（{w[0]:.1f}）", f"顔だけ描き直した（{w[1]:.1f}）", f"全体を描き直して縮めた（{w[2]:.1f}）"],
+    panels([tiles], [f"描いたまま（{w[0]:.1f}）", f"顔だけ描き直した（{w[1]:.1f}）", f"全体を描き直して縮小した（{w[2]:.1f}）"],
            "fr_lines.webp", (400, 300))
 
 

@@ -266,7 +266,7 @@ def share_figure():
             text(x + bw * r / 2, y + 33, name, 18 if r > 0.2 else 15)
             x += bw * r
     text(x0 + bw / 2, 40, "画像のある位置が、各語を参照する割合（合計 100%）", 20)
-    text(x0 + bw / 2, 245, "3 語だけの説明用の例で、数値は測った値ではない", 16, cls="sub")
+    text(x0 + bw / 2, 245, "3 語だけの説明用の例で、数値は計測した値ではない", 16, cls="sub")
     p.append("</svg>")
     svg_to_webp("\n".join(p) + "\n", w, h, "prompt-weighting_share.webp")
 

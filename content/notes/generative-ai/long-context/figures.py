@@ -116,7 +116,7 @@ def mrcr_figure():
     s.path(f"M 300 290 C 300 250, {centers[2]} 260, {centers[2]} 222", color=INK)
     s.text(centers[2] + 14, 262, "正解は詩 2", 18, anchor="start")
     s.text(480, 318, "4 つの依頼は同じ文面なので、単語の一致では選べない。", 18, anchor="start", cls="sub")
-    s.text(480, 346, "何回目かを数えながら会話の全体を読む必要がある。", 18, anchor="start", cls="sub")
+    s.text(480, 346, "何回目かをカウントしながら会話の全体を読む必要がある。", 18, anchor="start", cls="sub")
     s.save("long-context_mrcr.webp")
 
 

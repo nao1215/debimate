@@ -150,7 +150,7 @@ def ojo_figure():
     d = np.abs(b - a).max(axis=2)  # R・G・B のうち一番大きく違う色の差（本文の「差」と同じ）
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.5))
     axes[0].imshow(b.astype(np.uint8))
-    axes[0].set_title("光量で 1/8 に縮めた写真", fontsize=10)
+    axes[0].set_title("光量で 1/8 に縮小した写真", fontsize=10)
     im = axes[1].imshow(d, cmap="magma", vmin=0, vmax=25)
     axes[1].set_title("2 通りの差（sRGB 値、25 以上は同じ色）", fontsize=10)
     for ax in axes:
@@ -175,7 +175,7 @@ def ojo_crop_figure():
     y, x = pos
     crops = [Image.fromarray(v[y:y + win_h, x:x + win_w]).resize((win_w * 3, win_h * 3), Image.Resampling.NEAREST)
              for v in (a, b)]
-    _row([(crops[0], "sRGB 値のまま縮めた", ""), (crops[1], "光量に直して縮めた", "")],
+    _row([(crops[0], "sRGB 値のまま縮小した", ""), (crops[1], "光量に直して縮小した", "")],
          "ojo_crop.webp", label_h=44, fs=22)
 
 

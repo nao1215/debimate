@@ -31,7 +31,7 @@
 <line x1="750" y1="400" x2="717" y2="400" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="655" y1="400" x2="622" y2="400" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="560" y1="400" x2="512" y2="400" stroke="#666666" stroke-width="2.5" marker-end="url(#arrow)"/>
-<text x="640" y="510" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="24" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">学習するコピー（縮める段と中央）</text>
+<text x="640" y="510" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="24" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">学習するコピー（縮小する段と中央）</text>
 <rect x="860" y="340" width="80" height="120" rx="8" fill="#eaf1f5" stroke="#7aa6c2" stroke-width="2.5"/>
 <text x="900" y="382" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">条件の</text>
 <text x="900" y="414" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="20" fill="#1f1f1f" text-anchor="middle" dominant-baseline="middle">画像</text>

@@ -93,7 +93,7 @@ def concept_figure():
                  f'fill="none" stroke="{color}" stroke-width="2.5"/>')
         text((xa + xb) / 2, y + 48, label, 26)
 
-    bracket(x0 + 2, sx - 4, f"飛ばす {skipped} 段", "#999999")
+    bracket(x0 + 2, sx - 4, f"スキップする {skipped} 段", "#999999")
     bracket(sx + 2, x1 - 2, f"描く {sched['steps']} 段", BLUE)
     text(x0, base + 120, "ノイズが多い", 24, anchor="start", cls="sub")
     text(x1, base + 120, "ノイズなし", 24, anchor="end", cls="sub")
