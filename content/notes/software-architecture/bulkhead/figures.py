@@ -99,7 +99,7 @@ def concept_figure():
         if limit:
             s.p.append(f'<rect x="{x0 + 42}" y="92" width="{10 * 32 + 2}" height="54" rx="6" fill="none" '
                        f'stroke="{INK}" stroke-width="3" stroke-dasharray="8 5"/>')
-            s.text(x0 + 210, 330, "破線の枠：A は同時に 10 本まで（数を数えるだけで、場所は決めない）", 15, cls="sub")
+            s.text(x0 + 210, 330, "破線の枠：A は同時に 10 本まで（本数だけを決め、場所は決めない）", 15, cls="sub")
 
     hull(40, "仕切りなし（スレッド 40 本を共有）", 37, False)
     hull(540, "Bulkhead（A は 10 本まで）", 10, True)

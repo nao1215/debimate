@@ -189,7 +189,7 @@ def stack_figure():
     s.text(560, 85, "秘密鍵に見立てた配列 {0xdeadbeefcafe0001, 0x1122…} を値で渡す", size=14)
     key = "0xdeadbeefcafe0001, 0x1122334455667788"
     rows = [
-        ("panicSign で panic", "GOTRACEBACK 既定", lab_line("main.panicSign("), True),
+        ("panicSign で panic", "GOTRACEBACK デフォルト", lab_line("main.panicSign("), True),
         ("panicSign で panic", "GOTRACEBACK=none", "panic: sign failed", False),
         ("sign で debug.Stack()", "GOTRACEBACK=none", lab_line("main.sign(", after="GOTRACEBACK=none ./loglab stack"), True),
         ("record で RecordError", "WithStackTrace(true)", lab_line("main.record("), True),

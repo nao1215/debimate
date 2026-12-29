@@ -143,7 +143,7 @@ def order_figure():
     def box(x, y, bw, bh, fill, stroke=LINE, rx=6):
         p.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="1.3"/>')
 
-    text(24, 32, "1 つのジョブの中で測る順番（新しいランナーを 1 台ずつ使う）", 16)
+    text(24, 32, "1 つのジョブの中で計測する順番（新しいランナーを 1 台ずつ使う）", 16)
     box(24, 50, 250, 58, PALE)
     text(40, 74, "base: slowdown.txt = 0", 13, mono=True)
     text(40, 96, "head: slowdown.txt = N", 13, mono=True)
@@ -163,13 +163,13 @@ def order_figure():
     inter = []
     for k in range(20):
         inter += ["B", "H"] if k % 3 != 1 else ["H", "B"]
-    row(140, "交互（himorime）", inter, "1 ラウンドで base と head を 1 回ずつ測る。ラウンドの中の順番は乱数で決める")
-    row(224, "まとめて", ["B"] * 20 + ["H"] * 20, "base を 20 回測り終えてから head を 20 回")
+    row(140, "交互（himorime）", inter, "1 ラウンドで base と head を 1 回ずつ計測する。ラウンドの中の順番は乱数で決める")
+    row(224, "まとめて", ["B"] * 20 + ["H"] * 20, "base を 20 回計測し終えてから head を 20 回")
     box(24, 304, 13, 18, "#dbe8f1", ACCENT, rx=2)
     text(44, 318, "base の 1 回", 13, SUB)
     box(150, 304, 13, 18, "#fbe3e3", RED, rx=2)
     text(170, 318, "head の 1 回", 13, SUB)
-    text(290, 318, "両方が終わってから hyperfine で同じ 2 つを測り直す", 13, SUB)
+    text(290, 318, "両方が終わってから hyperfine で同じ 2 つを計測し直す", 13, SUB)
     p.append("</svg>")
     render_svg("\n".join(p), w, h, "order.webp")
 
@@ -214,7 +214,7 @@ def stored_figure(jobs):
     ax.text(12.5, 97, "★ 同じジョブの中で交互に比べた himorime（閾値 10%）: 20% の検出 100%・誤検知 0%",
             fontsize=10, color=INK, va="center", bbox=dict(facecolor="white", edgecolor="none", pad=1))
     ax.axvline(100, color=LINE, lw=0.9, ls="--")
-    ax.text(98.5, 9, "github-action-benchmark の既定\n（200%、2 倍で警告）", fontsize=9.5, color=SUB, ha="right")
+    ax.text(98.5, 9, "github-action-benchmark のデフォルト\n（200%、2 倍で警告）", fontsize=9.5, color=SUB, ha="right")
     ax.set_xlabel("閾値（前回の結果より何 % 遅ければ警告するか）")
     ax.set_ylabel("割合（%）")
     ax.set_ylim(-3, 103)
@@ -244,7 +244,7 @@ def same_job_figure(jobs):
     ax.text(-0.35, 10.6, "閾値 10%", fontsize=10, color=INK)
     ax.set_xticks(range(len(slows)), [f"{s}%" + ("\n（A/A）" if s == 0 else "") for s in slows])
     ax.set_xlabel("head に足した仕事の量")
-    ax.set_ylabel("himorime が測った変化（%）")
+    ax.set_ylabel("himorime が計測した変化（%）")
     ax.legend(frameon=False, fontsize=10, loc="upper left")
     ax.set_title("同じジョブの中で比べると、A/A は 30 回とも ±0.6% 以内", loc="left", fontsize=13, pad=10)
     ax.grid(axis="y", color="#eeeeee", lw=0.8)
@@ -298,7 +298,7 @@ def verdict_figure(jobs):
         ax.scatter(ch, ys, s=3, color=col[j["latency_verdict"]], alpha=0.12, edgecolor="none")
         over = sum(c > 10 for c in ch) / len(ch) * 100
         ax.text(25, y, f"{j['latency_verdict']}", ha="right", va="center", fontsize=11, color=col[j["latency_verdict"]])
-        ax.text(-1.2, y + 0.3, f"{label}: 測った変化 {float(j['latency_change']):+.1f}%、"
+        ax.text(-1.2, y + 0.3, f"{label}: 計測した変化 {float(j['latency_change']):+.1f}%、"
                 f"選び直した変化のうち +10% 以下 {100 - over:.0f}%・10% 超 {over:.0f}%", fontsize=9.5, color=INK,
                 bbox=dict(facecolor="white", edgecolor="none", pad=1))
     ax.axvline(10, color=INK, lw=0.9, ls="--")
@@ -322,7 +322,7 @@ def pair_figure():
     ax.plot(x, b, "-o", color=ACCENT, ms=3.5, lw=1.1, label=f"base（中央値 {st.median(b):.0f} ms）")
     ax.plot(x, h, "-o", color=RED, ms=3.5, lw=1.1, label=f"head（中央値 {st.median(h):.0f} ms）")
     slower = sum(y > x0 for x0, y in zip(b, h))
-    ax.set_xlabel(f"ラウンド（base と head を 1 回ずつ測る組）\n{len(b)} ラウンドのうち {slower} ラウンドで head が遅い")
+    ax.set_xlabel(f"ラウンド（base と head を 1 回ずつ計測する組）\n{len(b)} ラウンドのうち {slower} ラウンドで head が遅い")
     ax.set_ylabel("実行時間（ms）")
     ax.set_xticks([1, 5, 10, 15, 20])
     ax.legend(frameon=False, fontsize=9.5, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2)
@@ -340,7 +340,7 @@ def pair_figure():
     ax2.set_ylabel("head / base − 1（%）")
     ax2.set_title("ラウンドごとの比", loc="left", fontsize=11.5)
     ax2.grid(axis="y", color="#eeeeee", lw=0.8)
-    fig.suptitle("仕事を 20% 増やした変更を、揺れの大きいローカルのマシンで測った 1 回", x=0.02, y=1.04, ha="left", fontsize=13)
+    fig.suptitle("仕事を 20% 増やした変更を揺れの大きいローカルのマシンで計測した 1 回", x=0.02, y=1.04, ha="left", fontsize=13)
     fig.tight_layout()
     save(fig, "pair.webp")
 

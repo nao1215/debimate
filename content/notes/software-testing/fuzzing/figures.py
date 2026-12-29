@@ -219,7 +219,7 @@ def parquet_figure():
     s.text(x0 + 16, yb + 70, f"先に確保してから読み、ファイルの終わりで失敗。累計 {kib[0] / 1024:.1f} MiB", 12.5, RED, "start")
     s.box(x0 + 430, yb, 400, 86, FILL)
     s.text(x0 + 446, yb + 26, "修正後", 14, INK, "start")
-    s.text(x0 + 446, yb + 50, "読む前に、チャンクとページの宣言が収まるかを見て", 12.5, SUB, "start")
+    s.text(x0 + 446, yb + 50, "読む前に、チャンクとページの宣言がファイルの範囲内かを見て", 12.5, SUB, "start")
     s.text(x0 + 446, yb + 70, f"拒否する。累計 {kib[1]:.1f} KiB", 12.5, INK, "start")
     s.save("parquet.webp")
 

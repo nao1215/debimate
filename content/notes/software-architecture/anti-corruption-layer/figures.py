@@ -178,7 +178,7 @@ def placement_figure():
     c.text(185, 170, "status: PAID / PENDING / …", 15, SUB, "mm", mono=True)
     c.box(60, 250, 250, 70, fill=WHITE)
     c.text(185, 275, "SDK の型", 18, INK, "mm")
-    c.text(185, 300, "上流のモデルをそのまま写す", 15, SUB, "mm")
+    c.text(185, 300, "上流のモデルをそのまま反映する", 15, SUB, "mm")
     c.line([(185, 190), (185, 247)])
     c.d.polygon([(185 * S, 250 * S), (180 * S, 241 * S), (190 * S, 241 * S)], fill=LINE)
     # ACL

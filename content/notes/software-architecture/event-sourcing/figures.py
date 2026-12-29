@@ -179,7 +179,7 @@ def concept_figure():
 def gap_figure():
     """連番 10 より先に 11 が commit され、projector が 10 を読み飛ばす流れ。"""
     OCHRE, OCHRE_PALE = "#d4a24c", "#f8eed8"
-    f = Svg(960, 540, "連番の順と commit の順が入れ替わり、projector が 10 を読み飛ばす")
+    f = Svg(960, 540, "連番の順と commit の順が入れ替わり、projector が 10 をスキップする")
     x0, w = 250, 120
 
     def slots(y, states):
@@ -215,8 +215,8 @@ def gap_figure():
         f'L{cx[2] - r} {y + r}" stroke="{COLOR_RED}" stroke-width="4"/>')
     f.text(cx[2], 446, "位置より前なので読まれない", 24)
 
-    f.box(250, 484, 24, 24, PALE, COLOR_BLUE, rx=4)
-    f.text(284, 504, "読み取りモデルに反映済み", 24, anchor="start")
+    f.box(190, 484, 24, 24, PALE, COLOR_BLUE, rx=4)
+    f.text(224, 504, "読み取りモデルに反映済み", 24, anchor="start")
     f.box(560, 484, 24, 24, OCHRE_PALE, OCHRE, rx=4)
     f.text(594, 504, "遅れて commit", 24, anchor="start")
     f.save(OUT / "event-sourcing_gap.svg")

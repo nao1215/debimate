@@ -159,7 +159,7 @@ def cover_figure():
     end = table_svg(s, 30, 74, qrows, 400, f"testing/quick: {len(qrows)} 行",
                     f"{q['case']} 個目の入力で破れた表を、そのまま報告する")
     table_svg(s, 520, 74, rrows, 400, f"rapid: {len(rrows)} 行",
-              f"{int(r['case']) + 1} 個目の入力で破れ、破れたまま縮めた表")
+              f"{int(r['case']) + 1} 個目の入力で破れ、破れたまま縮小した表")
     s.text(520, 210, "赤い行: 値が異なるのに 1 行にまとめられた 2 行", 13, RED, "start")
     s.text(520, 236, "他の行は、プロパティが破れたことに関係しない", 13, SUB, "start")
     s.h = max(end + 20, 300)
@@ -216,7 +216,7 @@ def shrink_animation(step_sec=0.5, hold=3.0):
     for k, rows in enumerate(steps):
         im = Image.new("RGB", (W * S, H * S), "#ffffff")
         d = ImageDraw.Draw(im)
-        d.text((24 * S, 18 * S), "rapid が反例を縮める様子（修正前の Distinct、種 1）", font=font(19), fill=rgb(INK))
+        d.text((24 * S, 18 * S), "rapid が反例を縮小する様子（修正前の Distinct、種 1）", font=font(19), fill=rgb(INK))
         d.text((24 * S, 50 * S), f"プロパティが破れた表 {k + 1} 個目 / {len(steps)} 個（1 個目が見つけた反例）　　行の数 {len(rows)}",
                font=font(15), fill=rgb(SUB))
         # 何個目かが分かる帯
@@ -310,8 +310,8 @@ def fuzz_figure():
     data = ast.literal_eval(raw[len("[]byte("):-1]).encode("latin-1")
     rows, spans = decode(data)
     s = Svg(960, 420)
-    s.text(30, 36, "go test -fuzz が縮めた入力（修正後の鍵、1 回目）を、表に読み替える", 19, INK, "start")
-    s.text(30, 62, f"{len(data)} バイト。縮める時に各バイトを '0' などの印字できる文字に置き換えるので、ほぼ '0' になる", 14, SUB, "start")
+    s.text(30, 36, "go test -fuzz が縮小した入力（修正後の鍵、1 回目）を表に読み替える", 19, INK, "start")
+    s.text(30, 62, f"{len(data)} バイト。縮小する時に各バイトを '0' などの印字できる文字に置き換えるので、ほぼ '0' になる", 14, SUB, "start")
     x, y, cw = 30, 86, 29
     for i, c in enumerate(data):
         first = i == 0

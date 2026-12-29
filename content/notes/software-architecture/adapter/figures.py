@@ -95,7 +95,7 @@ def timeline_figure():
     new = series("checkpointer_num_requested")
     ax.plot([t for t, _ in new], [v for _, v in new], color=OCHRE, lw=2, marker="o", ms=2.5)
     ax.set_title("pg_stat_checkpointer_num_requested_total（17 から数が移った先）", loc="left", fontsize=9.5)
-    ax.text(90, 10, "既定では出ない", ha="center", va="center", fontsize=9, color=SUB,
+    ax.text(90, 10, "デフォルトでは出ない", ha="center", va="center", fontsize=9, color=SUB,
             bbox=dict(fc="#ffffff", ec="none", pad=1.5), zorder=5)
     ax.set_ylim(0, 20)
 
@@ -249,7 +249,8 @@ def concept_figure():
     f.text(330, 252, "SQL", 15, SUB)
     f.line(392, 319, 272, 306, OCHRE, sw=2.5, arrow=True, dash="6 5")
     f.text(330, 337, "collector は", 12, OCHRE)
-    f.text(330, 353, "既定で無効", 12, OCHRE)
+    f.text(330, 353, "デフォルト", 12, OCHRE)
+    f.text(330, 369, "で無効", 12, OCHRE)
     # Prometheus
     f.box(780, 180, 210, 120, FILL, INK)
     f.text(885, 230, "Prometheus", 22)
