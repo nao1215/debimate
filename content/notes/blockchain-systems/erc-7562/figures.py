@@ -300,7 +300,7 @@ def entities_figure():
     f.text(825, 314, "広い storage を読める", 20)
     f.arrow(594, 180, 676, 220)
     f.arrow(594, 280, 676, 240)
-    f.text(825, 377, "reputation を数える対象", 19, SUB)
+    f.text(825, 377, "reputation をカウントする対象", 19, SUB)
     f.text(825, 405, "stake した主体と", 19, SUB)
     f.text(825, 433, "stake していない Paymaster", 19, SUB)
     f.save("erc-7562_entities.webp")

@@ -130,7 +130,7 @@ def byte_layout():
             ax.text((x0 + x1) / 2, y + 1.32, labels[kind], ha="center", va="bottom", fontsize=11)
     ax.text(0, 4.35, f"Anvil で署名した 1 ETH の送金（type 2）、全体 {n} バイト。送信元（from）の欄は無い",
             fontsize=12.5, va="bottom")
-    ax.text(0, 0.45, "上の段の後ろに下の段が続く。バイト数は長さを表す先頭のバイトを含む。小さな欄は広げて描いた（幅はバイト数に比例しない）",
+    ax.text(0, 0.45, "上の段の末尾に下の段が続く。バイト数は長さを表す先頭のバイトを含む。小さな欄は広げて描いた（幅はバイト数に比例しない）",
             fontsize=9.5, color=SUB, va="top")
     ax.set_xlim(-1, total + 1)
     ax.set_ylim(0.0, 4.8)

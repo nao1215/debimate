@@ -298,7 +298,7 @@ def crossover_figure():
     ax.plot(blob_edges, [bl(n) for n in blob_edges], color=RED, lw=1.8, drawstyle="steps-post",
             label="blob（21,000 × 実行単価\n　+ blob の数 × 131,072 × blob gas の単価）")
     ax.plot(list(gas), [used * base / 1e18 for used in gas.values()], "o", color=INK, ms=5,
-            label="anvil で測った calldata の gasUsed を ETH に換算")
+            label="anvil で計測した calldata の gasUsed を ETH に換算")
     ax.axvline(cross, color=SUB, lw=0.8, ls=":")
     ax.text(cross * 1.15, cd(10) * 0.75, f"{cross} バイトで逆転", fontsize=10, color=SUB)
     ax.plot([cd_end], [cd(cd_end)], "x", color=INK, ms=7)

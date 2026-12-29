@@ -144,7 +144,7 @@ def eip_graph():
     crossing = [("ERC-165", "EIP-214"), ("EIP-712", "EIP-155"), ("ERC-4337", "EIP-7702")]
     for f, t in crossing:  # fail loudly if the extracted data disagrees with the figure
         assert (f, t) in edges and nodes[t]["category"] == "Core" and nodes[f]["category"] != "Core"
-    left = {"ERC-165": ("対応の問い合わせ", 110), "EIP-712": ("型付きデータの署名", 250),
+    left = {"ERC-165": ("対応のクエリ", 110), "EIP-712": ("型付きデータの署名", 250),
             "ERC-4337": ("コントラクトのウォレット", 390)}
     right = {"EIP-214": ("STATICCALL", 110), "EIP-155": ("署名に chain ID", 250),
              "EIP-7702": ("EOA の委任", 390)}

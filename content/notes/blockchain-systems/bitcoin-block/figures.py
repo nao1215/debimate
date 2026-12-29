@@ -309,7 +309,7 @@ def fig_size_weight():
 def fig_fork_steps():
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
     fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.8))
-    titles = ['1. 末尾が 2 本に分かれる', '2. B の後ろに次のブロックが付く', '3. B の列が選ばれる']
+    titles = ['1. 末尾が 2 本に分かれる', '2. B の後続に次のブロックが付く', '3. B の列が選ばれる']
     W, H = 1.9, 1.15
 
     def block(ax, x, y, name, height, tx=False, gone=False):

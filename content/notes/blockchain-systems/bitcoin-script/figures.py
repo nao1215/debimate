@@ -264,7 +264,7 @@ def sighash():
 def concat():
     W, H = 1000, 330
     c = Canvas(W, H)
-    c.text(24, 16, '0.3.4 までと 0.3.7 以降の実行：攻撃者の OP_1 OP_RETURN が条件を飛ばせた', 18)
+    c.text(24, 16, '0.3.4 までと 0.3.7 以降の実行：攻撃者の OP_1 OP_RETURN が条件をスキップできた', 18)
     toks = [('OP_1', OCHRE_F, OCHRE), ('OP_RETURN', OCHRE_F, OCHRE), ('OP_CODESEPARATOR', GRAY_F, LINE),
             ('<公開鍵>', BLUE_F, BLUE), ('OP_CHECKSIG', BLUE_F, BLUE)]
     widths = [80, 130, 190, 110, 140]

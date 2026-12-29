@@ -175,7 +175,7 @@ def eviction_figure():
     ex = 80 + 12 * 56 + 20 + 22
     f.text(ex + 20, base - heights[-1] - 24, "取り除く", 24, anchor="middle")
     f.text(400, 440, "高い　←　手数料率　→　低い", 24, SUB)
-    f.text(480, 500, "取り除いたトランザクションの率 + 0.1 sat/vB（v30.0 の既定値）が下限を上回れば更新", 24)
+    f.text(480, 500, "取り除いたトランザクションの率 + 0.1 sat/vB（v30.0 のデフォルト値）が下限を上回れば更新", 22)
     f.save(HERE / "images" / "mempool_eviction.svg")
 
 

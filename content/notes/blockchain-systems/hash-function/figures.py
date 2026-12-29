@@ -90,7 +90,7 @@ def tries_figure():
     ax.plot(cn, [statistics.mean(d[("collide", n)]) for n in cn], "o", color=ACCENT, ms=7,
             label="どれでもよい 2 つ: 実測の平均（各 200 回）")
     ax.plot([32], [poly], "*", color=RED, ms=17, mec=INK, mew=0.6)
-    ax.annotate(f"Poly Network で攻撃者が使った名前 f1121318093\nf0 から数えて {poly:,} 回目\n"
+    ax.annotate(f"Poly Network で攻撃者が使った名前 f1121318093\nf0 からカウントして {poly:,} 回目\n"
                 f"自分の PC（{threads} スレッド）で {sec:.0f} 秒",
                 xy=(32, poly), xytext=(21.6, 6e10), fontsize=10, color=INK,
                 arrowprops=dict(arrowstyle="->", color=SUB, lw=0.8))
@@ -200,7 +200,7 @@ def length_extension_figure():
     box(ax, 6.2, 2.85, 4.0, 0.7, "値 = 内部状態\nc253f0e1…（攻撃者にも見える）", fc=PALE, ec=ACCENT, size=9)
     # 下の段: 攻撃者
     ax.text(0.1, 2.15, "攻撃者: 秘密を知らずに、値から計算を続ける", fontsize=10, color=SUB)
-    box(ax, 0.1, 1.1, 5.1, 0.7, "（秘密 ‖ 本文 ‖ パディング）は計算済みとして飛ばす", size=9, color=SUB)
+    box(ax, 0.1, 1.1, 5.1, 0.7, "（秘密 ‖ 本文 ‖ パディング）は計算済みとしてスキップする", size=9, color=SUB)
     box(ax, 6.2, 1.1, 1.9, 0.7, "追記\n15 バイト", fc=RED_PALE, ec=RED, size=9)
     box(ax, 8.1, 1.1, 2.1, 0.7, "パディング\n49 バイト", size=9, color=SUB)
     arrow(ax, 7.2, 2.8, 7.2, 1.85, color=ACCENT)

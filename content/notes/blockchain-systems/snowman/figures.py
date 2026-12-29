@@ -122,7 +122,7 @@ def concept_figure():
         s.rect(650 + i * 40, 452, 32, 34, GREEN_PALE, GREEN, rx=4)
     s.arrow(858, 469, 892)
     s.text(924, 478, "確定", 24)
-    s.text(740, 522, "一致した問い合わせが β 回続く", 24, cls="sub")
+    s.text(740, 522, "一致したクエリが β 回続く", 24, cls="sub")
     s.save("snowman_concept.webp")
 
 
@@ -138,7 +138,7 @@ def counter_figure():
             "Snowflake の連続の回数と Snowball の累計を、問い合わせごとに追う")
     s.text(col0 + cw * len(POLLS) / 2, 36,
            f"k = {k}、α = {alpha}、β = {beta} の例（左から順に問い合わせる）", 22, cls="sub")
-    labels = ["問い合わせ", "20 台中の答え", "成功（α 台以上）", "連続の回数",
+    labels = ["クエリ", "20 台中の答え", "成功（α 台以上）", "連続の回数",
               "Snowflake の支持", "累計（青：赤）", "Snowball の支持"]
     ys = [84, 140, 208, 272, 370, 434, 498]
     for y, lab in zip(ys, labels):
@@ -194,7 +194,7 @@ def finality_figure():
     mx = 30 + (bw + gap) + bw / 2
     s.text(20, 112, "自分のトランザクションを含むブロック", 18, "start")
     s.p.append(f'<polygon points="{mx},{136} {mx - 7},{122} {mx + 7},{122}" fill="{INK}"/>')
-    s.text(30 + 2.5 * (bw + gap) + bw / 2, 210, "後ろに積まれるほど覆りにくい", 18, cls="sub")
+    s.text(30 + 2.5 * (bw + gap) + bw / 2, 210, "末尾に積まれるほど覆りにくい", 18, cls="sub")
     s.line(30 + bw, 170, 30 + bw + gap, 260, OCHRE, 2.5)
     for i in range(5):
         x = 30 + (i + 1) * (bw + gap)
@@ -203,7 +203,7 @@ def finality_figure():
         s.rect(x, 250, bw, 40, OCHRE_PALE, OCHRE)
     s.text(30 + 3 * (bw + gap) + bw / 2, 318, "後から届いた、より重い別の列", 18)
     s.text(250, 370, "重い列が届いたら、上の列を捨てて組み替える", 20)
-    s.text(250, 400, "覆る確率は、後ろに積まれるほど下がる", 20, cls="sub")
+    s.text(250, 400, "覆る確率は、末尾に積まれるほど下がる", 20, cls="sub")
 
     s.line(500, 30, 500, 440, SUB, 1, "4 4")
 
@@ -288,7 +288,7 @@ def slush_push_figure(plt):
                     xytext=(-30, 6), fontsize=9)
     ax.axvline(50, color=SUB, lw=0.8, ls=":")
     ax.set_xlabel("青を支持するノードの割合（%）")
-    ax.set_ylabel("1 回の問い合わせで\n15 台以上が同じ色になる確率")
+    ax.set_ylabel("1 回のクエリで\n15 台以上が同じ色になる確率")
     ax.set_ylim(-0.03, 1.08)
     ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=9)
     ax.spines[["top", "right"]].set_visible(False)
@@ -307,7 +307,7 @@ def epsilon_figure(plt):
                 label=f"α = {alpha}")
     est = (1 - 15 / k) ** 20
     ax.plot([20], [est], "o", color=BLUE)
-    ax.annotate("既定値（α = 15、β = 20）での目安\n約 $9 \\times 10^{-13}$", (20, est),
+    ax.annotate("デフォルト値（α = 15、β = 20）での目安\n約 $9 \\times 10^{-13}$", (20, est),
                 xytext=(19, 1e-4), fontsize=9,
                 arrowprops={"arrowstyle": "-", "color": SUB, "lw": 0.8})
     ax.set_yscale("log")

@@ -140,7 +140,7 @@ def erc6492_figure():
 
     s.text(480, 240, "アカウントが未デプロイの時の検証（1 回の eth_call）", 24, cls="sub")
     steps = [(30, "1. 末尾を見て", "6492 の形と判断"), (340, "2. ファクトリを呼び", "デプロイを模擬"),
-             (650, "3. 元の署名で問い合わせ", "account.isValidSignature")]
+             (650, "3. 元の署名でクエリ", "account.isValidSignature")]
     for x, a, b in steps:
         s.box(x, 270, 280, 120, SUB, GRAY_PALE)
         s.text(x + 140, 318, a, 22)

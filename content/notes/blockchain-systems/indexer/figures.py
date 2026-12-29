@@ -240,7 +240,7 @@ def depth_figure():
             ("rindexer（Polygon）", 400)]
     W, H = 860, 520
     c = Canvas(W, H)
-    c.text(20, 14, "reorg で戻せる深さ（各製品は図に記した条件での既定値）と、Polygon で起きた reorg", size=18)
+    c.text(20, 14, "reorg で戻せる深さ（各製品は図に記した条件でのデフォルト値）と、Polygon で起きた reorg", size=18)
     x0, x1, vmax = 230, 830, 420
     sx = lambda v: x0 + (x1 - x0) * v / vmax
     xp = sx(157)

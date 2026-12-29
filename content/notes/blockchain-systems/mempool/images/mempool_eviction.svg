@@ -23,5 +23,5 @@
 <text x="744" y="92" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">上限</text>
 <text x="814" y="280.68545693839997" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">取り除く</text>
 <text x="400" y="440" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#666666">高い　←　手数料率　→　低い</text>
-<text x="480" y="500" font-size="24" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">取り除いたトランザクションの率 + 0.1 sat/vB（v30.0 の既定値）が下限を上回れば更新</text>
+<text x="480" y="500" font-size="22" font-weight="normal" text-anchor="middle" style="fill:#1f1f1f">取り除いたトランザクションの率 + 0.1 sat/vB（v30.0 のデフォルト値）が下限を上回れば更新</text>
 </svg>

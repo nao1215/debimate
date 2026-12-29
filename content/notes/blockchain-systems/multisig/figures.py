@@ -164,7 +164,7 @@ def order_figure():
     s.line(480, 40, 480, 500, "#d9d9d9", 2, arrow=False)
     order_panel(s, 240, "公開鍵と同じ順", "A, B の順に積む", ["A", "B"], True)
     order_panel(s, 720, "逆の順", "B, A の順に積む", ["B", "A"], False)
-    s.text(480, 528, "数字は照らし合わせる順。実線は一致、点線は一致せずに飛ばした公開鍵", 24, SUB)
+    s.text(480, 528, "数字は照らし合わせる順。実線は一致、点線は一致せずにスキップした公開鍵", 24, SUB)
     s.save(HERE / "images" / "multisig_order.webp")
 
 

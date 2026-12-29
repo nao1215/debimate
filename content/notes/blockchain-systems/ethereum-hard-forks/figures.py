@@ -283,7 +283,7 @@ def solc_figure():
         s.line(x, 60, x, 330, "#d0d0d0", 1.5)
         s.text(x, 46, str(year), 22, cls="sub")
     s.text(20, 140, "Ethereum mainnet", 24, "start")
-    s.text(20, 250, "solc の既定の", 24, "start")
+    s.text(20, 250, "solc でデフォルトの", 24, "start")
     s.text(20, 282, "evmVersion", 24, "start")
     s.line(x0, 130, x0 + 660, 130, BLUE, 2)
     s.line(x0, 255, x0 + 660, 255, SUB, 2)

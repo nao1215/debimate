@@ -114,7 +114,7 @@ def success_rate_figure() -> None:
         plt.semilogy(z_values, probs, marker="o", markersize=3, color=color, label=f"q = {q:.2f}")
     plt.axhline(0.001, color=SUB, linestyle="--", linewidth=1)
     plt.text(0.3, 0.0013, "0.1%", color=SUB, fontsize=9)
-    plt.xlabel("トランザクションの後ろに積まれたブロック数 z")
+    plt.xlabel("トランザクションの後続に積まれたブロック数 z")
     plt.ylabel("攻撃者が追い付く確率")
     plt.ylim(1e-8, 2)
     plt.legend(title="攻撃者のハッシュ\n計算能力の割合 q", loc="upper left", bbox_to_anchor=(1.02, 1))

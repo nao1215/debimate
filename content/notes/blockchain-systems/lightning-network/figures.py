@@ -218,13 +218,13 @@ def breach():
 
     frames, durs = [], []
     old, honest = b['old_bob_local'], b['honest_bob_local']
-    frames.append(frame(first_h, f'bob が channel.db を写す（bob の残高 {comma(old)} sat の時点）', 0, 0, True))
+    frames.append(frame(first_h, f'bob が channel.db をコピーする（bob の残高 {comma(old)} sat の時点）', 0, 0, True))
     durs.append(2000)
     frames.append(frame(first_h, f'bob が alice へ 200,000 sat 払う（最新は bob {comma(honest)} sat）', 0, 0, True))
     durs.append(2000)
     for h in range(first_h + 1, last_h + 1):
         if h < h_bc:
-            note = 'alice が止まる。bob は写しておいた channel.db に戻す'
+            note = 'alice が止まる。bob はコピーしておいた channel.db に戻す'
         elif h == h_bc:
             note = f'bob が古い状態（bob {comma(old)} sat）で強制クローズ'
         elif h < h_back:

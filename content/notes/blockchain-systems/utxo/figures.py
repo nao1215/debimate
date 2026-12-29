@@ -63,7 +63,7 @@ def cover():
     ax.barh(names, [r['fee_sat'] for r in rows], color=colors, height=0.55)
     for y, r in enumerate(rows):
         ax.text(r['fee_sat'] + 2500, y, f"{comma(r['fee_sat'])} sat", va='center', fontsize=13)
-        ax.text(r['fee_sat'] + 2500, y - 0.3, f"入力 {r['inputs']} 個・見積もり {comma(r['fee_sat'] // 10)} vB",
+        ax.text(r['fee_sat'] + 2500, y - 0.3, f"入力 {r['inputs']} 個・推定 {comma(r['fee_sat'] // 10)} vB",
                 va='center', fontsize=10, color=SUB)
     ratio = p['many']['fee_sat'] / p['one']['fee_sat']
     ax.set_xlim(0, 190_000)

@@ -290,7 +290,7 @@ def window_figure():
              'stroke-dasharray="4 4"/>')
     p.append(f'<line x1="{xk}" y1="{y + 84}" x2="{xk}" y2="444" stroke="{SUB}" stroke-width="1.5" '
              'stroke-dasharray="4 4"/>')
-    _text(p, 480, 520, "リーダーが手元に置いたまま混ぜると、上限は後ろへずれる", 24, "middle", cls="sub")
+    _text(p, 480, 520, "リーダーが手元に置いたまま混ぜると、上限は後の時刻へずれる", 24, "middle", cls="sub")
     save_svg(p, "proof-of-history_window.webp")
 
 

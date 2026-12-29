@@ -155,7 +155,7 @@ def rpc_down_figure():
 
     W, H = 980, 470
     c = Canvas(W, H)
-    c.text(20, 14, "RPC を 5 分止めた OpenZeppelin Monitor（10 秒ごとに実行、承認数 1、遡る上限は既定値）", size=17)
+    c.text(20, 14, "RPC を 5 分止めた OpenZeppelin Monitor（10 秒ごとに実行、承認数 1、遡る上限はデフォルト値）", size=17)
     c.text(20, 40, "プロセスは動き続け、遅れの指標は 0 のまま。復旧後も 330 件の送金のうち 295 件は通知されなかった", size=13, color=SUB)
 
     x0, x1, tmax = 90, 940, 345.0
@@ -213,7 +213,7 @@ def loop_figure():
     # ノード（チェーン）
     c.box(20, 60, 230, 300, FILL)
     c.text(36, 72, "ノード", size=15)
-    c.text(36, 96, "RPC で問い合わせを受ける", size=12, color=SUB)
+    c.text(36, 96, "RPC でクエリを受ける", size=12, color=SUB)
     bx = 40
     for i, n in enumerate(range(101, 106)):
         y = 128 + i * 40
@@ -320,7 +320,7 @@ def one_block_figure():
     c.text(20, 14, "1 ブロックだけ、取得がエラーを返し続けた時", size=17)
     c.text(20, 40, "40 件の送金のうち 14 件目のブロックで失敗させた。マスは送金 1 件、緑が届いた通知、薄い赤は届かなかった送金", size=13, color=SUB)
     rows = [
-        ("1 件飛ばす", "OpenZeppelin Monitor v1.7.0", OZ["S1a_logs"]["expected"],
+        ("1 件スキップする", "OpenZeppelin Monitor v1.7.0", OZ["S1a_logs"]["expected"],
          oz_ok(OZ["S1a_logs"]),
          "その 1 件だけ消え、続きは届く。ERROR が 1 行出るが、ブロックの番号は書かれない"),
         ("止まって待つ", "rindexer 1.0.0", RI["S1-a"]["expected"], {d["amount"] for d in RI["S1-a"]["delivered"]},
@@ -359,7 +359,7 @@ def restart_frames():
 
     # 揃えるため、止めた時刻を 0 とずらさず、それぞれ実測の時刻で描く
     lanes = [
-        ("OpenZeppelin Monitor（既定）", oz_mined, oz_got, oz_stop, oz_restart, first_after, True),
+        ("OpenZeppelin Monitor（デフォルト）", oz_mined, oz_got, oz_stop, oz_restart, first_after, True),
         ("rindexer", ri_mined, ri_got, ri_stop, ri_restart, None, False),
     ]
     tmax = 110.0
@@ -509,7 +509,7 @@ def sink_figure():
     rows.append(("rindexer", {e["amount"]: e["t"] - r_start for e in r["emitted"]},
                  {d["amount"] for d in r["delivered"]}, None,
                  "3 回試して捨てる。rindexer_stream_publish_dropped_total に 59 と出る"))
-    for key, label, note in (("S4-noraise", "Silverback（例外を投げないハンドラ）", "失敗を数えず、そのまま消える"),
+    for key, label, note in (("S4-noraise", "Silverback（例外を投げないハンドラ）", "失敗をカウントせず、そのまま消える"),
                              ("S4-raise", "Silverback（失敗で例外を投げるハンドラ）", "4 回目の例外で、縦線の時刻にプロセスが終了コード 0 で終わる")):
         s = SB[key]
         s_start = next(x["t"] for x in s["controls"] if x["what"] == "sink fail=True")
