@@ -49,7 +49,7 @@ bridge で「資産を移す」と言っても、同じ[トークン](../erc-20/
 
 #### lock and mint
 
-lock and mint は、冒頭で挙げた Alice の例と同じタイプです。source chain の金庫にロックした資産を裏付けとして destination chain で wrapped token を発行し、戻す時は wrapped token を焼却（残高から消して二度と使えなくすること）して金庫から払い出します。証拠を受け取った側が確かめるのは、行きは預け入れ、帰りは焼却です。
+lock and mint は、最初に挙げた Alice の例と同じタイプです。source chain の金庫にロックした資産を裏付けとして destination chain で wrapped token を発行し、戻す時は wrapped token を焼却（残高から消して二度と使えなくすること）して金庫から払い出します。証拠を受け取った側が確かめるのは、行きは預け入れ、帰りは焼却です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32"}}}%%
@@ -222,7 +222,7 @@ report("after forged release", b)
 print(f"wrapped coins without backing: {b.supply() - b.locked}")
 ```
 
-上記は、冒頭の説明文を除いた [lab/bridge_sim.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/cross-chain-bridge/lab/bridge_sim.py) の全体です。出力は以下です。
+上記は、最初の説明文を除いた [lab/bridge_sim.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/cross-chain-bridge/lab/bridge_sim.py) の全体です。出力は以下です。
 
 ```text
 after deposits                       locked= 400 wrapped= 400

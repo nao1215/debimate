@@ -66,7 +66,7 @@ function isValidSignature(bytes32 hash, bytes memory signature) external view re
 
 ### 検証する側の分岐
 
-次の実装では、検証対象のアドレスにコードがあれば `isValidSignature` を呼び、なければ ecrecover を使います。冒頭の図で示した分岐です。[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [SignatureChecker](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/utils/cryptography/SignatureChecker.sol) は、次のように書いています。
+次の実装では、検証対象のアドレスにコードがあれば `isValidSignature` を呼び、なければ ecrecover を使います。最初の図で示した分岐です。[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [SignatureChecker](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/utils/cryptography/SignatureChecker.sol) は、次のように書いています。
 
 ```solidity
 function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) {
@@ -91,7 +91,7 @@ function isValidSignatureNow(address signer, bytes32 hash, bytes memory signatur
 
 EIP-712 のノートと同じ実験（[lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/run.py) の 5）で、所有者の EOA が署名したなら有効とする学習用のアカウント `StudyAccount` を作りました。
 
-本記事では、アカウントの `owner`（所有者の EOA）と、Permit のメッセージにある `owner` 欄（承認する側のアドレス）を「所有者の EOA」と「Permit の owner 欄」と呼び分けます。ローカルだけで動くノード [Anvil](https://getfoundry.sh/anvil/overview) と、Anvil が既定で作るテスト用のアカウントだけを使います。自作のコントラクトは学習用で、監査していません。
+本記事では、アカウントの `owner`（所有者の EOA）と、Permit のメッセージにある `owner` 欄（承認する側のアドレス）を「所有者の EOA」と「Permit の owner 欄」と呼び分けます。ローカルだけで動くノード [Anvil](https://getfoundry.sh/anvil/overview) と、Anvil がデフォルトで作るテスト用のアカウントだけを使います。自作のコントラクトは学習用で、監査していません。
 
 ```solidity
 contract StudyAccount is IERC1271 {
@@ -156,7 +156,7 @@ token.permit(owner=account, ...) | revert ERC2612InvalidSigner(recovered=0x90F79
 another account of the same owner .isValidSignature | 0x1626ba7e
 ```
 
-出力の `code bytes` は、アカウントのアドレスにコードが 1367 バイトあることを表し、冒頭の図で下の枠に進む根拠になります。ecrecover で復元されるのは所有者の EOA（`0x90F7…`）で、アカウントのアドレス（`0xCf7E…`）ではありません。そのため、ecrecover だけで比べる `checkEcrecover` は false、コードの有無で分岐する `checkWith1271` は true を返しました。
+出力の `code bytes` は、アカウントのアドレスにコードが 1367 バイトあることを表し、最初の図で下の枠に進む根拠になります。ecrecover で復元されるのは所有者の EOA（`0x90F7…`）で、アカウントのアドレス（`0xCf7E…`）ではありません。そのため、ecrecover だけで比べる `checkEcrecover` は false、コードの有無で分岐する `checkWith1271` は true を返しました。
 
 アカウントの `isValidSignature` は、正しい署名に `0x1626ba7e`、1 バイト短くした署名に `0xffffffff` を返しています。
 
@@ -202,9 +202,9 @@ permit では、Permit の owner 欄に A のアドレスが入るので、B の
 
 しかし、デプロイ前はアカウントのアドレスにコードがないので、サイトは `isValidSignature` で署名の有効性を確かめられません。
 
-[ERC-6492](https://eips.ethereum.org/EIPS/eip-6492)（2026 年 11 月時点で Final）は、この場合に使う署名の形を定めています。アカウントを作るコントラクト（ファクトリ）のアドレス、その呼び出しデータ、元の署名という 3 つを Solidity の [ABI 形式](https://docs.soliditylang.org/en/v0.8.28/abi-spec.html)（`abi.encode`）でまとめ、その後ろに 32 バイトの `0x6492…6492` を付けます。
+[ERC-6492](https://eips.ethereum.org/EIPS/eip-6492)（2026 年 11 月時点で Final）は、この場合に使う署名の形を定めています。アカウントを作るコントラクト（ファクトリ）のアドレス、その呼び出しデータ、元の署名という 3 つを Solidity の [ABI 形式](https://docs.soliditylang.org/en/v0.8.28/abi-spec.html)（`abi.encode`）でまとめ、その末尾に 32 バイトの `0x6492…6492` を付けます。
 
-{{< figure src="images/erc-1271_6492.webp" alt="上段は ERC-6492 形式の署名で、青い abi.encode(factory, factoryCalldata, 元の署名) の後ろに、黄土色の末尾 32 バイト 0x6492…6492 が続く。下段はアカウントが未デプロイの時に 1 回の eth_call で行う 3 段階で、1. 末尾を見て 6492 の形と判断、2. ファクトリを呼びデプロイを模擬、3. アカウントの isValidSignature を元の署名で呼ぶ。eth_call はトランザクションを送らないので、チェーンの状態は変わらない" caption="ERC-6492 形式の署名と、デプロイ前に署名を検証する手順" align="center" >}}
+{{< figure src="images/erc-1271_6492.webp" alt="上段は ERC-6492 形式の署名で、青い abi.encode(factory, factoryCalldata, 元の署名) の末尾に、黄土色の末尾 32 バイト 0x6492…6492 が続く。下段はアカウントが未デプロイの時に 1 回の eth_call で行う 3 段階で、1. 末尾を見て 6492 の形と判断、2. ファクトリを呼びデプロイを模擬、3. アカウントの isValidSignature を元の署名で呼ぶ。eth_call はトランザクションを送らないので、チェーンの状態は変わらない" caption="ERC-6492 形式の署名と、デプロイ前に署名を検証する手順" align="center" >}}
 
 上記の図で下段が示すように、仕様の例では検証用のコントラクト（`ValidateSigOffchain`）をデプロイせずに、生成用のコードごと 1 回の `eth_call` で実行します。この呼び出しの中で署名の末尾を先に調べ、末尾が `0x6492…6492` でアカウントが未デプロイなら、ファクトリがアカウントをデプロイし、続けて検証用のコントラクトがアカウントの `isValidSignature` を呼びます。`eth_call` はトランザクションを送らないので、チェーンの状態は変わりません。
 

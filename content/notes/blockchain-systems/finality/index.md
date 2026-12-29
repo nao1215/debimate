@@ -11,9 +11,9 @@ topics: ["Consensus / Finality"]
 
 finality（ファイナリティ、確定性）は、一度確定したと扱ったトランザクションが後から覆らない性質です。この性質を注意深く扱う必要があるのは、入金を検知して商品を発送したり、[アカウントの残高](../ethereum-account-model/)を加算したりするアプリケーションを書く時です。トランザクションが後で履歴から消えても、渡したものは戻ってきません。
 
-トランザクションがブロックに入ったことと、そのトランザクションをもう覆らないものとして扱えることは、別です。ブロックに入った後、外れにくくなる段階を経て、覆らないと扱える段階に至ります。[Bitcoin](https://bitcoin.org/) はトランザクションを含むブロックを 1 個目として数えたブロックの数（承認数）で近似し、[Ethereum](https://ethereum.org/) は参加者（バリデータ）の投票でこの最後の段階を作ります。
+トランザクションがブロックに入ったことと、そのトランザクションをもう覆らないものとして扱えることは、別です。ブロックに入った後、外れにくくなる段階を経て、覆らないと扱える段階に至ります。[Bitcoin](https://bitcoin.org/) はトランザクションを含むブロックを 1 個目としてカウントしたブロックの数（承認数）で近似し、[Ethereum](https://ethereum.org/) は参加者（バリデータ）の投票でこの最後の段階を作ります。
 
-Ethereum のノード（チェーンのデータを保持し、アプリケーションからの問い合わせに答えるサーバー）は、段階を `latest`・`safe`・`finalized` の 3 つに分けます。この 3 つはブロック番号を使わずにブロックを指す文字列で、ブロックタグと呼びます。ノードに残高を尋ねる API（`eth_getBalance`）にも、アドレスと一緒に渡します。
+Ethereum のノード（チェーンのデータを保持し、アプリケーションからのクエリに答えるサーバー）は、段階を `latest`・`safe`・`finalized` の 3 つに分けます。この 3 つはブロック番号を使わずにブロックを指す文字列で、ブロックタグと呼びます。ノードに残高を尋ねる API（`eth_getBalance`）にも、アドレスと一緒に渡します。
 
 各タグが指すブロックまでの履歴に、1 件のトランザクションが入っているかを見ます。
 
@@ -33,7 +33,7 @@ flowchart LR
 本記事では、アプリケーションがトランザクションをいつ確定済みとして扱えるのかを説明します。ブロックに入った所から段階を追って、次の疑問に答えます。
 
 - なぜ「ブロックに入った」と「確定した」を分けるのか。
-- Bitcoin の承認数は、何を数えているのか。
+- Bitcoin の承認数は、何をカウントしているのか。
 - Ethereum では、バリデータの投票がどのように finality を作るのか。投票が集まらなかった 2023 年 5 月には、何が起きたのか。
 - `finalized`・`safe`・承認数は、それぞれ誰が何を根拠に決めるのか。
 - 承認数をいくつ待つかは、何を材料に決めるのか。
@@ -86,13 +86,13 @@ sequenceDiagram
 
 ### confirmation の数と覆る確率
 
-Bitcoin には、このトランザクションはもう覆らないと宣言する仕組みがありません。代わりに使うのが承認数（confirmation）で、トランザクションを含むブロック自身を 1 個目として数え、後ろに積まれたブロックを足した値です。後ろにブロックが積まれるほど、そのトランザクションを外すためにやり直す [proof of work](../proof-of-work/) は大きくなります。
+Bitcoin には、このトランザクションはもう覆らないと宣言する仕組みがありません。代わりに使うのが承認数（confirmation）で、トランザクションを含むブロック自身を 1 個目としてカウントし、後続に積まれたブロックを足した値です。後続にブロックが積まれるほど、そのトランザクションを外すためにやり直す [proof of work](../proof-of-work/) は大きくなります。
 
 ここまでの分岐は偶然に起きるものでした。承認数は、トランザクションを意図して外そうとする攻撃者がいる場合にも意味を持ちます。
 
-正直なマイナーは、規則どおりにブロックを作り、見つけたらすぐ公開する参加者です。以下のモデルでは、攻撃者が公開せずに伸ばした列が、正直なマイナーの列に追い付いた時を成功と数えます。
+正直なマイナーは、規則どおりにブロックを作り、見つけたらすぐ公開する参加者です。以下のモデルでは、攻撃者が公開せずに伸ばした列が、正直なマイナーの列に追い付いた時を成功とカウントします。
 
-[Bitcoin のホワイトペーパー](https://bitcoin.org/bitcoin.pdf)は、支払った本人が攻撃者になる場合を想定しています。攻撃者は全体のハッシュ計算能力（ブロックを見つける計算の速さ）のうち割合 `q` を握り、トランザクションを送った時点から、支払いを取り消した列を公開せずに伸ばして追い付こうとします。受け取る側は、トランザクションの後ろに `z` 個のブロックが積まれるまで待ちます。
+[Bitcoin のホワイトペーパー](https://bitcoin.org/bitcoin.pdf)は、支払った本人が攻撃者になる場合を想定しています。攻撃者は全体のハッシュ計算能力（ブロックを見つける計算の速さ）のうち割合 `q` を握り、トランザクションを送った時点から、支払いを取り消した列を公開せずに伸ばして追い付こうとします。受け取る側は、トランザクションの後続に `z` 個のブロックが積まれるまで待ちます。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -110,13 +110,13 @@ sequenceDiagram
 
 次のブロックを正直な側と攻撃者のどちらが先に作るかの賭けを繰り返す形になるため、追い付ける確率は Gambler's Ruin（賭博者の破産問題）として計算できます。`q` が大きいほど、同じ確率まで下げるのに必要な `z` は増えます。
 
-{{< figure src="images/finality_success_rate.webp" alt="後ろに積むブロック数 z と攻撃者が追い付く確率。縦軸は対数で、q が 0.10 の線は z が 5（承認数 6）で 0.1% を下回る。q が 0.45 では z を 25 まで積んでも 0.1% を上回る" caption="後ろに積むブロック数 z と、攻撃者が追い付く確率" align="center" >}}
+{{< figure src="images/finality_success_rate.webp" alt="後続に積むブロック数 z と攻撃者が追い付く確率。縦軸は対数で、q が 0.10 の線は z が 5（承認数 6）で 0.1% を下回る。q が 0.45 では z を 25 まで積んでも 0.1% を上回る" caption="後続に積むブロック数 z と、攻撃者が追い付く確率" align="center" >}}
 
 攻撃者が握るハッシュ計算能力の割合 `q` が半分未満なら、攻撃の成功確率（追い付く確率）は `z` に対して指数的に下がります。一方で、0 には届きません。この性質を probabilistic finality（確率的な確定性）と呼びます。一度確定したブロックは組み替えず、ノードの間で確定が食い違う確率だけが小さく残る方式もあります（[Snowman](../snowman/#確率的な確定の意味)）。
 
 ホワイトペーパーは、成功確率が 0.1% を下回る `z` を `q` ごとに並べています。
 
-| 攻撃者が握るハッシュ計算能力の割合 `q` | 必要な `z`（後ろに積むブロック数） | 承認数（`z + 1`） |
+| 攻撃者が握るハッシュ計算能力の割合 `q` | 必要な `z`（後続に積むブロック数） | 承認数（`z + 1`） |
 | --- | --- | --- |
 | 0.10 | 5 | 6 |
 | 0.15 | 8 | 9 |
@@ -159,7 +159,7 @@ checkpoint は、epoch の先頭 slot のブロックです。図の epoch N+1 �
 
 起点とターゲットが隣り合う checkpoint の場合は、ターゲットが justified になるのに加えて、起点が finalized（確定済み）に変わります。図で epoch 1 が finalized なのは、epoch 1 から直後の epoch 2 へ 2/3 が集まったからです。
 
-Casper FFG の論文が定める規則では、epoch を飛ばした投票（epoch 1 から epoch 3 へなど）でターゲットは justified になりますが、起点は finalized になりません。Ethereum の実装は少し広く、間の checkpoint も justified なら、1 つ飛ばしの投票でも起点が finalized になる場合があります。以下の状態図は、論文の規則で描いています。
+Casper FFG の論文が定める規則では、epoch をスキップした投票（epoch 1 から epoch 3 へなど）でターゲットは justified になりますが、起点は finalized になりません。Ethereum の実装は少し広く、間の checkpoint も justified なら、1 つスキップした投票でも起点が finalized になる場合があります。以下の状態図は、論文の規則で描いています。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -179,11 +179,11 @@ stateDiagram-v2
 
 <br>
 
-ある checkpoint A が finalized になった後で、A と矛盾する（同じ列に並ばない、別の分岐にある）checkpoint B も finalized になったとします。この時、A を確定させた 2/3 の投票と、B に至る justified の列を作った 2/3 の投票が両方存在します。両側で同じ重みを使って数えれば、[2 つの 2/3 は必ず 1/3 以上重なる](/notes/distributed-systems/byzantine-fault-tolerance/)ので、預けられた ether（stake）の 1/3 以上を占めるバリデータが、A 側と B 側の両方に投票していることになります。
+ある checkpoint A が finalized になった後で、A と矛盾する（同じ列に並ばない、別の分岐にある）checkpoint B も finalized になったとします。この時、A を確定させた 2/3 の投票と、B に至る justified の列を作った 2/3 の投票が両方存在します。両側で同じ重みを使ってカウントすれば、[2 つの 2/3 は必ず 1/3 以上重なる](/notes/distributed-systems/byzantine-fault-tolerance/)ので、預けられた ether（stake）の 1/3 以上を占めるバリデータが、A 側と B 側の両方に投票していることになります。
 
 以下は、2 つの 2/3 が全体の中でどう重なるかを簡略化した図です。
 
-{{< figure src="images/finality_overlap.webp" alt="上に、投票の重みを両側で同じ配分として数えた横長の帯があり、下に 0・1/3・2/3・1 の目盛りがある。checkpoint A への 2/3 の投票は 0 から 2/3 まで、同じ epoch の別の checkpoint B への 2/3 の投票は 1/3 から 1 までを占める。1/3 から 2/3 の区間は両方に投票した分で、スラッシング（slashing）の対象と書かれている" caption="同じ epoch で異なる checkpoint に集まった 2/3 の投票が重なる例（簡略化した図）" align="center" >}}
+{{< figure src="images/finality_overlap.webp" alt="上に、投票の重みを両側で同じ配分としてカウントした横長の帯があり、下に 0・1/3・2/3・1 の目盛りがある。checkpoint A への 2/3 の投票は 0 から 2/3 まで、同じ epoch の別の checkpoint B への 2/3 の投票は 1/3 から 1 までを占める。1/3 から 2/3 の区間は両方に投票した分で、スラッシング（slashing）の対象と書かれている" caption="同じ epoch で異なる checkpoint に集まった 2/3 の投票が重なる例（簡略化した図）" align="center" >}}
 
 規則では、1 人のバリデータが同じ epoch をターゲットとする内容の異なる 2 票を投じることと、一方がもう一方を内側に包む 2 票（例えば epoch 1→4 と epoch 2→3）を投じることを禁じています。Casper FFG の論文が示す証明によると、矛盾する 2 つの checkpoint が両方確定した時は、stake の 1/3 以上を占めるバリデータが、必ずどこかでこの禁じられた 2 票を投じています。
 
@@ -199,7 +199,7 @@ stateDiagram-v2
 
 <br>
 
-3 つのブロックタグのうち `safe` は、`latest` と `finalized` の間にあります。ブロックタグの定義では、正直なバリデータ（規則どおりに投票する参加者）が多数派であるという仮定と、ネットワークの遅延が想定の範囲に収まるという仮定の下で、reorg されない最も新しいブロックを指します。
+3 つのブロックタグのうち `safe` は、`latest` と `finalized` の間にあります。ブロックタグの定義では、正直なバリデータ（規則どおりに投票する参加者）が多数派であるという仮定と、ネットワークの遅延が想定の範囲内にあるという仮定の下で、reorg されない最も新しいブロックを指します。
 
 Ethereum のノードは、トランザクションを実行して残高などを管理する実行レイヤー（execution layer）と、バリデータの投票を集めてどのブロックを列に採るかを決めるコンセンサス・レイヤー（consensus layer）の 2 つのソフトウェアで動きます。それぞれのソフトウェアをクライアントと呼びます。
 
@@ -215,9 +215,9 @@ Ethereum のノードは、トランザクションを実行して残高など�
 
 2026 年 11 月時点の [Consensus Specifications](https://github.com/ethereum/consensus-specs/blob/master/specs/bellatrix/fast-confirmation.md) には、投票の集まり具合から finalized を待たずに外れないと判断する規則（Fast Confirmation Rule）で確認したブロックを `safe` とする定義があります。ただし、各クライアントがその規則をいつ採り入れるかは別です。
 
-同じ時点で、[Lighthouse](https://github.com/sigp/lighthouse) と [Prysm](https://github.com/OffchainLabs/prysm) では、この規則はオプションを指定した時だけ有効になります。既定で `safe` として返すのは、Lighthouse では justified な checkpoint のブロック、Prysm では集計途中の投票で justified の条件を満たした checkpoint（unrealized justified）のブロックです。
+同じ時点で、[Lighthouse](https://github.com/sigp/lighthouse) と [Prysm](https://github.com/OffchainLabs/prysm) では、この規則はオプションを指定した時だけ有効になります。デフォルトで `safe` として返すのは、Lighthouse では justified な checkpoint のブロック、Prysm では集計途中の投票で justified の条件を満たした checkpoint（unrealized justified）のブロックです。
 
-`safe` を使う時は、自分が使うクライアントとバージョンで、Fast Confirmation Rule が有効か、既定の `safe` が何を指すかを確認する必要があります。
+`safe` を使う時は、自分が使うクライアントとバージョンで、Fast Confirmation Rule が有効か、デフォルトの `safe` が何を指すかを確認する必要があります。
 
 ここまでの 3 つは、アプリケーションがブロックタグとしてノードに指定するものです。一方で、Bitcoin と同じく承認数で判断する方法は Ethereum でも使え、その閾値はアプリケーションの運用者が決めます。4 つの判断で誰がどこに線を引いているかは、以下の通りです。
 
@@ -250,7 +250,7 @@ flowchart LR
 
 ネットワークが 2 つに分かれ続けると、両側の列でそれぞれ、その列に投票していないバリデータの残高が減り、両側が別々に 2/3 に届いて finalize し得ます。
 
-この場合は誰もスラッシングされないまま、矛盾する 2 つの checkpoint が finalized になり得ます。checkpoint の節で見た重なりの保証は、両側で各バリデータの残高（投票の重み）を同じ割合で数えることを前提にしています。この時どちらの列を残すかは、`finalized` の例外として触れた手動の介入で決めることになります。
+この場合は誰もスラッシングされないまま、矛盾する 2 つの checkpoint が finalized になり得ます。checkpoint の節で見た重なりの保証は、両側で各バリデータの残高（投票の重み）を同じ割合でカウントすることを前提にしています。この時どちらの列を残すかは、`finalized` の例外として触れた手動の介入で決めることになります。
 
 2023 年 5 月 11 日と 12 日には、Ethereum の[メインネット](../mainnet-and-testnet/)で finalize が実際に 2 回止まり、コンセンサス・レイヤーのクライアントである Prysm の開発元が[事後報告](https://prysm.offchainlabs.com/docs/resources/mainnet-postmortems/)を公開しています。
 
@@ -282,9 +282,9 @@ flowchart TD
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-攻撃コストが損失を上回る（攻撃が割に合わない）場合でも、自然な組み替えが収まるまでは待ちます。攻撃者がいなくても、複数のマイナーが同時にブロックを作れば組み替えが起きるからです。攻撃コストは、proof of work では後ろに積まれたブロックを作り直す計算のコストで見積もります。Ethereum の `finalized` を覆す場合は、各バリデータの残高が変わらない間であれば、前の重なりの図のとおり、預け入れの 1/3 以上がスラッシングの対象になります。
+攻撃コストが損失を上回る（攻撃が割に合わない）場合でも、自然な組み替えが落ち着くまでは待ちます。攻撃者がいなくても、複数のマイナーが同時にブロックを作れば組み替えが起きるからです。攻撃コストは、proof of work では後続に積まれたブロックを作り直す計算のコストで推定します。Ethereum の `finalized` を覆す場合は、各バリデータの残高が変わらない間であれば、前の重なりの図のとおり、預け入れの 1/3 以上がスラッシングの対象になります。
 
-アプリケーションが入金確認に使える時間も、待つ承認数を決める条件です。ブロック間隔が 10 分のチェーンで承認数 6 まで待つと、取り込まれてから 50 分、送信して次に作られるブロックに入るなら、送信から数えて 1 時間ほどかかります。
+アプリケーションが入金確認に使える時間も、待つ承認数を決める条件です。ブロック間隔が 10 分のチェーンで承認数 6 まで待つと、取り込まれてから 50 分、送信して次に作られるブロックに入るなら、送信からカウントして 1 時間ほどかかります。
 
 Ethereum の `finalized` が指すのは、「finalized・safe・承認数の違い」の図のとおり、順調な時でも 2 epoch 前の checkpoint です。現在が epoch のどこにいるかで、13 分から 19 分ほど過去のブロックになります。
 

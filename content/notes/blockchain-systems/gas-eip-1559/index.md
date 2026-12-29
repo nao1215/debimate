@@ -9,7 +9,7 @@ wrapTables: true
 topics: ["Transaction / Wallet"]
 ---
 
-gas は、[Ethereum](https://ethereum.org/) でトランザクションの実行に掛かる計算量を測る単位です。[EVM](../evm/)（Ethereum Virtual Machine）の命令ごとに gas の量が決まっており、トランザクションは「使ってよい gas の上限」と「1 gas あたりの額の上限」を書いて送ります。トランザクションをまとめた単位がブロックで、ネットワークに参加する全てのノード（Ethereum のソフトウェアを動かすコンピューター）がブロックのトランザクションを実行します。ブロック 1 つに入るトランザクションは、gas の合計にも上限があり、これが全ノードが 1 ブロックごとに実行する量の上限になります。
+gas は、[Ethereum](https://ethereum.org/) でトランザクションの実行に掛かる計算量を計測する単位です。[EVM](../evm/)（Ethereum Virtual Machine）の命令ごとに gas の量が決まっており、トランザクションは「使ってよい gas の上限」と「1 gas あたりの額の上限」を書いて送ります。トランザクションをまとめた単位がブロックで、ネットワークに参加する全てのノード（Ethereum のソフトウェアを動かすコンピューター）がブロックのトランザクションを実行します。ブロック 1 つに入るトランザクションは、gas の合計にも上限があり、これが全ノードが 1 ブロックごとに実行する量の上限になります。
 
 [EIP-1559](https://eips.ethereum.org/EIPS/eip-1559)（EIP は Ethereum の仕様を変える提案）は、2021 年 8 月 5 日に London の[ハードフォーク](../ethereum-hard-forks/)（全ノードで規則を一斉に更新）で入った、1 gas あたりの額の決め方です。この額は、ブロックごとにプロトコルが決める base fee と、送り主が上乗せする priority fee の 2 つに分かれます。base fee は、前のブロックが上限の半分（target）よりどれだけ多く、または少なく gas を使ったかで、1 ブロックごとにおおむね 12.5% まで上下します。
 
@@ -17,11 +17,11 @@ gas は、[Ethereum](https://ethereum.org/) でトランザクションの実行
 
 {{< figure src="images/gas-eip-1559_concept.webp" alt="3 つの場面を並べた図。左の場面は gas の上限の箱が青で満杯になっており、次の base fee の黄土色の棒は、前のブロックでの base fee を示す点線の約 1.125 倍の高さ。中央の場面は箱の半分の破線（target）まで青で、次の棒は点線と同じ高さの ×1。右の場面は空の箱で、次の棒は点線より低く、約 0.875 倍" caption="前のブロックで使った gas と、次のブロックに適用する base fee" align="center" >}}
 
-満杯のブロックが続けば base fee は約 1.125 倍ずつ上がり、空のブロックが続けば約 0.875 倍ずつ下がります。次のブロックでも base fee はおおむね今の 1.125 倍までなので、base fee がどこまで上がるかを見積もれます。EIP-1559 の本文でも、これで[ウォレット](../wallet/)が手数料を自動で設定しやすくなると説明されています。
+満杯のブロックが続けば base fee は約 1.125 倍ずつ上がり、空のブロックが続けば約 0.875 倍ずつ下がります。次のブロックでも base fee はおおむね今の 1.125 倍までなので、base fee がどこまで上がるかを推定できます。EIP-1559 の本文でも、これで[ウォレット](../wallet/)が手数料を自動で設定しやすくなると説明されています。
 
 <br>
 
-本記事では、ローカルのノードで base fee を実測しながら、gas が何を測り、EIP-1559 が 1 gas あたりの額をどう決めるのかを説明します。扱う疑問は次の通りです。
+本記事では、ローカルのノードで base fee を実測しながら、gas が何を計測し、EIP-1559 が 1 gas あたりの額をどう決めるのかを説明します。扱う疑問は次の通りです。
 
 - gas は、なぜ命令ごとに決まっていて、ブロックにも上限があるのか。
 - London 以前は手数料をどう決めていて、何が問題だったのか。
@@ -33,7 +33,7 @@ gas は、[Ethereum](https://ethereum.org/) でトランザクションの実行
 
 ---
 
-### gas で計算量を測る理由
+### gas で計算量を計測する理由
 
 Ethereum のトランザクションは、宛先のコントラクトが持つコードを動かせます。コードはループを書けるので、どれだけの計算になるかをトランザクションのデータから事前に決められません。そこで EVM は、全ての命令に gas の値を付け、送り主がトランザクションに書いた上限（gasLimit）の範囲で次の命令に必要な gas が足りなくなると実行を止めます。gas 不足で失敗したトランザクションは、実行中に加えた状態の変更が取り消されますが、使った gas に応じた手数料は払います。
 
@@ -63,7 +63,7 @@ London 以前のトランザクションは、1 gas あたりの額（gasPrice�
 
 [EIP-1559 の Motivation](https://github.com/ethereum/EIPs/blob/ba6c342c23164072adb500c3136e3ae6eabff306/EIPS/eip-1559.md#motivation) には、この形の問題が 4 つ挙げられています。1 つ目は、ブロックが満杯の時に gasPrice が激しく上下することです。本文には、ブロックに 1 件を足しても、ネットワークの負担は 800 万 gas が 802 万 gas になる程度で変わらないのに、値段だけが 10 倍になるのはおかしいと書かれています。
 
-2 つ目は、上限が固定されていて、混んだブロックのトランザクションが次へ回されても、空いたブロックの余りを使う仕組みがないことです。3 つ目は、払う額を自分で入札するので見積もりが難しく、払いすぎが頻繁に起きることです。4 つ目は本記事では扱いません。
+2 つ目は、上限が固定されていて、混んだブロックのトランザクションが次へ回されても、空いたブロックの余りを使う仕組みがないことです。3 つ目は、払う額を自分で入札するので推定が難しく、払いすぎが頻繁に起きることです。4 つ目は本記事では扱いません。
 
 {{< figure src="images/gas-eip-1559_auction.webp" alt="左は London 以前で、高さの違う 5 本の青い棒がそれぞれの入札額で、全額がマイナーへ渡る。右は EIP-1559 で、5 本とも同じ高さの黄土色の base fee の上に、高さの違う小さな青い tip が乗る。点線の枠は単価の上限で、色が付いていない部分は払わない" caption="London 以前と EIP-1559 の、1 gas あたりの支払い" align="center" >}}
 
@@ -140,13 +140,13 @@ London のフォークが起きたブロックでは、ブロックの上限を 
 
 [Foundry](https://github.com/foundry-rs/foundry) のローカルノード [Anvil](https://getfoundry.sh/anvil/overview) 1.7.1 で、ノードの実装が式の通りに base fee を決めているかを確かめました。実行は 2026 年 11 月 11 日で、EVM の規則は 2025 年 12 月のハードフォーク Osaka のものに固定しています（実行環境は [lab/output/environment.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/gas-eip-1559/lab/output/environment.txt)）。
 
-ローカルの Anvil だけを使い、公開のネットワークや実際の資産には接続していません。アカウントは Anvil が既定で作るテスト用のもので、秘密鍵が広く公開されている説明用の無価値な鍵です。
+ローカルの Anvil だけを使い、公開のネットワークや実際の資産には接続していません。アカウントは Anvil がデフォルトで作るテスト用のもので、秘密鍵が広く公開されている説明用の無価値な鍵です。
 
 <br>
 
 ブロックを満杯にしやすいように、ブロックに入る gas の上限を 1,050,000（ETH を送るだけの送金 1 件は 21,000 gas なので、50 件分）に下げ、base fee は 1 gwei から始めました。target は 525,000 で、送金 25 件で使用率がちょうど 50% になります。
 
-`--no-mining` で自動のマイニングを止め、送金を [mempool](../mempool/)（ブロックに入る前のトランザクションを置く場所）に溜めてから、`evm_mine` でブロックを 1 つずつ作ります。並び順は、tip の高いトランザクションを先にする Anvil が既定で使う設定（`--order fees`）です。
+`--no-mining` で自動のマイニングを止め、送金を [mempool](../mempool/)（ブロックに入る前のトランザクションを置く場所）に溜めてから、`evm_mine` でブロックを 1 つずつ作ります。並び順は、tip の高いトランザクションを先にする Anvil がデフォルトで使う設定（`--order fees`）です。
 
 以下は、実験の [lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/gas-eip-1559/lab/run.py) から、式の計算と、ブロックを作る部分の抜粋です。`transfer` は `eth_sendTransaction` で送金を 1 件送り、`block` は `eth_getBlockByNumber` の結果から gas の使用量と base fee を取り出す関数です。
 
@@ -221,9 +221,9 @@ full       16   50  100.0%              8              8   ok
 
 ### 上限を下回ったトランザクションの行方
 
-Alice のトランザクションが消えたのは、Anvil の実装による振る舞いです。[Anvil v1.7.1 のブロックを作る処理](https://github.com/foundry-rs/foundry/blob/4072e48705af9d93e3c0f6e29e93b5e9a40caed8/crates/anvil/src/eth/backend/executor.rs#L380-L408)は、mempool のトランザクションを順に見て、ブロックの gas が足りなければトランザクションを飛ばし、そのまま mempool に残します。gas が足りてトランザクションを検証した時に失敗すれば、無効なトランザクションとして記録し、ブロックを作った後に [mempool を管理する処理](https://github.com/foundry-rs/foundry/blob/4072e48705af9d93e3c0f6e29e93b5e9a40caed8/crates/anvil/src/eth/pool/mod.rs#L183-L187)が取り除きます。Anvil は受け付ける時にもその時の base fee と比べるので、Bob のトランザクションは最初から拒否されました。
+Alice のトランザクションが消えたのは、Anvil の実装による動作です。[Anvil v1.7.1 のブロックを作る処理](https://github.com/foundry-rs/foundry/blob/4072e48705af9d93e3c0f6e29e93b5e9a40caed8/crates/anvil/src/eth/backend/executor.rs#L380-L408)は、mempool のトランザクションを順に見て、ブロックの gas が足りなければトランザクションをスキップし、そのまま mempool に残します。gas が足りてトランザクションを検証した時に失敗すれば、無効なトランザクションとして記録し、ブロックを作った後に [mempool を管理する処理](https://github.com/foundry-rs/foundry/blob/4072e48705af9d93e3c0f6e29e93b5e9a40caed8/crates/anvil/src/eth/pool/mod.rs#L183-L187)が取り除きます。Anvil は受け付ける時にもその時の base fee と比べるので、Bob のトランザクションは最初から拒否されました。
 
-ブロックが満杯の間、Alice のトランザクションは、受け付けた後に base fee が上限を超え、ブロックの gas が足りずに飛ばされ、mempool に残っていました。ブロック 16 で空きができて検証された時には、maxFeePerGas が base fee を下回っていたので、無効として取り除かれました。
+ブロックが満杯の間、Alice のトランザクションは、受け付けた後に base fee が上限を超え、ブロックの gas が足りずにスキップされ、mempool に残っていました。ブロック 16 で空きができて検証された時には、maxFeePerGas が base fee を下回っていたので、無効として取り除かれました。
 
 一方で、[go-ethereum](https://github.com/ethereum/go-ethereum)（geth）v1.17.10 の mempool は、受け付ける時に、ノードが決める [tip の最低額は比べます](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/validation.go#L159-L162)が、base fee とは比べません。base fee に届かないトランザクションは、ブロックを組み立てる時に [base fee で絞り込んで](https://github.com/ethereum/go-ethereum/blob/v1.17.10/miner/worker.go#L593-L599)外すだけで、絞り込む対象は[取り出した一覧](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/legacypool/legacypool.go#L510-L515)です。mempool に残っているトランザクションは、base fee が上限以下まで下がると、単価の条件を再び満たします。
 
@@ -235,14 +235,14 @@ Anvil と geth で違うのは、入れられないトランザクションを�
 
 base fee 以上の上限を書いたトランザクションしかブロックに入れないことは、全ノードが守るプロトコルの規則です。それに対して、上限が base fee に届かないトランザクションを受け付けるか、置いておくか、消すかは、[mempool のノート](../mempool/#consensus-rule-と-policy-の違い)で説明した、ノードごとのポリシー（policy）です。送ったトランザクションがしばらく入らない時、待てば入るのか、送り直すべきなのかは、トランザクションを受け取ったノードの実装で変わります。
 
-送り直す時は、同じ [nonce](../ethereum-account-model/)（送り主ごとの通し番号）で上限を上げたトランザクションを送り、前のトランザクションを置き換えます。geth の既定では、置き換えに元のトランザクションより 10% 以上高い額が必要です（[`PriceBump: 10`](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/legacypool/legacypool.go#L163)）。
+送り直す時は、同じ [nonce](../ethereum-account-model/)（送り主ごとの通し番号）で上限を上げたトランザクションを送り、前のトランザクションを置き換えます。geth のデフォルトでは、置き換えに元のトランザクションより 10% 以上高い額が必要です（[`PriceBump: 10`](https://github.com/ethereum/go-ethereum/blob/v1.17.10/core/txpool/legacypool/legacypool.go#L163)）。
 
 ---
 
 ### 利点
 
 - 同じブロックのトランザクションは同じ base fee を払い、他人の入札を読んで額を当てる必要が減る
-- base fee の変化は 1 ブロックでおおむね 12.5% までなので、数ブロック先までの上限を見積もれる
+- base fee の変化は 1 ブロックでおおむね 12.5% までなので、数ブロック先までの上限を推定できる
 - 一時的な混雑は、ブロックを target の 2 倍まで伸ばして吸収できる
 - base fee が焼却されるので、提案者には base fee を吊り上げる動機がない
 
@@ -260,7 +260,7 @@ EIP-1559 は、混雑の値段を前のブロックが使った gas の量から
 ### EIP-1559 の効果が小さくなりやすいケース
 
 - 需要が上限を長く上回り、満杯のブロックが続く時
-- 数ブロックで終わる急な混雑で、base fee が上がりきる前に収まる時
+- 数ブロックで終わる急な混雑で、base fee が上がりきる前に落ち着く時
 - ブロックの中でトランザクションが並ぶ順番に価値がある時
 
 満杯のブロックが続く間は、実験の Alice と Carol のように、入るトランザクションを決めるのは tip です。また、EIP-1559 が決めるのはブロックに入る額で、ブロックの中で並ぶ順番ではありません。並び順を争うトランザクションでは、tip や、[ブロックを組み立てる者](../pbs/)への支払いで順番が決まります。この話は [MEV](../mev/) のノートで扱っています。

@@ -16,7 +16,7 @@ Ethereum のトランザクション（[transaction](https://ethereum.org/develo
 
 {{< figure src="images/ethereum-transaction_deversifi.webp" alt="対数の横軸に 3 本の横棒。灰色の base fee は 58.9 gwei、黄土色の maxPriorityFeePerGas は 53,243,611 gwei、青い maxFeePerGas は 115,773,962 gwei。上に、ブロック 13,307,440 で手数料 7,676.6 ETH、うち焼却 0.0085 ETH。下に、払った単価は base fee と maxPriorityFeePerGas の和の 53,243,670 gwei で、maxFeePerGas には届いていない。手数料はその単価に gasUsed 144,179 を掛けた額" caption="7,676 ETH を払ったトランザクションに書かれた値と、その時の base fee" align="center" >}}
 
-上の図に並べたのは、公開のノードから読んだ[そのトランザクション](https://etherscan.io/tx/0x2c9931793876db33b1a9aad123ad4921dfb9cd5e59dbb78ce78f277759587115)に書かれた上限 2 つと、当時のブロックで決まっていた最低単価（base fee）です。Ethereum の手数料は、[gas](https://ethereum.org/developers/docs/gas/) という単位で数える処理量に、gwei という単位の単価を掛けて決まります。図の gasUsed は使った gas の量です。
+上の図に並べたのは、公開のノードから読んだ[そのトランザクション](https://etherscan.io/tx/0x2c9931793876db33b1a9aad123ad4921dfb9cd5e59dbb78ce78f277759587115)に書かれた上限 2 つと、当時のブロックで決まっていた最低単価（base fee）です。Ethereum の手数料は、[gas](https://ethereum.org/developers/docs/gas/) という単位でカウントする処理量に、gwei という単位の単価を掛けて決まります。図の gasUsed は使った gas の量です。
 
 払った単価は、単価の上限を書く maxFeePerGas の半分ほどでした。払った額を決めたのは、ブロックを作る側への上乗せを書く maxPriorityFeePerGas の方です。ただし、maxFeePerGas も base fee の約 200 万倍でした。誰の手にも渡らず消える焼却の分はわずかで、手数料のほぼ全部が当時ブロックを作っていたマイナーへ渡りました。報道の追記によると、そのうち約 2,210 万ドル分は Bitfinex のウォレットへ返されています。
 
@@ -54,7 +54,7 @@ cast mktx --private-key "$KEY0" 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 \
 
 {{< figure src="images/ethereum-transaction_bytes.webp" alt="119 バイトを欄ごとに区切った 2 段の帯。上の段は灰色の型 02（1 バイト）と長さ（2 バイト）の後に、青い chainId 3・nonce 1・maxPriorityFeePerGas 5・maxFeePerGas 5・gasLimit 3・to 21・value 9・data 1・accessList 1 バイトが並び、青い欄の上に「署名する欄（49 バイト。リストにまとめ直し、前に型 02 を付けてハッシュする）」の括弧。下の段は黄土色の yParity 1・r 33・s 33 バイトで「署名（67 バイト）」の括弧。一番上に「送信元（from）の欄は無い」" caption="署名済みのトランザクション（type 2）を欄ごとに区切った 119 バイト" align="center" >}}
 
-青い欄の意味は次の通りです。表の wei は ETH を数える最小の単位で、1 gwei は 10 億 wei、1 ETH は 10 の 18 乗 wei です。
+青い欄の意味は次の通りです。表の wei は ETH をカウントする最小の単位で、1 gwei は 10 億 wei、1 ETH は 10 の 18 乗 wei です。
 
 | 欄 | 役割 | 実験の値 |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ chainId を署名する欄に含めるのは、別のチェーンに同じバイ
 
 ### 手数料の上限 2 つ {#使った-gas-と単価による手数料}
 
-次に、冒頭で DeversiFi に起きたことをローカルで再現します。手数料に関わるのは、ブロックごとに決まる base fee と、トランザクションに書く 2 つの上限です。
+次に、最初に DeversiFi に起きたことをローカルで再現します。手数料に関わるのは、ブロックごとに決まる base fee と、トランザクションに書く 2 つの上限です。
 
 base fee（基本料金）は、ブロックの混み具合からプロトコルが決める gas 1 単位の最低額で、払った分は焼却され誰の手にも渡りません。[EIP-1559](https://eips.ethereum.org/EIPS/eip-1559) の規則では、gas 1 単位に実際に払う単価は、次のどちらか小さい方です。
 
@@ -205,7 +205,7 @@ base fee が maxFeePerGas を超えている間、トランザクションはす
 
 <br>
 
-冒頭の図に戻ると、DeversiFi のトランザクションは maxPriorityFeePerGas が 53,243,611 gwei で、その時の base fee 58.9 gwei の約 90 万倍でした。maxFeePerGas は 115,773,962 gwei で、base fee と priority fee の和はこれに届いていません。
+最初の図に戻ると、DeversiFi のトランザクションは maxPriorityFeePerGas が 53,243,611 gwei で、その時の base fee 58.9 gwei の約 90 万倍でした。maxFeePerGas は 115,773,962 gwei で、base fee と priority fee の和はこれに届いていません。
 
 払った単価は base fee と priority fee の和で、gas 144,179 を掛けて 7,676.6 ETH になりました。焼却された base fee の分は 0.0085 ETH だけです。gasLimit の 169,595 に maxFeePerGas を掛けた、払う可能性があった最大の額は 19,634.7 ETH です。
 
@@ -225,7 +225,7 @@ maxPriorityFeePerGas は上限という名前でも、base fee との和が maxF
 
 {{< figure src="images/ethereum-transaction_reserve.webp" alt="対数の横軸に 3 本の横棒と、残高から送金予定の 1 ETH を引いた 0.001 ETH の点線。gasLimit 21,000 × maxFeePerGas 100 gwei は 0.00210 ETH で赤、Insufficient funds で拒否。gasLimit 1,000,000 × maxFeePerGas 40 gwei は 0.04000 ETH で赤、拒否。gasLimit 21,000 × maxFeePerGas 40 gwei は 0.00084 ETH で緑、受け付けた、実際の手数料 0.000231 ETH" caption="残高 1.001 ETH から 1 ETH を送る時に必要な上限分の額と結果" align="center" >}}
 
-1 件目は、実行された場合の手数料が 21,000 × 11 gwei = 0.000231 ETH で、残りの 0.001 ETH に収まります。それでも、maxFeePerGas を 100 gwei と書いたため、上限分の 0.0021 ETH が足りずに拒否されました。
+1 件目は、実行された場合の手数料が 21,000 × 11 gwei = 0.000231 ETH で、残りの 0.001 ETH 以内です。それでも、maxFeePerGas を 100 gwei と書いたため、上限分の 0.0021 ETH が足りずに拒否されました。
 
 2 件目は単価の上限を 40 gwei に下げても、gasLimit を 1,000,000 と多めに書いたために拒否されています。3 件目だけが通り、払ったのは 1 件目の見込みと同じ 0.000231 ETH でした。
 
@@ -286,7 +286,7 @@ gasLimit を指定しないと、[cast は送る前にノードの `eth_estimate
 
 ### 型の番号と Bitcoin との違い
 
-冒頭に示したバイト列の先頭 1 バイト `02` は、トランザクションの型を表す番号です。[EIP-2718](https://eips.ethereum.org/EIPS/eip-2718) で、先頭の 1 バイトで形式を区別する決まりができ、欄の組み合わせは、全ノードが同時に規則を切り替える更新（ハードフォーク）のたびに増えてきました。
+最初に示したバイト列の先頭 1 バイト `02` は、トランザクションの型を表す番号です。[EIP-2718](https://eips.ethereum.org/EIPS/eip-2718) で、先頭の 1 バイトで形式を区別する決まりができ、欄の組み合わせは、全ノードが同時に規則を切り替える更新（ハードフォーク）のたびに増えてきました。
 
 | 型 | 導入 | 加わったもの |
 | --- | --- | --- |
@@ -303,7 +303,7 @@ gasLimit を指定しないと、[cast は送る前にノードの `eth_estimate
 <details>
 <summary>型 0 の署名と先頭のバイト</summary>
 
-型 0 には chainId の欄が無く、yParity の代わりに v という値を使います。[EIP-155](https://eips.ethereum.org/EIPS/eip-155) に従って署名した時だけ、v に chainId を埋め込みます。chainId を含めない古い形の署名もプロトコルでは今も有効なので、受け付けるノードがあれば別のチェーンでも通ります。ただし [geth](https://geth.ethereum.org/docs/fundamentals/command-line-options) は既定で、この形のトランザクションを RPC から受け付けません。
+型 0 には chainId の欄が無く、yParity の代わりに v という値を使います。[EIP-155](https://eips.ethereum.org/EIPS/eip-155) に従って署名した時だけ、v に chainId を埋め込みます。chainId を含めない古い形の署名もプロトコルでは今も有効なので、受け付けるノードがあれば別のチェーンでも通ります。ただし [geth](https://geth.ethereum.org/docs/fundamentals/command-line-options) はデフォルトで、この形のトランザクションを RPC から受け付けません。
 
 型 0 のバイト列は RLP のリストなので先頭が 0xc0 以上になり、0x7f 以下を使う型の番号とは先頭 1 バイトで見分けられます。
 
@@ -328,13 +328,13 @@ Bitcoin の手数料には欄が無く、出力に書かなかった差額がそ
 
 ### 送る前に見る所
 
-DeversiFi の画面から送られたトランザクションは、正しく署名され、status 1 の成功としてブロックに入っていました。違っていたのは手数料の欄に書いた値で、払った額を決めたのは上限という名前の maxPriorityFeePerGas でした。トランザクションを組み立てるコードや、承認する画面では、次の 4 つを見ます。どれも本記事の実験と冒頭の事例で起きたことに対応しています。
+DeversiFi の画面から送られたトランザクションは、正しく署名され、status 1 の成功としてブロックに入っていました。違っていたのは手数料の欄に書いた値で、払った額を決めたのは上限という名前の maxPriorityFeePerGas でした。トランザクションを組み立てるコードや、承認する画面では、次の 4 つを見ます。どれも本記事の実験と最初の事例で起きたことに対応しています。
 
 1. 上限 2 つをその時の base fee と桁で比べる。
-2. value + gasLimit × maxFeePerGas が残高に収まるかを見る。
+2. value + gasLimit × maxFeePerGas が残高以内かを見る。
 3. 受け渡した署名済みのバイト列は、送る前にデコードする。
 4. 送った後はハッシュでなく status を見る。呼んだ側が最後まで処理を続けると、入れ子の失敗は status に出ない。
 
-1 つ目で maxPriorityFeePerGas も見るのは、maxFeePerGas に届かない限り、書いた値のまま払われるからです。冒頭の DeversiFi では maxFeePerGas も base fee の約 200 万倍で、どちらを見ても桁違いに気付けました。2 つ目は、gas 切れを避けようと gasLimit に余裕を持たせるほど、必要な残高も増えるためです。
+1 つ目で maxPriorityFeePerGas も見るのは、maxFeePerGas に届かない限り、書いた値のまま払われるからです。最初の DeversiFi では maxFeePerGas も base fee の約 200 万倍で、どちらを見ても桁違いに気付けました。2 つ目は、gas 切れを避けようと gasLimit に余裕を持たせるほど、必要な残高も増えるためです。
 
 実験のコードと出力は [lab](lab/README.txt) にあります。

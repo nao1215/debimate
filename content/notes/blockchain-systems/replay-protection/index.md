@@ -38,7 +38,7 @@ chain ID を含めない古い形式のトランザクションは、両方の�
 
 同じチェーンでの 2 回目の実行を止めるのは、[Ethereum Account Model](../ethereum-account-model/) で説明した nonce です。トランザクションには送り主の通し番号が入り、アカウントの nonce と一致するトランザクションだけが実行されます。実行されると nonce が 1 進むので、同じトランザクションの 2 回目は古い番号として拒否されます。
 
-ただし、nonce を数えているのはチェーンごとの状態です。チェーンが分岐すると、分岐した時点の残高と nonce は両方のチェーンにそのまま残ります。片方で実行したトランザクションの nonce は、もう片方でもまだ使われていません。テストネットとメインネットや L2 でも、同じ鍵を使うアカウントの nonce がたまたま同じなら、nonce の検査は両方で通ります。
+ただし、nonce をカウントしているのはチェーンごとの状態です。チェーンが分岐すると、分岐した時点の残高と nonce は両方のチェーンにそのまま残ります。片方で実行したトランザクションの nonce は、もう片方でもまだ使われていません。テストネットとメインネットや L2 でも、同じ鍵を使うアカウントの nonce がたまたま同じなら、nonce の検査は両方で通ります。
 
 <br>
 
@@ -86,7 +86,7 @@ EIP-155 の Rationale は、目的を「a way to send transactions that work on 
 
 実行は 2026 年 11 月 11 日で、Solidity のコンパイラは solc 0.8.28 です（実行環境は [environment.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/replay-protection/lab/output/environment.txt)）。
 
-Anvil は `127.0.0.1` だけで待ち受け、公開のネットワークや実際の資産には接続していません。鍵は Anvil の既定のテスト用の鍵（広く公開されていて無価値）と、固定の文字列のハッシュから作った説明用の鍵だけです。
+Anvil は `127.0.0.1` だけで待ち受け、公開のネットワークや実際の資産には接続していません。鍵は Anvil がデフォルトで用意するテスト用の鍵（広く公開されていて無価値）と、固定の文字列のハッシュから作った説明用の鍵だけです。
 
 <br>
 
@@ -160,11 +160,11 @@ B はトランザクションを受け取ってハッシュを返しましたが
 
 L2 も、それぞれ別の chain ID を持ちます。2026 年 11 月 11 日時点の [chainid.network](https://chainid.network/) の一覧（[ethereum-lists/chains](https://github.com/ethereum-lists/chains/tree/8443a02df0503b02b54eb7b6db47720feb87b148/_data/chains) が元）は 2,858 件で、OP Mainnet は 10、Arbitrum One は 42161、Base は 8453 です。
 
-chain ID を割り当てる管理者はいないので、一覧に登録されていない番号もあります。実験の 31338 は未登録で、31337 は同じ時点の一覧で GoChain Testnet の番号として登録されており、Anvil の既定値と重なっています。
+chain ID を割り当てる管理者はいないので、一覧に登録されていない番号もあります。実験の 31338 は未登録で、31337 は同じ時点の一覧で GoChain Testnet の番号として登録されており、Anvil のデフォルト値と重なっています。
 
 #### chain ID を含めないトランザクションの受け付け
 
-Ethereum のノードの実装である [Geth](https://geth.ethereum.org/) は [1.10.0](https://github.com/ethereum/go-ethereum/releases/tag/v1.10.0) から、chain ID を含めないトランザクションを RPC で既定では拒否します（`--rpc.allow-unprotected-txs` で解除）。
+Ethereum のノードの実装である [Geth](https://geth.ethereum.org/) は [1.10.0](https://github.com/ethereum/go-ethereum/releases/tag/v1.10.0) から、chain ID を含めないトランザクションを RPC でデフォルトでは拒否します（`--rpc.allow-unprotected-txs` で解除）。
 
 これはノードが受け付けるかどうかの方針で、プロトコルの規則は変わっていません。誰かがブロックに入れれば、chain ID を含めないトランザクションは今も実行されます。2022 年の [Optimism](https://www.optimism.io/) で、Ethereum の古いトランザクションを L2 に流してコントラクトを同じアドレスに作られた事故は、[Ethereum Address](../ethereum-address/) で説明しています。
 
@@ -217,7 +217,7 @@ mode 2 だけが、B と別のコントラクトの両方で署名の不一致�
 
 前節の結果の 4 列目では、3 つの mode とも同じコントラクトへの 2 回目が `nonce used` で拒否されました。domain が防ぐのは別の場所での使い回しで、同じ場所での 2 回目は防ぎません。
 
-EIP-712 の仕様の冒頭も「It does not include replay protection.」（リプレイの防止は含まない）と書き、Security Considerations で、同じ署名を 2 回見た時に拒否するか、[何度実行しても結果が変わらない処理](/notes/distributed-systems/idempotency/)にするのはアプリの責任だとしています。
+EIP-712 仕様の先頭も「It does not include replay protection.」（リプレイの防止は含まない）と書き、Security Considerations で、同じ署名を 2 回見た時に拒否するか、[何度実行しても結果が変わらない処理](/notes/distributed-systems/idempotency/)にするのはアプリの責任だとしています。
 
 実験のコントラクトは、使った番号を `used` に記録するだけです。[EIP-712 のノート](../eip-712/)で扱った ERC-2612 の permit は、所有者ごとに番号を 1 ずつ進め、次の番号の署名だけを受け付けます。所有者が自分で permit を送って番号を進めれば、まだ使われていない署名を無効にできると、ERC-2612 の Security Considerations は書いています。
 

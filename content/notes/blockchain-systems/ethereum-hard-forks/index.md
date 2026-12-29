@@ -34,7 +34,7 @@ topics: ["Smart Contract"]
 本記事では、ハードフォークで EVM の何が変わり、開発者のコードにどう影響するのかを説明します。
 
 - ハードフォークは、チェーンが分裂して新しいコインが生まれることなのか。
-- デプロイ済みのコントラクトでも、振る舞いは更新で変わるのか。
+- デプロイ済みのコントラクトでも、動作は更新で変わるのか。
 - 最新の solc でコンパイルしたコードは、どのチェーンでも動くのか。
 - 規則の更新は、誰がどのような手順で決めるのか。
 
@@ -50,7 +50,7 @@ topics: ["Smart Contract"]
 
 | 時期 | 境目の決め方 | 例（[execution-specs の更新履歴](https://github.com/ethereum/execution-specs/blob/873ecb3e982ad4311a91cea5aaf2bbb83d306db1/docs/specs/protocol_history.md)） |
 | --- | --- | --- |
-| 2022 年 6 月の更新まで | ブロックの高さ（先頭から数えた番号） | 2021 年 8 月の London は「ブロック 12965000」 |
+| 2022 年 6 月の更新まで | ブロックの高さ（先頭からカウントした番号） | 2021 年 8 月の London は「ブロック 12965000」 |
 | 2022 年 9 月の Paris | [PoW](../proof-of-work/)（計算の競争でブロックを作る方式）の累積の難易度 | 1 回だけの例外 |
 | 2023 年 4 月の Shanghai 以降 | ブロックの時刻（timestamp） | 2024 年 3 月の Cancun は「timestamp 1710338135」 |
 
@@ -60,7 +60,7 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 各ノードはブロックのトランザクションを自分で実行し、結果の状態がブロックに記録された値と合うかを確認します。そのため、境目で切り替えなかったノードは、新旧の規則で計算結果が違うブロックを受け入れられません。古い規則では PUSH0 は無効な命令なので、PUSH0 を使うトランザクションを含むブロックは、トランザクションの結果として変わる残高やストレージ（まとめて状態と呼びます）が古い規則での計算と合わず、無効なブロックと判定されるからです。
 
-{{< figure src="images/ethereum-hard-forks_rules.webp" alt="左はソフトフォーク。灰色の「古い規則で有効」の枠の中に、青い「新しい規則で有効」の枠が収まっていて、古いノードも新しいブロックを受け入れ、ブロックの列は 1 本。右はハードフォーク。青い枠が灰色の枠からはみ出し、はみ出した所に PUSH0 を実行したブロックの例がある。新旧の規則で計算結果が違うブロックは古いノードが拒む。古い規則でブロックを作り続ける参加者がいれば、黄土色の列が分かれる" caption="ソフトフォークとハードフォークの違い" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_rules.webp" alt="左はソフトフォーク。灰色の「古い規則で有効」の枠の中に、青い「新しい規則で有効」の枠が入っていて、古いノードも新しいブロックを受け入れ、ブロックの列は 1 本。右はハードフォーク。青い枠が灰色の枠からはみ出し、はみ出した所に PUSH0 を実行したブロックの例がある。新旧の規則で計算結果が違うブロックは古いノードが拒む。古い規則でブロックを作り続ける参加者がいれば、黄土色の列が分かれる" caption="ソフトフォークとハードフォークの違い" align="center" >}}
 
 上記の図で左に示したように、新しい規則が有効なブロックの範囲を狭めるだけなら、古いノードも新しいブロックを受け入れられます。この、古いノードとの互換性を保つ更新はソフトフォーク（soft fork）と呼ばれ、ハードフォークと区別されます（[ethereum.org の用語集](https://ethereum.org/glossary/#soft-fork)）。右のハードフォークでは、古い規則では無効だったブロックが有効になるので、古いノードはついていけません。
 
@@ -74,7 +74,7 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 ### デプロイ済みのコントラクトに効く変更
 
-[コントラクト](../smart-contract/)のコードは、デプロイした後に書き換えられません。それでも振る舞いが変わることがあるのは、変わらないのがバイト列だけで、各命令が持つガスの値と意味はハードフォークで変わるからです。
+[コントラクト](../smart-contract/)のコードは、デプロイした後に書き換えられません。それでも動作が変わることがあるのは、変わらないのがバイト列だけで、各命令が持つガスの値と意味はハードフォークで変わるからです。
 
 ハードフォークで EVM に入る変更は、命令の追加、ガスの値の変更、既存の命令の意味の変更の 3 種類で、影響を受けるコードが違います。
 
@@ -95,7 +95,7 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
   - デプロイ済みのコードの結果が変わる
 {{< /note-panels >}}
 
-バイトコードは、1 バイトの命令番号（オペコード）を並べた列です。命令の追加がデプロイ済みのコードに影響しないのは、新しい命令に割り当てた番号が、それまでは実行すると失敗する無効な命令で、通常はコンパイラの出力に含まれないからです。デプロイ済みのコードに影響するのは、残りの 2 つです。以下では、実際に問題になった例を取り上げます。全ての更新で命令がどう増えたかは [EVM Opcode History](../evm-opcode-history/) で数えています。
+バイトコードは、1 バイトの命令番号（オペコード）を並べた列です。命令の追加がデプロイ済みのコードに影響しないのは、新しい命令に割り当てた番号が、それまでは実行すると失敗する無効な命令で、通常はコンパイラの出力に含まれないからです。デプロイ済みのコードに影響するのは、残りの 2 つです。以下では、実際に問題になった例を取り上げます。全ての更新で命令がどう増えたかは [EVM Opcode History](../evm-opcode-history/) でカウントしています。
 
 #### warm と cold
 
@@ -103,7 +103,7 @@ Paris は The Merge と呼ばれる更新で、ブロックを作る権利の決
 
 2021 年 4 月の Berlin は、さらに、トランザクションの中で初めて読むストレージの値（cold）を 2100 ガス、同じトランザクションの中で既に読んだ値（warm）を 100 ガスに分けました（[EIP-2929](https://eips.ethereum.org/EIPS/eip-2929)）。別のコントラクトを呼ぶ時に参照するアドレスにも同じ区別があり、初回は 2600、2 回目以降は 100 ガスです。ノードのディスクから初めて読み出す処理が重く、ガスの値と実際の負荷が離れていたからです。
 
-冒頭の図の「2100 / 100」は、この 1 回目と 2 回目の値です。
+最初の図の「2100 / 100」は、この 1 回目と 2 回目の値です。
 
 同時に入った [EIP-2930](https://eips.ethereum.org/EIPS/eip-2930) で、トランザクションに参照先の一覧（access list）を付けられるようになりました。一覧に書いたストレージの値は、トランザクションの開始時点から warm になります。代わりに、一覧のアドレス 1 件につき 2400 ガス、ストレージのキー 1 件につき 1900 ガスをトランザクションの開始時に払います。
 
@@ -157,11 +157,11 @@ Ethereum のアカウントには、秘密鍵で操作する通常のアカウ�
 
 ### solc の evmVersion
 
-最新の solc でコンパイルすれば、どのチェーンでも動くと考えがちです。しかし、solc はどのフォークの命令を使うかを evmVersion という設定で決めていて、その既定値は、Ethereum の mainnet（本番のネットワーク）で新しいフォークが有効になる度に上がってきました。
+最新の solc でコンパイルすれば、どのチェーンでも動くと考えがちです。しかし、solc はどのフォークの命令を使うかを evmVersion という設定で決めていて、そのデフォルト値は、Ethereum の mainnet（本番のネットワーク）で新しいフォークが有効になる度に上がってきました。
 
-{{< figure src="images/ethereum-hard-forks_solc.webp" alt="2023 年から 2026 年の時間軸に 2 本の線。上の Ethereum mainnet には Shanghai 2023-04、Cancun 2024-03、Prague 2025-05、Osaka 2025-12。下の solc の既定の evmVersion には shanghai（0.8.20）、cancun（0.8.25）、prague（0.8.30）、osaka（0.8.31）が、それぞれ mainnet の更新とほぼ同じ位置に並ぶ。下の黄土色の帯に、L2 などの別の EVM のチェーンは、どのフォークまで取り込むかを各自で決める、とある" caption="mainnet の更新と solc の既定の evmVersion" align="center" >}}
+{{< figure src="images/ethereum-hard-forks_solc.webp" alt="2023 年から 2026 年の時間軸に 2 本の線。上の Ethereum mainnet には Shanghai 2023-04、Cancun 2024-03、Prague 2025-05、Osaka 2025-12。下の solc でデフォルトの evmVersion には shanghai（0.8.20）、cancun（0.8.25）、prague（0.8.30）、osaka（0.8.31）が、それぞれ mainnet の更新とほぼ同じ位置に並ぶ。下の黄土色の帯に、L2 などの別の EVM のチェーンは、どのフォークまで取り込むかを各自で決める、とある" caption="mainnet の更新と solc でデフォルトの evmVersion" align="center" >}}
 
-上記の図は、[Solidity の Changelog](https://github.com/argotorg/solidity/blob/v0.8.38/Changelog.md) に基づく既定値の変化です。0.8.20 で shanghai、0.8.25 で cancun、0.8.30 で prague、0.8.31 で osaka になり、いずれも mainnet の更新と同じ月か翌月です。
+上記の図は、[Solidity の Changelog](https://github.com/argotorg/solidity/blob/v0.8.38/Changelog.md) に基づくデフォルト値の変化です。0.8.20 で shanghai、0.8.25 で cancun、0.8.30 で prague、0.8.31 で osaka になり、いずれも mainnet の更新と同じ月か翌月です。
 
 一方で、Ethereum の上で動く L2（[Rollup](../rollup/) など、Ethereum に記録を預けて動く別のチェーン）や、EVM を採用した別のチェーンは、どのフォークの規則まで取り込むかを各自で決めます。[0.8.20 のリリースのお知らせ](https://soliditylang.org/blog/2023/05/10/solidity-0.8.20-release-announcement/)も、PUSH0 にまだ対応していない L2 などにデプロイする場合は、適切な EVM のバージョンを選ばないとデプロイが失敗すると注意しています。
 
@@ -234,7 +234,7 @@ Ethereum のノードは、トランザクションを実行する実行レイ�
 
 Anvil と solc の設定ではフォーク名を小文字で書くので、以下の図と出力も小文字です。
 
-ノードは [Docker](https://www.docker.com/) で作った専用ネットワークの中だけで動かし、公開のネットワークには接続しません。トランザクションには Anvil が既定で用意するテスト用アカウントだけを使っています。コンテナの起動から後始末までは [lab/run.sh](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/run.sh) が実行し、リポジトリのルートで次を実行すると約 10 秒で終わります。使ったイメージのバージョンは [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/README.txt) に記録しています。
+ノードは [Docker](https://www.docker.com/) で作った専用ネットワークの中だけで動かし、公開のネットワークには接続しません。トランザクションには Anvil がデフォルトで用意するテスト用アカウントだけを使っています。コンテナの起動から後始末までは [lab/run.sh](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/run.sh) が実行し、リポジトリのルートで次を実行すると約 10 秒で終わります。使ったイメージのバージョンは [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/ethereum-hard-forks/lab/README.txt) に記録しています。
 
 ```bash
 bash content/notes/blockchain-systems/ethereum-hard-forks/lab/run.sh
@@ -250,7 +250,7 @@ bash content/notes/blockchain-systems/ethereum-hard-forks/lab/run.sh
 | PUSH0 | スタックに 0 を積む | Shanghai（[EIP-3855](https://eips.ethereum.org/EIPS/eip-3855)） |
 | TSTORE・TLOAD | トランザクションの終わりに消えるストレージに書く・読む | Cancun（[EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)） |
 | MCOPY | メモリの中で値をコピーする | Cancun（[EIP-5656](https://eips.ethereum.org/EIPS/eip-5656)） |
-| CLZ | 先頭の 0 のビットを数える | Osaka（[EIP-7939](https://eips.ethereum.org/EIPS/eip-7939)） |
+| CLZ | 先頭の 0 のビットをカウントする | Osaka（[EIP-7939](https://eips.ethereum.org/EIPS/eip-7939)） |
 
 各命令を初期化用コードとして並べ、宛先を付けずに [`eth_call`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-call)（ノードを操作する HTTP の API である JSON-RPC が持つメソッドの 1 つ）で送りました。宛先の無い `eth_call` は、[JSON-RPC の仕様](https://github.com/ethereum/execution-apis/blob/main/src/schemas/transaction.yaml)が定める通りコントラクトの作成を模擬して初期化用コードを実行し、結果を状態に保存しないので、トランザクションを送らずに命令の可否を試せます。バイトコードは、命令を 1 つずつ確認するために手で組み立てた学習用のもので、監査していません。
 
@@ -507,9 +507,9 @@ osaka      |      2100 |       100
 
 {{< figure src="images/ethereum-hard-forks_transfer.webp" alt="横棒グラフ。受け取る側の SLOAD 3 回のガスは、petersburg が 600 で成功、istanbul が 2,400 で失敗、berlin から osaka が 6,300 で失敗、berlin 以降は 3 か所を access list に書くと 300 で成功。2300 の位置に transfer が渡すガスの点線がある" caption="SLOAD 3 回のガスと transfer が渡す 2300 ガス" align="center" >}}
 
-棒の長さは、上記で測った SLOAD のガスを 3 倍したものです。
+棒の長さは、上記で計測した SLOAD のガスを 3 倍したものです。
 
-petersburg で成功した送金が、同じバイトコードのまま istanbul 以降で失敗しました。SLOAD の値上げで、3 回の読み出しが 2300 ガスに収まらなくなったからです。Berlin 以降は、3 つのスロットを access list に書くと warm になり、送金が再び成功しました。access list の先払いはトランザクションの開始時に送り主が払うので、`transfer` が渡す 2300 ガスの枠からは引かれず、枠内の SLOAD は warm の 100 × 3 = 300 ガスで済みます。
+petersburg で成功した送金が、同じバイトコードのまま istanbul 以降で失敗しました。SLOAD の値上げで、3 回の読み出しが 2300 ガス以内では済まなくなったからです。Berlin 以降は、3 つのスロットを access list に書くと warm になり、送金が再び成功しました。access list の先払いはトランザクションの開始時に送り主が払うので、`transfer` が渡す 2300 ガスの枠からは引かれず、枠内の SLOAD は warm の 100 × 3 = 300 ガスで済みます。
 
 <br>
 

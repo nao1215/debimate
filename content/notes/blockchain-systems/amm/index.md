@@ -73,7 +73,7 @@ require(balance0Adjusted.mul(balance1Adjusted) >= uint(_reserve0).mul(_reserve1)
 
 <br>
 
-プールが示す価格は、残高の比 `x / y` です。[ホワイトペーパー](https://app.uniswap.org/whitepaper.pdf)の 2.2 節も、手数料を除いた限界価格（ごく少量だけ交換する時の 1 ETH あたりの価格）をこの比で定義しています。冒頭のプールなら 3,000,000 / 1,000 = 3,000 USDC/ETH で、ETH が買われて `y` が減るほど高くなります。
+プールが示す価格は、残高の比 `x / y` です。[ホワイトペーパー](https://app.uniswap.org/whitepaper.pdf)の 2.2 節も、手数料を除いた限界価格（ごく少量だけ交換する時の 1 ETH あたりの価格）をこの比で定義しています。最初のプールなら 3,000,000 / 1,000 = 3,000 USDC/ETH で、ETH が買われて `y` が減るほど高くなります。
 
 以下は実験に使うプールのコードです。全体は [lab/amm_sim.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/amm/lab/amm_sim.py) で、本記事の 3 つのコードを順に並べると同じファイルになります。読みやすさのため浮動小数点数で計算しており、整数で切り捨てるコントラクトとは末尾の桁が異なります。
 
@@ -249,7 +249,7 @@ down to 1/2     price 1,500  pool ETH  1413.1  LP vs HODL  -5.68% (no fee  -5.72
 
 上記の図のように、LP は持ち続けた場合より ETH が少なく、USDC が多くなっています。一方で、出力の右端にある `arb` は 6,188 USDC しかありません。
 
-差の大半は、誰かの利益になったのではありません。プールは値上がりの途中で、その時々の価格で ETH を少しずつ手放し、USDC に替えていました。最後の価格（1 ETH = 6,020 USDC）で評価すると、途中で売った分だけ、預けた USDC と ETH をそのまま持ち続けた場合より少なくなります。裁定取引をした人は、外とのわずかな価格差の分だけを利益にしています。裁定取引で LP が失う分を取り出して測る考え方（LVR、loss-versus-rebalancing）は、Milionis 氏らの[論文](https://arxiv.org/abs/2208.06046)が扱っています。
+差の大半は、誰かの利益になったのではありません。プールは値上がりの途中で、その時々の価格で ETH を少しずつ手放し、USDC に替えていました。最後の価格（1 ETH = 6,020 USDC）で評価すると、途中で売った分だけ、預けた USDC と ETH をそのまま持ち続けた場合より少なくなります。裁定取引をした人は、外とのわずかな価格差の分だけを利益にしています。裁定取引で LP が失う分を取り出して計測する考え方（LVR、loss-versus-rebalancing）は、Milionis 氏らの[論文](https://arxiv.org/abs/2208.06046)が扱っています。
 
 ---
 
@@ -399,7 +399,7 @@ uint timeElapsed = timestamp - _observation.timestamp;
 amountOut = _computeAmountOut(_observation.price0Cumulative, price0Cumulative, timeElapsed, amountIn);
 ```
 
-ここで使う累積値は 2 つあります。1 つはペアが持つ累積値（前節の `price0CumulativeLast`）で、ブロック N+1 の最初の交換が、ブロック N の終わりの吊り上げた価格 × 経過秒数を足しました。もう 1 つは、Keep3r のオラクルがペアの累積値をある時点で写し取った記録です。`current` は、この 2 つの差を経過秒数 `timeElapsed` で割り、最後の記録から、ペアの累積値が最後に更新された時点までを平均します。
+ここで使う累積値は 2 つあります。1 つはペアが持つ累積値（前節の `price0CumulativeLast`）で、ブロック N+1 の最初の交換が、ブロック N の終わりの吊り上げた価格 × 経過秒数を足しました。もう 1 つは、Keep3r のオラクルがペアの累積値をある時点でコピーした記録です。`current` は、この 2 つの差を経過秒数 `timeElapsed` で割り、最後の記録から、ペアの累積値が最後に更新された時点までを平均します。
 
 記録は、外部の実行者（keeper）が更新の関数を呼んだ時に、前の記録から 30 分（`periodSize = 1800`）を超えて空いていれば足されます。そのため、平均の区間は記録の直後ほど短くなります。
 

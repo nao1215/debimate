@@ -46,7 +46,7 @@ sandwich attack などの MEV の手口は [MEV](../mev/) で、slot と propose
 
 Öz らは 2024 年の論文 [Who Wins Ethereum Block Building Auctions and Why?](https://arxiv.org/abs/2407.13931) で、当時、Ethereum のブロックの約 90% が MEV-Boost の入札から作られていたと報告しています。
 
-MEV-Boost の構成では、冒頭の図の 4 つの役割が次のように動きます。relay は複数あり、proposer は MEV-Boost の設定で選んだ relay に問い合わせて、その中で最も高い入札を選びます。
+MEV-Boost の構成では、最初に示した図の 4 つの役割が次のように動きます。relay は複数あり、proposer は MEV-Boost の設定で選んだ relay に問い合わせて、その中で最も高い入札を選びます。
 
 {{< note-steps caption="MEV-Boost の構成で、1 つのブロックができるまでの役割の順。" >}}
 - title: searcher
@@ -59,7 +59,7 @@ MEV-Boost の構成では、冒頭の図の 4 つの役割が次のように動�
   body: 中身を見ずに、最も高い入札のヘッダーを入れたブロックに署名する。
 {{< /note-steps >}}
 
-searcher が送るトランザクションのまとまりを bundle と呼びます。[Flashbots のドキュメント](https://docs.flashbots.net/flashbots-auction/advanced/understanding-bundles)によると、bundle は指定した順に実行される複数のトランザクションで、[mempool](../mempool/)（ブロックに入る前のトランザクションを置く場所）にある他人のトランザクションも含められます。冒頭の図にある B → A → C は、他人のトランザクション A を自分の買い B と売り C で挟む bundle です。
+searcher が送るトランザクションのまとまりを bundle と呼びます。[Flashbots のドキュメント](https://docs.flashbots.net/flashbots-auction/advanced/understanding-bundles)によると、bundle は指定した順に実行される複数のトランザクションで、[mempool](../mempool/)（ブロックに入る前のトランザクションを置く場所）にある他人のトランザクションも含められます。最初の図にある B → A → C は、他人のトランザクション A を自分の買い B と売り C で挟む bundle です。
 
 ---
 
@@ -87,7 +87,7 @@ sequenceDiagram
     Note over R,P: 署名した後で<br/>中身が明かされる
 ```
 
-proposer は中身を見ないまま署名します。relay は署名を受け取ってから beacon node を通してブロックを公開し、proposer にも中身を返します。中身を先に見せると、proposer が builder のブロックを写し、bundle を崩して自分のトランザクションに差し替えられるからです。そうすれば proposer は、入札額として一部を受け取る代わりに、並び順の価値を丸ごと自分のものにできます。
+proposer は中身を見ないまま署名します。relay は署名を受け取ってから beacon node を通してブロックを公開し、proposer にも中身を返します。中身を先に見せると、proposer が builder のブロックをコピーし、bundle を崩して自分のトランザクションに差し替えられるからです。そうすれば proposer は、入札額として一部を受け取る代わりに、並び順の価値を丸ごと自分のものにできます。
 
 署名した後なら、relay が署名済みのブロックを先に公開します。proposer が中身を差し替えた別のブロックを出しても、公開済みのブロックと競合するうえ、同じ slot で 2 つのブロックに署名したことになり、[slashing](../proof-of-stake/#報酬と罰則)（預けた ETH を減らす罰則）の対象になります。
 
@@ -131,13 +131,13 @@ proposer は中身を見ないまま署名します。relay は署名を受け�
 
 手順 5 の売りの中身は、[BlockSec の分析](https://blocksec.com/blog/harvesting-mev-bots-by-exploiting-vulnerabilities-in-flashbots-relay)によると次の通りです。bot は囮と同じプールで大量の ETH を払ってトークンを買っており、攻撃者は手元にあった同じトークンを売って、bot がプールに入れた ETH を引き出しました。被害は約 2,000 万ドルでした。
 
-以下は、relay の振る舞いを修正の前後で比べた図です。
+以下は、relay の挙動を修正の前後で比べた図です。
 
 {{< figure src="images/pbs_incident.webp" alt="上段の修正前は、relay が block_hash で自分のブロックと判断すると、中身を返した後に別の処理で公開し、公開は拒否されたが中身は渡り、中身を得た攻撃者のブロックが通る。下段の修正後は、同じく判断した後に先に公開を試みて beacon node に拒否され、公開に失敗したので中身を返さず、中身を知らない攻撃者は差し替えられない。下に、relay の beacon node は検証の前に中身を配っていたので、検証してから配るようにも直したと書いてある" caption="2023 年 4 月の relay の事故と、修正の前後" align="center" >}}
 
 relay のブロックは公開されていないので、攻撃者のブロックと競合しませんでした。前節の「署名した後なら差し替えられない」という前提は、relay が先に公開できることに頼っていたわけです。
 
-事後報告は slashing に触れていませんが、攻撃者のバリデータ（[552061](https://beaconcha.in/validator/552061)）はその後 slashing を受けています。それでも、[Paradigm の分析](https://www.paradigm.xyz/2023/04/mev-boost-ethereum-consensus)が指摘する通り、当時バリデータ 1 つが預けていた 32 ETH を全て失う罰でさえ、この規模の利益の前では悪意のある振る舞いを思いとどまらせるには足りない場合があります。
+事後報告は slashing に触れていませんが、攻撃者のバリデータ（[552061](https://beaconcha.in/validator/552061)）はその後 slashing を受けています。それでも、[Paradigm の分析](https://www.paradigm.xyz/2023/04/mev-boost-ethereum-consensus)が指摘する通り、当時バリデータ 1 つが預けていた 32 ETH を全て失う罰でさえ、この規模の利益の前では悪意のある動作を思いとどまらせるには足りない場合があります。
 
 修正では、relay が公開に失敗した時は中身を返さないようにしました。
 

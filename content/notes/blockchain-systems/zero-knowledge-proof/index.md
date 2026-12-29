@@ -171,7 +171,7 @@ R を入れない検証では、偽造した証明が 1000 個とも通りまし
 
 この穴は実際のライブラリで見つかっています。Trail of Bits は 2022 年 4 月に、Fiat-Shamir のハッシュに公開値を入れていない実装をまとめて [Frozen Heart](https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/) という名前で公表しました。この公表によると、ハッシュには証明の主張に出てくる全ての公開値と、証明の途中で送る値を入れる必要があります。Schnorr なら P と R が、それに当たります。
 
-対象には、ZenGo の [zk-paillier](https://github.com/ZenGo-X/zk-paillier/commit/dc37e94f8a375a252a44a40cd3ed56e60c588937) にある、合成数を法とする離散対数の証明と、PLONK という方式の実装が含まれます。PLONK の実装では、ConsenSys の [gnark](https://github.com/Consensys/gnark/releases/tag/v0.7.0) と、本記事の後半で使う [snarkjs](https://github.com/iden3/snarkjs/commit/304c18de10da417ea2a60be7598c9022ba750db5) が修正しました。PLONK は後の節で他の方式と比べます。値が決まった範囲に収まることを示す Bulletproofs という方式では、元の論文が勧めていた作り方にも同じ穴がありました。
+対象には、ZenGo の [zk-paillier](https://github.com/ZenGo-X/zk-paillier/commit/dc37e94f8a375a252a44a40cd3ed56e60c588937) にある、合成数を法とする離散対数の証明と、PLONK という方式の実装が含まれます。PLONK の実装では、ConsenSys の [gnark](https://github.com/Consensys/gnark/releases/tag/v0.7.0) と、本記事の後半で使う [snarkjs](https://github.com/iden3/snarkjs/commit/304c18de10da417ea2a60be7598c9022ba750db5) が修正しました。PLONK は後の節で他の方式と比べます。値が決まった範囲内であることを示す Bulletproofs という方式では、元の論文が勧めていた作り方にも同じ穴がありました。
 
 ---
 
@@ -179,7 +179,7 @@ R を入れない検証では、偽造した証明が 1000 個とも通りまし
 
 Schnorr の証明が示せるのは「x を知っている」ことだけです。ZK Rollup のように「このトランザクションを全て実行すると残高がこうなる」と示したい時は、任意の計算を証明できる仕組みが必要です。そのために使われるのが zk-SNARK（Succinct Non-interactive ARgument of Knowledge）です。名前が proof ではなく argument なのは、証明者の計算能力に限りがあることを前提に安全性を示すからです。
 
-計算を証明するには、まず計算を掛け算と足し算のステップに分け、各ステップの入力と出力が満たすべき式を制約（constraint）として並べます。この形を算術回路（arithmetic circuit）と呼びます。後の節で測る「x² + 1 を N 回繰り返す」計算で N = 2 とし、回路にしたのが次の図です。
+計算を証明するには、まず計算を掛け算と足し算のステップに分け、各ステップの入力と出力が満たすべき式を制約（constraint）として並べます。この形を算術回路（arithmetic circuit）と呼びます。後の節で計測する「x² + 1 を N 回繰り返す」計算で N = 2 とし、回路にしたのが次の図です。
 
 {{< figure src="images/zkp_circuit.webp" alt="x から掛け算と +1 を通って t1、t1 から掛け算と +1 を通って y になる回路。制約 1 は t1 = x·x + 1、制約 2 は y = t1·t1 + 1 で、掛け算 1 つにつき制約 1 つ。正しい値 x = 3、t1 = 10、y = 101 は 2 つの制約を満たす。嘘の y = 102 は制約 1 を満たすが、制約 2 の 102 ≠ 10·10 + 1 で満たさない。値は全て 77 桁の素数で割った余りで計算する" caption="x² + 1 を 2 回繰り返す計算の回路と、制約に値を当てはめた結果" align="center" >}}
 
@@ -282,11 +282,11 @@ RISC Zero の [Security Model](https://dev.risczero.com/api/security-model#zero-
 
 ### 計算をやり直すのと比べる
 
-回路の証明で得られるものは、秘密を隠せることだけではありません。zk-SNARK の S（Succinct）のとおり、証明が小さく、検証が速く済みます。Groth16 では、公開値の数が同じなら、理論上は証明の大きさも検証の手間も計算の大きさによらず一定です。x を秘密にしたまま、x² + 1 を N 回繰り返した結果 y を公開する回路で、N を 256 から 32,000 まで変えて測りました。
+回路の証明で得られるものは、秘密を隠せることだけではありません。zk-SNARK の S（Succinct）のとおり、証明が小さく、検証が速く済みます。Groth16 では、公開値の数が同じなら、理論上は証明の大きさも検証の手間も計算の大きさによらず一定です。x を秘密にしたまま、x² + 1 を N 回繰り返した結果 y を公開する回路で、N を 256 から 32,000 まで変えて計測しました。
 
-{{< figure src="images/zkp_bench.webp" alt="横軸は計算の回数 N（256 から 32,000）、縦軸は対数の時間。証明を作る時間は 33、55、124、394、552 ms と増える。N を 125 倍にしても、検証時間の最小値は 4.8〜10.3 ms の範囲。x を知る人が計算をやり直す時間は 0.05 から 13.73 ms と N とともに増え、N = 32,000 で検証の時間と同じくらいになる。各項目を 15 回ずつ測り、これを 3 回繰り返した。線は各項目の最小値を結んだもの。N = 32,000 を同じ回どうしで比べると、やり直す方が遅いのは 3 回中 2 回。Solidity の検証に渡す形式では、証明はどの N でも 256 バイト" caption="計算の回数 N と、証明を作る・検証する・やり直す時間（snarkjs の Groth16、各項目の最小値）" align="center" >}}
+{{< figure src="images/zkp_bench.webp" alt="横軸は計算の回数 N（256 から 32,000）、縦軸は対数の時間。証明を作る時間は 33、55、124、394、552 ms と増える。N を 125 倍にしても、検証時間の最小値は 4.8〜10.3 ms の範囲。x を知る人が計算をやり直す時間は 0.05 から 13.73 ms と N とともに増え、N = 32,000 で検証の時間と同じくらいになる。各項目を 15 回ずつ計測し、これを 3 回繰り返した。線は各項目の最小値を結んだもの。N = 32,000 を同じ回どうしで比べると、やり直す方が遅いのは 3 回中 2 回。Solidity の検証に渡す形式では、証明はどの N でも 256 バイト" caption="計算の回数 N と、証明を作る・検証する・やり直す時間（snarkjs の Groth16、各項目の最小値）" align="center" >}}
 
-証明を作る時間は N とともに増えました。検証時間の最小値は、N を 125 倍にしても 4.8〜10.3 ms の範囲に収まりましたが、N = 32,000 では、N = 16,384 の 5.4 ms から約 2 倍の 10.3 ms です。同じ N でも、検証時間は実行ごとにぶれました。
+証明を作る時間は N とともに増えました。検証時間の最小値は、N を 125 倍にしても 4.8〜10.3 ms の範囲内でしたが、N = 32,000 では、N = 16,384 の 5.4 ms から約 2 倍の 10.3 ms です。同じ N でも、検証時間は実行ごとにぶれました。
 
 x を知っている人が同じ計算をやり直す時間は、0.05 ms から 13.73 ms へ N とともに伸びました。N = 16,384 までは、3 回の計測のどれでも、やり直す方が検証より速く済みました。N = 32,000 では両者が並び、同じ回の計測どうしで比べると、やり直す方が遅かったのは 3 回中 2 回です。
 
@@ -297,7 +297,7 @@ x を知っている人が同じ計算をやり直す時間は、0.05 ms から 
 
 数値は、他の処理も動いている 32 コアのマシンで、15 回の最小を 3 回取り、項目ごとに 3 回の最小を選んだ値です。そのため、図の 1 つの N の値が同じ回の計測とは限りません。
 
-やり直す時間は JavaScript の BigInt で同じ計算を繰り返した時間、検証の時間は Node.js 上の snarkjs で測りました。N = 32,000 での検証時間は、実行ごとに 10.3〜25.3 ms と約 2.5 倍ぶれました。測定のコードは [bench.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/circom/bench.mjs) で、3 回分の記録は [bench_runs.tsv](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/output/bench_runs.tsv) にあります。
+やり直す時間は JavaScript の BigInt で同じ計算を繰り返した時間、検証の時間は Node.js 上の snarkjs で計測しました。N = 32,000 での検証時間は、実行ごとに 10.3〜25.3 ms と約 2.5 倍ぶれました。測定のコードは [bench.mjs](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/circom/bench.mjs) で、3 回分の記録は [bench_runs.tsv](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/zero-knowledge-proof/lab/output/bench_runs.tsv) にあります。
 
 </details>
 
@@ -305,7 +305,7 @@ x を知っている人が同じ計算をやり直す時間は、0.05 ms から 
 
 ZK Rollup が証明を提出するのも、同じ理屈です。Ethereum 本体を L1、その外でトランザクションを処理するチェーンを L2 と呼びます。Ethereum のノードは全てのトランザクションを [EVM](../evm/) で実行し直すので、L2 で処理した数千件のトランザクションをそのまま L1 で実行すると重くなります。代わりに証明を 1 つ検証すれば済むようにするのが ZK Rollup です。
 
-Groth16 の検証は公開値の数に応じて重くなるので、件数によらず手間を抑えられるのは、トランザクションの結果を少ない公開値にまとめた時です。本記事の実験は Node.js 上の snarkjs で、L1 のガスは測っていません。
+Groth16 の検証は公開値の数に応じて重くなるので、件数によらず手間を抑えられるのは、トランザクションの結果を少ない公開値にまとめた時です。本記事の実験は Node.js 上の snarkjs で、L1 のガスは計測していません。
 
 Groth16 の検証に使う楕円曲線の計算は Ethereum に組み込まれているので、L1 のコントラクトでも安いガスで検証できます。組み込みの経緯は [EVM Opcode History](../evm-opcode-history/) で扱っています。
 
@@ -322,7 +322,7 @@ zk-SNARK にも方式がいくつかあり、事前の準備と証明の大き�
 | [STARK](https://eprint.iacr.org/2018/046) | 不要（ハッシュだけ） | 数十〜数百 KB | Starknet |
 | [Bulletproofs](https://eprint.iacr.org/2017/1066) | 不要 | 1 KB 未満 | Monero の送金額（2022 年からは改良した Bulletproofs+） |
 
-Groth16 の点 3 つは、本記事の実験で使った snarkjs から Solidity の検証に渡す形式では 256 バイトです。Bulletproofs の大きさは、値が 64 ビットに収まることを示す場合です。
+Groth16 の点 3 つは、本記事の実験で使った snarkjs から Solidity の検証に渡す形式では 256 バイトです。Bulletproofs の大きさは、値が 64 ビット以内で表せることを示す場合です。
 
 本記事の実験では、trusted setup を自分で 1 人分の乱数から作ったので、実験の外には使えません。実際の運用では大勢が乱数を順に混ぜ、1 人でも乱数を捨てれば安全になる手順を踏みます。この手順はセレモニー（ceremony）と呼ばれます。
 
@@ -332,7 +332,7 @@ Groth16 の点 3 つは、本記事の実験で使った snarkjs から Solidity
 
 ### 使う前に見る所
 
-冒頭の図に示した 2 つの偽造は、どちらも正しい証明を流すテストでは見つかりません。ゼロ知識証明を使うライブラリやコントラクトを選ぶ時、自分で回路を書く時は、正しい証明が通ることより、偽の証明が通らないことを見ます。
+最初の図に示した 2 つの偽造は、どちらも正しい証明を流すテストでは見つかりません。ゼロ知識証明を使うライブラリやコントラクトを選ぶ時、自分で回路を書く時は、正しい証明が通ることより、偽の証明が通らないことを見ます。
 
 - Fiat-Shamir のハッシュに、全ての公開値と途中で送る値が入っているか。
 - 回路で `<--` を使った値が、他の行に書いた制約で縛られているか。

@@ -63,7 +63,7 @@ Bob の例のように、L2 がトランザクションを受け付けた時点�
 
 state root は、アカウントの残高やコントラクトの保存状態を Merkle tree（マークル木）などで要約した値です。状態の一部と Merkle proof（その一部が木に含まれることを示す経路）があれば、その一部が特定の state root に含まれることを検証できます。[Merkle Tree](../merkle-tree/) で扱ったように、木の内容が変われば root も変わります。
 
-OP Mainnet では、L2 の状態を要約した値として output root を L1 に提出します。output root は、state root などをまとめてハッシュにした値です（[出金の仕様](https://github.com/ethereum-optimism/specs/blob/main/specs/protocol/withdrawals.md)）。冒頭の「出金の証明」は、自分が行った出金の記録が output root に含まれることを Merkle proof で L1 のコントラクトに示す手順です。
+OP Mainnet では、L2 の状態を要約した値として output root を L1 に提出します。output root は、state root などをまとめてハッシュにした値です（[出金の仕様](https://github.com/ethereum-optimism/specs/blob/main/specs/protocol/withdrawals.md)）。最初の「出金の証明」は、自分が行った出金の記録が output root に含まれることを Merkle proof で L1 のコントラクトに示す手順です。
 
 ただし、state root と Merkle proof で分かるのは、ある値が含まれるかどうかまでです。root は状態の要約であり、全てのトランザクションや状態そのものではありません。新しい root と古い root だけが L1 にあっても、検証者はどの送金をどの順序で実行してその root になったかを再計算できません。
 
@@ -111,7 +111,7 @@ print("一致するか:", state_root(forged) == state_root(apply(before, txs)))
 
 <br>
 
-この「検証者が必要なトランザクションデータを取得できる」性質は、data availability（データ可用性）と呼ばれます。rollup がトランザクションデータを L1 に公開する場合、シーケンサーがデータの配布を止めても、別の参加者が開始時の状態と L1 のデータから状態を再計算できます。冒頭の図で、state root とトランザクションデータの 2 つが L1 に届くのはこのためです。state root は照合する値で、トランザクションデータは再計算の入力です。
+この「検証者が必要なトランザクションデータを取得できる」性質は、data availability（データ可用性）と呼ばれます。rollup がトランザクションデータを L1 に公開する場合、シーケンサーがデータの配布を止めても、別の参加者が開始時の状態と L1 のデータから状態を再計算できます。最初の図で、state root とトランザクションデータの 2 つが L1 に届くのはこのためです。state root は照合する値で、トランザクションデータは再計算の入力です。
 
 一方で、シーケンサーや、データを預かる少数の組織（委員会）だけがトランザクションデータを持ち、L1 にはトランザクションデータを公開しない構成は validium などと呼ばれ、rollup とは区別されます。例えば、L2 を比較するサイトの [ETHBEAT（旧 L2BEAT）](https://ethbeat.org/layer2s/summary)は、state root を証明の仕組み付きで提出し、トランザクションデータも Ethereum に公開するものを Rollups とし、データを外に置く validium などとは別の一覧に載せています。
 
@@ -168,7 +168,7 @@ L1 が誤った更新を受け入れないかどうかは、誤った計算に�
 
 どちらの方式でも、利用者や異議を出す人が状態を計算し直すには、公開されたトランザクションデータが必要です。
 
-rollup は以前、L1 に送るトランザクションの data 欄（calldata）にトランザクションデータを入れていました。calldata はブロックの一部として期限を決めずに保存され、トランザクションの実行中はコントラクトから読めます。その代わり、実行と同じ [gas](../gas-eip-1559/)（L1 で計算量を数える単位）で値段が付くため高くつきます。なお、2025 年 7 月から、The Merge より前の古い履歴はノードが削除できます。
+rollup は以前、L1 に送るトランザクションの data 欄（calldata）にトランザクションデータを入れていました。calldata はブロックの一部として期限を決めずに保存され、トランザクションの実行中はコントラクトから読めます。その代わり、実行と同じ [gas](../gas-eip-1559/)（L1 で計算量をカウントする単位）で値段が付くため高くつきます。なお、2025 年 7 月から、The Merge より前の古い履歴はノードが削除できます。
 
 <br>
 

@@ -115,7 +115,7 @@ nonce が入らないので、ファクトリが先に何件作っても、前�
 
 3 つの規則を外部のライブラリを使わずに Python で書き、ローカルで動かしたチェーンのアドレスと照合しました。チェーンには [Anvil](https://getfoundry.sh/anvil/overview/) を使います。Anvil は、開発用に PC の中だけで動く Ethereum のノードで、起動時の chain ID を指定でき、テスト用のアカウントと秘密鍵を最初から用意しています。
 
-Anvil と Solidity のコンパイラは Docker のコンテナで動かし、コンテナはネットワーク無しで起動します。秘密鍵は Anvil が既定で用意し、公開しているテスト用の鍵だけを使います。使ったバージョンとコンテナのイメージは [README](lab/README.txt) にあります。
+Anvil と Solidity のコンパイラは Docker のコンテナで動かし、コンテナはネットワーク無しで起動します。秘密鍵は Anvil がデフォルトで用意し、公開しているテスト用の鍵だけを使います。使ったバージョンとコンテナのイメージは [README](lab/README.txt) にあります。
 
 以下は [address.py](lab/address.py) の 3 つの規則の抜粋です。`keccak256` と、秘密鍵から公開鍵を求める `public_key` も同じファイルにあります。
 

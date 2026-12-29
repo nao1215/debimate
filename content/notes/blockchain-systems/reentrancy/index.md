@@ -59,7 +59,7 @@ function withdraw() external {
 
 実験には、[Foundry](https://github.com/foundry-rs/foundry) のローカルノード [Anvil](https://getfoundry.sh/anvil/overview) 1.7.1 と Solidity コンパイラ 0.8.28 を使いました。実行は 2026 年 11 月 11 日で、EVM の規則は 2024 年 3 月のハードフォーク Cancun のものに固定しています（実行環境は [lab/output/environment.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/reentrancy/lab/output/environment.txt)）。
 
-ローカルの Anvil だけを使い、公開のネットワークや実際の資産には接続していません。アカウントは Anvil が既定で作るテスト用のもので、秘密鍵が広く公開されている説明用の無価値な鍵です。
+ローカルの Anvil だけを使い、公開のネットワークや実際の資産には接続していません。アカウントは Anvil がデフォルトで作るテスト用のもので、秘密鍵が広く公開されている説明用の無価値な鍵です。
 
 <br>
 

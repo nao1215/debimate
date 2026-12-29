@@ -31,7 +31,7 @@ Merkle Tree の構築方法は 1 通りに決まっていません。奇数の�
 
 ### 葉が奇数になった時の扱いと木の形
 
-葉が奇数になった時の扱いは、Bitcoin と Certificate Transparency で異なります。Bitcoin は、ある段のノード数が 1 より大きい奇数になると、最後のノードを複製してからペアにします。冒頭の図のとおり、複製すると葉 [A, B, C] と [A, B, C, C] が同じルートハッシュになります。この副作用を使った攻撃と Bitcoin Core の検出は [Bitcoin Merkle Tree の弱点](../bitcoin-merkle-tree-attacks/#正当なブロックを拒ませる攻撃cve-2012-2459) で扱っています。
+葉が奇数になった時の扱いは、Bitcoin と Certificate Transparency で異なります。Bitcoin は、ある段のノード数が 1 より大きい奇数になると、最後のノードを複製してからペアにします。最初の図のとおり、複製すると葉 [A, B, C] と [A, B, C, C] が同じルートハッシュになります。この副作用を使った攻撃と Bitcoin Core の検出は [Bitcoin Merkle Tree の弱点](../bitcoin-merkle-tree-attacks/#正当なブロックを拒ませる攻撃cve-2012-2459) で扱っています。
 
 Certificate Transparency の木では、最後の葉を複製しません。構築規則は [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html)（Certificate Transparency Version 2.0）で定められています。葉が n 件（2 件以上）なら、n より小さい 2 の冪のうち最大の値を k とし、先頭 k 件と残りに分けます。この分割を 1 件になるまで再帰的に繰り返して木の形を決めます。
 

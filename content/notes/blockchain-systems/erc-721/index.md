@@ -186,7 +186,7 @@ ERC-721 の承認には、範囲の違う 2 つの関数があります。ERC-20
 
 ---
 
-### 対応する機能の問い合わせ
+### 対応する機能のクエリ
 
 ウォレットや取引所は、コントラクトに「ERC-721 の関数を実装しているか」を直接問い合わせられます。ERC-721 は、そのための規格 [ERC-165](https://eips.ethereum.org/EIPS/eip-165) の `supportsInterface(bytes4)` を実装することを求めています。引数はインターフェース（関数の集まり）を表す 4 バイトの識別子です。
 
@@ -233,7 +233,7 @@ IPFS の場合は、[IPFS の NFT データのベストプラクティス](https
 
 実験では、[Foundry](https://github.com/foundry-rs/foundry) のローカル用ノード [Anvil](https://getfoundry.sh/anvil/overview) と Solidity のコンパイラを使い、ローカルのチェーンに学習用の `StudyNFT` をデプロイします。使ったバージョンとチェーンの設定は [lab/README.txt](lab/README.txt) にあります。
 
-アカウントは Anvil が既定で用意するテスト用アカウントのうち先頭の 4 つ（alice・bob・carol・keeper）で、公開のネットワークには繋ぎません。メタデータの JSON は、同じ PC の 127.0.0.1 で動かす HTTP サーバーから返します。以下は、実験の登場人物を並べた図です。
+アカウントは Anvil がデフォルトで用意するテスト用アカウントのうち先頭の 4 つ（alice・bob・carol・keeper）で、公開のネットワークには繋ぎません。メタデータの JSON は、同じ PC の 127.0.0.1 で動かす HTTP サーバーから返します。以下は、実験の登場人物を並べた図です。
 
 {{< figure src="images/erc-721_lab.webp" alt="青い枠のローカルのチェーン（Anvil）の中に、上段に EOA の alice（発行者・最初の所有者）、bob（全部の許可を受ける）、carol（1 つの許可を受ける）、keeper（withdraw を呼べる）、下段に StudyNFT（学習用の ERC-721）と、宛先のコントラクトの Counter（NFT を扱うコードがない）と StudyReceiver（受け取った NFT を withdraw で送る）が並ぶ。StudyNFT から枠の外の 127.0.0.1 の HTTP サーバー（JSON）に、tokenURI の指す先として矢印が伸びる" caption="実験のアカウントとコントラクト" align="center" >}}
 
@@ -795,7 +795,7 @@ server deletes v2/2.json | block=25 owner=bob | http://127.0.0.1:WEB/v2/2.json -
 
 ### 委任した EOA 宛ての失敗
 
-`safeTransferFrom` は、宛先が持つコードの長さが 0 なら確認を飛ばします。2025 年に Ethereum が規則を更新した（[Pectra](https://ethereum.org/roadmap/pectra/)。規則の切り替え方は [Ethereum Hard Forks](../ethereum-hard-forks/) を参照）ことで、コードの長さが 0 でない EOA ができるようになりました。
+`safeTransferFrom` は、宛先が持つコードの長さが 0 なら確認をスキップします。2025 年に Ethereum が規則を更新した（[Pectra](https://ethereum.org/roadmap/pectra/)。規則の切り替え方は [Ethereum Hard Forks](../ethereum-hard-forks/) を参照）ことで、コードの長さが 0 でない EOA ができるようになりました。
 
 この更新で入った [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) は、呼び出された EOA の処理を指定したコントラクトのコードに任せる（委任する）仕組みです。委任を設定した EOA は、委任先のアドレスを指す 23 バイトのコード（`0xef0100` の後に委任先のアドレス 20 バイト）を持ちます。そのため `safeTransferFrom` は委任先のコードで `onERC721Received` を呼び、委任先がこの関数を実装していなければ、EOA 宛ての送付でも失敗します。
 
@@ -808,7 +808,7 @@ dave code after EIP-7702 delegation to Counter: 0xef0100e7f1725e7734ce288f8367e1
 safeTransferFrom #1 -> dave (delegated): Error: server returned an error response: error code 3: execution reverted: receiver rejected
 ```
 
-委任する前は確認を飛ばして呼び出しが通り（`0x` は戻り値が空という意味です）、委任した後は同じ EOA 宛てが `receiver rejected` で revert しました。委任先を選ぶ時は、NFT を受け取るなら `onERC721Received` を実装しているかも確認する必要があります。
+委任する前は確認をスキップして呼び出しが通り（`0x` は戻り値が空という意味です）、委任した後は同じ EOA 宛てが `receiver rejected` で revert しました。委任先を選ぶ時は、NFT を受け取るなら `onERC721Received` を実装しているかも確認する必要があります。
 
 ---
 
@@ -825,7 +825,7 @@ ERC-1155 は、1 つのコントラクトで複数種類のトークンを数量
 | 承認 | `approve` と `setApprovalForAll` | `setApprovalForAll` だけ |
 | メタデータ | `tokenURI(tokenId)`（任意の拡張） | `uri(id)`（任意の拡張）。クライアントが URI の `{id}` を 64 桁の 16 進数に置き換える |
 
-ERC-1155 の規格には確認を飛ばす移転の関数が無く、承認は全部か無しかの 2 択です。どちらの規格でも、`setApprovalForAll` の対象は、所有者がそのコントラクトで持つトークン全部です。
+ERC-1155 の規格には確認をスキップする移転の関数が無く、承認は全部か無しかの 2 択です。どちらの規格でも、`setApprovalForAll` の対象は、所有者がそのコントラクトで持つトークン全部です。
 
 ---
 

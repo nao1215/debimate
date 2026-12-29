@@ -15,7 +15,7 @@ Ethereum の状態は、アドレスごとのアカウントの集まりで、�
 
 {{< figure src="images/evm_overview.webp" alt="左の EOA の箱に残高・nonce。その下の点線の箱「持ち主の秘密鍵」から「署名」の矢印がトランザクションに合流する。EOA から「トランザクション」の矢印（宛先・額・入力、ガスの上限）が右のコントラクトに向かう。コントラクトの中には青いコード（不変）と黄土色の storage（キー → 値）があり、コードから storage に読み書きの矢印" caption="持ち主が秘密鍵で署名して EOA から送るトランザクションと、コードと storage を持つコントラクト" align="center" >}}
 
-上記の図にある EOA（Externally Owned Account）は、人が秘密鍵で操作する通常のアカウントで、残高と nonce を持ちます。nonce は、そのアカウントが送ったトランザクションを数える番号で、同じトランザクションを 2 回実行させないために使います。
+上記の図にある EOA（Externally Owned Account）は、人が秘密鍵で操作する通常のアカウントで、残高と nonce を持ちます。nonce は、そのアカウントが送ったトランザクションをカウントする番号で、同じトランザクションを 2 回実行させないために使います。
 
 コントラクト（contract）は、デプロイしたプログラムのコードと、そのコードが読み書きするストレージ（storage）を持つアカウントです。コードはデプロイ後に変わらず、storage はキーと値の対応表です。
 
@@ -94,7 +94,7 @@ EVM はスタックマシン（stack machine）です。計算の命令は、値
 
 {{< figure src="images/evm_stack.webp" alt="3 つの段階のスタック。PUSH1 2 の後は 2 だけ、PUSH1 3 の後は 2 の上に 3、ADD の後は 5 だけ。2 段目から 3 段目への矢印の上に「2 と 3 を取り出す」。下に「1 要素は 256 ビットの語、最大 1,024 要素」" caption="PUSH1 2・PUSH1 3・ADD でのスタックの変化" align="center" >}}
 
-スタックの 1 要素（語、word）は 256 ビットで、最大 1,024 要素まで積めます。256 ビットあれば、32 バイトの[ハッシュ値](../hash-function/)も、20 バイトのアドレスも 1 語に収まります。整数の演算は 2 の 256 乗で折り返し、符号付きの命令（SDIV、SLT など）だけが 2 の補数として解釈します。
+スタックの 1 要素（語、word）は 256 ビットで、最大 1,024 要素まで積めます。256 ビットあれば、32 バイトの[ハッシュ値](../hash-function/)も、20 バイトのアドレスも 1 語以内です。整数の演算は 2 の 256 乗で折り返し、符号付きの命令（SDIV、SLT など）だけが 2 の補数として解釈します。
 
 #### データ領域と寿命
 
@@ -118,7 +118,7 @@ transient storage は、2024 年 3 月の更新（Cancun）で [EIP-1153](https:
 
 #### プログラムカウンタと JUMPDEST
 
-コードはバイト列で、プログラムカウンタ（PC）は次に実行するバイトの位置です。通常は 1 進みますが、`PUSH1`〜`PUSH32` は後ろに続く 1〜32 バイトを値（即値）として読み、その分 PC を飛ばします。
+コードはバイト列で、プログラムカウンタ（PC）は次に実行するバイトの位置です。通常は 1 進みますが、`PUSH1`〜`PUSH32` は後続の 1〜32 バイトを値（即値）として読み、その分 PC をスキップします。
 
 分岐には JUMP と JUMPI を使い、飛び先は JUMPDEST（0x5b）でなければなりません。しかし、0x5b のバイトがあればどこでも良いわけではありません。
 
@@ -130,7 +130,7 @@ transient storage は、2024 年 3 月の更新（Cancun）で [EIP-1153](https:
 
 ### 命令とガス
 
-冒頭で、命令にはガスの値段が付いていると書きました。EVM のコードはループで計算を何回でも繰り返せるので、コードが止まるかどうかを事前に判定できません。そこで EVM は、全ての命令に値段を付け、送り主が gas limit で用意した量の残りが、次に実行する命令の値段に足りなくなったら、例外として止めます。
+最初に、命令にはガスの値段が付いていると書きました。EVM のコードはループで計算を何回でも繰り返せるので、コードが止まるかどうかを事前に判定できません。そこで EVM は、全ての命令に値段を付け、送り主が gas limit で用意した量の残りが、次に実行する命令の値段に足りなくなったら、例外として止めます。
 
 命令の値段は、計算の重さだけでなく、ノードのディスクや状態の大きさへの負担で決まります。以下は、Osaka の主な命令のガスを対数の目盛りで並べた図です（execution-specs の [`gas.py`](https://github.com/ethereum/execution-specs/blob/f9488c74b3d1f7433a0134b8029a3ae99c994d51/src/ethereum/forks/osaka/vm/gas.py#L30-L199)）。
 
@@ -171,7 +171,7 @@ ADD の 3 に比べて、図の「状態・ディスク・レシート」の命�
 <details>
 <summary>実験の環境の詳細</summary>
 
-Anvil 1.7.1 を [Docker](https://www.docker.com/) の専用ネットワークで起動し、`--hardfork osaka` で規則を Osaka に固定しました。ホストのポートは公開しません。使う秘密鍵は、Anvil が既定で用意するテスト用の公開された鍵だけです。
+Anvil 1.7.1 を [Docker](https://www.docker.com/) の専用ネットワークで起動し、`--hardfork osaka` で規則を Osaka に固定しました。ホストのポートは公開しません。使う秘密鍵は、Anvil がデフォルトで用意するテスト用の公開された鍵だけです。
 
 Solidity は solc 0.8.28（optimizer 無し、evmVersion は cancun）でコンパイルしています。optimizer はコードを小さく・安くする最適化で、切ると命令がソースの形に近くなります。evmVersion はコンパイラが使う命令の範囲を指定する設定で、cancun 向けのコードは Osaka のノードでもそのまま動きます。
 
@@ -179,11 +179,11 @@ Solidity は solc 0.8.28（optimizer 無し、evmVersion は cancun）でコン�
 
 <br>
 
-ノードへの問い合わせには、2 つの API を使います。`eth_call` は、トランザクションを作らずにノードにコードを試しに実行させ、返り値だけを受け取る API で、状態は変わりません。`debug_traceTransaction` は、送ったトランザクションで実行された命令とそのガスを 1 つずつ返す API です。実験コードは [probe.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/evm/lab/probe.py) で、コントラクトと手で組み立てたバイトコードは学習用で、監査していません。
+ノードへのクエリには、2 つの API を使います。`eth_call` は、トランザクションを作らずにノードにコードを試しに実行させ、返り値だけを受け取る API で、状態は変わりません。`debug_traceTransaction` は、送ったトランザクションで実行された命令とそのガスを 1 つずつ返す API です。実験コードは [probe.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/evm/lab/probe.py) で、コントラクトと手で組み立てたバイトコードは学習用で、監査していません。
 
 #### memory の拡張
 
-memory は使った最大の位置までを語数 `a` で数え、累計で `3a + floor(a² / 512)` のガスが掛かります。命令が memory を広げた時は、広げる前後で累計が増えた分を払います（execution-specs の [`calculate_memory_gas_cost`](https://github.com/ethereum/execution-specs/blob/f9488c74b3d1f7433a0134b8029a3ae99c994d51/src/ethereum/forks/osaka/vm/gas.py#L253-L276)）。
+memory は使った最大の位置までを語数 `a` でカウントし、累計で `3a + floor(a² / 512)` のガスが掛かります。命令が memory を広げた時は、広げる前後で累計が増えた分を払います（execution-specs の [`calculate_memory_gas_cost`](https://github.com/ethereum/execution-specs/blob/f9488c74b3d1f7433a0134b8029a3ae99c994d51/src/ethereum/forks/osaka/vm/gas.py#L253-L276)）。
 
 この式を確認するため、残りのガスを積む GAS 命令で MLOAD（memory から 1 語読む命令）の前後を挟んだ短いコードを `eth_call` で実行し、差から拡張の分を求めました。同じ位置を 2 回読み、2 回目には拡張が無いことも見ています。
 
@@ -232,9 +232,9 @@ for size in (32, 1024, 32768, 131072):
 
 命令ごとのガスとは別に、トランザクションごとに掛かる分もあります。最初の節で図に示した intrinsic gas は、宛先のあるトランザクションなら、基本の 21,000 に、トランザクションの `data` で、0 のバイトごとに 4、0 以外のバイトごとに 16 を足した値です。トランザクションでコントラクトを作成（デプロイ）する場合などは、その分も足します（execution-specs の [`calculate_intrinsic_cost`](https://github.com/ethereum/execution-specs/blob/f9488c74b3d1f7433a0134b8029a3ae99c994d51/src/ethereum/forks/osaka/transactions.py#L598-L666)）。
 
-2025 年 5 月の更新（Prague）からは、[EIP-7623](https://eips.ethereum.org/EIPS/eip-7623) の下限（floor）もあります。命令をほとんど実行せずに大量の `data` を載せるトランザクションで、ブロックのデータが大きくなりすぎるのを抑えるためのものです。`data` にある 0 のバイトは 1、0 以外のバイトは 4 と数え、その合計に 10 を掛けて 21,000 に足した値 `21000 + 10 × (0 のバイト数 + 4 × 0 以外のバイト数)` を下限とし、使ったガスがこれを下回る時は、この値まで引き上げます。
+2025 年 5 月の更新（Prague）からは、[EIP-7623](https://eips.ethereum.org/EIPS/eip-7623) の下限（floor）もあります。命令をほとんど実行せずに大量の `data` を載せるトランザクションで、ブロックのデータが大きくなりすぎるのを抑えるためのものです。`data` にある 0 のバイトは 1、0 以外のバイトは 4 とカウントし、その合計に 10 を掛けて 21,000 に足した値 `21000 + 10 × (0 のバイト数 + 4 × 0 以外のバイト数)` を下限とし、使ったガスがこれを下回る時は、この値まで引き上げます。
 
-storage の値を 0 に戻すと、払い戻し（refund）が付きます。払い戻しはトランザクションの最後にまとめて計算され、2021 年 8 月の更新（London）の [EIP-3529](https://eips.ethereum.org/EIPS/eip-3529) から、払い戻す前に数えたガスの 5 分の 1 が上限です。実行中に使えるガスは増えません。
+storage の値を 0 に戻すと、払い戻し（refund）が付きます。払い戻しはトランザクションの最後にまとめて計算され、2021 年 8 月の更新（London）の [EIP-3529](https://eips.ethereum.org/EIPS/eip-3529) から、払い戻す前にカウントしたガスの 5 分の 1 が上限です。実行中に使えるガスは増えません。
 
 <br>
 
@@ -274,7 +274,7 @@ cold と warm の区別はトランザクションごとにやり直すので、
 
 前の節では `set(42)` をトランザクションで送りました。しかし、EVM は関数名も引数の型も知りません。コードに渡るのは、トランザクションの `data` 欄のバイト列（calldata）だけです。このバイト列を関数呼び出しとして解釈する取り決めが ABI（Application Binary Interface）です。
 
-[Solidity の ABI 仕様](https://docs.soliditylang.org/en/v0.8.28/abi-spec.html#function-selector)では、`set(uint256)` のような関数のシグネチャ（関数名と引数の型を並べた文字列）から、Ethereum が使うハッシュ関数 Keccak-256 でハッシュ値を求め、その先頭 4 バイトを selector とします。その後ろに引数を 32 バイト単位で並べます。`set(42)` の calldata は、selector の `60fe47b1` と、42（0x2a）を 32 バイトに伸ばした値の 36 バイトです。
+[Solidity の ABI 仕様](https://docs.soliditylang.org/en/v0.8.28/abi-spec.html#function-selector)では、`set(uint256)` のような関数のシグネチャ（関数名と引数の型を並べた文字列）から、Ethereum が使うハッシュ関数 Keccak-256 でハッシュ値を求め、その先頭 4 バイトを selector とします。その末尾に引数を 32 バイト単位で並べます。`set(42)` の calldata は、selector の `60fe47b1` と、42（0x2a）を 32 バイトに伸ばした値の 36 バイトです。
 
 ```text
 calldata of set(42): 60fe47b1 000000000000000000000000000000000000000000000000000000000000002a
@@ -494,7 +494,7 @@ for label, gas_arg, push_cost in (('all', '5a', 2), ('10000', '612710', 3)):
 
 <br>
 
-続いて、自分自身を `this.down(depth - 1)` で呼び続ける Solidity のコントラクトで、深さごとに入口のガスを測りました。
+続いて、自分自身を `this.down(depth - 1)` で呼び続ける Solidity のコントラクトで、深さごとに入口のガスを計測しました。
 
 ```solidity
 // Calls itself `depth` times and returns gasleft() at the entry of the deepest frame.
@@ -510,7 +510,7 @@ contract Deep {
 
 深さ 20 までは、1 段深くなるごとに入口のガスが 0.9843 倍になりました。63/64 は 0.984375 で、残りの差は 1 段ごとの関数呼び出しの準備に使った分です。
 
-1,000 万ガスで成功した最も深い呼び出しは `down(322)` で、そこでの残りは 5,487 でした。0.9843 倍だけで見積もった約 6 万より少ないのは、1 段ごとにほぼ一定の量を準備に使うので、残りが少ない深い所ほどその分の割合が大きくなるからです。EVM には呼び出しの深さを 1,024 までとする上限もあります。しかし、渡せるガスが段ごとに減るので、通常は深さの上限より先にガスが足りなくなります。
+1,000 万ガスで成功した最も深い呼び出しは `down(322)` で、そこでの残りは 5,487 でした。0.9843 倍だけで推定した約 6 万より少ないのは、1 段ごとにほぼ一定の量を準備に使うので、残りが少ない深い所ほどその分の割合が大きくなるからです。EVM には呼び出しの深さを 1,024 までとする上限もあります。しかし、渡せるガスが段ごとに減るので、通常は深さの上限より先にガスが足りなくなります。
 
 #### リエントランシー
 

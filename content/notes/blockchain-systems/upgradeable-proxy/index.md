@@ -42,7 +42,7 @@ Ethereum には、コントラクトのアドレスに置いたコードを後�
 
 そこで、アドレスとデータを持つプロキシと、コードを持つ実装に分けます。入口を固定したまま裏を入れ替える考え方は、Web のシステムを段階的に置き換える [Strangler Fig](../../software-architecture/strangler-fig/) に近いものです。
 
-一方で、プロキシのアドレスに置かれたコードのバイト列は変わらなくても、プロキシの振る舞いは参照先の差し替えで変わります。利用者が確認するべきなのは、誰が参照先を差し替えられるのか、差し替えに待ち時間や複数人の承認があるのか、です。2025 年 2 月の Bybit の事故では、Safe のプロキシの参照先が攻撃者の実装に差し替えられました（[Wallet の過去のセキュリティ事件](../wallet/#bybitsafe-の承認処理の乗っ取り)）。
+一方で、プロキシのアドレスに置かれたコードのバイト列は変わらなくても、プロキシの挙動は参照先の差し替えで変わります。利用者が確認するべきなのは、誰が参照先を差し替えられるのか、差し替えに待ち時間や複数人の承認があるのか、です。2025 年 2 月の Bybit の事故では、Safe のプロキシの参照先が攻撃者の実装に差し替えられました（[Wallet の過去のセキュリティ事件](../wallet/#bybitsafe-の承認処理の乗っ取り)）。
 
 ---
 
@@ -130,7 +130,7 @@ Ethereum には、こうした置き場所を決めた規格があります。Et
 bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1)
 ```
 
-Keccak-256（Ethereum が使う[ハッシュ関数](../hash-function/)）の出力は 2 の 256 乗通りの値に散らばるので、0 から数えた小さい番号と重なる確率は無視できます。管理者のアドレスは、`eip1967.proxy.admin` から同じ式で決めた slot に置きます。
+Keccak-256（Ethereum が使う[ハッシュ関数](../hash-function/)）の出力は 2 の 256 乗通りの値に散らばるので、0 からカウントした小さい番号と重なる確率は無視できます。管理者のアドレスは、`eip1967.proxy.admin` から同じ式で決めた slot に置きます。
 
 <br>
 
@@ -151,7 +151,7 @@ Solidity は、mapping（キーと値の表）の値を `keccak256(キーと slo
 
 2 つ目の衝突は、継承を使うとさらに起きやすくなります。親コントラクトの変数は子より前に並ぶので、ライブラリの親が新しいバージョンで変数を足し、親の使う slot が増えると、子の変数が全部ずれます。
 
-以前の [OpenZeppelin Contracts Upgradeable](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/tree/v4.9.6)（プロキシ向けのライブラリ）4.x は、親ごとに [`uint256[49] private __gap;`](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/blob/v4.9.6/contracts/access/OwnableUpgradeable.sol) のような未使用の配列を置いて、場所を予約していました。この親に 1 slot を丸ごと使う変数を足す時は、配列を 49 個から 48 個に縮め、子の変数の位置を保ちます。配列の長さは人が手で合わせるので、間違えると子の変数がずれます。
+以前の [OpenZeppelin Contracts Upgradeable](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/tree/v4.9.6)（プロキシ向けのライブラリ）4.x は、親ごとに [`uint256[49] private __gap;`](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/blob/v4.9.6/contracts/access/OwnableUpgradeable.sol) のような未使用の配列を置いて、場所を予約していました。この親に 1 slot を丸ごと使う変数を足す時は、配列を 49 個から 48 個に縮小し、子の変数の位置を保ちます。配列の長さは人が手で合わせるので、間違えると子の変数がずれます。
 
 ERC-7201 は、変数を構造体にまとめ、名前から計算した slot を起点に置く規格です。この名前ごとの置き場所を名前空間（namespace）と呼びます。構造体のメンバーは、起点から通常の変数と同じ規則（宣言の順に並べ、32 バイトに満たない型は詰める）で並びます。名前は、次のように構造体の注記で示します。
 

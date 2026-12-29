@@ -100,7 +100,7 @@ Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadlin
 
 この型の文字列を `encodeType`、そのハッシュを `typeHash` と呼びます。
 
-値は `encodeData` で、各項目を 32 バイトに揃えて型の順に繋ぎます。アドレスや `uint` は左を 0 で埋め（負の `int` は 2 の補数のまま 32 バイトに広げる）、`string` と `bytes` は中身の keccak256 に置き換えます。別の構造体を含む項目は、その構造体のハッシュに置き換え、`encodeType` の後ろにも、その構造体と、さらにその先で参照する構造体について、型の文字列も名前の順で連結します（例：後の実験 1 の `Mail(…)Person(…)`）。
+値は `encodeData` で、各項目を 32 バイトに揃えて型の順に繋ぎます。アドレスや `uint` は左を 0 で埋め（負の `int` は 2 の補数のまま 32 バイトに広げる）、`string` と `bytes` は中身の keccak256 に置き換えます。別の構造体を含む項目は、その構造体のハッシュに置き換え、`encodeType` の末尾にも、その構造体と、さらにその先で参照する構造体について、型の文字列も名前の順で連結します（例：後の実験 1 の `Mail(…)Person(…)`）。
 
 ```text
 hashStruct(s)   = keccak256(typeHash ‖ encodeData(s))
@@ -125,7 +125,7 @@ domain separator は、`EIP712Domain` という型の hashStruct です。項目
 
 `name` と `version` は、アプリが自分で名乗る文字列です。登録制ではないので、別のコントラクトも同じ名前を名乗れます。区別の決め手になるのは `chainId` と `verifyingContract` です。
 
-一方で、同じドメインの中で[署名が再利用されるのを防ぐ](../replay-protection/)ことは、EIP-712 の範囲外です。仕様の冒頭にも「It does not include replay protection.」（リプレイの防止は含まない）とあります。permit はメッセージに `nonce`（使うたびに増える番号）を入れ、使うたびにコントラクト側の値を 1 増やして、同じ署名の 2 回目を拒否します。期限の `deadline` も、メッセージ側の項目です。
+一方で、同じドメインの中で[署名が再利用されるのを防ぐ](../replay-protection/)ことは、EIP-712 の範囲外です。仕様の最初にも「It does not include replay protection.」（リプレイの防止は含まない）とあります。permit はメッセージに `nonce`（使うたびに増える番号）を入れ、使うたびにコントラクト側の値を 1 増やして、同じ署名の 2 回目を拒否します。期限の `deadline` も、メッセージ側の項目です。
 
 ---
 
@@ -133,7 +133,7 @@ domain separator は、`EIP712Domain` という型の hashStruct です。項目
 
 EIP-712 の手順を Python で書き、仕様のテストベクタ（仕様に載っている入力と期待値。送り主・宛先・本文を持つ `Mail` という型の例）、ウォレットの署名、コントラクトによる検証の 3 つと突き合わせます。
 
-環境は、開発ツール [Foundry](https://github.com/foundry-rs/foundry) の Anvil（ローカルだけで動くノード）を `127.0.0.1` だけで 2 つ起動し、chain ID を 31337 と 31338 にしたものです。秘密鍵は Anvil が既定で作るテスト用のアカウントだけを使います。広く公開されている鍵なので、公開のネットワークで使ってはいけません。ツールのバージョンは [lab/output/versions.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/output/versions.txt) に残しています。
+環境は、開発ツール [Foundry](https://github.com/foundry-rs/foundry) の Anvil（ローカルだけで動くノード）を `127.0.0.1` だけで 2 つ起動し、chain ID を 31337 と 31338 にしたものです。秘密鍵は Anvil がデフォルトで作るテスト用のアカウントだけを使います。広く公開されている鍵なので、公開のネットワークで使ってはいけません。ツールのバージョンは [lab/output/versions.txt](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-712/lab/output/versions.txt) に残しています。
 
 トークンは、[OpenZeppelin Contracts v5.1.0](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v5.1.0)（MIT ライセンス）の [ERC20Permit](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.1.0/contracts/token/ERC20/extensions/ERC20Permit.sol) を継承した学習用の `StudyPermitToken` です（監査していません）。
 

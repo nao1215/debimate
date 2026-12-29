@@ -21,7 +21,7 @@ PoH を導入したのは、ブロックチェーンの 1 つである [Solana](
 
 <br>
 
-本記事では、[Go](https://go.dev/) でハッシュの連鎖を作って測った結果と合わせて、PoH が何を示せて何を示せないのかを説明します。扱う疑問は次の通りです。
+本記事では、[Go](https://go.dev/) でハッシュの連鎖を作って計測した結果と合わせて、PoH が何を示せて何を示せないのかを説明します。扱う疑問は次の通りです。
 
 - 前の出力を入力に使うだけの計算が、なぜ時計の代わりになるのか。
 - トランザクションを混ぜ込むと、どのような順序を示せるのか。
@@ -40,7 +40,7 @@ PoH を導入したのは、ブロックチェーンの 1 つである [Solana](
 
 例えば、[Bitcoin のブロック](../bitcoin-block/)の[時刻](https://en.bitcoin.it/wiki/Block_timestamp)には、「直近 11 ブロックの時刻の中央値より後」「ノードの時刻から 2 時間より先ではない」という緩い条件しか課されていません。厳しくすると、時計のずれたノードが正しいブロックを拒むからです。
 
-Solana は、スロット（slot）と呼ぶ短い時間の枠ごとに担当のリーダーを決め、数スロットごとに交代させる設計を取りました。交代を細かくするほど、各ノードは「今は誰の番か」「前のリーダーは自分の番を使わずに飛ばしたのか、まだ届いていないだけなのか」を判断する必要があります。この判断を壁時計（実際の時刻）とメッセージのやり取りに頼ると、交代のたびに待ち時間が増えます。
+Solana は、スロット（slot）と呼ぶ短い時間の枠ごとに担当のリーダーを決め、数スロットごとに交代させる設計を取りました。交代を細かくするほど、各ノードは「今は誰の番か」「前のリーダーは自分の番を使わずにスキップしたのか、まだ届いていないだけなのか」を判断する必要があります。この判断を壁時計（実際の時刻）とメッセージのやり取りに頼ると、交代のたびに待ち時間が増えます。
 
 [Solana のホワイトペーパー](https://github.com/solana-labs/whitepaper/blob/3c499476ff59033d85437db25ab9b4af7a47c20f/solana-whitepaper-en.pdf)は、この問題に対して、時刻ではなく計算の量を共通の基準にする方法を提案しました。リーダーが「前の記録から SHA-256 を n 回計算した」という証拠を付けて送れば、受け取ったノードは自分の時計に頼らずに、間に挟まった計算の量を検算できます。
 
@@ -48,17 +48,17 @@ Solana は、スロット（slot）と呼ぶ短い時間の枠ごとに担当の
 
 ### ハッシュの連鎖で経過を示す
 
-PoH の連鎖は、ある初期値から始めて、前の出力を次の入力にして SHA-256 を計算し続けたものです。n 回目の値を得るには n − 1 回目の値が必要で、途中を飛ばす近道はありません。SHA-256 の出力は入力から予測できないからです。つまり、初期値から n 回目の値を得るには、n 回を順に計算する必要があります。
+PoH の連鎖は、ある初期値から始めて、前の出力を次の入力にして SHA-256 を計算し続けたものです。n 回目の値を得るには n − 1 回目の値が必要で、途中をスキップする近道はありません。SHA-256 の出力は入力から予測できないからです。つまり、初期値から n 回目の値を得るには、n 回を順に計算する必要があります。
 
 全ての値を配る必要はありません。Solana の実装の 1 つである [Agave](https://github.com/anza-xyz/agave) では、連鎖を entry という記録に区切ります。各 entry には、前の entry からのハッシュの回数（`num_hashes`）、区切りの値（`hash`）、その間に混ぜたトランザクションが入ります（[entry.rs](https://github.com/anza-xyz/agave/blob/v4.4.1/entry/src/entry.rs#L33-L61)、Agave v4.4.1）。トランザクションを含まない entry は tick と呼ばれ、経過だけを刻みます。
 
 {{< figure src="images/proof-of-history_entry.webp" alt="上段は 20 個のハッシュが 5 つの entry に区切られた列。各 entry の最後のハッシュが黒い枠で囲まれ、記録する区切りの値を示す。3 つ目の entry だけ最後のハッシュが黄土色で、トランザクションを混ぜた位置を示し、トランザクションを含む entry と書かれている。他の 4 つは tick。各 entry の下に num_hashes が 5、5、2、3、5 と書かれ、説明用に 1 tick = 5 回で描いている。トランザクションを含む entry の 2 回と次の tick の 3 回を足して、tick の間隔は 5 回のまま。下段は 64 個の小さな箱が並んだ帯で、400ms の時期の 1 スロット = 64 tick、1 tick = 62,500 回、64 × 62,500 = 400 万回で、毎秒 1,000 万回なら 400ms と書かれている" caption="entry と tick の区切り方と、1 スロットに入る計算の回数" align="center" >}}
 
-上記の図の下段の数値は、Solana の開発用ライブラリにある[定数](https://github.com/anza-xyz/solana-sdk/blob/c2995fcbc1fff15ef8cd6d7faeccfe2e1756ad9d/clock/src/lib.rs#L33-L93)のうち、スロットが 400ms だった時期の値です。目標のハッシュの速さを毎秒 1,000 万回とし、400ms 分の計算を 64 tick に分けています。同じファイルの現在の既定のスロットは 200ms で、1 tick あたりの回数も半分の 31,250 回です。本記事では、400ms の時期の値を例にします。
+上記の図の下段の数値は、Solana の開発用ライブラリにある[定数](https://github.com/anza-xyz/solana-sdk/blob/c2995fcbc1fff15ef8cd6d7faeccfe2e1756ad9d/clock/src/lib.rs#L33-L93)のうち、スロットが 400ms だった時期の値です。目標のハッシュの速さを毎秒 1,000 万回とし、400ms 分の計算を 64 tick に分けています。同じファイルで現在デフォルトになっているスロットは 200ms で、1 tick あたりの回数も半分の 31,250 回です。本記事では、400ms の時期の値を例にします。
 
 <br>
 
-ただし、連鎖が示すのは、ハッシュを何回、どの順で計算したかまでです。それが何ミリ秒に当たるかは、計算機の速さという連鎖の外の仮定から推定します。Agave の [entry.rs にあるコメント](https://github.com/anza-xyz/agave/blob/v4.4.1/entry/src/entry.rs#L37-L45)にも、世界最速の計算機を仮定すれば「これより短い時間はあり得ない」という見積もりになると書かれています。逐次の計算で時間を稼ぐ同じ発想と、計算機が速くなって想定が崩れた例は、[Timelock Encryption](/notes/security/timelock-encryption/) で説明しています。
+ただし、連鎖が示すのは、ハッシュを何回、どの順で計算したかまでです。それが何ミリ秒に当たるかは、計算機の速さという連鎖の外の仮定から推定します。Agave の [entry.rs にあるコメント](https://github.com/anza-xyz/agave/blob/v4.4.1/entry/src/entry.rs#L37-L45)にも、世界最速の計算機を仮定すれば「これより短い時間はあり得ない」という推定になると書かれています。逐次の計算で時間を稼ぐ同じ発想と、計算機が速くなって想定が崩れた例は、[Timelock Encryption](/notes/security/timelock-encryption/) で説明しています。
 
 実装もこの区別に沿っています。Agave のリーダーは、計算が予定より進んだ時に自分の時計で待ちます（[poh_service.rs](https://github.com/anza-xyz/agave/blob/v4.4.1/poh/src/poh_service.rs#L443-L447)）。この待ちはリーダーの手元の判断で、検証する側が確認できるのはハッシュの回数だけです。
 
@@ -78,7 +78,7 @@ PoH の連鎖は、ある初期値から始めて、前の出力を次の入力�
 
 もう片側については、利用者が最後に見た連鎖の値を出来事に含めて署名し、作られた時点の下限を固定する方法がホワイトペーパーに挙がっています。[Solana のトランザクション](https://solana.com/docs/core/transactions)は、最近のブロックの値（blockhash）を含みます。blockhash はそのブロックの最後の tick の値、つまり連鎖の上の値です（[bank.rs](https://github.com/anza-xyz/agave/blob/v4.4.1/runtime/src/bank.rs#L3805-L3812)）。主な目的は有効期限の判定ですが、トランザクションがその blockhash より後に作られたことも示します。
 
-{{< figure src="images/proof-of-history_window.webp" alt="横一列に並んだハッシュの連鎖。左寄りの 1 つに「トランザクション A に含めた blockhash」、右寄りの黄土色の 1 つに「トランザクション A を混ぜた位置」の線が立つ。2 つの間は黄土色の帯で「A が作られた時期はこの間」。下に「下限：これより後に作られた」「上限：これより前に存在した」、最下段に「リーダーが手元に置いたまま混ぜると、上限は後ろへずれる」" caption="blockhash と混ぜた位置で挟まれる、トランザクション A が作られた時期" align="center" >}}
+{{< figure src="images/proof-of-history_window.webp" alt="横一列に並んだハッシュの連鎖。左寄りの 1 つに「トランザクション A に含めた blockhash」、右寄りの黄土色の 1 つに「トランザクション A を混ぜた位置」の線が立つ。2 つの間は黄土色の帯で「A が作られた時期はこの間」。下に「下限：これより後に作られた」「上限：これより前に存在した」、最下段に「リーダーが手元に置いたまま混ぜると、上限は後の時刻へずれる」" caption="blockhash と混ぜた位置で挟まれる、トランザクション A が作られた時期" align="center" >}}
 
 連鎖だけで固定できるのは右端で、左端はトランザクションに含めた blockhash が固定します。
 
@@ -286,7 +286,7 @@ func main() {
 
 <br>
 
-[poh.go](lab/poh.go) を保存し、`go run poh.go` で実行します（Go 1.22 以降）。各計測は 1 回の空回しの後に 7 回繰り返し、中央値と最小〜最大を出しています。16 コア 32 スレッドの CPU で、他の作業の負荷が掛かった状態で測りました。以下は実行結果の抜粋です。負荷の値と全ての行は [output.txt](lab/output.txt) にあります。
+[poh.go](lab/poh.go) を保存し、`go run poh.go` で実行します（Go 1.22 以降）。各計測は 1 回の空回しの後に 7 回繰り返し、中央値と最小〜最大を出しています。16 コア 32 スレッドの CPU で、他の作業の負荷が掛かった状態で計測しました。以下は実行結果の抜粋です。負荷の値と全ての行は [output.txt](lab/output.txt) にあります。
 
 ```text
 [1] hash rate: 10.5M hashes/s (median of 7, range 9.4-14.8M)
@@ -319,7 +319,7 @@ A を混ぜ直す entry 400 までの計算では足りません。entry 100 で
 
 {{< figure src="images/proof-of-history_redo.webp" alt="上段は 2,048 entry の元の連鎖を横長の帯で示し、entry 100 に A、400 に B、700 に C の印がある。下段は A と B を入れ替えて作り直した連鎖で、entry 100 に B、400 に A。entry 100 から末尾の 2047 までが黄土色で「値が全て変わる」と書かれ、entry 0〜99 と、entry 100 で B を混ぜる直前まではそのまま使える。entry 100〜400 の破線の括弧に「entry 400 までだけでは足りない」。最下段に、計算し直す回数は約 1,595 万回で連鎖全体の約 1,678 万回の 95%" caption="A と B を入れ替えた後に計算し直す範囲" align="center" >}}
 
-[4] は先回りの見積もりです。400ms の時期の 1 スロット分（400 万回）は、[1] の速さで換算すると、このマシンでは約 381ms です。k 倍速い計算機なら同じ回数を約 1/k の時間で計算できるので、10 倍速ければ 1 スロット分を約 40ms で積める計算になります。
+[4] は先回りの推定です。400ms の時期の 1 スロット分（400 万回）は、[1] の速さで換算すると、このマシンでは約 381ms です。k 倍速い計算機なら同じ回数を約 1/k の時間で計算できるので、10 倍速ければ 1 スロット分を約 40ms で積める計算になります。
 
 これは計測値からの推測で、実際の Solana のリーダーは前述の通りローカルの時計で歩調を合わせます。ローカルの時計で待たない速い計算機が得をし得る場面は、次の節のリーダーの交代と、その次の節の投票の差し替えです。
 
@@ -327,11 +327,11 @@ A を混ぜ直す entry 400 までの計算では足りません。entry 100 で
 
 ### リーダーの交代と空のスロット
 
-Solana は、どのスロットを誰が担当するかを leader schedule（リーダーの予定表）として事前に決めます。予定表は epoch（スロットをまとめた期間で、既定では 432,000 スロット）ごとに作られ、各バリデータは、担保として預けた Solana の通貨 SOL の量（stake）に応じた確率で選ばれます。
+Solana は、どのスロットを誰が担当するかを leader schedule（リーダーの予定表）として事前に決めます。予定表は epoch（スロットをまとめた期間で、デフォルトでは 432,000 スロット）ごとに作られ、各バリデータは、担保として預けた Solana の通貨 SOL の量（stake）に応じた確率で選ばれます。
 
 Agave v4.4.1 では、乱数のシードに epoch の番号を使い、1 人のリーダーに連続 4 スロットを割り当てます（[leader-schedule の実装](https://github.com/anza-xyz/agave/blob/v4.4.1/leader-schedule/src/lib.rs#L20-L64)）。全ノードが同じ stake の記録と同じシードから計算するので、予定表を配る通信は必要ありません。
 
-PoH がこの予定表に関わるのは、リーダーが前の担当分の計算を飛ばして自分の番を始められない点です。切り替え前の Solana では、前のリーダーのブロックが届かない場合、次のリーダーは前の担当分のスロットを tick で埋めてから自分のブロックを作ります（[Fork Generation の文書](https://github.com/anza-xyz/agave/blob/v3.0.0/docs/src/consensus/fork-generation.md)）。以下は、リーダー B のブロックが届かなかった場合の流れです。
+PoH がこの予定表に関わるのは、リーダーが前の担当分の計算をスキップして自分の番を始められない点です。切り替え前の Solana では、前のリーダーのブロックが届かない場合、次のリーダーは前の担当分のスロットを tick で埋めてから自分のブロックを作ります（[Fork Generation の文書](https://github.com/anza-xyz/agave/blob/v3.0.0/docs/src/consensus/fork-generation.md)）。以下は、リーダー B のブロックが届かなかった場合の流れです。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -347,7 +347,7 @@ sequenceDiagram
     V->>V: 予定表で C の番かと<br/>tick の回数を確認
 ```
 
-C は、B の担当分を飛ばす根拠として、4 スロット分の計算を連鎖で示します。他のノードは、C が予定表どおりのリーダーか、飛ばした分の回数が足りているかを確認します。
+C は、B の担当分をスキップする根拠として、4 スロット分の計算を連鎖で示します。他のノードは、C が予定表どおりのリーダーか、スキップした分の回数が足りているかを確認します。
 
 PoH が防ぐのは回数の不足で、速さの差までは防げません。計算の上では、速い計算機を持つ C は、B の 4 スロット分の tick を実際の 4 スロットより短い時間で積み、B のブロックが届く前に自分のブロックを出せます。B のブロックが遅れて届けば、B を含む列と含まない列の 2 つに分岐します。どちらを採用するかは、PoH ではなく投票で決めます。
 
@@ -363,7 +363,7 @@ Tower BFT では、バリデータが分岐した列の 1 つに投票し、投�
 
 {{< figure src="images/proof-of-history_tower.webp" alt="1 台のバリデータの塔。左は投票 7 を積む前の塔で、上から投票 6（スロット 10）lockout 2、投票 5（スロット 9）lockout 4、投票 2（スロット 2）lockout 8、投票 1（スロット 1）lockout 16。右は投票 7（スロット 11）lockout 2 を上に積んで塔が 5 段になった後で、下の 4 票の lockout がそれぞれ 4、8、16、32 に倍増している" caption="あるバリデータの塔で投票 7 を積み、下の 4 票の lockout が 2 倍になる例（[Tower BFT の文書](https://github.com/anza-xyz/agave/blob/v3.0.0/docs/src/implemented-proposals/tower-bft.md)の例を元に作図）" align="center" >}}
 
-32 票積まれた投票は塔から外れ、そのブロックはそのバリデータの root（以後[覆らないもの](../finality/)として扱うブロック）になります。lockout をスロットで数えられるのは、スロットの経過を PoH が刻んでいたからです。
+32 票積まれた投票は塔から外れ、そのブロックはそのバリデータの root（以後[覆らないもの](../finality/)として扱うブロック）になります。lockout をスロットでカウントできるのは、スロットの経過を PoH が刻んでいたからです。
 
 <br>
 
@@ -383,13 +383,13 @@ lockout が倍々に伸びることは、速い計算機への対策にもなっ
 
 切り替えの手順を定めた Solana の改善提案（SIMD、Solana Improvement Document）の [SIMD-0384](https://github.com/solana-foundation/solana-improvement-documents/blob/ae7b00f3287a614c5aa5d0a7ceb7bad0cdc4e022/proposals/0384-alpenglow-migration.md) は、PoH を廃止する手順として、tick の検証を止め、tick をブロックの終わりの 1 つだけにすることを挙げています。
 
-代わりに歩調を取るのは、各ノードがローカルで測る [timeout](/notes/distributed-systems/flp-impossibility/) です。Alpenglow の提案（[SIMD-0326](https://github.com/solana-foundation/solana-improvement-documents/blob/ae7b00f3287a614c5aa5d0a7ceb7bad0cdc4e022/proposals/0326-alpenglow.md)）は、timeout の目的は PoH に近いものの、時計を揃える考え方は持たないとしています。本記事で説明した連鎖の役目は、切り替え前の Solana のものです。
+代わりに歩調を取るのは、各ノードがローカルで計測する [timeout](/notes/distributed-systems/flp-impossibility/) です。Alpenglow の提案（[SIMD-0326](https://github.com/solana-foundation/solana-improvement-documents/blob/ae7b00f3287a614c5aa5d0a7ceb7bad0cdc4e022/proposals/0326-alpenglow.md)）は、timeout の目的は PoH に近いものの、時計を揃える考え方は持たないとしています。本記事で説明した連鎖の役目は、切り替え前の Solana のものです。
 
 ---
 
 ### 利点
 
-- 経過を計算の回数で示すので、ノード同士が時計を合わせなくても、リーダーの交代と飛ばした担当分の回数を確認できる
+- 経過を計算の回数で示すので、ノード同士が時計を合わせなくても、リーダーの交代とスキップした担当分の回数を確認できる
 - トランザクションを混ぜた位置が連鎖に残るので、ブロックの中の順序を誰でも同じ計算で確認できる
 - 検証は entry ごとに分けられ、コアを増やすほど短くなる
 

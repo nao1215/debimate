@@ -75,7 +75,7 @@ sequenceDiagram
 
 受け取った時の検証を通った多数の UserOperation を後からまとめて無効にする攻撃は、ERC-7562 の Rationale で大量無効化攻撃（mass invalidation attack）と呼ばれ、方法が 3 つ挙げられています。
 
-1. 受け取った時の検証は通り、バンドルを作る時の検証で失敗する UserOperation を送る（冒頭の図にある 2 回目の検証で見つかる）
+1. 受け取った時の検証は通り、バンドルを作る時の検証で失敗する UserOperation を送る（最初の図にある 2 回目の検証で見つかる）
 2. 1 件ずつなら有効で、同じバンドルに入ると無効になる UserOperation を送る（3 回目で見つかる）
 3. 有効な UserOperation の前に、それを無効にする状態の変更を割り込ませる（3 回検証した後に起きるので、検証では見つからない）
 
@@ -144,7 +144,7 @@ Bundler はシミュレーションの結果から期限を読めるので、期
 
 ### 触って良い storage
 
-命令の制限だけでは、他のコントラクトが持つ storage を読む検証を止められません。冒頭で 1 回の書き換えを示した図の左のように、多数のアカウントが 1 つのコントラクトの開閉スイッチを読むと、スイッチを 1 回切り替えるだけで、全ての UserOperation が無効になります。そのため、ERC-7562 は検証で触れる storage を原則としてそのアカウントに紐づくものに限ります。
+命令の制限だけでは、他のコントラクトが持つ storage を読む検証を止められません。最初に 1 回の書き換えを示した図の左のように、多数のアカウントが 1 つのコントラクトの開閉スイッチを読むと、スイッチを 1 回切り替えるだけで、全ての UserOperation が無効になります。そのため、ERC-7562 は検証で触れる storage を原則としてそのアカウントに紐づくものに限ります。
 
 アカウントに関連する storage（associated storage）は、どのコントラクトにある [slot](../evm/#データ領域と寿命) でも、次のどちらかを満たすものです。A は先頭を 0 で埋めて 32 バイトにしたアカウントのアドレスです。
 
@@ -190,7 +190,7 @@ UserOperation は、アカウントのほかに、手数料を肩代わりする
 
 ERC-7562 は、stake した Paymaster と Factory に広い storage を認め、受け付けた件数に比べてチェーンに載った件数が少ない主体（entity）を制限します。主体は、UserOperation に関わる Factory・Paymaster・Aggregator（複数の署名をまとめて検証するコントラクト）と、stake したアカウントです。
 
-{{< figure src="images/erc-7562_entities.webp" alt="左の UserOperation に関わる主体の箱から、stake したアカウント（検証する送り主本人）、Factory（アカウントを作る）、Paymaster（手数料を肩代わり）、Aggregator（署名をまとめて検証）の 4 つの箱へ矢印が伸びる。Factory と Paymaster から右の黄土色の箱に矢印が伸びる。EntryPoint に ETH を預けると解除から引き出しまで 1 日以上待ち、stake した Factory と Paymaster は広い storage を読める。箱の下に、reputation を数える対象は stake した主体と stake していない Paymaster とある" caption="UserOperation に関わる主体と、stake した場合" align="center" >}}
+{{< figure src="images/erc-7562_entities.webp" alt="左の UserOperation に関わる主体の箱から、stake したアカウント（検証する送り主本人）、Factory（アカウントを作る）、Paymaster（手数料を肩代わり）、Aggregator（署名をまとめて検証）の 4 つの箱へ矢印が伸びる。Factory と Paymaster から右の黄土色の箱に矢印が伸びる。EntryPoint に ETH を預けると解除から引き出しまで 1 日以上待ち、stake した Factory と Paymaster は広い storage を読める。箱の下に、reputation をカウントする対象は stake した主体と stake していない Paymaster とある" caption="UserOperation に関わる主体と、stake した場合" align="center" >}}
 
 stake は、EntryPoint の `addStake` で ETH を預け、引き出しに待ち時間を設ける仕組みです。標準の mempool は、`MIN_STAKE_VALUE`（チェーンごとに決める値で、仕様の目安は 1,000 ドル相当）以上の ETH を 1 日（`MIN_UNSTAKE_DELAY` = 86,400 秒）以上の待ち時間で預けた主体を staked と見なします。
 
@@ -198,7 +198,7 @@ stake は没収されません。検知はオフチェーンなので没収は�
 
 <br>
 
-reputation は、Bundler が主体ごとに次の 2 つを数えて決める評価です。`opsSeen` は受け取った有効な UserOperation のうちその主体を参照した数、`opsIncluded` はそのうちチェーンに載った数です。
+reputation は、Bundler が主体ごとに次の 2 つをカウントして決める評価です。`opsSeen` は受け取った有効な UserOperation のうちその主体を参照した数、`opsIncluded` はそのうちチェーンに載った数です。
 
 どちらも 1 時間ごとに 23/24 倍され、仕様では 4 日でおよそ 1% に減るとされています（23/24 を 96 回掛けると約 1.7%）。`max_seen = opsSeen // 10` として、状態は次の通りです。
 
@@ -210,7 +210,7 @@ reputation は、Bundler が主体ごとに次の 2 つを数えて決める評�
 
 例えば、`opsSeen` が 1,000 なら `max_seen` は 100 で、載った数が 50〜89 件なら THROTTLED、49 件以下なら BANNED です。受け付けた UserOperation の 1 割ほどがチェーンに載っていれば、OK のままです。
 
-冒頭の図にある 2 回目の検証を通った後で、バンドルを作る段階（3 回目の検証）で失敗させた主体は、数に関係なく BANNED になります。1 件ずつの検証を通しながらバンドルの中だけで失敗するのは偶然では起きにくいので、即座に止めます（検知の方法は「規則を確かめる仕組み」の節）。
+最初の図にある 2 回目の検証を通った後で、バンドルを作る段階（3 回目の検証）で失敗させた主体は、数に関係なく BANNED になります。1 件ずつの検証を通しながらバンドルの中だけで失敗するのは偶然では起きにくいので、即座に止めます（検知の方法は「規則を確かめる仕組み」の節）。
 
 stake しない主体には、件数の上限があります。ERC-4337 は mempool に溜める UserOperation を送り主ごとに 1 件を基本とし（stake した送り主は例外）、複数を受け付ける Bundler に判断を任せています。
 
@@ -228,7 +228,7 @@ EntryPoint は検証の時に、手数料の上限額（prefund）を前払い�
 
 nonce の key（並列に使える nonce の系列）を分ければ、同じ送り主でも順序に縛られずに 2 件を出せるので、残高だけが衝突します。この例は後の実験で確認します。
 
-同じ理由で、バンドルを作る Bundler は、別の UserOperation で送り主になっているアドレスに触れる UserOperation と、同じバンドルで作られるアカウントに触れる UserOperation を除きます（ERC-4337 の Bundling）。送り主の storage は、その送り主自身の検証が書き換えられるので、後ろで動く検証の前提が崩れ得ます。
+同じ理由で、バンドルを作る Bundler は、別の UserOperation で送り主になっているアドレスに触れる UserOperation と、同じバンドルで作られるアカウントに触れる UserOperation を除きます（ERC-4337 の Bundling）。送り主の storage は、その送り主自身の検証が書き換えられるので、後段で動く検証の前提が崩れ得ます。
 
 ---
 
@@ -253,13 +253,13 @@ EntryPoint が委任した EOA を送り主として扱えるのは v0.8 以降�
 
 ### 規則を確かめる仕組み
 
-冒頭の図で 3 回目の検証が必要なのは、悪意のある stake した主体が、バンドル全体を検証する中で動いていることを検知して revert できるからです（仕様の Validation Rules）。stake した主体は広い storage を読めるので、1 件ずつの検証では通り、バンドルの中でだけ失敗するように書けます。検知の方法は仕様に挙がっていませんが、例えば、同じバンドルで先に動いた UserOperation が書いた値を読めば、1 件だけのシミュレーションとの違いを見分けられます。
+最初の図で 3 回目の検証が必要なのは、悪意のある stake した主体が、バンドル全体を検証する中で動いていることを検知して revert できるからです（仕様の Validation Rules）。stake した主体は広い storage を読めるので、1 件ずつの検証では通り、バンドルの中でだけ失敗するように書けます。検知の方法は仕様に挙がっていませんが、例えば、同じバンドルで先に動いた UserOperation が書いた値を読めば、1 件だけのシミュレーションとの違いを見分けられます。
 
 `eth_call` で `handleOps` を呼ぶだけでは、成否と戻り値しか分かりません。規則を当てるには、検証で使われた命令、触れた storage の slot、`keccak` の入力（関連する slot の判定に必要）が必要です。Bundler は、実行の途中経過を記録して返す [`debug_traceCall`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtracecall) と、その記録の形を決める tracer で、これを集めます。
 
 {{< figure src="images/erc-7562_tracer.webp" alt="左から、UserOperation の検証、debug_traceCall と erc7562Tracer（ノードが記録）、使った命令・触れた slot・keccak の入力の箱、規則と照合（ERC7562Parser、受け付けか拒否）の箱が矢印でつながる。下に、eth_call だけでは成否と戻り値しか分からないとある" caption="Bundler が規則を確認する流れ" align="center" >}}
 
-参照実装の [eth-infinitism/bundler](https://github.com/eth-infinitism/bundler/tree/aae77140e5c2b1386d04eaeba2d23fc17a62bd87)（2026 年 11 月時点で最新のコミット `aae7714`）は、既定では [go-ethereum](https://github.com/ethereum/go-ethereum) の native tracer `erc7562Tracer` の出力を [ERC7562Parser](https://github.com/eth-infinitism/bundler/blob/aae77140e5c2b1386d04eaeba2d23fc17a62bd87/packages/validation-manager/src/ERC7562Parser.ts) で規則と照合します。
+参照実装の [eth-infinitism/bundler](https://github.com/eth-infinitism/bundler/tree/aae77140e5c2b1386d04eaeba2d23fc17a62bd87)（2026 年 11 月時点で最新のコミット `aae7714`）は、デフォルトでは [go-ethereum](https://github.com/ethereum/go-ethereum) の native tracer `erc7562Tracer` の出力を [ERC7562Parser](https://github.com/eth-infinitism/bundler/blob/aae77140e5c2b1386d04eaeba2d23fc17a62bd87/packages/validation-manager/src/ERC7562Parser.ts) で規則と照合します。
 
 [erc7562Tracer](https://github.com/ethereum/go-ethereum/blob/v1.17.10/eth/tracers/native/erc7562.go) は go-ethereum v1.16.0 で入った tracer で（[PR #31006](https://github.com/ethereum/go-ethereum/pull/31006)）、呼び出しごとに使った命令（`usedOpcodes`）と触れた slot（`accessedSlots`）、トランザクション全体で `keccak` に渡した入力を返します。
 
@@ -324,7 +324,7 @@ function _check() internal view override returns (uint256) {
 }
 ```
 
-使った Anvil は `erc7562Tracer` に対応していない（`unsupported tracer type` を返す）ので、スクリプトは `debug_traceCall` が既定で使う tracer（命令ごとの記録）から規則を判定します。
+使った Anvil は `erc7562Tracer` に対応していない（`unsupported tracer type` を返す）ので、スクリプトは `debug_traceCall` がデフォルトで使う tracer（命令ごとの記録）から規則を判定します。
 
 以下は、その小さな検査器から規則を当てる部分の抜粋です。呼び出しの深さを追ってアカウントの frame（呼び出しの単位）と、そこから呼んだ先の frame だけを選ぶ処理は、後に載せた run.py の全体にあります。
 
@@ -364,7 +364,7 @@ def associated(slot, addr, hashes):
 
 `KECCAK256` の入力と結果を記録しておき、`SLOAD` の slot が送り主のアドレスか、先頭 32 バイトが送り主のアドレスである 64 バイトの入力から計算したハッシュに 0〜128 を足した値なら、関連する storage と判定します。
 
-trace を取る時は、検証する UserOperation の後ろに、コードの無い送り主の UserOperation を足して `handleOps` を呼びます。2 件目が `AA20 account not deployed` で失敗するので、バンドルは実行の前に revert し、trace には検証だけが残ります。ERC-4337 が Simulation の節で挙げている手法です。
+trace を取る時は、検証する UserOperation の後続に、コードの無い送り主の UserOperation を足して `handleOps` を呼びます。2 件目が `AA20 account not deployed` で失敗するので、バンドルは実行の前に revert し、trace には検証だけが残ります。ERC-4337 が Simulation の節で挙げている手法です。
 
 <br>
 

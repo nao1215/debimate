@@ -27,7 +27,7 @@ ETH の送金は全てログを出す、という意味です。EIP-7708 は、�
 
 図の osaka と amsterdam は、EIP-7708 が入る前後のバージョン名です。増えた 2 件は、alice から Wallet へ、Wallet から bob へという ETH の 2 回の動きに 1 件ずつ付いています。
 
-ただし、残高を動かす ETH の全てがログに載るわけではありません。手数料、失敗した呼び出し、自分宛ての送金にはログが出ません。例えば、Sepolia の 200 ブロックを数えると、送る ETH の額（value）が 0 でないトランザクション 2,263 件のうち 61 件では、その value に対応する ETH のログがありませんでした。
+ただし、残高を動かす ETH の全てがログに載るわけではありません。手数料、失敗した呼び出し、自分宛ての送金にはログが出ません。例えば、Sepolia の 200 ブロックをカウントすると、送る ETH の額（value）が 0 でないトランザクション 2,263 件のうち 61 件では、その value に対応する ETH のログがありませんでした。
 
 <br>
 
@@ -83,7 +83,7 @@ ETH のログは [ERC-20](../erc-20/) のトークンが出す `Transfer` と同
 
 ログは出したアカウントのアドレス `address`、検索に使える 32 バイトの値を並べた `topics`、それ以外の値を入れる `data` でできています。`topics[0]` はイベントの名前と引数の型 `Transfer(address,address,uint256)` を Keccak-256 でハッシュした値で、ERC-20 の Transfer と同じです。topics の残りには、イベントの引数のうち `indexed` を付けて検索できるようにしたものが入ります。
 
-`topics[1]` が送り主、`topics[2]` が受取人のアドレスで、`data` が wei（ETH の最小単位、1 ETH は 10<sup>18</sup> wei）で数えた額です。ログの各部分は [EVM のノート](../evm/#イベントとログ)で詳しく扱いました。
+`topics[1]` が送り主、`topics[2]` が受取人のアドレスで、`data` が wei（ETH の最小単位、1 ETH は 10<sup>18</sup> wei）でカウントした額です。ログの各部分は [EVM のノート](../evm/#イベントとログ)で詳しく扱いました。
 
 トークンと違うのは `address` だけです。`0xff…fe` は [EIP-4788](https://eips.ethereum.org/EIPS/eip-4788) で決まった SYSTEM_ADDRESS で、ブロックを処理する時にノード自身がコントラクトを呼ぶ際の呼び出し元として使われてきました。`address` には、コントラクトのログならそのコントラクトのアドレスが入り、ETH のログならノードが SYSTEM_ADDRESS を記録します。SYSTEM_ADDRESS はコードを持たないので、コントラクトがこのアドレスのログを出すことはできません。そのため、`address` が SYSTEM_ADDRESS の Transfer は ETH のログだと判断できます。
 
@@ -114,7 +114,7 @@ logs = decode_logs(r)                              # レシートのログ。SYS
 calls = value_calls(r["transactionHash"])          # trace のうち ETH を付けた呼び出し
 ```
 
-`send` は Anvil にトランザクションを送ってレシートを待つ補助の関数、`decode_logs` と `value_calls` は上の注釈のとおりログと trace を読みやすい形にする関数です。全体は [lab/chain/experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-7708/lab/chain/experiment.py) にあります。冒頭の図がこのケースの結果です。osaka では Wallet のイベントだけで、amsterdam では ETH の 2 件のログが先に並びました。
+`send` は Anvil にトランザクションを送ってレシートを待つ補助の関数、`decode_logs` と `value_calls` は上の注釈のとおりログと trace を読みやすい形にする関数です。全体は [lab/chain/experiment.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-7708/lab/chain/experiment.py) にあります。最初の図がこのケースの結果です。osaka では Wallet のイベントだけで、amsterdam では ETH の 2 件のログが先に並びました。
 
 #### 9 つのケースにおける結果
 
@@ -138,7 +138,7 @@ Wallet のほかに、受け取ると必ず失敗する宛先、DELEGATECALL を
 
 #### ログの番号がずれる
 
-レシートに入るログには、ブロックの中で数えた通し番号（`logIndex`）が付きます。value に当たる ETH のログは実行で出る他のログより前に入ります。Wallet のケースでは、Wallet が出した `Executed` が osaka では 0 番、amsterdam では 2 番でした。Wallet のコードは bob に送った後に `Executed` を出すので、その送金のログも先に並びます。
+レシートに入るログには、ブロックの中でカウントした通し番号（`logIndex`）が付きます。value に当たる ETH のログは実行で出る他のログより前に入ります。Wallet のケースでは、Wallet が出した `Executed` が osaka では 0 番、amsterdam では 2 番でした。Wallet のコードは bob に送った後に `Executed` を出すので、その送金のログも先に並びます。
 
 トランザクションで最初に出るログをコントラクトのイベントと決め打ちしたコードは、ETH を付けたトランザクションでは別のログを読みます。
 
@@ -148,9 +148,9 @@ Wallet のほかに、受け取ると必ず失敗する宛先、DELEGATECALL を
 
 Sepolia ではブロック 11,856,337（2026-10-06 13:53:36 UTC）から ETH のログが出ています。直前のブロック 11,856,336 には SYSTEM_ADDRESS のログが 0 件、このブロックには 18 件ありました。
 
-2026 年 11 月 30 日に、公開のノードから直近の 200 ブロックを取得し、topic が Transfer のログを数えました。
+2026 年 11 月 30 日に、公開のノードから直近の 200 ブロックを取得し、topic が Transfer のログをカウントしました。
 
-{{< figure src="images/sepolia.webp" alt="Sepolia のブロック 12,241,840〜12,242,039 の 200 ブロック。上の棒は topics[0] が Transfer を表すログ 14,943 件で、トークンのコントラクト 11,018、ETH（トランザクションの value）2,202、ETH（実行の途中の CALL など）1,723。下の棒は value が 0 でないトランザクション 2,263 件で、value に対応するログが出た 2,202、そのログが出なかったのは失敗した 46 と自分宛ての 15" caption="Sepolia の 200 ブロックで数えた Transfer のログと、value 付きのトランザクション" align="center" >}}
+{{< figure src="images/sepolia.webp" alt="Sepolia のブロック 12,241,840〜12,242,039 の 200 ブロック。上の棒は topics[0] が Transfer を表すログ 14,943 件で、トークンのコントラクト 11,018、ETH（トランザクションの value）2,202、ETH（実行の途中の CALL など）1,723。下の棒は value が 0 でないトランザクション 2,263 件で、value に対応するログが出た 2,202、そのログが出なかったのは失敗した 46 と自分宛ての 15" caption="Sepolia の 200 ブロックでカウントした Transfer のログと、value 付きのトランザクション" align="center" >}}
 
 Transfer のログ 14,943 件のうち、3,925 件（約 26%）が ETH のログでした。そのうち 1,723 件はトランザクションの value ではなく、実行の途中で CALL などが ETH を動かした分です。EIP-7708 の前は、この 1,723 件を見るには trace が必要でした。
 
@@ -168,9 +168,9 @@ L2 は Ethereum の上に作る別のチェーンで、OptimismPortal2 は利用
 
 <br>
 
-Sepolia を数えた図で、下の棒は value が 0 でないトランザクション 2,263 件です。ログが出なかった 61 件は、失敗した 46 件と、自分宛ての 15 件でした。失敗したトランザクションでも、送り主は手数料を払います。しかし ETH の移動は取り消されるので、value のログは出ません。
+Sepolia をカウントした図で、下の棒は value が 0 でないトランザクション 2,263 件です。ログが出なかった 61 件は、失敗した 46 件と、自分宛ての 15 件でした。失敗したトランザクションでも、送り主は手数料を払います。しかし ETH の移動は取り消されるので、value のログは出ません。
 
-数え方は [lab/sepolia/share.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-7708/lab/sepolia/share.py) にあります。
+カウント方法は [lab/sepolia/share.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/eip-7708/lab/sepolia/share.py) にあります。
 
 ---
 
@@ -214,9 +214,9 @@ Transfer を出したアドレスをトークンとみなし、名前を `symbol
 
 この数で ERC-20 と NFT を分けるコードは、topic が 3 つの ETH のログを ERC-20 に分けます。「ログの形」の節で引いたログを含む Sepolia のトランザクションには、NFT の Transfer（topic が 4 つ）と ETH のログ（3 つ）が 1 件ずつ入っていました。
 
-#### ETH を 2 回数える
+#### ETH を 2 回カウントする
 
-トランザクションの value や trace から ETH の履歴を作っているインデクサーが、ログも取り込むと、同じ送金を 2 回数えます。ブロックの範囲ごとに、どちらか一方から作る必要があります。
+トランザクションの value や trace から ETH の履歴を作っているインデクサーが、ログも取り込むと、同じ送金を 2 回カウントします。ブロックの範囲ごとに、どちらか一方から作る必要があります。
 
 <br>
 
@@ -234,7 +234,7 @@ def classify(log):
     return "ERC-721" if len(log["topics"]) == 4 else "ERC-20"
 ```
 
-あるアドレスに入った ETH だけが必要なら、ノードにログを検索させる `eth_getLogs` で、`address` に SYSTEM_ADDRESS、`topics` に `[TRANSFER, null, 宛先を 32 バイトに広げた値]` を指定します。`null` は、その位置の値を問わないという指定です。トランザクションの value による入金も、コントラクトからの入金も、この 1 つの問い合わせで返ります。
+あるアドレスに入った ETH だけが必要なら、ノードにログを検索させる `eth_getLogs` で、`address` に SYSTEM_ADDRESS、`topics` に `[TRANSFER, null, 宛先を 32 バイトに広げた値]` を指定します。`null` は、その位置の値を問わないという指定です。トランザクションの value による入金も、コントラクトからの入金も、この 1 つのクエリで返ります。
 
 ---
 

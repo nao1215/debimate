@@ -1,5 +1,5 @@
 ---
-title: "Safe - コントラクトで署名を数えるマルチシグ"
+title: "Safe - コントラクトで署名をカウントするマルチシグ"
 date: 2026-11-11
 draft: false
 series: ["技術ノート", "Blockchain Systems"]
@@ -11,11 +11,11 @@ topics: ["Transaction / Wallet"]
 
 [Safe](https://github.com/safe-fndn/safe-smart-account/tree/v1.5.0)（旧 Gnosis Safe）は、Ethereum で[マルチシグ](../multisig/)を実現するコントラクトのウォレットです。通常の送金では、「所有者 3 人のうち 2 人」のように、登録した所有者のうち必要数の署名が揃った時だけ、Safe が持つ資産を動かします。取引所や DAO（Decentralized Autonomous Organization、コントラクトで運営する団体）の資金の管理に使われています。
 
-Ethereum で通常使うアカウントは、秘密鍵 1 個による署名しか受け付けません。Bitcoin のスクリプトのように、署名を数える命令もプロトコルにはありません。では Safe は、複数の署名をどこで、どう数えているのでしょうか。
+Ethereum で通常使うアカウントは、秘密鍵 1 個による署名しか受け付けません。Bitcoin のスクリプトのように、署名をカウントする命令もプロトコルにはありません。では Safe は、複数の署名をどこで、どうカウントしているのでしょうか。
 
-{{< figure src="images/safe_overview.webp" alt="左に所有者 A・B・C の丸があり、A と B がチェーンの外で同じ送金内容のハッシュに署名する。署名 2 個を受け取った通常のアカウント（EOA）は手数料を払って Safe のプロキシで execTransaction を呼ぶ。プロキシ内で破線が囲む storage には、所有者 A・B・C、必要数（threshold）2、nonce（通し番号）、実装のアドレスがあり、その外に ETH の残高がある。プロキシから破線の delegatecall の矢印が実装（singleton）に伸び、各プロキシは署名を数えて（checkNSignatures）トランザクションを実行するコードを共有する。署名の検査後、プロキシから宛先に call で送金する" caption="Safe で 2-of-3 の送金が実行されるまで" align="center" >}}
+{{< figure src="images/safe_overview.webp" alt="左に所有者 A・B・C の丸があり、A と B がチェーンの外で同じ送金内容のハッシュに署名する。署名 2 個を受け取った通常のアカウント（EOA）は手数料を払って Safe のプロキシで execTransaction を呼ぶ。プロキシ内で破線が囲む storage には、所有者 A・B・C、必要数（threshold）2、nonce（通し番号）、実装のアドレスがあり、その外に ETH の残高がある。プロキシから破線の delegatecall の矢印が実装（singleton）に伸び、各プロキシは署名をカウントして（checkNSignatures）トランザクションを実行するコードを共有する。署名の検査後、プロキシから宛先に call で送金する" caption="Safe で 2-of-3 の送金が実行されるまで" align="center" >}}
 
-図の例では、所有者（owner）はチェーンの外でハッシュに署名するだけで、署名を添えて Safe にトランザクションを送るのは誰の EOA（秘密鍵で操作する通常のアカウント）でも構いません。署名を数えるのは Safe のコードで、資産と設定を持つプロキシ（proxy）と、コードを持つ実装（singleton）の 2 つのコントラクトに分かれています。
+図の例では、所有者（owner）はチェーンの外でハッシュに署名するだけで、署名を添えて Safe にトランザクションを送るのは誰の EOA（秘密鍵で操作する通常のアカウント）でも構いません。署名をカウントするのは Safe のコードで、資産と設定を持つプロキシ（proxy）と、コードを持つ実装（singleton）の 2 つのコントラクトに分かれています。
 
 この送金で宛先から見た送り主は、資産の持ち主であるプロキシです。
 
@@ -25,7 +25,7 @@ Ethereum で通常使うアカウントは、秘密鍵 1 個による署名し�
 
 ---
 
-### コントラクトで署名を数える理由
+### コントラクトで署名をカウントする理由
 
 Ethereum のアカウントには、秘密鍵で操作する EOA（Externally Owned Account）と、コードを持つコントラクトのアカウントがあります（[Ethereum Account Model](../ethereum-account-model/)）。EOA が送るトランザクションの検査はプロトコルが固定しており、1 個の秘密鍵による 1 個の署名だけを受け付けます。2-of-3 のような規則を足す場所はありません。
 
@@ -58,13 +58,13 @@ SafeTx(address to,uint256 value,bytes data,uint8 operation,uint256 safeTxGas,
 
 ---
 
-### Safe が署名を数える方法
+### Safe が署名をカウントする方法
 
 `execTransaction` は、現在の nonce でハッシュを計算して nonce を 1 進め、署名を検査してから、`operation` に従って宛先を呼び出します。署名の検査に失敗するとトランザクションは revert（途中の変更を全て取り消して失敗）するので、nonce も進みません。署名は [`checkNSignatures`](https://github.com/safe-fndn/safe-smart-account/blob/v1.5.0/contracts/Safe.sol#L287-L342) が検査します。
 
 各署名の固定長部分は 65 バイトずつ連結して渡し、`checkNSignatures` が先頭から必要数だけ検査します。この 65 バイトは r（32 バイト）・s（32 バイト）・v（1 バイト）からなり、Ethereum の署名方式 ECDSA では、ハッシュと署名から署名者のアドレスを計算で復元できます（ecrecover）。
 
-Safe は各署名から署名者のアドレスを求め、そのアドレスが所有者であることと、1 つ前に確認したアドレスより大きいことを確認します。署名は所有者のアドレスが小さい順に並べる決まりで、同じ所有者の署名を 2 回数える不正は、この大小の比較 1 回で防げます。
+Safe は各署名から署名者のアドレスを求め、そのアドレスが所有者であることと、1 つ前に確認したアドレスより大きいことを確認します。署名は所有者のアドレスが小さい順に並べる決まりで、同じ所有者の署名を 2 回カウントする不正は、この大小の比較 1 回で防げます。
 
 #### 署名の種類
 
@@ -85,7 +85,7 @@ ECDSA で作る通常の署名では、`v` は復元の計算に使う補助の�
 
 Ethereum の開発ツール群 [Foundry](https://getfoundry.sh/) の anvil（ローカルだけで動く Ethereum のノード）に、2-of-3 の Safe を作りました。所有者は EOA 2 個と、ERC-1271 を実装した学習用のコントラクト `StudySigner` 1 個です。
 
-Safe は [safe-smart-account v1.5.0](https://github.com/safe-fndn/safe-smart-account/tree/v1.5.0)（LGPL-3.0-only）をそのままコンパイルしています。鍵は anvil が既定で用意するテスト用の鍵だけで、公開ネットワークには繋いでいません。使ったツールのバージョンは [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/safe-multisig/lab/README.txt) に記録しました。`StudySigner` は本記事のために書いたもので、監査を受けていません。
+Safe は [safe-smart-account v1.5.0](https://github.com/safe-fndn/safe-smart-account/tree/v1.5.0)（LGPL-3.0-only）をそのままコンパイルしています。鍵は anvil がデフォルトで用意するテスト用の鍵だけで、公開ネットワークには繋いでいません。使ったツールのバージョンは [lab の README](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/safe-multisig/lab/README.txt) に記録しました。`StudySigner` は本記事のために書いたもので、監査を受けていません。
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -128,9 +128,9 @@ receipt = execute(ascending, dry=False)                # real transaction
 print(f'{"replay nonce-0 sigs":24} -> {execute(ascending)}')
 ```
 
-`safe_tx_hash` は SafeTx のハッシュをチェーンの外で計算し、`sign` は所有者の鍵で 65 バイトの署名を作ります。`execute` は既定では状態を変えない呼び出し（`eth_call`）で結果だけを確認し、`dry=False` の時に実際のトランザクションを送ります。
+`safe_tx_hash` は SafeTx のハッシュをチェーンの外で計算し、`sign` は所有者の鍵で 65 バイトの署名を作ります。`execute` はデフォルトでは状態を変えない呼び出し（`eth_call`）で結果だけを確認し、`dry=False` の時に実際のトランザクションを送ります。
 
-続く nonce 1 では、EOA 1 人と `StudySigner` の署名で同じ送金を試します。`StudySigner` の署名は、r に `StudySigner` のアドレス、s に後ろに付けるデータの位置、v に 0 を入れた形で、連結した署名の末尾にそのデータの長さ（今回は 0）を付けます。全体は以下です。
+続く nonce 1 では、EOA 1 人と `StudySigner` の署名で同じ送金を試します。`StudySigner` の署名は、r に `StudySigner` のアドレス、s に末尾に付けるデータの位置、v に 0 を入れた形で、連結した署名の末尾にそのデータの長さ（今回は 0）を付けます。全体は以下です。
 
 <br>
 

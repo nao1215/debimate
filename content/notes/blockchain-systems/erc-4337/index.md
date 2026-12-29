@@ -54,7 +54,7 @@ EOA のトランザクションは、プロトコルが決めた 1 通りの方�
 
 <br>
 
-ERC-4337 は Ethereum のプロトコルを変えた、と思うかもしれません。しかし、仕様が冒頭の要約（Abstract）で述べる通り、ERC-4337 はコンセンサス層（全ノードが守るブロックの規則）の変更を完全に避けています。トランザクションの型を足す代わりに、UserOperation を別の [mempool](../mempool/)（未確定の要求を置いておく場所）で配り、EntryPoint というコントラクトで処理します。
+ERC-4337 は Ethereum のプロトコルを変えた、と思うかもしれません。しかし、仕様が最初の要約（Abstract）で述べる通り、ERC-4337 はコンセンサス層（全ノードが守るブロックの規則）の変更を完全に避けています。トランザクションの型を足す代わりに、UserOperation を別の [mempool](../mempool/)（未確定の要求を置いておく場所）で配り、EntryPoint というコントラクトで処理します。
 
 EIP（Ethereum Improvement Proposal）は Ethereum の改善提案を指す総称で、ERC はそのうちアプリケーション層の規格を指す分類です。ERC-4337 は 2021 年 9 月に提案され、2026 年 6 月に Final（確定）になりました（[ethereum/ERCs の変更履歴](https://github.com/ethereum/ERCs/commits/master/ERCS/erc-4337.md)）。
 
@@ -136,7 +136,7 @@ UserOperation の手数料は、EntryPoint が後で精算します。EntryPoint
 
 <br>
 
-EntryPoint が測れないガスもあります。どのトランザクションにも掛かる基本料 21,000 gas を束ねた UserOperation の数で割った分や、UserOperation を呼び出しデータとして載せる分です（トランザクションのデータもバイト数に応じてガスが掛かります）。これは UserOperation の `preVerificationGas` に書き、アカウントか Paymaster がほかのガスの手数料と一緒に払います。低すぎる値の UserOperation は Bundler の赤字になるので、受け取られません。
+EntryPoint が計測できないガスもあります。どのトランザクションにも掛かる基本料 21,000 gas を束ねた UserOperation の数で割った分や、UserOperation を呼び出しデータとして載せる分です（トランザクションのデータもバイト数に応じてガスが掛かります）。これは UserOperation の `preVerificationGas` に書き、アカウントか Paymaster がほかのガスの手数料と一緒に払います。低すぎる値の UserOperation は Bundler の赤字になるので、受け取られません。
 
 ---
 
@@ -554,7 +554,7 @@ op1 の後、同じアドレスに 141 バイトのコード（OpenZeppelin の 
 
 {{< figure src="images/erc-4337_fees.webp" alt="op1・op2・op3 の 3 組の横棒。上の棒は UserOperation の手数料で、op1 は 597,632、op2 は 248,598 で青（アカウントが払う）、op3 は 241,398 で黄土色（Paymaster が払う）。下の灰色の棒は Bundler 自身のトランザクションのガス代で、585,516・234,634・228,528。単位は gwei" caption="op1〜op3 で手数料を払った主体と Bundler の受取額・支払額（gwei）" align="center" >}}
 
-上の棒が示す額は、そのまま EntryPoint が Bundler に払った額です。どの行も、Bundler は自分が送るトランザクションのガス代（図では灰色の棒）を ETH で払い、それより 12,000〜14,000 gwei ほど多い額を受け取っています。実験では `preVerificationGas` を 50,000 gas に固定しました。差額の内訳は測っていません。
+上の棒が示す額は、そのまま EntryPoint が Bundler に払った額です。どの行も、Bundler は自分が送るトランザクションのガス代（図では灰色の棒）を ETH で払い、それより 12,000〜14,000 gwei ほど多い額を受け取っています。実験では `preVerificationGas` を 50,000 gas に固定しました。差額の内訳は計測していません。
 
 以下は、4 段目のガスを処理ごとに分けたグラフです。
 

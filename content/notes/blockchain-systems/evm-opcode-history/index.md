@@ -15,7 +15,7 @@ topics: ["Smart Contract"]
 
 <br>
 
-本記事では、[go-ethereum](https://github.com/ethereum/go-ethereum)（geth、Go で書かれた Ethereum のクライアント）の命令表を数えて、EVM の命令表が更新ごとにどう変わったかを示します。続いて、命令ではなく決まったアドレスで呼ぶ組み込みの処理、予定に入って外れた変更、EIP のうち命令を変える文書と、命令を変えない ERC などの文書の違いを扱います。EVM のスタック・ガス・呼び出しの仕組みは [EVM](../evm/) のノートを前提にします。
+本記事では、[go-ethereum](https://github.com/ethereum/go-ethereum)（geth、Go で書かれた Ethereum のクライアント）の命令表をカウントして、EVM の命令表が更新ごとにどう変わったかを示します。続いて、命令ではなく決まったアドレスで呼ぶ組み込みの処理、予定に入って外れた変更、EIP のうち命令を変える文書と、命令を変えない ERC などの文書の違いを扱います。EVM のスタック・ガス・呼び出しの仕組みは [EVM](../evm/) のノートを前提にします。
 
 ---
 
@@ -40,7 +40,7 @@ Ethereum の更新には名前が付いていて、1 回の更新で何が変わ
 | Shanghai | 2023-04 | スタックに 0 を積む PUSH0 の追加 |
 | Cancun | 2024-03 | トランザクションの間だけ残るストレージ transient storage（TSTORE・TLOAD）と、memory をコピーする MCOPY などの追加 |
 | Prague | 2025-05 | EOA がコントラクトのコードに実行を委任できる [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) |
-| Osaka | 2025-12 | 先頭に並ぶ 0 のビットを数える CLZ の追加、スマートフォンの鍵などで使う曲線 P-256 で作った署名の検証 |
+| Osaka | 2025-12 | 先頭に並ぶ 0 のビットをカウントする CLZ の追加、スマートフォンの鍵などで使う曲線 P-256 で作った署名の検証 |
 
 2022 年の The Merge 以降、更新には実行レイヤー（execution layer、トランザクションを実行する側）とコンセンサス・レイヤー（consensus layer、ブロックの合意を担う側）の 2 つの名前があり、本記事では EVM に関わる実行レイヤーの名前（Shanghai、Cancun など）を使います。
 
@@ -58,13 +58,13 @@ func newOsakaInstructionSet() JumpTable {
 }
 ```
 
-ノードはブロックの高さや時刻から更新を判定し、表を 1 つ選んで実行します。この連鎖をたどって、各更新の表にある命令の数と、前の更新から中身（実行する関数とガスの設定）が変わった命令を数えました。
+ノードはブロックの高さや時刻から更新を判定し、表を 1 つ選んで実行します。この連鎖をたどって、各更新の表にある命令の数と、前の更新から中身（実行する関数とガスの設定）が変わった命令をカウントしました。
 
-無効を表す 0xFE（INVALID）は数えていません。[execution-specs](https://github.com/ethereum/execution-specs)（Python で書かれた仕様）で各更新が持つ命令の数とも一致しました。スクリプトとデータは最後の節にまとめました。
+無効を表す 0xFE（INVALID）はカウントしていません。[execution-specs](https://github.com/ethereum/execution-specs)（Python で書かれた仕様）で各更新が持つ命令の数とも一致しました。スクリプトとデータは最後の節にまとめました。
 
 {{< figure src="images/evm-opcode-history_opcodes_by_fork.webp" link="images/evm-opcode-history_opcodes_by_fork.webp" alt="上段は命令の数の階段グラフで、2015 年の Frontier の 129 から、Homestead の DELEGATECALL、Byzantium の REVERT と STATICCALL、Constantinople の CREATE2 と SHL、Istanbul の CHAINID、London の BASEFEE、Shanghai の PUSH0、Cancun の TLOAD と MCOPY を経て、Osaka の CLZ で 149 になる。左上に「geth の Amsterdam は 153（日付未定）」。下段は既存の命令の中身が変わった数（変わった命令）の棒で、Tangerine Whistle 7、Istanbul 4、Berlin 11、Prague 4 が目立ち、The Merge の 1 にもラベルがある。上段の起点に Frontier: 129" caption="更新ごとの命令の数と、中身が変わった命令の数" align="center" >}}
 
-上段に示した命令の数は、10 年で 129 から 149 に増えただけです（左上にある Amsterdam の 153 は、日付が決まっていない次の更新について geth が既に持つ命令表の数で、後の節で触れます）。一方で、下段の変わった命令の数が示すように、既存の命令で値段や振る舞いを変える変更は何度も入っています。
+上段に示した命令の数は、10 年で 129 から 149 に増えただけです（左上にある Amsterdam の 153 は、日付が決まっていない次の更新について geth が既に持つ命令表の数で、後の節で触れます）。一方で、下段の変わった命令の数が示すように、既存の命令で値段や動作を変える変更は何度も入っています。
 
 下段の大きい棒は 4 つです。Tangerine Whistle の 7 個はディスクを読む命令の値上げ（[EIP-150](https://eips.ethereum.org/EIPS/eip-150)）、Istanbul の 4 個は状態を読む命令の値上げと SSTORE に掛かる料金の見直しです。
 
@@ -181,9 +181,9 @@ Core の EIP は、原則としてクライアントのコードを変え、全�
 
 規格同士は、文書の先頭にある `requires` の欄で依存を表します。以下の図は、debimate の Blockchain Systems のノートで扱う規格から、フォークが不要な規格が、フォークが必要な Core の EIP に依存している例だけを選んだものです。コミットを固定した文書から [eip_graph.py](https://github.com/nao1215/debimate/blob/main/content/notes/blockchain-systems/evm-opcode-history/lab/eip_graph.py) で取り出して描いた図です。矢印が `requires` を表します。
 
-{{< figure src="images/evm-opcode-history_eip_graph.webp" alt="左にフォーク不要（ERC / Interface）の規格が 3 つ（黄土色の ERC-165 対応の問い合わせ、緑の EIP-712 型付きデータの署名、黄土色の ERC-4337 コントラクトのウォレット）、右の青い領域にフォークが要る（Core）の 3 つ（EIP-214 STATICCALL、EIP-155 署名に chain ID、EIP-7702 EOA の委任）。左から右へ 1 本ずつ矢印（requires）がある" caption="フォークの要らない規格が、フォークで入った機能に依存する 3 つの例" align="center" >}}
+{{< figure src="images/evm-opcode-history_eip_graph.webp" alt="左にフォーク不要（ERC / Interface）の規格が 3 つ（黄土色の ERC-165 対応のクエリ、緑の EIP-712 型付きデータの署名、黄土色の ERC-4337 コントラクトのウォレット）、右の青い領域にフォークが要る（Core）の 3 つ（EIP-214 STATICCALL、EIP-155 署名に chain ID、EIP-7702 EOA の委任）。左から右へ 1 本ずつ矢印（requires）がある" caption="フォークの要らない規格が、フォークで入った機能に依存する 3 つの例" align="center" >}}
 
-[ERC-165](https://eips.ethereum.org/EIPS/eip-165) は、コントラクトが対応するインターフェースを問い合わせる規格で、問い合わせに書き込みのできない STATICCALL を使うため、Byzantium の [EIP-214](https://eips.ethereum.org/EIPS/eip-214) を前提にしています。
+[ERC-165](https://eips.ethereum.org/EIPS/eip-165) は、コントラクトが対応するインターフェースを問い合わせる規格で、クエリに書き込みのできない STATICCALL を使うため、Byzantium の [EIP-214](https://eips.ethereum.org/EIPS/eip-214) を前提にしています。
 
 [EIP-712](../eip-712/) は署名のドメインに chain ID を含められるので [EIP-155](https://eips.ethereum.org/EIPS/eip-155) に、コントラクトのウォレット（smart account）を扱う [ERC-4337](../erc-4337/) は、EIP-7702 で委任した EOA（EOA delegation）を扱う節があるので EIP-7702 に依存します。つまり、ERC はフォークを必要としませんが、フォークで入った機能を前提にしている場合があります。
 
