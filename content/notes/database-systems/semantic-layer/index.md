@@ -11,11 +11,11 @@ crossTopics:
   generative-ai: ["LLM"]
 ---
 
-セマンティックレイヤー（semantic layer）は、「売上」「販売点数」のような指標の計算式と、テーブル同士のつなぎ方を一箇所に定義しておき、問い合わせのたびにその定義から集計の SQL を組み立てる層です。ダッシュボード、表計算、LLM（Large Language Model、大規模言語モデル）のエージェントは、テーブルに SQL を書く代わりに「どの指標をどの切り口（地域別・月別のような集計の分け方）で」とだけ問い合わせます。実装には、SQL でテーブルの変換を定義・管理するツールの [dbt](https://docs.getdbt.com/docs/introduction) の [Semantic Layer](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl)（エンジンは OSS の [MetricFlow](https://github.com/dbt-labs/metricflow) で、ローカルの dbt Core と組み合わせても動く）、Looker の [LookML](https://cloud.google.com/looker/docs/what-is-lookml)、[Cube](https://cube.dev/docs/product/data-modeling/overview) などがあります。
+セマンティックレイヤー（semantic layer）は、「売上」「販売点数」のような指標の計算式と、テーブル同士のつなぎ方を一箇所に定義しておき、クエリのたびにその定義から集計の SQL を組み立てる層です。ダッシュボード、表計算、LLM（Large Language Model、大規模言語モデル）のエージェントは、テーブルに SQL を書く代わりに「どの指標をどの切り口（地域別・月別のような集計の分け方）で」とだけ問い合わせます。実装には、SQL でテーブルの変換を定義・管理するツールの [dbt](https://docs.getdbt.com/docs/introduction) の [Semantic Layer](https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl)（エンジンは OSS の [MetricFlow](https://github.com/dbt-labs/metricflow) で、ローカルの dbt Core と組み合わせても動く）、Looker の [LookML](https://cloud.google.com/looker/docs/what-is-lookml)、[Cube](https://cube.dev/docs/product/data-modeling/overview) などがあります。
 
-この層が必要になるのは、例えば、会議で 2 つのダッシュボードの「10 月の売上」が食い違う時や、LLM のエージェントに地域別の支払い額を聞いたら実際の 2 倍以上の数字が返ってきた時です。セマンティックレイヤーが役立つのは、SQL を書く手間よりも、この 2 つの場面です。1 つは、誰が問い合わせても同じ定義の数字が返ることです。もう 1 つは、定義から正しく数えられない問いに、もっともらしい誤った数字ではなくエラーを返すことです。以下は、後の実験で使う注文 1 件を明細と支払いの 2 つのテーブルにつないだ時の図です。
+この層が必要になるのは、例えば、会議で 2 つのダッシュボードの「10 月の売上」が食い違う時や、LLM のエージェントに地域別の支払い額を聞いたら実際の 2 倍以上の数字が返ってきた時です。セマンティックレイヤーが役立つのは、SQL を書く手間よりも、この 2 つの場面です。1 つは、誰が問い合わせても同じ定義の数字が返ることです。もう 1 つは、定義から正しく集計できない問いに、もっともらしい誤った数字ではなくエラーを返すことです。以下は、後の実験で使う注文 1 件を明細と支払いの 2 つのテーブルにつないだ時の図です。
 
-{{< figure src="images/semantic-layer_fanout.webp" alt="注文 101 の明細 3 件と支払い 2 件を注文番号で JOIN すると 3 × 2 = 6 レコードになる。支払いの 2000 と 420 が 3 回ずつ並び、SUM(amount) は実際の支払い 2420 円の 3 倍の 7260 円になる" caption="明細と支払いを同時に JOIN すると、支払いが明細の数だけ数えられる" align="center" >}}
+{{< figure src="images/semantic-layer_fanout.webp" alt="注文 101 の明細 3 件と支払い 2 件を注文番号で JOIN すると 3 × 2 = 6 レコードになる。支払いの 2000 と 420 が 3 回ずつ並び、SUM(amount) は実際の支払い 2420 円の 3 倍の 7260 円になる" caption="明細と支払いを同時に JOIN すると、支払いが明細の数だけ集計される" align="center" >}}
 
 SQL としては正しく動き、エラーも出ません。それでも合計は実際の 3 倍です。人が書いても LLM が書いても、この形の JOIN を一度書けば、同じように膨らんだ数字が返ります。
 
@@ -26,16 +26,16 @@ SQL としては正しく動き、エラーも出ません。それでも合計�
 - 同じ「売上」なのに、ダッシュボードごとに数字が合わないのはなぜか。
 - JOIN で数字が膨らむのは、どんなテーブルの組み合わせの時か。
 - セマンティックレイヤーは何を定義し、どう SQL を組み立てるのか。
-- 正しく数えられない問いに、どう振る舞うのか。
+- 正しく集計できない問いに対して、どう動作するのか。
 - LLM と組み合わせると、正答率はどれだけ変わるのか（2026 年 4 月時点の測定）。
 
-BI ツールごとの製品比較や、問い合わせ結果のキャッシュ・アクセス権限の管理のような周辺の機能は説明しません。
+BI ツールごとの製品比較や、クエリ結果のキャッシュ・アクセス権限の管理のような周辺の機能は説明しません。
 
 ---
 
 ### セマンティックレイヤーが必要な理由
 
-指標の定義は、テーブルのどこにも書かれていません。例えば、通販サイトの「10 月の売上」を数えるとします。ローカルに用意したのは、次の 4 つの CSV です。
+指標の定義は、テーブルのどこにも書かれていません。例えば、通販サイトの「10 月の売上」を集計するとします。ローカルに用意したのは、次の 4 つの CSV です。
 
 | テーブル | 中身 | 件数 |
 |---|---|---|
@@ -44,7 +44,7 @@ BI ツールごとの製品比較や、問い合わせ結果のキャッシュ�
 | order_items | 注文の明細（カテゴリ・数量・税抜の単価） | 7 |
 | payments | 支払い（card・points、税込の金額） | 6 |
 
-注文 103 は返品された注文で、注文 101 と 104 は card と points の 2 回に分けて払われています。明細の単価は税抜で、支払いの金額は消費税 10% を含みます。この 4 つのテーブルに対して「10 月の売上」を数える SQL は、少なくとも 4 通り書けます。明細の単価から数えるか支払いから数えるか、返品を含めるか除くかで、結果は次のように分かれました（[sqly](https://github.com/nao1215/sqly) は CSV に SQL を実行する CLI です）。
+注文 103 は返品された注文で、注文 101 と 104 は card と points の 2 回に分けて払われています。明細の単価は税抜で、支払いの金額は消費税 10% を含みます。この 4 つのテーブルに対して「10 月の売上」を集計する SQL は、少なくとも 4 通り書けます。明細の単価から集計するか支払いから集計するか、返品を含めるか除くかで、結果は次のように分かれました（[sqly](https://github.com/nao1215/sqly) は CSV に SQL を実行する CLI です）。
 
 ```text
 $ sqly --sql-file revenue.sql orders.csv order_items.csv payments.csv
@@ -62,7 +62,7 @@ $ sqly --sql-file revenue.sql orders.csv order_items.csv payments.csv
 
 <br>
 
-上記に加えて、定義を決めた後も、JOIN の書き方で数字が膨らみます。冒頭の図の通り、1 件の注文に明細も支払いも複数ある時に両方を同じ SQL で JOIN すると、レコードが掛け算で増えます。sqly で、地域別の支払い額と販売点数を 1 回の JOIN で数えた結果が次です。
+上記に加えて、定義を決めた後も、JOIN の書き方で数字が膨らみます。最初の図に示した通り、1 件の注文に明細も支払いも複数ある時に両方を同じ SQL で JOIN すると、レコードが掛け算で増えます。sqly で、地域別の支払い額と販売点数を 1 回の JOIN で集計した結果が次です。
 
 ```sql
 SELECT c.region,
@@ -88,7 +88,7 @@ ORDER BY c.region;
 
 正しい値は、東京が支払い 4400 円・5 点、大阪が 3850 円・5 点です。東京の支払いは 2 倍以上、販売点数は両地域とも 2 倍近くに膨らみました。支払いは明細の数だけ、明細は支払いの数だけ複製されるからです。
 
-MetricFlow のドキュメントでは、1 対多の関係を JOIN して、多のテーブルにある件数だけ、1 のテーブルにあるレコードが複製されることを [fan-out join](https://docs.getdbt.com/docs/build/join-logic) と呼んでいます。今回のように、注文という共通の親から 2 つの 1 対多の関係を同時にたどり、明細と支払いが多対多の組み合わせになる形は chasm join と呼ばれます。冒頭の図は、この chasm join の例です。どちらも、件数を確認しなければ気付けません。
+MetricFlow のドキュメントでは、1 対多の関係を JOIN して、多のテーブルにある件数だけ、1 のテーブルにあるレコードが複製されることを [fan-out join](https://docs.getdbt.com/docs/build/join-logic) と呼んでいます。今回のように、注文という共通の親から 2 つの 1 対多の関係を同時にたどり、明細と支払いが多対多の組み合わせになる形は chasm join と呼ばれます。最初の図は、この chasm join の例です。どちらも、件数を確認しなければ気付けません。
 
 ---
 
@@ -152,7 +152,7 @@ MetricFlow では、dbt のモデル（SQL で定義したテーブルやビュ�
         expr: amount
 ```
 
-`revenue` の定義が、前の節で 4 通りに分かれた「売上」の決め事です。税抜の単価から数え、`filter` で返品された注文を除くと、ここで一度だけ決めています。`order__status` は、order エンティティでつながる注文のテーブルの status という意味で、エンティティ名を `__` でつないで、たどる経路を書きます。全体の定義は [lab/models/semantic.yml](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/semantic-layer/lab/models/semantic.yml) にあります。
+`revenue` の定義が、前の節で 4 通りに分かれた「売上」の決め事です。税抜の単価から集計し、`filter` で返品された注文を除くと、ここで一度だけ決めています。`order__status` は、order エンティティでつながる注文のテーブルの status という意味で、エンティティ名を `__` でつないで、たどる経路を書きます。全体の定義は [lab/models/semantic.yml](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/semantic-layer/lab/models/semantic.yml) にあります。
 
 注文と顧客も同じ形で定義しています。注文は order を primary、customer を foreign に持ち、顧客は customer を primary に持ちます。以下は、4 つのモデルのエンティティのつながりです。
 
@@ -176,7 +176,7 @@ $ mf query --metrics revenue
      5700
 ```
 
-素朴な JOIN で 9240 円になった東京の支払いが、正しい 4400 円になりました。`--explain` を付けると、組み立てた SQL を表示できます。以下は、その構造を残して列名とサブクエリを縮めたものです（全文は [lab/output_mf_sql.txt](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/semantic-layer/lab/output_mf_sql.txt)）。
+素朴な JOIN で 9240 円になった東京の支払いが、正しい 4400 円になりました。`--explain` を付けると、組み立てた SQL を表示できます。以下は、その構造を残して列名とサブクエリを短縮したものです（全文は [lab/output_mf_sql.txt](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/semantic-layer/lab/output_mf_sql.txt)）。
 
 ```sql
 SELECT COALESCE(p.region, i.region) AS order__customer__region,
@@ -203,15 +203,15 @@ GROUP BY COALESCE(p.region, i.region);
 
 支払いと明細を同じ JOIN に入れず、指標ごとに別のサブクエリで地域まで集計してから、地域をキーに横に並べています。外側の `MAX` は、地域ごとに 1 行しかない値を取り出しているだけです。どちらのサブクエリも、多のテーブル（支払い・明細）から 1 のテーブル（注文・顧客）へ向かう JOIN だけなので、レコードは増えません。
 
-{{< figure src="images/semantic-layer_split.webp" alt="支払い 6 件を注文・顧客につないで地域ごとに合計すると東京 4400・大阪 3850。明細 7 件の数量を地域ごとに合計すると東京 5・大阪 5。2 つの表を地域で横に並べ、東京 4400 円・5 点、大阪 3850 円・5 点になる" caption="指標ごとに地域まで集計してから、地域で並べる（冒頭の図と対になる組み立て方）" align="center" >}}
+{{< figure src="images/semantic-layer_split.webp" alt="支払い 6 件を注文・顧客につないで地域ごとに合計すると東京 4400・大阪 3850。明細 7 件の数量を地域ごとに合計すると東京 5・大阪 5。2 つの表を地域で横に並べ、東京 4400 円・5 点、大阪 3850 円・5 点になる" caption="指標ごとに地域まで集計してから、地域で並べる（最初の図と対になる組み立て方）" align="center" >}}
 
 <br>
 
-MetricFlow は、この JOIN の向きをエンティティの型から選びます。[join のルール](https://docs.getdbt.com/docs/build/join-logic)では、`foreign` から `primary` への JOIN（支払いの order から注文の order へ）は許し、`primary` から `foreign` への JOIN（注文から明細へ）や `foreign` 同士の JOIN（明細から支払いへ。どちらも order が foreign）は fan-out になるとして許しません。冒頭の図では、同じ注文に明細と支払いの両方を JOIN した結果、chasm join になっています。SQL を書く人が毎回レコード数を確認する代わりに、実データに合ったエンティティの型を一度宣言すれば、MetricFlow はレコードが膨らむ向きの JOIN を組み立てません。
+MetricFlow は、この JOIN の向きをエンティティの型から選びます。[join のルール](https://docs.getdbt.com/docs/build/join-logic)では、`foreign` から `primary` への JOIN（支払いの order から注文の order へ）は許し、`primary` から `foreign` への JOIN（注文から明細へ）や `foreign` 同士の JOIN（明細から支払いへ。どちらも order が foreign）は fan-out になるとして許しません。最初の図では、同じ注文に明細と支払いの両方を JOIN した結果、chasm join になっています。SQL を書く人が毎回レコード数を確認する代わりに、実データに合ったエンティティの型を一度宣言すれば、MetricFlow はレコードが膨らむ向きの JOIN を組み立てません。
 
 ---
 
-### 正しく数えられない問いはエラーにする
+### 正しく集計できない問いはエラーにする
 
 では、商品カテゴリ別の支払い額を問い合わせると、どうなるでしょうか。
 
@@ -244,7 +244,7 @@ Error #1:
 
 LLM のエージェントにセマンティックレイヤーを使わせる時、LLM が選ぶのは指標名・切り口・絞り込みの条件だけで、SQL はレイヤーが組み立てます。LLM には、[ツール呼び出し](/notes/generative-ai/tool-calling/)で「指標と切り口を指定して問い合わせる関数」を渡す形になります。
 
-dbt Labs は、この組み合わせと、LLM に直接 SQL を書かせる Text-to-SQL を比べた[ベンチマークの結果](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026)を 2026 年 4 月 7 日に公開しています。データは、data.world の Juan Sequeda 氏らが[論文](https://arxiv.org/abs/2311.07509)で作った保険会社の架空のデータ（ACME Insurance。dbt Labs のベンチマークでは 15 テーブル）で、11 個の質問を各 20 回解かせています。11 問のうち 8 問はレイヤーの範囲内で、3 問は MetricFlow がたどれる段数を超えた JOIN が必要な問いです。LLM は Anthropic の Claude Sonnet 4.6 と OpenAI の GPT-5.3 Codex で、記事は 2023 年 11 月に GPT-4 で測った結果も並べています。以下は、記事の表を図にしたものです。
+dbt Labs は、この組み合わせと、LLM に直接 SQL を書かせる Text-to-SQL を比べた[ベンチマークの結果](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026)を 2026 年 4 月 7 日に公開しています。データは、data.world の Juan Sequeda 氏らが[論文](https://arxiv.org/abs/2311.07509)で作った保険会社の架空のデータ（ACME Insurance。dbt Labs のベンチマークでは 15 テーブル）で、11 個の質問を各 20 回解かせています。11 問のうち 8 問はレイヤーの範囲内で、3 問は MetricFlow がたどれる段数を超えた JOIN が必要な問いです。LLM は Anthropic の Claude Sonnet 4.6 と OpenAI の GPT-5.3 Codex で、記事は 2023 年 11 月に GPT-4 で計測した結果も並べています。以下は、記事の表を図にしたものです。
 
 {{< figure src="images/semantic-layer_benchmark.webp" alt="左のパネルはセマンティックレイヤーの範囲内の問い。Text-to-SQL は GPT-4 で 26.9%、Sonnet 4.6 で 62.5%、GPT-5.3 Codex で 51.2%。セマンティックレイヤーは 83.1%、100%、100%。右のパネルは JOIN の段数が多すぎる問い。Text-to-SQL は 48.3%、70.0%、100%、セマンティックレイヤーはいずれも 0%" caption="dbt Labs のベンチマーク（2026-04-07 公開）の正答率。GPT-4 は 2023 年 11 月の結果（dbt Labs の記事の表から作図）" align="center" >}}
 
@@ -280,13 +280,13 @@ dbt のモデルを足した後は、Sonnet 4.6 の Text-to-SQL が 90.0%・セ�
 
 - 指標の定義が一箇所にあり、ダッシュボード・表計算・LLM のどれから問い合わせても同じ数字になる
 - エンティティの型から JOIN の向きが決まり、fan-out で膨らんだ数字を出さない
-- 定義から数えられない問いは、誤った数字ではなくエラーで返る
+- 定義から集計できない問いは、誤った数字ではなくエラーで返る
 - LLM は指標と切り口を選ぶだけで済み、SQL の書き間違いが答えに入らない
 - 「売上」の定義を変える時、直すのは YAML の 1 か所になる
 
 ### 欠点
 
-セマンティックレイヤーは、問い合わせの自由さと引き換えに、選んだ指標をその定義に従って集計します。その代わりに、次の制約があります。
+セマンティックレイヤーは、クエリの自由さと引き換えに、選んだ指標をその定義に従って集計します。その代わりに、次の制約があります。
 
 - 定義していない指標・切り口・経路の問いには、まったく答えられない
 - 指標とエンティティを定義し、テーブルの変更に合わせて保守する手間が掛かる

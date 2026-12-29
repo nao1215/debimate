@@ -42,7 +42,7 @@ Row Store と Column Store は、1 回の処理で触る行と列の形が違い
 | 1 行の全ての列を読む・書く（OLTP） | 1 行が 1 か所にまとまっていて速い | 列の数だけ別の場所を読み書きする |
 | 大量の行から少数の列だけを読む（OLAP） | 使わない列も同じブロックに載ってくる | 使う列だけを読める |
 
-Row Store も [B-Tree](/notes/database-systems/b-tree/) の索引があれば、条件に合う少数の行を素早く探せます。しかし、表の大部分を読む集計では索引が役に立ちにくく、表を全部読むことになります（[Index Scan](/notes/database-systems/index-scan/) の「見積もりでシーケンシャルスキャンに負ける条件」）。
+Row Store も [B-Tree](/notes/database-systems/b-tree/) のインデックスがあれば、条件に合う少数の行を素早く探せます。しかし、表の大部分を読む集計ではインデックスが役に立ちにくく、表を全部読むことになります（[Index Scan](/notes/database-systems/index-scan/) の「推定でシーケンシャルスキャンに負ける条件」）。
 
 ---
 
@@ -62,7 +62,7 @@ Row Store も [B-Tree](/notes/database-systems/b-tree/) の索引があれば、
 
 ---
 
-### CSV と Parquet で読む量を数える実験
+### CSV と Parquet で読む量をカウントする実験
 
 [Parquet のファイル](https://parquet.apache.org/docs/file-format/)は、行をいくつかの塊に分けて格納します。この塊を row group と呼び、row group の中では列ごとに値を並べます（1 つの row group の 1 列分を column chunk と呼びます）。
 
@@ -70,7 +70,7 @@ Row Store も [B-Tree](/notes/database-systems/b-tree/) の索引があれば、
 
 以下が、実験の SQL の抜粋です。400 万行の売上の表を作り、同じ表を [CSV](https://www.rfc-editor.org/rfc/rfc4180) と Parquet に書き出します。
 
-読んだバイト数は、DuckDB の [FileSystem ログ](https://duckdb.org/docs/1.5/operations_manual/logging/overview)に記録された `READ` の `bytes` を合計して数えます。v1.5 は読んだファイルを既定でキャッシュし、キャッシュから返った分はログに出ないので、計測の前にキャッシュを無効にしています。
+読んだバイト数は、DuckDB の [FileSystem ログ](https://duckdb.org/docs/1.5/operations_manual/logging/overview)に記録された `READ` の `bytes` を合計してカウントします。v1.5 は読んだファイルをデフォルトでキャッシュし、キャッシュから返った分はログに出ないので、計測の前にキャッシュを無効にしています。
 
 SQL の全体は [lab/columnar.sql](lab/columnar.sql)、出力は [lab/output.txt](lab/output.txt) です。本記事の DuckDB のドキュメントへのリンクは、実験と同じ v1.5 系のものです。
 
@@ -106,18 +106,18 @@ WHERE message::JSON->>'op' = 'READ';
 
 `PARQUET_VERSION v2` は、Parquet の新しいバージョンの形式で書く指定です。v1.5.5 の実験では、V2 を指定した時だけ `id` と `ts` が `DELTA_BINARY_PACKED` になりました。V2 を読めない古い読み手もあります。
 
-Parquet のファイルはどれも、DuckDB が既定で使う Snappy で圧縮されていて（`compression` 列が `SNAPPY`）、下のサイズの比にはエンコードと Snappy の両方の効果が入っています。`sales_shuffled.parquet` は、行の順序だけを崩したファイルです。
+Parquet のファイルはどれも、DuckDB がデフォルトで使う Snappy で圧縮されていて（`compression` 列が `SNAPPY`）、下のサイズの比にはエンコードと Snappy の両方の効果が入っています。`sales_shuffled.parquet` は、行の順序だけを崩したファイルです。
 
 書き出した 400 万行の大きさは、以下の通りです。
 
 | ファイル | バイト数 | CSV との比 |
 |---|---:|---:|
 | `sales.csv` | 186,140,615 | 1 |
-| `sales_v1.parquet`（既定の設定） | 53,098,986 | 1/3.5 |
+| `sales_v1.parquet`（デフォルトの設定） | 53,098,986 | 1/3.5 |
 | `sales_shuffled.parquet` | 46,495,391 | 1/4.0 |
 | `sales.parquet` | 11,943,009 | 1/15.6 |
 
-CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet でも、`sales.parquet` と比べると既定の設定のままでは 4.4 倍、行の順序を崩すと 3.9 倍に膨らみます。理由は、列ごとのエンコードを見ると分かります。
+CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet でも、`sales.parquet` と比べるとデフォルトの設定のままでは 4.4 倍、行の順序を崩すと 3.9 倍に膨らみます。理由は、列ごとのエンコードを見ると分かります。
 
 ```text
 ┌─────────┬─────────────────────┬─────────┐
@@ -135,13 +135,13 @@ CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet で
 
 {{< figure src="images/colsizes.svg" alt="3 本の積み上げ棒。ts の順に書いた sales.parquet は amount が大半を占め、ts と id はほぼ 0 で、列の合計は 11.4 MB。region, id の順に並べ替えると region はほぼ 0 になるが ts が膨らみ 19.7 MB。行の順序を崩すと ts と id が大きく膨らみ 45.9 MB。amount と status の幅は 3 本でほぼ変わらない" caption="行の順序ごとの、列ごとのバイト数" align="center" >}}
 
-400 万個の `id` と `ts` が、それぞれ 3 KB 足らずに収まっています。隣との差が常に 1 と 6 秒なので、Delta で引いた後の残りが全て 0 になり、ほとんど何も書かないからです。
+400 万個の `id` と `ts` が、それぞれ 3 KB 足らずです。隣との差が常に 1 と 6 秒なので、Delta で引いた後の残りが全て 0 になり、ほとんど何も書かないからです。
 
-既定の設定（V1）では、この 2 列が `PLAIN`（値をそのまま並べる）になり、ファイルは 53 MB でした。行の順序を崩したファイルでは、差が大きくばらつくので、`ts` は 23,031,839 バイト、`id` は 11,525,343 バイトに膨らみました。
+デフォルトの設定（V1）では、この 2 列が `PLAIN`（値をそのまま並べる）になり、ファイルは 53 MB でした。行の順序を崩したファイルでは、差が大きくばらつくので、`ts` は 23,031,839 バイト、`id` は 11,525,343 バイトに膨らみました。
 
 `region` は 8 種類の都市名で、1 値あたり約 4 ビットでした。理論上の 3 ビットより大きいのは、DuckDB の書き手が番号の幅を最大の番号 7 ではなく辞書の大きさ 8 から決め、4 ビットにするからです。v1.5.5 の[書き手の実装](https://github.com/duckdb/duckdb/blob/v1.5.5/extension/parquet/include/writer/templated_column_writer.hpp#L97)が、[幅を求める関数](https://github.com/duckdb/duckdb/blob/v1.5.5/extension/parquet/include/parquet_rle_bp_decoder.hpp#L87-L96)に辞書の大きさを渡しています。値がランダムな `amount` は、他の列ほどは縮まず（そのまま並べた 16 MB の約半分）、ファイルの 7 割を占めています。
 
-ちなみに、`region` で並べ、同じ `region` の中では `id` の順に書くと、`region` は同じ値の連続になり 2,049 バイトまで縮みます。しかし、その代わりに `ts` が 7,252,651 バイトに膨らみました。どの列の順に並べるかは、どの列を縮めるかの選択でもあります。
+ちなみに、`region` で並べ、同じ `region` の中では `id` の順に書くと、`region` は同じ値の連続になり 2,049 バイトまで縮みます。しかし、その代わりに `ts` が 7,252,651 バイトに膨らみました。どの列の順に並べるかは、どの列を縮小するかの選択でもあります。
 
 ---
 
@@ -149,7 +149,7 @@ CSV と比べて、`sales.parquet` は 15.6 分の 1 です。同じ Parquet で
 
 Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（スキャン）まで下ろし、条件に合わない行を早い段階で捨てる最適化です。
 
-さらに、塊ごとの最小値と最大値を記録しておけば、条件に合う行が 1 行も無い塊は、中身を読まずに飛ばせます。この最小値と最大値の一覧を zone map と呼びます。Parquet ではメタデータの統計が zone map に当たり、[DuckDB の Parquet の説明](https://duckdb.org/docs/1.5/data/parquet/overview)にも、条件の pushdown で zone map を使ってファイルの一部を飛ばせるとあります。
+さらに、塊ごとの最小値と最大値を記録しておけば、条件に合う行が 1 行も無い塊は、中身を読まずにスキップできます。この最小値と最大値の一覧を zone map と呼びます。Parquet ではメタデータの統計が zone map に当たり、[DuckDB の Parquet の説明](https://duckdb.org/docs/1.5/data/parquet/overview)にも、条件の pushdown で zone map を使ってファイルの一部をスキップできるとあります。
 
 実験の `sales.parquet` には 33 個の row group があり、最後の 1 個を除いて 122,880 行（約 8.5 日分）ずつ入っています。`ts` の統計の先頭は、以下の通りです。
 
@@ -167,9 +167,9 @@ Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（ス�
 
 {{< figure src="images/rowgroups.svg" alt="3 月 1 日と ts の範囲が重なる row group。ts の順に書いたファイルは 33 個中 6 と 7 の 2 個だけが候補になり、順序を崩したファイルは 33 個全部が候補になる" caption="3 月 1 日の集計で、ts の統計から読み取りの候補に残る row group" align="center" >}}
 
-`ts` の順に書いたファイルでは、3 月 1 日と範囲が重なる row group は 6 と 7 の 2 個だけで、残りの 31 個は統計を見ただけで飛ばせます。1 月から 10 月までの行を混ぜたファイルでは、どの row group でも最小値と最大値の範囲が 3 月 1 日を含みます。そのため、統計では 1 個も飛ばせません。同じ行・同じクエリで、読んだ量は 60 倍違いました。
+`ts` の順に書いたファイルでは、3 月 1 日と範囲が重なる row group は 6 と 7 の 2 個だけで、残りの 31 個は統計を見ただけでスキップできます。1 月から 10 月までの行を混ぜたファイルでは、どの row group でも最小値と最大値の範囲が 3 月 1 日を含みます。そのため、統計では 1 個もスキップできません。同じ行・同じクエリで、読んだ量は 60 倍違いました。
 
-実験で計測した全てのクエリの結果は、以下の通りです。Parquet では、各 `READ` の開始位置をメタデータにある column chunk の範囲に当てはめて、row group と列を数えています。
+実験で計測した全てのクエリの結果は、以下の通りです。Parquet では、各 `READ` の開始位置をメタデータにある column chunk の範囲に当てはめて、row group と列をカウントしています。
 
 | クエリ | 読んだバイト数 | 触れた row group | 読んだ列 |
 |---|---:|---:|---|
@@ -179,7 +179,7 @@ Predicate Pushdown は、`WHERE` の条件をファイルを読む処理（ス�
 | D. 順序を崩した Parquet で C と同じ | 31,408,300 | 33 | amount, ts |
 | E. Parquet で `id = 2000000` の 1 行 | 366,106 | 1 | 5 列全て |
 
-B で Parquet の `amount` 列だけを合計するために読んだバイト数は、CSV の 22 分の 1 です。C はさらに row group を飛ばした効果で、B の 16 分の 1 になりました。`EXPLAIN ANALYZE` で見ると、列の絞り込み（`Projections`）と条件（`Filters`）が、Parquet を読む演算子 `PARQUET_SCAN` に入っています（抜粋）。
+B で Parquet の `amount` 列だけを合計するために読んだバイト数は、CSV の 22 分の 1 です。C はさらに row group をスキップした効果で、B の 16 分の 1 になりました。`EXPLAIN ANALYZE` で見ると、列の絞り込み（`Projections`）と条件（`Filters`）が、Parquet を読む演算子 `PARQUET_SCAN` に入っています（抜粋）。
 
 ```text
 │         TABLE_SCAN        │
@@ -195,7 +195,7 @@ B で Parquet の `amount` 列だけを合計するために読んだバイト�
 
 経過時間は、実験した環境（Linux、32 スレッド、OS のページキャッシュ上）の 2 回目で、A が 0.165 秒、B が 0.003 秒でした。環境で大きく変わる値です。
 
-zone map で塊を飛ばせるのは、条件に使う列の値が塊ごとにまとまっている時です。[DuckDB の索引の説明](https://duckdb.org/docs/1.5/guides/performance/indexing)も、列の値が整列しているほど zone map の価値が上がるとしています。時刻のように追記の順に増える列は自然にまとまりますが、ランダムな ID やハッシュ値の列では、どの塊も範囲が広くなり飛ばせません。
+zone map で塊をスキップできるのは、条件に使う列の値が塊ごとにまとまっている時です。[DuckDB によるインデックスの説明](https://duckdb.org/docs/1.5/guides/performance/indexing)も、列の値が整列しているほど zone map の価値が上がるとしています。時刻のように追記の順に増える列は自然にまとまりますが、ランダムな ID やハッシュ値の列では、どの塊も範囲が広くなりスキップできません。
 
 ---
 
@@ -207,7 +207,7 @@ Boncz 氏らの論文 [MonetDB/X100: Hyper-Pipelining Query Execution](https://w
 
 足し算 1 回に約 20 サイクルの呼び出しのコストが掛かり、1 回分の計算では呼び出しのコストを薄められません。また、1 回の呼び出しで依存し合う命令しか実行しないので、CPU のパイプラインに空きが出ます。
 
-X100 は、1 行ではなく、約 1000 個の値を並べた配列（vector）を単位にして演算子間で受け渡す方式を取りました。この処理を Vectorized Execution と呼びます。vector は、CPU のキャッシュに収まる大きさの配列です。
+X100 は、1 行ではなく、約 1000 個の値を並べた配列（vector）を単位にして演算子間で受け渡す方式を取りました。この処理を Vectorized Execution と呼びます。vector は、CPU のキャッシュ容量を超えない大きさの配列です。
 
 以下は、400 万行の合計で、1 行ずつ渡す形と 2,048 件の vector ずつ渡す形とで、演算子の間で呼び出しが何回起きるかを比べた図です。
 
@@ -215,7 +215,7 @@ X100 は、1 行ではなく、約 1000 個の値を並べた配列（vector）�
 
 配列を回すループでは、各要素の計算が前後の要素に依存しません。そのため、コンパイラが命令を詰めて並べたり、1 命令で複数の値を計算する SIMD（Single Instruction, Multiple Data）命令を使ったりしやすくなります。
 
-Column Store は列の値を最初から配列として持つので、この処理の形と相性が良いです。DuckDB の [vector の説明](https://duckdb.org/docs/1.5/internals/vector)では、既定の vector の大きさは 2048 件です。
+Column Store は列の値を最初から配列として持つので、この処理の形と相性が良いです。DuckDB の [vector の説明](https://duckdb.org/docs/1.5/internals/vector)では、デフォルトでは vector の大きさは 2048 件です。
 
 ---
 
@@ -223,7 +223,7 @@ Column Store は列の値を最初から配列として持つので、この処�
 
 Column Store が苦手なのは、OLTP の形の処理です。上記の表の E は、`id = 2000000` の 1 行を返すクエリでした。
 
-`id` の統計で row group 16 の 1 個に絞れましたが、1 行を組み立てるには 5 列それぞれの column chunk を読む必要があり、366,106 バイトを読みました。返す 1 行は、CSV にすると 47 バイト程度の大きさです。B-Tree の索引を持つ Row Store なら、数ページを読めば 1 行に届きます。
+`id` の統計で row group 16 の 1 個に絞れましたが、1 行を組み立てるには 5 列それぞれの column chunk を読む必要があり、366,106 バイトを読みました。返す 1 行は、CSV にすると 47 バイト程度の大きさです。B-Tree のインデックスを持つ Row Store なら、数ページを読めば 1 行に届きます。
 
 更新はさらに不利です。1 行の `amount` を書き換えるとしても、その値は辞書の番号として bit packing で詰められ、圧縮された塊の中にあります。1 か所だけを書き換えるには、塊を展開して作り直すことになります。Parquet のファイルはメタデータを末尾にまとめて書く形式で、一部だけを書き換える手順はありません。変更するなら新しいファイルを書きます。
 
@@ -246,7 +246,7 @@ flowchart LR
 
 - 集計で使う列だけを読むので、列の多い表ほど読む量が減る
 - 同じ型の似た値が並び、Dictionary や Delta で大きく縮む
-- row group ごとの最小値と最大値で、条件に合わない塊を読まずに飛ばせる
+- row group ごとの最小値と最大値で、条件に合わない塊を読まずにスキップできる
 - 列の値を配列のまま処理でき、Vectorized Execution と組み合わせやすい
 
 ---
@@ -257,7 +257,7 @@ Column Store には、次の制約があります。
 
 - 1 行を組み立てるのに、列の数だけ別の場所を読む
 - 圧縮した塊の一部を書き換えられず、更新は別の場所に貯めてまとめる仕組みが必要になる
-- zone map で飛ばせる塊の数が行の順序に左右され、並べ替える列の選び方で他の列の圧縮率も変わる
+- zone map でスキップできる塊の数が行の順序に左右され、並べ替える列の選び方で他の列の圧縮率も変わる
 - 1 行ずつの小さな挿入をまとめずに書き続けると、小さな塊やファイルが増えて読む効率が落ちる
 
 ---
@@ -269,4 +269,4 @@ Column Store には、次の制約があります。
 - 表の列が少なく、ほとんどのクエリが全ての列を使う場合
 - 絞り込みに使う列の値がランダムで、どの塊にも全範囲の値が混ざる場合
 
-最後の項目は、Column Store が使えないという意味ではありません。列を選ぶ効果は残り、実験の D でも CSV の 6 分の 1 しか読んでいません。飛ばせなくなるのは row group の単位で、その列の順に並べて書き直せば効果は戻ります。
+最後の項目は、Column Store が使えないという意味ではありません。列を選ぶ効果は残り、実験の D でも CSV の 6 分の 1 しか読んでいません。スキップできなくなるのは row group の単位で、その列の順に並べて書き直せば効果は戻ります。

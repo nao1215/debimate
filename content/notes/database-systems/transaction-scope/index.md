@@ -73,9 +73,9 @@ Time: 4005.503 ms (00:04.006)
 
 以下は、上記の実行を時間軸に並べた図です。
 
-{{< figure src="images/transaction-scope_lock_wait.svg" alt="時間軸 0〜6 秒。注文 A は 0 秒の UPDATE から 5 秒の COMMIT まで青い枠の「決済のレスポンス待ちを模した 5 秒」で、その下に行ロックの青い帯が同じ長さで続く。注文 B は 1 秒の UPDATE から 5 秒まで黄土色の「UPDATE に 4,006 ms」で、5 秒の点で更新が進む。3 秒の位置の破線から「3 秒後: A は idle in transaction、B は Lock で待つ」の注記" caption="PostgreSQL 17.10 で測った、注文 B の UPDATE に掛かった時間" align="center" >}}
+{{< figure src="images/transaction-scope_lock_wait.svg" alt="時間軸 0〜6 秒。注文 A は 0 秒の UPDATE から 5 秒の COMMIT まで青い枠の「決済のレスポンス待ちを模した 5 秒」で、その下に行ロックの青い帯が同じ長さで続く。注文 B は 1 秒の UPDATE から 5 秒まで黄土色の「UPDATE に 4,006 ms」で、5 秒の点で更新が進む。3 秒の位置の破線から「3 秒後: A は idle in transaction、B は Lock で待つ」の注記" caption="PostgreSQL 17.10 で計測した、注文 B の UPDATE に掛かった時間" align="center" >}}
 
-在庫数を 1 減らすだけの注文 B の `UPDATE` に、4 秒掛かりました。A の `UPDATE` から 3 秒後、注文 A は `idle in transaction`、つまり開いたまま次の文を待つ状態で、DB の中では何も処理していません。それでも行ロックは A が持ち続けます。ロック待ちを打ち切る [`lock_timeout`](https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-LOCK-TIMEOUT) は既定で無効なので、B の待ちは A のレスポンス待ちに合わせて伸びます。
+在庫数を 1 減らすだけの注文 B の `UPDATE` に、4 秒掛かりました。A の `UPDATE` から 3 秒後、注文 A は `idle in transaction`、つまり開いたまま次の文を待つ状態で、DB の中では何も処理していません。それでも行ロックは A が持ち続けます。ロック待ちを打ち切る [`lock_timeout`](https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-LOCK-TIMEOUT) はデフォルトで無効なので、B の待ちは A のレスポンス待ちに合わせて伸びます。
 
 <br>
 

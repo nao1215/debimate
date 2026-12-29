@@ -15,9 +15,9 @@ topics: ["Data Modeling"]
 
 例えば、会員（`members`）と注文（`orders`）で、会員 42 を消した時の違いは以下のようになります。
 
-{{< figure src="images/foreign-key_concept.svg" alt="左は外部キーのない表で、会員 42 を DELETE すると成功し、42 を指していた 2 件の注文が参照先のない孤児レコードとして残る。右は外部キーのある表で、既定の NO ACTION により同じ DELETE がエラーで止まり、会員 42 は消えない" caption="会員 42 を DELETE した結果（外部キーなし／外部キーありで既定の NO ACTION）" align="center" >}}
+{{< figure src="images/foreign-key_concept.svg" alt="左は外部キーのない表で、会員 42 を DELETE すると成功し、42 を指していた 2 件の注文が参照先のない孤児レコードとして残る。右は外部キーのある表で、デフォルトの NO ACTION により同じ DELETE がエラーで止まり、会員 42 は消えない" caption="会員 42 を DELETE した結果（外部キーなし／外部キーありでデフォルトの NO ACTION）" align="center" >}}
 
-上記の図の左右の表で、参照される `members` を親、参照する `orders` を子と呼びます。子の `member_id` が外部キーです。制約が無い左では親だけが消え、42 を指していた注文は参照先の無い孤児レコードとして残ります。右は、親を消した時に子をどう扱うかを指定しない既定の動作で、指定によっては親を消せます。
+上記の図の左右の表で、参照される `members` を親、参照する `orders` を子と呼びます。子の `member_id` が外部キーです。制約が無い左では親だけが消え、42 を指していた注文は参照先の無い孤児レコードとして残ります。右は、親を消した時に子をどう扱うかを指定しないデフォルトの動作で、指定によっては親を消せます。
 
 <br>
 
@@ -35,7 +35,7 @@ topics: ["Data Modeling"]
 
 ### 外部キーが無い時に生まれる孤児レコード
 
-制約は子の表に書きます。参照先のカラムは、値から 1 件に決まる（重複しない）ことを DB が保証している必要があります。索引は、カラムの値から該当するレコードの位置を引ける補助の構造です。PostgreSQL でこの保証に当たるのは、主キー（その表でレコードを一意に決めるカラム）・[一意制約](../unique-constraint/)・一意索引（部分索引を除く）のどれかです。
+制約は子の表に書きます。参照先のカラムは、値から 1 件に決まる（重複しない）ことを DB が保証している必要があります。インデックスは、カラムの値から該当するレコードの位置を引ける補助の構造です。PostgreSQL でこの保証に当たるのは、主キー（その表でレコードを一意に決めるカラム）・[一意制約](../unique-constraint/)・一意インデックス（部分インデックスを除く）のどれかです。
 
 参照する値が参照先で一意に特定できないと、`orders` を作る `CREATE TABLE` が失敗します。
 
@@ -72,9 +72,9 @@ flowchart TB
 INSERT INTO orders (id, member_id, amount) VALUES (1001, 999, 3000);
 ```
 
-このレコードを含む注文表に会員名を付けて一覧する問い合わせを考えます。`orders` と `members` を `INNER JOIN` で繋ぐと、対応する会員のレコードが無い注文 1001 は結果から消えます。孤児レコードがこの 1 件だけなら、`orders` を単独で合計した売上とは、3,000 円の差が出ます。
+このレコードを含む注文表に会員名を付けて一覧するクエリを考えます。`orders` と `members` を `INNER JOIN` で繋ぐと、対応する会員のレコードが無い注文 1001 は結果から消えます。孤児レコードがこの 1 件だけなら、`orders` を単独で合計した売上とは、3,000 円の差が出ます。
 
-どちらの問い合わせも書いた通りに動いているので、DB は矛盾を報告しません。孤児レコードを検出するには、参照先が存在しないレコードを検索する必要があります。
+どちらのクエリも書いた通りに動いているので、DB は矛盾を報告しません。孤児レコードを検出するには、参照先が存在しないレコードを検索する必要があります。
 
 ---
 
@@ -124,7 +124,7 @@ sequenceDiagram
 
 上記の図の注文 API は、自分の見た結果に従って正しく動いています。確認した時点では会員 42 が実在し、`INSERT` を出す時点では実在しません。
 
-競合した時にどう振る舞うかは、分離レベル（同時に走るトランザクションどうしが互いの変更をどこまで見るかの設定）・ロックの取り方・DBMS（Database Management System）の実装方式で変わります。
+競合した時にどう動作するかは、分離レベル（同時に走るトランザクションどうしが互いの変更をどこまで見るかの設定）・ロックの取り方・DBMS（Database Management System）の実装方式で変わります。
 
 これらを工夫して競合を防げても、「`orders.member_id` は必ず `members.id` を指す」という規則を守り続ける責任は、注文を `INSERT` する処理にも会員を `DELETE` する処理にも残ります。分離レベルは [Transaction Isolation](../transaction-isolation/) のノートで扱っています。
 
@@ -145,7 +145,7 @@ DETAIL:  Key (member_id)=(42) is not present in table "members".
 
 外部キー制約を書いても、全てのレコードが検査されるとは限りません。まず、制約が有効になっていることが必要です。
 
-SQLite のドキュメントには「[Foreign key constraints are disabled by default (for backwards compatibility), so must be enabled separately for each database connection.](https://www.sqlite.org/foreignkeys.html)」（外部キー制約は既定で無効で、接続ごとに有効にする必要がある）とあります。
+SQLite のドキュメントには「[Foreign key constraints are disabled by default (for backwards compatibility), so must be enabled separately for each database connection.](https://www.sqlite.org/foreignkeys.html)」（外部キー制約はデフォルトで無効で、接続ごとに有効にする必要がある）とあります。
 
 制約を後から張る場合は、検査の範囲に注意が必要です。PostgreSQL で `NOT VALID` を付けると、制約を足す前からあるレコードの一括検査を省けます。以降の `INSERT` と、参照のカラムを変える `UPDATE` には制約が掛かり、既存のレコードは後から `VALIDATE CONSTRAINT` で検証できます。
 
@@ -159,13 +159,13 @@ SQLite のドキュメントには「[Foreign key constraints are disabled by de
 
 外部キー制約を張ると、親のレコードを消す操作の意味を決める必要が出ます。`ON DELETE` に何を書くかで、削除が子にどう及ぶのかが変わります。制約は通常、文ごとに検査され、`DEFERRABLE` を付けた制約では `COMMIT` まで遅らせられます。PostgreSQL が用意している指定で、会員 42 の削除を試みた後に残るものは以下の通りです。
 
-{{< figure src="images/foreign-key_on_delete.svg" alt="ON DELETE の指定ごとの 4 列。NO ACTION と RESTRICT は会員 42 が残り、注文は member_id = 42 のまま会員を指し、DELETE はエラーになる。CASCADE は会員も注文も点線で消える。SET NULL は member_id が NULL 可なら会員が消え、注文は member_id = NULL で残る。SET DEFAULT は別の会員 ID が既定値なら会員 42 が消え、注文は member_id = 既定値で残る" caption="会員 42 の削除を試みた結果を ON DELETE の指定ごとに比較" align="center" >}}
+{{< figure src="images/foreign-key_on_delete.svg" alt="ON DELETE の指定ごとの 4 列。NO ACTION と RESTRICT は会員 42 が残り、注文は member_id = 42 のまま会員を指し、DELETE はエラーになる。CASCADE は会員も注文も点線で消える。SET NULL は member_id が NULL 可なら会員が消え、注文は member_id = NULL で残る。SET DEFAULT は別の会員 ID がデフォルト値なら会員 42 が消え、注文は member_id = デフォルト値で残る" caption="会員 42 の削除を試みた結果を ON DELETE の指定ごとに比較" align="center" >}}
 
-`CASCADE` の連鎖は、子を参照する表でも `CASCADE` を指定していれば、子の子にも続きます。`SET NULL` は、参照のカラムが `NOT NULL` ならその `DELETE` が失敗します。`SET DEFAULT` は、既定値が `NULL` 以外なら、その値を持つ親のレコードが必要です。
+`CASCADE` の連鎖は、子を参照する表でも `CASCADE` を指定していれば、子の子にも続きます。`SET NULL` は、参照のカラムが `NOT NULL` ならその `DELETE` が失敗します。`SET DEFAULT` は、デフォルト値が `NULL` 以外なら、その値を持つ親のレコードが必要です。
 
 <br>
 
-既定の `NO ACTION` と `RESTRICT` は、どちらも子が残っていれば親を消せません。違いは、`NO ACTION` だけが `DEFERRABLE` を付けた制約で検査を遅らせられることです。ただし既定は `NOT DEFERRABLE` なので、上の `CREATE TABLE` のままでは検査を遅らせられません。
+デフォルトの `NO ACTION` と `RESTRICT` は、どちらも子が残っていれば親を消せません。違いは、`NO ACTION` だけが `DEFERRABLE` を付けた制約で検査を遅らせられることです。ただしデフォルトは `NOT DEFERRABLE` なので、上の `CREATE TABLE` のままでは検査を遅らせられません。
 
 検査を `COMMIT` まで遅らせると、親と子をまとめて差し替える処理を書けます。例えば、親のレコードをいったん消して同じ ID で入れ直す処理は、途中で一時的に参照先が欠けても、`COMMIT` の時点でそろっていれば違反になりません。`RESTRICT` はこうした操作も拒否します。利用できる指定と検査のタイミングは DBMS で違います。
 
@@ -185,7 +185,7 @@ flowchart TB
 
 会員と注文の例では、退会しても過去の売上を記録した注文と、その注文から会員への参照を残します。案件から担当者への参照のように、相手が居なくなってもレコードそのものは残したい関係では `SET NULL` が合います。
 
-`CASCADE` を「親を消す時に子を消す手間が省ける指定」として選ぶと、子が親なしで意味を持つかという判断を飛ばしてしまいます。注文明細にも `CASCADE` を指定すると、会員を 1 件消した結果として、注文と注文明細がまとめて消える構成にもなります。レコードを残したい要求は、[Soft Delete](../soft-delete/) のノートで扱う設計課題です。
+`CASCADE` を「親を消す時に子を消す手間が省ける指定」として選ぶと、子が親なしで意味を持つかという判断をスキップしてしまいます。注文明細にも `CASCADE` を指定すると、会員を 1 件消した結果として、注文と注文明細がまとめて消える構成にもなります。レコードを残したい要求は、[Soft Delete](../soft-delete/) のノートで扱う設計課題です。
 
 ---
 
@@ -199,7 +199,7 @@ flowchart TB
 
 前の 2 つは、制約を置ける場所に親が居ない形です。3 つ目は親が同じ DB に居るので事情が違います。追記しかしないから張れないのではなく、現在の会員との関係を保つ必要が無く、その時点の記録として独立して残すことに意味があるからです。`RESTRICT` で親の削除を止めるのも `CASCADE` で消すのも、この要求には合いません。
 
-3 つ目では、`SET NULL` で参照だけ外す選択も残っています。参照のカラムを `NOT NULL` にできないことと、消えた相手が誰だったかを別のカラムに写しておく必要が出ることが、その代償です。記録として残すカラムを別に持てるなら、外部キー制約を保ったままレコードを残せます。
+3 つ目では、`SET NULL` で参照だけ外す選択も残っています。参照のカラムを `NOT NULL` にできないことと、消えた相手が誰だったかを別のカラムにコピーしておく必要が出ることが、その代償です。記録として残すカラムを別に持てるなら、外部キー制約を保ったままレコードを残せます。
 
 制約を外した場合、参照整合性を守る担当は DB の外に移ります。移し先は、代表的には次の 3 つです。
 
@@ -239,16 +239,16 @@ WHERE o.member_id IS NOT NULL
 外部キー制約を使うと、DB での検査処理やデータを投入する順序に、次の制約があります。
 
 - 子を追加する時と参照先を変える時に親の存在を確認するので、書き込みの負担が増える
-- 親の削除やキーの更新のたびに子を探すので、子のカラムに索引が無いと表の走査になる
+- 親の削除やキーの更新のたびに子を探すので、子のカラムにインデックスが無いと表の走査になる
 - 表をまたぐ検査なので、親と子が別のノードに分かれる構成では張りにくい
 - 一括での投入や DB の移行で、親から先に入れるという順序の縛りが出る
 - `CASCADE` の連鎖が、設計時に想定した範囲を超えて広がることがある
 
-欠点に挙げた、子のカラムに張る索引は、DBMS によって扱いが違います。PostgreSQL のドキュメントには「[the declaration of a foreign key constraint does not automatically create an index on the referencing columns](https://www.postgresql.org/docs/current/ddl-constraints.html)」（外部キー制約の宣言は、参照するカラムに索引を自動では作らない）とあります。
+欠点に挙げた、子のカラムに張るインデックスは、DBMS によって扱いが違います。PostgreSQL のドキュメントには「[the declaration of a foreign key constraint does not automatically create an index on the referencing columns](https://www.postgresql.org/docs/current/ddl-constraints.html)」（外部キー制約の宣言は、参照するカラムにインデックスを自動では作らない）とあります。
 
-DBMS によっては自動で作るものもあります。例えば、[MySQL の InnoDB](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html) は、外部キーの検査で表を走査しないように、参照する側に使える索引が無ければ自動で作ります。
+DBMS によっては自動で作るものもあります。例えば、[MySQL の InnoDB](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html) は、外部キーの検査で表を走査しないように、参照する側に使えるインデックスが無ければ自動で作ります。
 
-索引の有無で親の削除がどう変わるのかを以下の図に示します。
+インデックスの有無で親の削除がどう変わるのかを以下の図に示します。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -259,9 +259,9 @@ flowchart LR
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-図のように索引がないと、注文を持たない会員を 1 件消す操作は、子の表が大きくなるほど重くなります。索引の構造は [B-Tree](../b-tree/) のノートで扱っています。
+図のようにインデックスがないと、注文を持たない会員を 1 件消す操作は、子の表が大きくなるほど重くなります。インデックスの構造は [B-Tree](../b-tree/) のノートで扱っています。
 
-PostgreSQL 17.11 で、この差を測りました。`members` は 10 万件で、`orders` の `member_id` には 1〜50,000 を一様に入れます。注文を持たない会員を 1 件 `DELETE` し、外部キーの検査を含む実行時間を `EXPLAIN ANALYZE` で読みました。`BEGIN` と `ROLLBACK` で挟んで表を変えずに 21 回繰り返し、中央値を取っています。共有バッファは表が収まる 1 GB にし、最初の 1 回は集計から外しています。
+PostgreSQL 17.11 で、この差を計測しました。`members` は 10 万件で、`orders` の `member_id` には 1〜50,000 を一様に入れます。注文を持たない会員を 1 件 `DELETE` し、外部キーの検査を含む実行時間を `EXPLAIN ANALYZE` で読みました。`BEGIN` と `ROLLBACK` で挟んで表を変えずに 21 回繰り返し、中央値を取っています。共有バッファは表を格納できる 1 GB にし、最初の 1 回は集計から外しています。
 
 ```python
 # 抜粋。全体は lab/fk_delete.py
@@ -273,7 +273,7 @@ for i in range(REPEAT + 1):
 
 全体は [lab/fk_delete.py](https://github.com/nao1215/debimate/blob/main/content/notes/database-systems/foreign-key/lab/fk_delete.py) にあります。結果は次の通りです。
 
-{{< figure src="images/foreign-key_delete_time.svg" alt="子の表の件数を横軸、親 1 件の DELETE の時間を縦軸に取った両対数のグラフ。索引が無いと時間は件数にほぼ比例して 400 万件で約 240 ms に伸び、索引があると件数によらず 1 ms 未満に留まる。" caption="子の件数と、親 1 件の DELETE にかかる時間" align="center" >}}
+{{< figure src="images/foreign-key_delete_time.svg" alt="子の表の件数を横軸、親 1 件の DELETE の時間を縦軸に取った両対数のグラフ。インデックスが無いと時間は件数にほぼ比例して 400 万件で約 240 ms に伸び、インデックスがあると件数によらず 1 ms 未満に留まる。" caption="子の件数と、親 1 件の DELETE にかかる時間" align="center" >}}
 
 <br>
 
@@ -294,6 +294,6 @@ child_rows  index  delete_ms  fk_check_ms   scan of orders in the FK lookup
 
 <br>
 
-上記の図の通り、索引が無い（no index on orders.member_id）と親 1 件の削除にかかる時間は子の件数にほぼ比例し、400 万件では約 240 ms でした。時間のほとんどは外部キーの検査（測定値の `fk_check_ms`）です。索引があれば、どの件数でも 1 ms 未満でした。
+上記の図の通り、インデックスが無い（no index on orders.member_id）と親 1 件の削除にかかる時間は子の件数にほぼ比例し、400 万件では約 240 ms でした。時間のほとんどは外部キーの検査（測定値の `fk_check_ms`）です。インデックスがあれば、どの件数でも 1 ms 未満でした。
 
 欠点に挙げた、親と子が別のノードに分かれる構成についても、分散を前提に作られた DBMS には、[CockroachDB](https://docs.cockroachlabs.com/docs/stable/foreign-key) のように外部キー制約に対応するものがあります。

@@ -1,5 +1,5 @@
 ---
-title: "LSM-Tree - 上書きせずに追記する索引とコンパクション"
+title: "LSM-Tree - 上書きせずに追記するインデックスとコンパクション"
 date: 2026-11-10
 draft: false
 series: ["技術ノート", "Database Systems"]
@@ -10,7 +10,7 @@ topics: ["Storage Engine"]
 cardImage: "images/lsm-tree_space_timeline.svg"
 ---
 
-LSM-Tree（Log-Structured Merge-Tree）は、更新をメモリに貯めてから、キーの順に並べたファイルとしてディスクにまとめて書く索引です。ディスクに書いたキーを更新すると、新しいバージョンは次に書くファイルに入り、古いバージョンは後から実行するコンパクション（compaction）で捨てます。
+LSM-Tree（Log-Structured Merge-Tree）は、更新をメモリに貯めてから、キーの順に並べたファイルとしてディスクにまとめて書くインデックスです。ディスクに書いたキーを更新すると、新しいバージョンは次に書くファイルに入り、古いバージョンは後から実行するコンパクション（compaction）で捨てます。
 
 キーと値を保存する組み込みの KVS（Key-Value Store）である [RocksDB](https://rocksdb.org/) や [LevelDB](https://github.com/google/leveldb)、分散 DB（データベース）の [Apache Cassandra](https://cassandra.apache.org/) が、この考え方でデータを保存しています。
 
@@ -52,17 +52,17 @@ LSM-Tree は更新のたびにディスク上で書く位置を探さず、ど�
 
 B-Tree の更新は、該当するキーを含むページを探し、そのページを書き換える処理です。キーがランダムに届くと、書き換えるページもランダムな位置に散らばります。HDD ではヘッドの移動が、SSD でも小さな書き換えが積み重なります。
 
-LSM-Tree を示した [O'Neil 氏らの論文（1996 年）](https://www.cs.umb.edu/~poneil/lsmtree.pdf)は、取引の履歴表のように挿入が絶えず続く表を題材にしています。論文の見積もりでは、こうした表に B-Tree の索引をリアルタイムに保つと、取引 1 件あたりの I/O コストが実質的に 2 倍になります。
+LSM-Tree を示した [O'Neil 氏らの論文（1996 年）](https://www.cs.umb.edu/~poneil/lsmtree.pdf)は、取引の履歴表のように挿入が絶えず続く表を題材にしています。論文の推定では、こうした表に B-Tree のインデックスをリアルタイムに保つと、取引 1 件あたりの I/O コストが実質的に 2 倍になります。
 
 なお、論文の LSM-Tree はメモリ上の木 C0 とディスク上の木 C1 を少しずつ併合（rolling merge）する形で、本記事で説明する Memtable・SSTable・flush の形は Bigtable や LevelDB の系統です。
 
-そこで LSM-Tree は、索引の変更を後回しにして束ねます。メモリに貯めた変更をキーの順に並べ、大きな塊としてディスクに順に書くので、書く位置を 1 件ごとに探しません。その代わりに、同じキーの新旧のバージョンがディスク上に複数並び、読む処理とコンパクションの処理が増えます。
+そこで LSM-Tree は、インデックスの変更を後回しにして束ねます。メモリに貯めた変更をキーの順に並べ、大きな塊としてディスクに順に書くので、書く位置を 1 件ごとに探しません。その代わりに、同じキーの新旧のバージョンがディスク上に複数並び、読む処理とコンパクションの処理が増えます。
 
 ---
 
 ### 書き込みの経路
 
-LSM-Tree の書き込みは、ログへの追記とメモリ上の表への挿入で完了し、メモリ上の表をディスク上のファイルに書き出すのを待ちません。メモリ上で更新を受け取る表を Memtable と呼び、RocksDB では [Memtable の既定の実装はスキップリスト](https://github.com/facebook/rocksdb/wiki/MemTable)です。スキップリストは、キーの順を保ったまま挿入と探索ができるデータ構造です。
+LSM-Tree の書き込みは、ログへの追記とメモリ上の表への挿入で完了し、メモリ上の表をディスク上のファイルに書き出すのを待ちません。メモリ上で更新を受け取る表を Memtable と呼び、RocksDB では [Memtable でデフォルトの実装はスキップリスト](https://github.com/facebook/rocksdb/wiki/MemTable)です。スキップリストは、キーの順を保ったまま挿入と探索ができるデータ構造です。
 
 メモリの内容は停止で消えます。そこで多くの実装は、Memtable に入れる前に同じ更新を [WAL（Write-Ahead Log、ログ先行書き込み）](/notes/distributed-systems/write-ahead-log/)に追記し、停止後はログから Memtable を作り直します。
 
@@ -79,7 +79,7 @@ LSM-Tree の書き込みは、ログへの追記とメモリ上の表への挿�
   body: immutable Memtable をキーの順に書き出し、この例では最上段のレベル（L0）に置きます。flush が済んだ更新は、復旧時に WAL から読み直す必要がなくなります。
 {{< /note-steps >}}
 
-満杯の目安は、LevelDB では[ログが約 4MB に達した時](https://github.com/google/leveldb/blob/main/doc/impl.md)、RocksDB では `write_buffer_size`（[options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h) で既定 64MB）に達した時に切り替えます。flush は裏のスレッドで実行するので、通常は書き込みの応答を待たせません。
+満杯の目安は、LevelDB では[ログが約 4MB に達した時](https://github.com/google/leveldb/blob/main/doc/impl.md)、RocksDB では `write_buffer_size`（[options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h) でデフォルト 64MB）に達した時に切り替えます。flush は裏のスレッドで実行するので、通常は書き込みの応答を待たせません。
 
 ---
 
@@ -102,13 +102,13 @@ flowchart LR
     N -->|"ない"| E
 ```
 
-上記の図で、SSTable の中を探す前に確認している Bloom filter は、「このキーは確実にない」か「有るかもしれない」かを答える小さなビット列です。SSTable ごとに 1 つ持たせ、「確実にない」なら、その SSTable は中を読まずに飛ばします。
+上記の図で、SSTable の中を探す前に確認している Bloom filter は、「このキーは確実にない」か「有るかもしれない」かを答える小さなビット列です。SSTable ごとに 1 つ持たせ、「確実にない」なら、その SSTable は中を読まずにスキップします。
 
 [RocksDB の Bloom filter](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter) では、キー 1 件あたり約 10 bit で、SSTable に無いキーを問い合わせた時に誤って「有るかもしれない」と答える割合（偽陽性率）が約 1% です。
 
-しかし、キー全体で作った Bloom filter は、キー 1 つを指定した読み取りでしか SSTable を飛ばせません。RocksDB には、キーの先頭部分で作る [prefix Bloom filter](https://github.com/facebook/rocksdb/wiki/Prefix-Seek) もあり、先頭が揃った範囲の検索に限って SSTable を飛ばせます。
+しかし、キー全体で作った Bloom filter は、キー 1 つを指定した読み取りでしか SSTable をスキップできません。RocksDB には、キーの先頭部分で作る [prefix Bloom filter](https://github.com/facebook/rocksdb/wiki/Prefix-Seek) もあり、先頭が揃った範囲の検索に限って SSTable をスキップできます。
 
-例えば、`user100` から `user199` までのような範囲を読む時、キー全体で作った Bloom filter では SSTable を飛ばせないので、範囲に掛かる全ての SSTable を開き、キーの順に突き合わせながら最新のバージョンを選びます。SSTable の数が増えるほど、範囲の読み取りは重くなります。
+例えば、`user100` から `user199` までのような範囲を読む時、キー全体で作った Bloom filter では SSTable をスキップできないので、範囲に掛かる全ての SSTable を開き、キーの順に突き合わせながら最新のバージョンを選びます。SSTable の数が増えるほど、範囲の読み取りは重くなります。
 
 ---
 
@@ -126,7 +126,7 @@ LevelDB の実装メモには、[コンパクションは上書きされた値�
 
 コンパクションは、複数の SSTable を読んで 1 つの並びに併合し、古いバージョンと不要な tombstone を捨てて書き直す処理です。キーの順に並んだ 1 本の並びを sorted run と呼びます。どの SSTable をいつ併合するかで、大きく 2 つのやり方に分かれます。
 
-- size-tiered: 大きさが近い sorted run が一定数揃ったら、まとめて 1 本にする。[Cassandra の size-tiered（STCS）](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/stcs.html) は既定で 4 本
+- size-tiered: 大きさが近い sorted run が一定数揃ったら、まとめて 1 本にする。[Cassandra の size-tiered（STCS）](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/stcs.html) はデフォルトで 4 本
 - leveled: レベルごとに上限の大きさを決め、L1 以降の各レベルを重なりの無い 1 本の sorted run に保つ。上限を超えたら、溢れた分を次のレベルの重なる範囲と併合する
 
 2 つのやり方で、ディスク上の並びは以下のようになります。横軸はキーの範囲で、1 区画が SSTable、1 行が 1 本の sorted run です。
@@ -135,7 +135,7 @@ LevelDB の実装メモには、[コンパクションは上書きされた値�
 
 size-tiered は、同じキーのバージョンが複数の sorted run に散らばったまま残ります。読む時に確認する本数が多く、容量も多く使います。leveled は L1 以降の各レベルで、1 つのキーを探す SSTable が最大 1 本なので、読む本数と容量は抑えられます。しかし、上のレベルから 1 本降ろすたびに次のレベルの重なる部分を書き直すため、同じデータを何度も書きます。
 
-[LevelDB](https://github.com/google/leveldb/blob/main/doc/impl.md) は leveled で、L1 の上限を 10MB、L2 を 100MB と 10 倍ずつ大きくします。RocksDB は [Compaction の wiki](https://github.com/facebook/rocksdb/wiki/Compaction) で、size-tiered に当たる方式を Universal と呼びます。既定の Level は、小さいレベル（L0）を tiered、大きいレベルを leveled にした混合の方式です。
+[LevelDB](https://github.com/google/leveldb/blob/main/doc/impl.md) は leveled で、L1 の上限を 10MB、L2 を 100MB と 10 倍ずつ大きくします。RocksDB は [Compaction の wiki](https://github.com/facebook/rocksdb/wiki/Compaction) で、size-tiered に当たる方式を Universal と呼びます。デフォルトの Level は、小さいレベル（L0）を tiered、大きいレベルを leveled にした混合の方式です。
 
 ---
 
@@ -146,20 +146,20 @@ size-tiered は、同じキーのバージョンが複数の sorted run に散�
 | 増幅 | 定義 | 主に増やす要因 |
 |---|---|---|
 | Write Amplification | ストレージに書いたバイト数 ÷ DB に書いたバイト数 | コンパクションで同じデータを書き直す回数 |
-| Read Amplification | 1 回の問い合わせで読むディスクの回数 | 確認する sorted run の本数 |
+| Read Amplification | 1 回のクエリで読むディスクの回数 | 確認する sorted run の本数 |
 | Space Amplification | ディスク上のファイルの大きさ ÷ データの大きさ | 残っている古いバージョンと tombstone |
 
 前節の通り、leveled は読む本数と容量を抑える代わりに同じデータを何度も書き、size-tiered はその逆です。3 つを同時に小さくすることは難しいと考えられます。
 
-この関係は、[Athanassoulis 氏らの論文（EDBT 2016）](https://openproceedings.org/2016/conf/edbt/paper-12.pdf)で索引全般の性質として整理され、RUM 予想と名付けられました。
+この関係は、[Athanassoulis 氏らの論文（EDBT 2016）](https://openproceedings.org/2016/conf/edbt/paper-12.pdf)でインデックス全般の性質として整理され、RUM 予想と名付けられました。
 
 R・U・M は読み取り（Read）、更新（Update）、メモリ・記憶領域（Memory）の頭文字で、論文は RUM 予想を「Read, Update, Memory – Optimize Two at the Expense of the Third」（2 つを最適化すると、残りの 1 つが犠牲になる）とまとめています。証明された定理ではなく、予想です。
 
 ---
 
-### 最小の LSM-Tree で測る
+### 最小の LSM-Tree で計測する
 
-Python 標準ライブラリだけで書いた[最小の LSM-Tree](lab/lsm.py) で、3 つの増幅がコンパクションのやり方でどう変わるかを測ります。以下は、書き込みとコンパクションを抜き出したコードです。読み取りの経路と同じ順で探す `get`、Bloom filter（キー 1 件あたり 10 bit）、SSTable のクラスは `lab/lsm.py` の全体にあります。
+Python 標準ライブラリだけで書いた[最小の LSM-Tree](lab/lsm.py) で、3 つの増幅がコンパクションのやり方でどう変わるかを計測します。以下は、書き込みとコンパクションを抜き出したコードです。読み取りの経路と同じ順で探す `get`、Bloom filter（キー 1 件あたり 10 bit）、SSTable のクラスは `lab/lsm.py` の全体にあります。
 
 ```python
 TOMBSTONE = None       # a delete is stored as this marker
@@ -230,7 +230,7 @@ class LSM:
 
 `none` はコンパクションを一切実行しない設定で、コンパクションが追い付かない状態の極端な例です。負荷は 3 つとも同じで、2 万種類のキーにランダムに 10 万回 `put` した後、半分の 1 万キーを `delete` します。最後に、ランダムなキーを 2 万回 `get` します。
 
-このコードでは SSTable をメモリ上に置き、量をバイトではなく件数で数え、WAL への追記は含めません。各操作の WAL への追記を 1 件と数えれば、書き込みの増幅は 1 増えます。また、レベルを丸ごと書き直しており、レベル内から一部のファイルだけを選んで併合する LevelDB や RocksDB より単純です。
+このコードでは SSTable をメモリ上に置き、量をバイトではなく件数でカウントし、WAL への追記は含めません。各操作の WAL への追記を 1 件とカウントすれば、書き込みの増幅は 1 増えます。また、レベルを丸ごと書き直しており、レベル内から一部のファイルだけを選んで併合する LevelDB や RocksDB より単純です。
 
 ```sh
 $ python3 lab/lsm.py
@@ -278,15 +278,15 @@ Bloom filter を通すと、中まで読む SSTable は 3 つとも 1 本前後�
 
 `none` の本数は flush の回数に比例して増えます。前節の通り、`get` 1 回で確認する SSTable は leveled と size-tiered が 4〜5 本、`none` が 17 本で、容量の増幅は 10 倍を超えました。このまま書き込みを受け付け続けると、読み取りは遅くなり続け、ディスクも溢れます。
 
-そこで RocksDB は、溜まった量に応じて[書き込みの速度を落とし](/notes/distributed-systems/backpressure/)（slowdown）、それでも追い付かなければ止めます（stop）。仕組みは [Write Stalls の wiki](https://github.com/facebook/rocksdb/wiki/Write-Stalls) にあります。発動の条件は以下の通りで、既定値は RocksDB の [advanced_options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/advanced_options.h) にある値です。
+そこで RocksDB は、溜まった量に応じて[書き込みの速度を落とし](/notes/distributed-systems/backpressure/)（slowdown）、それでも追い付かなければ止めます（stop）。仕組みは [Write Stalls の wiki](https://github.com/facebook/rocksdb/wiki/Write-Stalls) にあります。発動の条件は以下の通りで、デフォルト値は RocksDB の [advanced_options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/advanced_options.h) にある値です。
 
 | 溜まるもの | 速度を落とす条件 | 書き込みを止める条件 |
 |---|---|---|
-| L0 の SSTable の本数 | `level0_slowdown_writes_trigger`（既定 20） | `level0_stop_writes_trigger`（既定 36） |
-| コンパクション待ちと見積もったバイト数 | `soft_pending_compaction_bytes_limit`（既定 64GB） | `hard_pending_compaction_bytes_limit`（既定 256GB） |
-| flush 待ちの Memtable | `max_write_buffer_number` が 3 より大きい時、待ちが `max_write_buffer_number - 1` に達した時 | 待ちが `max_write_buffer_number`（既定 2）に達した時 |
+| L0 の SSTable の本数 | `level0_slowdown_writes_trigger`（デフォルト 20） | `level0_stop_writes_trigger`（デフォルト 36） |
+| コンパクション待ちと推定したバイト数 | `soft_pending_compaction_bytes_limit`（デフォルト 64GB） | `hard_pending_compaction_bytes_limit`（デフォルト 256GB） |
+| flush 待ちの Memtable | `max_write_buffer_number` が 3 より大きい時、待ちが `max_write_buffer_number - 1` に達した時 | 待ちが `max_write_buffer_number`（デフォルト 2）に達した時 |
 
-速度を落とす間は、書き込みが `delayed_write_rate` の速度に制限されます。[options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h) では既定が 0 で、レート制限の設定が無ければ毎秒 16MB を使います。L0 のコンパクションを始める本数 `level0_file_num_compaction_trigger` も options.h にあり、既定は 4 本です。
+速度を落とす間は、書き込みが `delayed_write_rate` の速度に制限されます。[options.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h) ではデフォルトが 0 で、レート制限の設定が無ければ毎秒 16MB を使います。L0 のコンパクションを始める本数 `level0_file_num_compaction_trigger` も options.h にあり、デフォルトは 4 本です。
 
 LSM-Tree の書き込みが速いのは、コンパクションの作業を後回しにしているからです。後回しにできる量には上限があり、上限に達すると書き込みがコンパクションを待ちます。
 
@@ -306,7 +306,7 @@ LSM-Tree の書き込みが速いのは、コンパクションの作業を後�
 LSM-Tree には、次の制約があります。
 
 - 1 つのキーを読む時に、複数の SSTable を確認する場合がある
-- 範囲の読み取りではキー全体で作った Bloom filter で SSTable を飛ばせず、範囲に掛かる全ての sorted run を突き合わせる
+- 範囲の読み取りではキー全体で作った Bloom filter で SSTable をスキップできず、範囲に掛かる全ての sorted run を突き合わせる
 - 削除しても、古い値と tombstone を捨てるコンパクションが済むまで容量が減らない
 - コンパクションの I/O が通常の読み書きと競合し、追い付かなければ書き込みが絞られる
 
@@ -322,4 +322,4 @@ LSM-Tree には、次の制約があります。
 
 範囲の読み取りが中心の場合は、平均の速さより、コンパクションの I/O が重なった時の遅れが問題になります。大きなコンパクションの I/O は、範囲の読み取りとディスクを奪い合います。どちらが有利かは、書き込みの比率、キーの分布、ストレージの性能で変わります。なお、大量のレコードを集計する分析が中心なら、列ごとに保存する [Columnar Storage](/notes/database-systems/columnar-storage/) の方が向く場合があります。
 
-削除と挿入の繰り返しで典型的なのは、先頭から順に取り出して消すキューのような使い方です。消したキーの tombstone はコンパクションで捨てられるまで残るので、先頭を範囲で読むたびに、既に消した分の印を読み飛ばすことになります。
+削除と挿入の繰り返しで典型的なのは、先頭から順に取り出して消すキューのような使い方です。消したキーの tombstone はコンパクションで捨てられるまで残るので、先頭を範囲で読むたびに、既に消した分の印をスキップすることになります。

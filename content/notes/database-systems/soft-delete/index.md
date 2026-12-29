@@ -28,9 +28,9 @@ GROUP BY p.id, p.name;
 
 <br>
 
-このように、`DELETE` の代わりに削除済みの印をカラムに書き、通常の問い合わせから外す設計を論理削除（soft delete）と呼びます。印には `deleted_at` のような日時や `is_deleted` のような真偽値を使い、レコードを表から取り除く普通の `DELETE` は物理削除と呼びます。論理削除は既存の表にカラムを 1 つ足すだけで入れられます。誤って消しても戻せ、過去の注文から会員も辿れるので、最初の選択肢として選ばれやすい設計です。
+このように、`DELETE` の代わりに削除済みの印をカラムに書き、通常のクエリから外す設計を論理削除（soft delete）と呼びます。印には `deleted_at` のような日時や `is_deleted` のような真偽値を使い、レコードを表から取り除く普通の `DELETE` は物理削除と呼びます。論理削除は既存の表にカラムを 1 つ足すだけで入れられます。誤って消しても戻せ、過去の注文から会員も辿れるので、最初の選択肢として選ばれやすい設計です。
 
-ただし「`deleted_at` が `NULL` なら有効」という約束は、テーブルの定義のどこにも書かれていません。読む SQL が 1 本残らず条件を書くことで、初めて成り立ちます。冒頭の SQL は、その条件を書く場所を誤った例です。
+ただし「`deleted_at` が `NULL` なら有効」という約束は、テーブルの定義のどこにも書かれていません。読む SQL が 1 本残らず条件を書くことで、初めて成り立ちます。最初の SQL は、その条件を書く場所を誤った例です。
 
 <br>
 
@@ -49,7 +49,7 @@ GROUP BY p.id, p.name;
 
 ### 条件を書く場所で変わる結合の結果
 
-SQL は、論理的には `FROM` と `JOIN` で表を結合した後に、`WHERE` で行を絞り込みます。`LEFT JOIN` は、左に書いた表の行を必ず残し、右の表に相手が居ない行では右側のカラムを `NULL` で埋める結合です。冒頭の SQL で、`WHERE` を通る前の行を出すと次の通りでした。`canceled` は、`r.deleted_at` に日時が入っているかを表す列で、図の「取り消し」に当たります。
+SQL は、論理的には `FROM` と `JOIN` で表を結合した後に、`WHERE` で行を絞り込みます。`LEFT JOIN` は、左に書いた表の行を必ず残し、右の表に相手が居ない行では右側のカラムを `NULL` で埋める結合です。最初の SQL で、`WHERE` を通る前の行を出すと次の通りでした。`canceled` は、`r.deleted_at` に日時が入っているかを表す列で、図の「取り消し」に当たります。
 
 ```text
   name  | reservation_id | canceled
@@ -59,7 +59,7 @@ SQL は、論理的には `FROM` と `JOIN` で表を結合した後に、`WHERE
  レンズ |             11 | t
 ```
 
-カメラは予約が無いので、`r.deleted_at` には結合が埋めた `NULL` が入ります。`r.deleted_at IS NULL` は、この `NULL` と「取り消していない予約」の `NULL` を区別できず、カメラを通します。`count(r.id)` は `NULL` を数えないので、カメラは 0 件です。
+カメラは予約が無いので、`r.deleted_at` には結合が埋めた `NULL` が入ります。`r.deleted_at IS NULL` は、この `NULL` と「取り消していない予約」の `NULL` を区別できず、カメラを通します。`count(r.id)` は `NULL` をカウントしないので、カメラは 0 件です。
 
 レンズは、取り消した予約と結合しているので結果から外されます。取り消した予約を結合の相手から外したかったのに、商品ごと結果から消したわけです。結合が作る `NULL` と表に保存された `NULL` の違いは、[NULL](../sql-null/#outer-join-が作り出す-null) のノートでも扱っています。
 
@@ -82,7 +82,7 @@ GROUP BY p.id, p.name;
 | 書き忘れる | 0 | 1 | 1 |
 | 有効な予約のビューを結合する | 0 | 1 | 0 |
 
-書き忘れた場合は、取り消した予約が 1 件として数えられます。どの書き方でもエラーは出ないので、正しい数字を知っている人が見るまで気付けません。
+書き忘れた場合は、取り消した予約が 1 件としてカウントされます。どの書き方でもエラーは出ないので、正しい数字を知っている人が見るまで気付けません。
 
 #### 条件をビューに閉じ込める
 
@@ -97,11 +97,11 @@ CREATE VIEW active_reservations AS
 
 PostgreSQL の[行セキュリティポリシー](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)で、条件を DB に持たせる手もあります。それでも、管理画面のような例外の経路をどう通すかは設計が必要です。
 
-Rails の gem である [discard](https://github.com/jhawthorn/discard) や Laravel の [SoftDeletes](https://laravel.com/docs/12.x/eloquent#soft-deleting) のように、表とプログラムのオブジェクトを対応付ける ORM（Object-Relational Mapping）の部品として、論理削除を用意しているものも多くあります。SoftDeletes は組み込んだモデルの問い合わせに条件を自動で足し、discard は既定では足しません。
+Rails の gem である [discard](https://github.com/jhawthorn/discard) や Laravel の [SoftDeletes](https://laravel.com/docs/12.x/eloquent#soft-deleting) のように、表とプログラムのオブジェクトを対応付ける ORM（Object-Relational Mapping）の部品として、論理削除を用意しているものも多くあります。SoftDeletes は組み込んだモデルのクエリに条件を自動で足し、discard はデフォルトでは足しません。
 
 ORM が条件を自動で足すほど、DB を直接読む運用者はかえって条件を忘れやすくなります。Stripe や Heroku で論理削除を使ってきた Brandur Leach 氏が、「[Soft Deletion Probably Isn't Worth It](https://brandur.org/soft-deletion)」で挙げている問題の 1 つです。
 
-冒頭と同じ結合の問題は、Zenn の「[LEFT JOINの論理削除はWHERE句でしぼるな](https://zenn.dev/levtech/articles/squeeze-on-join-on)」でも紹介されています。そこでは、予約を取り消した商品が「予約の無い商品」の抽出から漏れる例を挙げています。
+最初と同じ結合の問題は、Zenn の「[LEFT JOINの論理削除はWHERE句でしぼるな](https://zenn.dev/levtech/articles/squeeze-on-join-on)」でも紹介されています。そこでは、予約を取り消した商品が「予約の無い商品」の抽出から漏れる例を挙げています。
 
 ---
 
@@ -113,7 +113,7 @@ ORM が条件を自動で足すほど、DB を直接読む運用者はかえっ�
 ERROR:  duplicate key value violates unique constraint "m1_email_key"
 ```
 
-制約を `UNIQUE (email, deleted_at)` に張り替えると、再登録は通ります。ところが今度は、有効な会員どうしで同じアドレスが 2 件入りました。PostgreSQL の既定では 2 つの `NULL` を等しいと見なさないので、`(b@, NULL)` どうしは別の値として扱われます。
+制約を `UNIQUE (email, deleted_at)` に張り替えると、再登録は通ります。ところが今度は、有効な会員どうしで同じアドレスが 2 件入りました。PostgreSQL のデフォルトでは 2 つの `NULL` を等しいと見なさないので、`(b@, NULL)` どうしは別の値として扱われます。
 
 以下は、退会した a、再登録の a、有効な b、もう 1 件の有効な b の順に入れた結果です。一意制約の書き方ごとに、インデックスに入る値と、衝突して拒否された値を並べました。
 
@@ -272,7 +272,7 @@ CREATE TRIGGER keep AFTER DELETE ON reservations
   FOR EACH ROW EXECUTE FUNCTION deleted_record_insert();
 ```
 
-冒頭と同じ商品と予約で、レンズの予約を `DELETE` で取り消しました。冒頭の SQL から `deleted_at` の条件を外して流すと、レンズは予約 0 件として残りました。
+最初と同じ商品と予約で、レンズの予約を `DELETE` で取り消しました。最初の SQL から `deleted_at` の条件を外して流すと、レンズは予約 0 件として残りました。
 
 ```text
   name  | active_count
@@ -356,7 +356,7 @@ sequenceDiagram
     Note over DB: status は一時停止<br/>記録は「有効から」が 2 件
 ```
 
-分離レベルを PostgreSQL が既定とする [READ COMMITTED](https://www.postgresql.org/docs/17/transaction-iso.html) で実行すると、`status` は一時停止になり、記録には「有効 → 退会済み」と「有効 → 一時停止」が並びました。退会したはずの会員が一時停止になり、記録も実際の順序と食い違います。古い値を読んで判断し、先の書き込みを上書きするこの異常は lost update と呼ばれ、[トランザクション分離レベル](../transaction-isolation/)のノートで扱っています。
+分離レベルを PostgreSQL がデフォルトとする [READ COMMITTED](https://www.postgresql.org/docs/17/transaction-iso.html) で実行すると、`status` は一時停止になり、記録には「有効 → 退会済み」と「有効 → 一時停止」が並びました。退会したはずの会員が一時停止になり、記録も実際の順序と食い違います。古い値を読んで判断し、先の書き込みを上書きするこの異常は lost update と呼ばれ、[トランザクション分離レベル](../transaction-isolation/)のノートで扱っています。
 
 次の出力はスクリプトが表示した順に並んでおり、時間の順は上の図で示した通りです。B が状態を読んだのは、A のコミットより前です。
 
@@ -417,7 +417,7 @@ COMMIT;
 
 <br>
 
-会員を移す時は、注文からの外部キーが問題になります。既定の `NO ACTION` や `RESTRICT` なら会員の `DELETE` は止まり、`CASCADE` なら注文まで消えます。注文を残したまま会員を移すには、次のどれかを選びます。
+会員を移す時は、注文からの外部キーが問題になります。デフォルトの `NO ACTION` や `RESTRICT` なら会員の `DELETE` は止まり、`CASCADE` なら注文まで消えます。注文を残したまま会員を移すには、次のどれかを選びます。
 
 - 会員と一緒に注文もアーカイブの表へ移す
 - 注文に必要な会員の値を注文の表へ複写し、外部キーを外す
@@ -436,7 +436,7 @@ EU の GDPR（一般データ保護規則）の[第 17 条](https://gdpr-info.eu
 消去の対象はレコードではなく、個人データです。論理削除は画面から見えなくするだけで、データは表に残るので、この要求には応えられません。選べるのは次の 2 つです。
 
 - 匿名化: 氏名やメールアドレスを消し、取引の記録は残す
-- 消去: レコードごと消し、バックアップ・ログ・集計表・検索の索引に残る複製まで洗い出す
+- 消去: レコードごと消し、バックアップ・ログ・集計表・検索のインデックスに残る複製まで洗い出す
 
 匿名化のつもりで、メールアドレスを [SHA-256](/notes/security/sha-256/) のハッシュ値に置き換えるだけでは足りません。手元の名簿や漏えいしたアドレスの一覧を同じ関数に通せば、元のアドレスと照合できるからです。
 
@@ -448,12 +448,12 @@ GDPR の[前文第 26 項](https://gdpr-info.eu/recitals/no-26/)では、追加�
 
 論理削除で済むのは、状態が有効と無効の 2 つしかなく、読む経路が 1 つのアプリケーションに閉じていて、条件の抜けを検査できる時です。短い期間だけ戻せればよい場合や、設定値・タグのように状態の遷移を持たないデータも当たります。
 
-既に `deleted_at` がある表では、まず冒頭の図で上の段に示したのと同じ SQL を探します。`LEFT JOIN` した表の `deleted_at` を `WHERE` で絞っている SQL は、相手のレコードが全て論理削除された行を結果から外しています。
+既に `deleted_at` がある表では、まず最初の図で上の段に示したのと同じ SQL を探します。`LEFT JOIN` した表の `deleted_at` を `WHERE` で絞っている SQL は、相手のレコードが全て論理削除された行を結果から外しています。
 
 次に、一意制約が退会済みに掛かっていないか、`(email, deleted_at)` の 2 列で張って有効どうしの重複を通していないかを見ます。外部キーが退会済みへの参照を通すことも前提にしておきます。
 
 これから足すなら、何を残したいのかを先に言葉にします。戻したいだけなら削除したレコードの表で足り、退会や販売終了のような業務の終わり方を区別したいなら状態のカラムと記録の表を選びます。
 
-それでも日時のカラムで持つ場合は、`canceled_at` や `retired_at` のように業務の語で名付け、`is_deleted` や `deleted_at` は避けます。名前が `canceled_at` なら、冒頭の SQL で取り消した予約しか無いレンズをどう数えるかは、書く人が意識しやすくなります。
+それでも日時のカラムで持つ場合は、`canceled_at` や `retired_at` のように業務の語で名付け、`is_deleted` や `deleted_at` は避けます。名前が `canceled_at` なら、最初の SQL で取り消した予約しか無いレンズをどうカウントするかは、書く人が意識しやすくなります。
 
 実験の SQL・実行用のスクリプト・出力の全体は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/database-systems/soft-delete/lab) にあります。

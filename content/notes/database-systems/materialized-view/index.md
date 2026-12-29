@@ -1,5 +1,5 @@
 ---
-title: "Materialized View - 問い合わせの結果を表として保存する"
+title: "Materialized View - クエリの結果を表として保存する"
 date: 2026-11-10
 draft: false
 series: ["技術ノート", "Database Systems"]
@@ -11,9 +11,9 @@ crossTopics:
   software-architecture: ["CQRS / Event Sourcing"]
 ---
 
-Materialized View（マテリアライズドビュー）は、問い合わせの結果を表として DB（データベース）に保存し、読む時には保存した結果を返す仕組みです。普通の view（ビュー）は `SELECT` の定義だけを持ち、参照される度に元の表から計算し直します。materialized view は計算済みの結果を持つので、読む時は元の表から計算し直しません。
+Materialized View（マテリアライズドビュー）は、クエリの結果を表として DB（データベース）に保存し、読む時には保存した結果を返す仕組みです。普通の view（ビュー）は `SELECT` の定義だけを持ち、参照される度に元の表から計算し直します。materialized view は計算済みの結果を持つので、読む時は元の表から計算し直しません。
 
-保存するのは問い合わせの結果で、同じ形の SQL で実行計画を使い回す [Query Plan Cache](../query-plan-cache/) とは別の仕組みです。
+保存するのはクエリの結果で、同じ形の SQL で実行計画を使い回す [Query Plan Cache](../query-plan-cache/) とは別の仕組みです。
 
 PostgreSQL 17 の標準機能では、元の表を更新しても保存した結果は自動では変わりません。売上の集計が 1 秒前後から 1 ミリ秒未満に縮んだ代わりに、ダッシュボードが昨日の数字を出し続ける、という状態が起こります。以下は、普通の view と materialized view で、`SELECT` がどこまで読みに行くかを並べた図です。
 
@@ -41,7 +41,7 @@ flowchart LR
 - 結果を作り直す方法には、どんな種類があるのか。
 - `REFRESH` の実行中に、別の接続の `SELECT` は止まるのか。
 - 古い結果は、どこまで許容できるのか。
-- materialized view に索引を張ると、何が速くなり、何が遅くなるのか。
+- materialized view にインデックスを張ると、何が速くなり、何が遅くなるのか。
 
 実験には、コンテナを動かす [Docker](https://www.docker.com/) 上の PostgreSQL 17.11 を使いました。変更分だけを反映する方法は、[Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/19/dwhsg/refreshing-materialized-views.html) と PostgreSQL の拡張 [pg_ivm](https://github.com/sraoss/pg_ivm) を例に、比較に必要な範囲で触れます。
 
@@ -49,9 +49,9 @@ flowchart LR
 
 ### Materialized View が必要な理由
 
-元の表全体を集計する場合は、結果が小さくても、読む量は表の大きさで決まります。日別の売上を 1 か月分だけ表示する場合でも、注文表の全件を日付でまとめてから 31 日分を取り出すなら、500 万件を読みます。後の実験では、この問い合わせに 1 秒前後かかりました。
+元の表全体を集計する場合は、結果が小さくても、読む量は表の大きさで決まります。日別の売上を 1 か月分だけ表示する場合でも、注文表の全件を日付でまとめてから 31 日分を取り出すなら、500 万件を読みます。後の実験では、このクエリに 1 秒前後かかりました。
 
-1 秒前後の問い合わせでも、ダッシュボードを開く度に実行されると DB の負荷になります。例えば、10 人が 1 分ごとに画面を更新すれば、同じ 500 万件を 1 分に 10 回読みます。しかも、過去の日付の売上は、注文の取り消しなどが無い限り変わりません。毎回同じ手順で、変わらない結果を計算し直していることになります。
+1 秒前後のクエリでも、ダッシュボードを開く度に実行されると DB の負荷になります。例えば、10 人が 1 分ごとに画面を更新すれば、同じ 500 万件を 1 分に 10 回読みます。しかも、過去の日付の売上は、注文の取り消しなどが無い限り変わりません。毎回同じ手順で、変わらない結果を計算し直していることになります。
 
 materialized view は、この計算を `REFRESH` の時に 1 回だけ実行し、結果を残します。[PostgreSQL のドキュメント](https://www.postgresql.org/docs/17/rules-materializedviews.html)にも、過去の売上をグラフにしたい場合に、当日の不完全なデータを除いて日別に集計し、夜間に `REFRESH` する例があります。
 
@@ -61,11 +61,11 @@ materialized view は、この計算を `REFRESH` の時に 1 回だけ実行し
 
 materialized view では、元の表が唯一の書き込み先で、materialized view は計算の結果を読むためだけに残したものです。PostgreSQL の materialized view には `INSERT` も `UPDATE` もできず、中身を変える方法は `REFRESH MATERIALIZED VIEW` だけです。
 
-`REFRESH` は、作成時に保存した定義の問い合わせを実行し直し、その結果で中身を置き換えます。
+`REFRESH` は、作成時に保存した定義のクエリを実行し直し、その結果で中身を置き換えます。
 
-そのため、2 つの値が食い違った時に正しいのは、常に元の表です。materialized view の中身は、`REFRESH` で定義の問い合わせから作り直せます。逆に、materialized view にしか無い情報を持たせることはできません。
+そのため、2 つの値が食い違った時に正しいのは、常に元の表です。materialized view の中身は、`REFRESH` で定義のクエリから作り直せます。逆に、materialized view にしか無い情報を持たせることはできません。
 
-更新を受ける側と、画面や集計に合わせた形で読む側を分ける構図は、[CQRS](/notes/software-architecture/cqrs/) の読み取りモデルと同じです。CQRS は読み取りモデルへの反映をアプリケーションで実装することもありますが、materialized view では DB が定義の問い合わせから結果を作るので、反映の処理を自分で書かずに済みます。
+更新を受ける側と、画面や集計に合わせた形で読む側を分ける構図は、[CQRS](/notes/software-architecture/cqrs/) の読み取りモデルと同じです。CQRS は読み取りモデルへの反映をアプリケーションで実装することもありますが、materialized view では DB が定義のクエリから結果を作るので、反映の処理を自分で書かずに済みます。
 
 ---
 
@@ -75,9 +75,9 @@ materialized view では、元の表が唯一の書き込み先で、materialize
 
 {{< figure src="images/refresh_methods.svg" alt="3 段の比較。full refresh（PostgreSQL の REFRESH）は全ての注文を再集計し、view を全て入れ替え、読み手は待つ。incremental refresh（Oracle の fast refresh、pg_ivm）は注文の変更をもとに、影響するレコードだけを書き、読み手への影響は製品による。concurrent refresh（CONCURRENTLY）も全ての注文を再集計するが、view には新旧の結果で一致しなかったレコードだけを書き、読み手は止まらない" caption="日別売上を更新する時に読む量・書く量・読み手" align="center" >}}
 
-full refresh は、定義の問い合わせを実行し直して結果を作り、中身を丸ごと入れ替えます。PostgreSQL の `REFRESH MATERIALIZED VIEW` は、開始からコミットまで、materialized view に対して全てのロックと衝突する `ACCESS EXCLUSIVE` ロックを取ります（[ロックモードの一覧](https://www.postgresql.org/docs/17/explicit-locking.html)）。
+full refresh は、定義のクエリを実行し直して結果を作り、中身を丸ごと入れ替えます。PostgreSQL の `REFRESH MATERIALIZED VIEW` は、開始からコミットまで、materialized view に対して全てのロックと衝突する `ACCESS EXCLUSIVE` ロックを取ります（[ロックモードの一覧](https://www.postgresql.org/docs/17/explicit-locking.html)）。
 
-一方で、Oracle の complete refresh は、[DBMS_MVIEW.REFRESH](https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_MVIEW.html) の既定（`atomic_refresh => true`）では 1 つのトランザクションで中身を入れ替えます。
+一方で、Oracle の complete refresh は、[DBMS_MVIEW.REFRESH](https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_MVIEW.html) のデフォルト（`atomic_refresh => true`）では 1 つのトランザクションで中身を入れ替えます。
 
 Oracle は[読み手と書き手が互いを待たない](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html)作りなので、読み手は止まらず、コミットするまで古い結果を読みます。`atomic_refresh` を `false` にすると、中身を `TRUNCATE` で消してから入れ直します。
 
@@ -91,11 +91,11 @@ PostgreSQL 17 の標準機能には incremental refresh がありません。拡
 
 view の保守を整理した Gupta 氏と Mumick 氏の論文「[Maintenance of Materialized Views: Problems, Techniques, and Applications](http://sites.computer.org/debull/95JUN-CD.pdf)」（IEEE Data Engineering Bulletin, Vol. 18, No. 2, 1995）は、変更分だけを計算する方が安いという考えは経験則に過ぎず、元の表を全件消した場合のように、作り直した方が安い場合もあると指摘しています。
 
-concurrent refresh、つまり PostgreSQL の `CONCURRENTLY` は incremental refresh ではありません。[PostgreSQL の実装](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/commands/matview.c)では、定義の問い合わせを全て実行して一時的な表に新しい結果を作り、今の中身と全カラムで突き合わせて、一致しなかったレコードだけを `DELETE` と `INSERT` で書きます。
+concurrent refresh、つまり PostgreSQL の `CONCURRENTLY` は incremental refresh ではありません。[PostgreSQL の実装](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/commands/matview.c)では、定義のクエリを全て実行して一時的な表に新しい結果を作り、今の中身と全カラムで突き合わせて、一致しなかったレコードだけを `DELETE` と `INSERT` で書きます。
 
-定義の問い合わせを実行し直すのは full refresh と同じで、変わるのは置き換え方です。この間のロックは `EXCLUSIVE` で、`SELECT` が取る `ACCESS SHARE` ロックとは衝突しません。
+定義のクエリを実行し直すのは full refresh と同じで、変わるのは置き換え方です。この間のロックは `EXCLUSIVE` で、`SELECT` が取る `ACCESS SHARE` ロックとは衝突しません。
 
-突き合わせにはレコードを一意に特定できるカラムが必要なので、`CONCURRENTLY` を使うには、式や `WHERE` 句を含まない [UNIQUE](../unique-constraint/) 索引が materialized view に 1 つ以上必要です（[REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/17/sql-refreshmaterializedview.html)）。
+突き合わせにはレコードを一意に特定できるカラムが必要なので、`CONCURRENTLY` を使うには、式や `WHERE` 句を含まない [UNIQUE](../unique-constraint/) インデックスが materialized view に 1 つ以上必要です（[REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/17/sql-refreshmaterializedview.html)）。
 
 ---
 
@@ -227,14 +227,14 @@ Time: 2824.188 ms
 
 `refresher` が持つもう 1 つの `ExclusiveLock` は、新しい結果を入れる表を作る時（matview.c の `make_new_heap`）に取るもので、読み手を止めているのは `AccessExclusiveLock` の方です。
 
-UNIQUE 索引が無い状態で `CONCURRENTLY` を付けると、次のエラーで止まりました。
+UNIQUE インデックスが無い状態で `CONCURRENTLY` を付けると、次のエラーで止まりました。
 
 ```text
 ERROR:  cannot refresh materialized view "public.daily_sales" concurrently
 HINT:  Create a unique index with no WHERE clause on one or more columns of the materialized view.
 ```
 
-`day` に UNIQUE 索引を作ってから `CONCURRENTLY` で実行した結果は、以下の通りです（抜粋）。
+`day` に UNIQUE インデックスを作ってから `CONCURRENTLY` で実行した結果は、以下の通りです（抜粋）。
 
 ```text
  application_name |     mode      | granted
@@ -300,13 +300,13 @@ COMMIT;
 
 ---
 
-### 索引と組み合わせる条件
+### インデックスと組み合わせる条件
 
-materialized view は中身を表として持つので、普通の表と同じく索引を張れます。索引で速くなるのは、materialized view のレコードが多く、その一部だけを条件で取り出す場合です。例えば、顧客ごと・日ごとに集計した数百万件の materialized view から 1 人分を読むなら、索引でレコードの在り処を直接求められます（[Index Scan](../index-scan/)）。
+materialized view は中身を表として持つので、普通の表と同じくインデックスを張れます。インデックスで速くなるのは、materialized view のレコードが多く、その一部だけを条件で取り出す場合です。例えば、顧客ごと・日ごとに集計した数百万件の materialized view から 1 人分を読むなら、インデックスでレコードの在り処を直接求められます（[Index Scan](../index-scan/)）。
 
-今回の 365 件の `daily_sales` では、索引が無くても 3 月の売上合計を 1 ミリ秒未満で求められました。
+今回の 365 件の `daily_sales` では、インデックスが無くても 3 月の売上合計を 1 ミリ秒未満で求められました。
 
-一方で、索引を張ると、`REFRESH` の度に索引を作り直すか更新するコストがかかります。`REFRESH` の前後で、`daily_sales` と UNIQUE 索引を格納するファイルの番号（`relfilenode`）を比べた結果が以下です（抜粋）。
+一方で、インデックスを張ると、`REFRESH` の度にインデックスを作り直すか更新するコストがかかります。`REFRESH` の前後で、`daily_sales` と UNIQUE インデックスを格納するファイルの番号（`relfilenode`）を比べた結果が以下です（抜粋）。
 
 ```text
          at         |     relname     | relfilenode
@@ -319,7 +319,7 @@ materialized view は中身を表として持つので、普通の表と同じ�
  after plain        | daily_sales_day |       16509
 ```
 
-`CONCURRENTLY` を付けない `REFRESH` では、表と索引の両方が新しいファイルに変わりました。新しい結果を別のファイルに作って差し替え、索引も全て作り直すので、索引が多いほど `REFRESH` は長くなります。`CONCURRENTLY` ではファイルは同じままで、変わったレコードを書く度に索引も更新されます。変わるレコードが少なければ索引の更新も少なく済みます。
+`CONCURRENTLY` を付けない `REFRESH` では、表とインデックスの両方が新しいファイルに変わりました。新しい結果を別のファイルに作って差し替え、インデックスも全て作り直すので、インデックスが多いほど `REFRESH` は長くなります。`CONCURRENTLY` ではファイルは同じままで、変わったレコードを書く度にインデックスも更新されます。変わるレコードが少なければインデックスの更新も少なく済みます。
 
 しかし、変わるレコードが多い場合は、`CONCURRENTLY` を付けない方が速く、使う資源も少ない傾向があります（[REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/17/sql-refreshmaterializedview.html)）。実装の作りからすると、差分を求める突き合わせとレコードの削除・挿入が重くなるからです。
 
@@ -329,7 +329,7 @@ materialized view は中身を表として持つので、普通の表と同じ�
 
 - 重い集計や結合を `REFRESH` の時に 1 回だけ実行し、読み手は小さな結果を読むだけで済む
 - 定義が DB に残るので、反映の処理を自分で書かずに `REFRESH` 1 文で作り直せる
-- 普通の表と同じく索引を張れ、読み方に合わせて速くできる
+- 普通の表と同じくインデックスを張れ、読み方に合わせて速くできる
 - 元の表を変えずに足せるので、既存の書き込みの処理に手を入れずに済む
 
 ---
@@ -339,21 +339,21 @@ materialized view は中身を表として持つので、普通の表と同じ�
 materialized view は、計算を読む時から `REFRESH` の時に移して、読む時の処理を軽くします。そのため、次の制約があります。
 
 - 前回の `REFRESH` 以降の変更は結果に出ず、古さを示す仕組みも自分で用意する必要がある
-- PostgreSQL 17 の標準機能では、`REFRESH` の度に定義の問い合わせを全て実行し直す。`CONCURRENTLY` でも再計算する範囲は変わらない
-- `CONCURRENTLY` を付けないと、`REFRESH` の間は読み手が止まる。付けるには UNIQUE 索引が必要になる
-- 結果と索引の分だけ、ディスクを余分に使う
+- PostgreSQL 17 の標準機能では、`REFRESH` の度に定義のクエリを全て実行し直す。`CONCURRENTLY` でも再計算する範囲は変わらない
+- `CONCURRENTLY` を付けないと、`REFRESH` の間は読み手が止まる。付けるには UNIQUE インデックスが必要になる
+- 結果とインデックスの分だけ、ディスクを余分に使う
 
 ---
 
 ### Materialized View の効果が小さくなりやすいケース
 
-- 元の表を毎回の問い合わせで読んでも十分に速い場合
+- 元の表を毎回のクエリで読んでも十分に速い場合
 - 結果に直前の書き込みまで含める必要がある判定（在庫の引き当て、残高の確認など）
 - 元の表の変更が頻繁で、読む頻度より `REFRESH` すべき頻度の方が高い場合
-- 定義の問い合わせが重く、`REFRESH` が次の `REFRESH` の予定時刻までに終わらない場合
+- 定義のクエリが重く、`REFRESH` が次の `REFRESH` の予定時刻までに終わらない場合
 
 直前の書き込みまで反映した集計が必要なら、集計用の表を自分で作り、元の表のトリガーかアプリケーションの書き込みと同じトランザクションで更新する方法があります。この場合は結果が古くなりませんが、書き込みの度に集計のレコードを更新するので、同じ日のレコードに更新が集中し、行ロックの待ちが起きやすくなります。
 
 古さを許容できず、元の表から毎回集計する場合は、集計に必要なカラムだけを読める [Columnar Storage](../columnar-storage/) も候補です。逆に、数秒から数分の古さが許容でき、同じ結果を何度も読むだけなら、アプリケーション側のキャッシュでも足ります。
 
-materialized view が向いているのは、その中間で、結果が DB の中で `JOIN` や索引の対象になり、古さを `REFRESH` の時刻で説明できる場合です。
+materialized view が向いているのは、その中間で、結果が DB の中で `JOIN` やインデックスの対象になり、古さを `REFRESH` の時刻で説明できる場合です。

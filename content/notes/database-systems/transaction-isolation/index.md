@@ -36,7 +36,7 @@ sequenceDiagram
 
 DBMS（Database Management System）は、こうした異常をどこまで許すかを段階で選ばせており、この段階を分離レベルと呼びます。SQL 標準は 4 段階を定めています。どのレベルで動かすかは、接続ライブラリの設定や `SET TRANSACTION ISOLATION LEVEL` でトランザクションごとに指定します。
 
-SQL 標準の 4 段階と、それぞれで起き得る 3 つの異常を以下に示します。冒頭の lost update は、この 3 つに入りません。
+SQL 標準の 4 段階と、それぞれで起き得る 3 つの異常を以下に示します。最初の lost update は、この 3 つに入りません。
 
 {{< figure src="images/transaction-isolation_concept.svg" alt="SQL 標準の 4 つの分離レベルを行、dirty read・nonrepeatable read・phantom read を列にした格子。起き得る組み合わせを黄土色で塗っており、READ UNCOMMITTED の 3 つから SERIALIZABLE の 0 個まで、段階が上がるほど塗った範囲が階段状に減る。" caption="SQL 標準の分離レベルごとに、起き得る現象" align="center" >}}
 
@@ -49,7 +49,7 @@ SQL 標準の 4 段階と、それぞれで起き得る 3 つの異常を以下�
 - なぜ分離レベルという段階があるのか。
 - 同時実行では、どんな異常が現れるのか。
 - SQL 標準の分離レベルは、それぞれどの異常を防ぐのか。
-- 冒頭で挙げた在庫の取り合いは、REPEATABLE READ にすれば止まるのか。
+- 最初に挙げた在庫の取り合いは、REPEATABLE READ にすれば止まるのか。
 - 読み取りの可視性と書き込みの競合は、どんな仕組みで制御されるのか。
 - 分離レベルを上げても解けないのは、どんな場合なのか。
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 標準の 3 つの現象だけでは、商用の DBMS が実装している分離レベルを区別できません。Berenson 氏らが 1995 年に発表した論文「[A Critique of ANSI SQL Isolation Levels](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-95-51.pdf)」はこの点を指摘し、異常を足しました。
 
-足した異常には、コミットしていない書き込みを別のトランザクションが上書きする dirty write と、冒頭で在庫の例に挙げた lost update が入ります。
+足した異常には、コミットしていない書き込みを別のトランザクションが上書きする dirty write と、最初に在庫の例に挙げた lost update が入ります。
 
 論文には、nonrepeatable read の意味を広げ、読んだレコードを他のトランザクションが書き換えること自体まで含めて禁止すれば、lost update も併せて防げると書かれています。これは論文が採る広い解釈での話であって、標準の表で REPEATABLE READ を選べばどの DBMS でも lost update が防がれる、という意味にはなりません。
 
@@ -161,11 +161,11 @@ SERIALIZABLE が要求しているのは、並行実行の結果が何らかの�
 
 PostgreSQL は 4 つ全部を指定として受け付けるものの、内部では 3 つしか実装しておらず、ドキュメントには「[PostgreSQL's Read Uncommitted mode behaves like Read Committed](https://www.postgresql.org/docs/current/transaction-iso.html)」（PostgreSQL の Read Uncommitted モードは Read Committed と同じように動く）と書かれています。
 
-[Oracle Database のドキュメント](https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/data-concurrency-and-consistency.html)では、提供する分離レベルとして read committed（既定）と serializable、および読み取り専用のモードが挙げられており、read uncommitted と repeatable read はありません。
+[Oracle Database のドキュメント](https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/data-concurrency-and-consistency.html)では、提供する分離レベルとして read committed（デフォルト）と serializable、および読み取り専用のモードが挙げられており、read uncommitted と repeatable read はありません。
 
-[MySQL](https://www.mysql.com/) で既定のストレージエンジンである [InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) は、4 つ全部に対応した上で既定を REPEATABLE READ としています。設定するレベル名を揃えても、実際に防がれる現象は揃いません。
+[MySQL](https://www.mysql.com/) でデフォルトのストレージエンジンである [InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) は、4 つ全部に対応した上でデフォルトを REPEATABLE READ としています。設定するレベル名を揃えても、実際に防がれる現象は揃いません。
 
-例えば、冒頭で挙げた在庫の取り合いを PostgreSQL 17.11 と MySQL 8.4.11 の InnoDB で再現します。在庫のテーブルに残数 1 のレコードを置き、2 本の接続（注文 A・注文 B）を開いて、以下の SQL を上から順に打ちます。注文 B は、注文 A がコミットする前に残数を読みます。
+例えば、最初に挙げた在庫の取り合いを PostgreSQL 17.11 と MySQL 8.4.11 の InnoDB で再現します。在庫のテーブルに残数 1 のレコードを置き、2 本の接続（注文 A・注文 B）を開いて、以下の SQL を上から順に打ちます。注文 B は、注文 A がコミットする前に残数を読みます。
 
 ```sql
 -- 準備（PostgreSQL・MySQL 共通）
@@ -214,7 +214,7 @@ Query OK, 0 rows affected (0.00 sec)
 +-----+--------+
 ```
 
-PostgreSQL では注文 B が中止され、B が足した注文のレコードも取り消されました（B の `COMMIT` は `ROLLBACK` として扱われます）。MySQL では 2 本ともエラー無しでコミットし、冒頭の図のとおり 2 件売れて減ったのは 1 個になりました。この差がどこから来るかは、書き込みが競合した時の扱いを説明する節で見ます。
+PostgreSQL では注文 B が中止され、B が足した注文のレコードも取り消されました（B の `COMMIT` は `ROLLBACK` として扱われます）。MySQL では 2 本ともエラー無しでコミットし、最初の図のとおり 2 件売れて減ったのは 1 個になりました。この差がどこから来るかは、書き込みが競合した時の扱いを説明する節で見ます。
 
 ---
 
@@ -285,13 +285,13 @@ flowchart LR
 
 ロックだけで SERIALIZABLE を実現する代表が [2 相ロック](https://doi.org/10.1145/360363.360369)（two-phase locking）です。ロックを取り終えてから解放を始め、解放後は新しいロックを取らない規則です。検索条件の範囲まで含めてロックし、この規則を守れば、並行実行の結果が直列実行と一致します。
 
-範囲をロックして phantom read を防ぐ実装では、条件に合うレコードが後から入り得る、索引に並んだキーとキーの間（隙間）までロックする必要があります。MySQL の InnoDB は REPEATABLE READ でこの方法を使い、単位になるのは [Index Scan](../index-scan/) で見た索引の範囲です。ドキュメントには、一意索引を一意な条件で引く場合、見付けたレコードだけをロックして隙間はロックしないと書かれています。
+範囲をロックして phantom read を防ぐ実装では、条件に合うレコードが後から入り得る、インデックスに並んだキーとキーの間（隙間）までロックする必要があります。MySQL の InnoDB は REPEATABLE READ でこの方法を使い、単位になるのは [Index Scan](../index-scan/) で見たインデックスの範囲です。ドキュメントには、一意インデックスを一意な条件で引く場合、見付けたレコードだけをロックして隙間はロックしないと書かれています。
 
-それ以外の検索条件では、ロックを伴う読み取りと `UPDATE`・`DELETE` が、走査した索引の範囲を「[using gap locks or next-key locks to block insertions by other sessions into the gaps covered by the range](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)」（gap lock か next-key lock で、その範囲に含まれる隙間への他セッションからの挿入を防ぐ）形でロックします。
+それ以外の検索条件では、ロックを伴う読み取りと `UPDATE`・`DELETE` が、走査したインデックスの範囲を「[using gap locks or next-key locks to block insertions by other sessions into the gaps covered by the range](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)」（gap lock か next-key lock で、その範囲に含まれる隙間への他セッションからの挿入を防ぐ）形でロックします。
 
-gap lock は隙間へのロック、next-key lock はレコードとその手前の隙間をまとめたロックです。キーが 10・20・30・40 の索引に 15 を挿入する場合は、以下のようになります。
+gap lock は隙間へのロック、next-key lock はレコードとその手前の隙間をまとめたロックです。キーが 10・20・30・40 のインデックスに 15 を挿入する場合は、以下のようになります。
 
-{{< figure src="images/transaction-isolation_gap_lock.svg" alt="索引のキー 10・20・30・40 を並べた 3 行。レコードのロックはキー 20 だけを塗り、15 の挿入は通る。gap lock は 10 と 20 の間の隙間だけを塗り、15 の挿入は待つ。next-key lock は隙間とキー 20 をまとめて塗り、15 の挿入は待つ" caption="3 種類のロックが覆う、索引の範囲" align="center" >}}
+{{< figure src="images/transaction-isolation_gap_lock.svg" alt="インデックスのキー 10・20・30・40 を並べた 3 行。レコードのロックはキー 20 だけを塗り、15 の挿入は通る。gap lock は 10 と 20 の間の隙間だけを塗り、15 の挿入は待つ。next-key lock は隙間とキー 20 をまとめて塗り、15 の挿入は待つ" caption="3 種類のロックが覆う、インデックスの範囲" align="center" >}}
 
 15 は 10 と 20 に挟まれた隙間に入るので、キー 20 のレコードだけをロックしても挿入は止まりません。
 
@@ -341,7 +341,7 @@ MySQL の実験で注文 B の `UPDATE` が通ったのは、B が読んだ値�
 
 実験の B はスナップショットから 1 を読みましたが、`UPDATE` は A がコミットした 0 のレコードに当たりました。値が既に 0 なので結果は `0 rows affected` で、B が読んだ 1 と食い違うことは検査されないままコミットしています。
 
-読み取りをトランザクション単位のスナップショットで固定し、書き込みは同じデータへの競合を検出して片方を中止する、という組み合わせが Snapshot Isolation です。冒頭に挙げた在庫の取り合いで起きた lost update は防げる一方で、別々のレコードを書き換えて制約を壊す write skew は残ります。[Snapshot Isolation](../snapshot-isolation/) で扱います。
+読み取りをトランザクション単位のスナップショットで固定し、書き込みは同じデータへの競合を検出して片方を中止する、という組み合わせが Snapshot Isolation です。最初に挙げた在庫の取り合いで起きた lost update は防げる一方で、別々のレコードを書き換えて制約を壊す write skew は残ります。[Snapshot Isolation](../snapshot-isolation/) で扱います。
 
 ---
 
@@ -363,7 +363,7 @@ MySQL の実験で注文 B の `UPDATE` が通ったのは、B が読んだ値�
 - 直列化の失敗などで中止されたトランザクションを再試行する処理が、アプリケーション側に必要
 - lost update のように、弱いレベルでエラーにならず結果の値にだけ現れる異常は、テストで気付きにくい
 
-在庫を引き当てる冒頭の処理で、失われた更新と再試行を数えました。PostgreSQL 17.11 で、残数を読んでから自分で計算した値を書き戻すトランザクションを [pgbench](https://www.postgresql.org/docs/current/pgbench.html) から並行に流し、READ COMMITTED と SERIALIZABLE で比べます。
+在庫を引き当てる最初の処理で、失われた更新と再試行をカウントしました。PostgreSQL 17.11 で、残数を読んでから自分で計算した値を書き戻すトランザクションを [pgbench](https://www.postgresql.org/docs/current/pgbench.html) から並行に流し、READ COMMITTED と SERIALIZABLE で比べます。
 
 各クライアントが 200 件ずつ注文し、直列化の失敗で中止された時は先頭から再試行します（初回を含め最大 10,000 回試行）。失われた更新は「コミットした注文の数 − 在庫が減った数」です。
 
