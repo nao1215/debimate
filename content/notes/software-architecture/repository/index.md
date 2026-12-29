@@ -15,7 +15,7 @@ Repository とは、Aggregate（集約。規則を一緒に守るオブジェク
 
 この定義に集約は現れません。出し入れの単位を集約に結び付けているのは DDD（Domain-Driven Design、ドメイン駆動設計）です。
 
-DDD の Repository は「ユビキタス言語で表現された、集約への問い合わせ手段」と要約されています（Eric Evans 氏の [DDD Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)）。ユビキタス言語とは、[Bounded Context](../bounded-context/) の中で全員が会話・図・コードで同じ意味で使う語彙です。
+DDD の Repository は「ユビキタス言語で表現された、集約へのクエリ手段」と要約されています（Eric Evans 氏の [DDD Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)）。ユビキタス言語とは、[Bounded Context](../bounded-context/) の中で全員が会話・図・コードで同じ意味で使う語彙です。
 
 <br>
 
@@ -59,7 +59,7 @@ flowchart TB
     classDef default fill:#eaf1f5,stroke:#9cabb5,color:#28343b;
 ```
 
-上記の図にある `sku` は SKU（Stock Keeping Unit、在庫管理の最小単位）で、在庫を数える単位ごとに振る番号です。合計 19,000 円は、`unitPrice` と `quantity` を明細 2 件分だけ掛けて足した値です。
+上記の図にある `sku` は SKU（Stock Keeping Unit、在庫管理の最小単位）で、在庫をカウントする単位ごとに振る番号です。合計 19,000 円は、`unitPrice` と `quantity` を明細 2 件分だけ掛けて足した値です。
 
 `OrderLine` は自分の `sku`、`quantity`、`unitPrice` しか知らないため、合計が上限を超えたかどうかを 1 件では判定できません。判定できるのは、`lines` に 2 件とも持っている `Order` です。集約の外から `OrderLine` に直接届く経路があると、この判定を通らずに `quantity` や `unitPrice` が変わります。
 
@@ -111,9 +111,9 @@ type Repository interface {
 
 `FindByID`・`Save`・`Remove` の 3 つが集約の出し入れで、`FindUnshipped` は業務の語をそのままメソッド名にしたものです。インターフェースの宣言をドメイン層に置いたことが、依存の向きを決めています。`implements` を書く言語では、実装がインターフェースを明示的に参照します。
 
-この向きの変え方を依存性逆転と呼びます。ユースケースはドメイン層で宣言したインターフェースを呼び、SQL 実装がそれを満たすため、ユースケースから SQL 実装を参照せずに済みます。なお、DDD Reference はインターフェースをどの層に置くかを指定していません。冒頭の図で示した配置は依存性逆転を当てはめたもので、Repository の定義ではありません。
+この向きの変え方を依存性逆転と呼びます。ユースケースはドメイン層で宣言したインターフェースを呼び、SQL 実装がそれを満たすため、ユースケースから SQL 実装を参照せずに済みます。なお、DDD Reference はインターフェースをどの層に置くかを指定していません。最初の図で示した配置は依存性逆転を当てはめたもので、Repository の定義ではありません。
 
-注意点として、インターフェースの置き場所を変えただけでは依存は消えません。Repository のメソッドが返す型が DB の行をそのまま写した構造体なら、ドメイン層はテーブルの形に縛られたままです。返す型が集約であることまで含めて、この配置が成立します。行そのものが自分の保存方法を知る形は、Fowler 氏が Repository と分けている [Active Record](https://martinfowler.com/eaaCatalog/activeRecord.html) です。
+注意点として、インターフェースの置き場所を変えただけでは依存は消えません。Repository のメソッドが返す型が DB の行をそのままコピーした構造体なら、ドメイン層はテーブルの形に縛られたままです。返す型が集約であることまで含めて、この配置が成立します。行そのものが自分の保存方法を知る形は、Fowler 氏が Repository と分けている [Active Record](https://martinfowler.com/eaaCatalog/activeRecord.html) です。
 
 `FindByID` が返すのは注文 1 件の行ではなく、明細まで含んだ集約全体です。復元の単位が集約になるのは、集約全体にまたがる不変条件を検査できるのが、集約全体を持っている時だけだからです。明細 1 件で閉じる規則の検査に、集約全体は必要ありません。ただし、`FindByID` を呼ぶ時点では、その後ユースケースがどちらの規則に触るのかを Repository は知らないため、常に全体を返す決まりにします。
 
@@ -157,7 +157,7 @@ func saveLines(ctx context.Context, tx *sql.Tx, o *order.Order) error {
 - 行ごとの更新履歴やバージョン列を持っている。DB から見た記録が 1 回の更新ではなく削除と挿入になり、行の連続性が切れる
 - 主キーが `AUTO_INCREMENT` のような DB 生成の値である。挿入し直した行の ID が変わる
 
-SQLite 3.54.1 で外部キーの検査を有効にし、明細の行が他のテーブルから参照される条件を試しました。注文 A-1 の明細 X に出荷記録を 1 件付け、出荷記録のテーブルから明細の行を外部キーで参照させます。その上で、Y の数量だけを 2 から 3 に変えた集約を上の `saveLines` と同じ処理で保存し、その前後で出荷記録の件数を数えました。
+SQLite 3.54.1 で外部キーの検査を有効にし、明細の行が他のテーブルから参照される条件を試しました。注文 A-1 の明細 X に出荷記録を 1 件付け、出荷記録のテーブルから明細の行を外部キーで参照させます。その上で、Y の数量だけを 2 から 3 に変えた集約を上の `saveLines` と同じ処理で保存し、その前後で出荷記録の件数をカウントしました。
 
 ```text
 ON DELETE CASCADE
@@ -200,9 +200,9 @@ UPDATE orders SET version = 8 WHERE id = 'A-1' AND version = 7;
 var ErrConflict = errors.New("order: conflict")
 ```
 
-呼び出す側は `ErrConflict` を受け取ったら、`FindByID` から読み直して同じ操作をやり直すか、利用者に知らせるかを選びます。どちらを選ぶかは操作ごとに変わるため、Repository では決めません。競合を検出して集約を守るのは Repository の役割で、競合した時にどう振る舞うかはユースケースの判断になります。
+呼び出す側は `ErrConflict` を受け取ったら、`FindByID` から読み直して同じ操作をやり直すか、利用者に知らせるかを選びます。どちらを選ぶかは操作ごとに変わるため、Repository では決めません。競合を検出して集約を守るのは Repository の役割で、競合した時にどう動作するかはユースケースの判断になります。
 
-先に書いた更新が消える件数は、Python 標準の sqlite3（SQLite 3.46.1）で数えました。K 個の処理が同じ注文 A-1 を `FindByID` で読み、それぞれ明細を 1 件足して `Save` します。
+先に書いた更新が消える件数は、Python 標準の sqlite3（SQLite 3.46.1）でカウントしました。K 個の処理が同じ注文 A-1 を `FindByID` で読み、それぞれ明細を 1 件足して `Save` します。
 
 読み込みと保存の順番は seed を固定した乱数で入れ替えるシミュレーションで、SQL は実際の DB で実行し、K ごとに 200 回繰り返しました。バージョンを検査する側は、`ErrConflict` を受けたら読み直してやり直します。以下は `Save` の部分です（[全体](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/repository/lab/lost_update.py)からの抜粋）。
 
@@ -254,7 +254,7 @@ K が 2 の時は、200 回で足した明細 400 件のうち 89 件、つま�
 
 ### 検索条件の渡し方
 
-Evans 氏は、ドメイン専門家にとって意味のある条件でオブジェクトを選ぶメソッドを用意することを求めています。「出荷が済んでいない注文」は業務で使う語で、`FindUnshipped` はその語をそのままメソッド名にしたものです。一方で、`FindByCustomerIDAndStatusAndCreatedAfter` は SQL の `WHERE` 句を写しただけで、業務の語にはなっていません。
+Evans 氏は、ドメイン専門家にとって意味のある条件でオブジェクトを選ぶメソッドを用意することを求めています。「出荷が済んでいない注文」は業務で使う語で、`FindUnshipped` はその語をそのままメソッド名にしたものです。一方で、`FindByCustomerIDAndStatusAndCreatedAfter` は SQL の `WHERE` 句をコピーしただけで、業務の語にはなっていません。
 
 条件の組み合わせが増えれば、メソッドも増えます。
 
@@ -262,7 +262,7 @@ Evans 氏は、ドメイン専門家にとって意味のある条件でオブ�
 - title: メソッドを増やす
   body: 業務の語になる条件だけをメソッドにします。
   items:
-  - 条件の種類が少なく、名前が業務の語に収まる場面に向く
+  - 条件の種類が少なく、名前が業務の語に該当する場面に向く
 - title: Specification を渡す
   body: 条件そのものをオブジェクトにして組み合わせます。
   items:

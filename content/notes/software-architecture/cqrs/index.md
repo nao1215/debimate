@@ -76,15 +76,15 @@ worker を 4 つにすると、2,000 件の価格変更を反映する時間は 
 
 | 仕組み | 読む側の形 | 反映する処理 | 遅れの元 |
 |---|---|---|---|
-| 同じ DB の view | 1 つの問い合わせの結果 | 無し（読む度に計算） | 無し |
+| 同じ DB の view | 1 つのクエリの結果 | 無し（読む度に計算） | 無し |
 | read replica | 書き込み側と同じ表 | DB の複製 | 複製の遅れ |
-| materialized view | 1 つの問い合わせの結果 | DB の REFRESH | REFRESH の方式による |
+| materialized view | 1 つのクエリの結果 | DB の REFRESH | REFRESH の方式による |
 | キャッシュ | 読んだ結果そのまま | アプリが読んだ時に保存 | 有効期限まで |
 | CQRS の読み取りモデル | 画面ごとに自由 | アプリのコード | プロジェクションの処理 |
 
 モデルを分けることと、保存先を分けることは別の判断です。1 行目の view は、書き込みモデルの表を `SELECT` の定義で一覧の形に見せるだけなので、反映する処理も遅れも要りません。その代わりに、読む度に結合と集計を計算し、その負荷は書き込みと同じ DB に載ります。
 
-read replica は、DB の複製に読む処理を逃がす仕組みで、表の形は変わりません。複製の遅れは [Leader and Followers](/notes/distributed-systems/leader-and-followers/) で扱っています。[Materialized View](/notes/database-systems/materialized-view/) は、問い合わせの結果を DB が表として持ち、反映する処理を自分で書かずに済みます。PostgreSQL では [REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html) を実行するまで古い結果のままですが、Oracle の [ON COMMIT](https://docs.oracle.com/en/database/oracle/oracle-database/19/dwhsg/refreshing-materialized-views.html) のように、コミットの時に反映する DB もあります。
+read replica は、DB の複製に読む処理を逃がす仕組みで、表の形は変わりません。複製の遅れは [Leader and Followers](/notes/distributed-systems/leader-and-followers/) で扱っています。[Materialized View](/notes/database-systems/materialized-view/) は、クエリの結果を DB が表として持ち、反映する処理を自分で書かずに済みます。PostgreSQL では [REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html) を実行するまで古い結果のままですが、Oracle の [ON COMMIT](https://docs.oracle.com/en/database/oracle/oracle-database/19/dwhsg/refreshing-materialized-views.html) のように、コミットの時に反映する DB もあります。
 
 CQRS の読み取りモデルは、置き場所まで自由に選べます。一覧は全文検索のエンジンに、ランキングはキーと値を持つストアに、と画面ごとに選べます。その代わりに、反映する処理をアプリケーションで書き、遅れも順番も自分で面倒を見ることになります。表の形を変えずに読む負荷を逃がしたいだけなら、read replica か materialized view で足ります。
 
@@ -96,9 +96,9 @@ CQRS の読み取りモデルは、置き場所まで自由に選べます。一
 
 Martin Fowler 氏が 2011 年に書いた [CQRS](https://martinfowler.com/bliki/CQRS.html) のページによると、別々のモデルを持つこと自体が、2 つのモデルをどれだけ厳密に一致させ続けるかという問いを生み、結果整合性を使う可能性を高めます。
 
-価格の変更でも同じことが起きますが、書いた本人が気付きやすく数えやすいので、この節はコメントの一覧で測りました。
+価格の変更でも同じことが起きますが、書いた本人が気付きやすくカウントしやすいので、この節はコメントの一覧で計測しました。
 
-ローカルで、コメントを保存してから一覧を読むまでの時間を変えて、自分のコメントが一覧に無かった回数を数えました。プロジェクションは、0.5 秒ごとに新しいイベントをまとめて読み取りモデルに反映します。以下は実験の要となる関数で、コード全体は [read_after_write.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/cqrs/lab/read_after_write.py) にあります。
+ローカルで、コメントを保存してから一覧を読むまでの時間を変えて、自分のコメントが一覧に無かった回数をカウントしました。プロジェクションは、0.5 秒ごとに新しいイベントをまとめて読み取りモデルに反映します。以下は実験の要となる関数で、コード全体は [read_after_write.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/cqrs/lab/read_after_write.py) にあります。
 
 ```python
 POLL = 0.5  # プロジェクションがイベントを読みに行く間隔（秒）
@@ -165,7 +165,7 @@ Netflix が 2025 年 7 月に公開した[技術ブログ](https://netflixtechbl
 
 ### 一部の商品だけ古い価格で止まる
 
-冒頭の症状に戻ります。実験では、200 商品の価格を 10 回ずつ変え、2,000 件のイベントを書き込み側に追記しました。プロジェクションは、イベントを追記した順に取り出してキューに入れ、worker がキューから取って一覧の表 `price_view` を書き換えます。以下は要となる関数で、コード全体は [projector.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/cqrs/lab/projector.py) にあります。
+最初の症状に戻ります。実験では、200 商品の価格を 10 回ずつ変え、2,000 件のイベントを書き込み側に追記しました。プロジェクションは、イベントを追記した順に取り出してキューに入れ、worker がキューから取って一覧の表 `price_view` を書き換えます。以下は要となる関数で、コード全体は [projector.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/cqrs/lab/projector.py) にあります。
 
 ```python
 def apply(q, guard, seed, worker, t0):
@@ -208,7 +208,7 @@ def project(con, workers, route, guard, seed):
 
 #### 遅れでも取りこぼしでもない
 
-古い価格が残る原因として、最初に思い付くのは、前の節で測った遅れです。しかし、この実験ではプロジェクションが全てのイベントを処理し終えた後に数えていて、1 秒足らずで処理を終えた後の表に古い価格が残っています。待っても直らないのは、反映する処理がもう何もしていないからです。
+古い価格が残る原因として、最初に思い付くのは、前の節で計測した遅れです。しかし、この実験ではプロジェクションが全てのイベントを処理し終えた後にカウントしていて、1 秒足らずで処理を終えた後の表に古い価格が残っています。待っても直らないのは、反映する処理がもう何もしていないからです。
 
 次に疑うのは、イベントの取りこぼしです。`project` の最後にある `assert` は、worker が処理したイベントの数が 2,000 件と一致することを見ていて、10 回とも通りました。処理件数が一致しても価格が古いので、その商品にどの順番で変更が書かれたかを調べます。
 
@@ -220,13 +220,13 @@ def project(con, workers, route, guard, seed):
 
 キューから取り出す順番は追記の順のままで、バージョン 9 はバージョン 10 より先に worker 3 が受け取っています。ところが、worker 3 がバージョン 9 の処理完了を記録したのは、worker 0 がバージョン 10 の処理完了を記録した 1.1ms 後でした。`UPDATE` は今の値が何であれ書き換えるので、一覧の表には最後に書かれたバージョン 9 が残ります。
 
-出力で右端の列に数えた逆転は 1 回の実行で 11〜21 回起きていますが、古い価格が残ったのは 1〜6 商品でした。途中の逆転は、同じ商品に次の変更が来ると上書きされて消えるからです。商品 170 ではバージョン 7 の後にバージョン 6 の処理完了が記録されましたが、続いてバージョン 8 が価格を更新しています。
+出力で右端の列にカウントした逆転は 1 回の実行で 11〜21 回起きていますが、古い価格が残ったのは 1〜6 商品でした。途中の逆転は、同じ商品に次の変更が来ると上書きされて消えるからです。商品 170 ではバージョン 7 の後にバージョン 6 の処理完了が記録されましたが、続いてバージョン 8 が価格を更新しています。
 
 残るのは最後の変更より古い変更が後から書かれた時だけで、次にその商品の価格が変わるまで直りません。
 
 #### 古い価格で上書きしない 2 つの方法
 
-直し方は、冒頭の図で下にある 2 段です。1 つ目は、同じ商品のイベントを同じ worker に振り分けることです。worker の中では受け取った順に書くので、同じ商品に来た変更は順番が入れ替わりません。
+直し方は、最初の図で下にある 2 段です。1 つ目は、同じ商品のイベントを同じ worker に振り分けることです。worker の中では受け取った順に書くので、同じ商品に来た変更は順番が入れ替わりません。
 
 [Kafka](https://kafka.apache.org/intro) は、イベントをパーティションという複数の列に分けて持ち、同じキーを持つイベントを同じパーティションに書きます。1 つのパーティションのイベントは、書いた順に読めることを保証しています。商品の番号をキーにすれば同じ形になります。
 
@@ -268,6 +268,6 @@ CQRS は、多くのシステムでは、複雑さが増えて危険になる設
 
 #### 一部の行だけ古いと気付いたら
 
-既存のシステムで CQRS の読み取りモデルに出会い、一部の行だけが古いまま直らないなら、待つ前に、その行のバージョンと書き込みモデルのバージョンを並べてみてください。読み取り側の方が小さく、そのバージョンより新しいイベントが既に処理済みなら、遅れより先に、冒頭の図で 2 段目に起きた順番の入れ替わりを疑います。
+既存のシステムで CQRS の読み取りモデルに出会い、一部の行だけが古いまま直らないなら、待つ前に、その行のバージョンと書き込みモデルのバージョンを並べてみてください。読み取り側の方が小さく、そのバージョンより新しいイベントが既に処理済みなら、遅れより先に、最初の図で 2 段目に起きた順番の入れ替わりを疑います。
 
 実験のコードと出力の全体は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/software-architecture/cqrs/lab) にあります。

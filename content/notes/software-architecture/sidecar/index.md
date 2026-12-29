@@ -47,7 +47,7 @@ Kubernetes の Job（完了したら終わるバッチ処理）に、ログを�
 
 sidecar の強みは「実装の数」と「資源の上限」の列です。実装は 1 つで済み、言語を問わず同じイメージを付けられます。
 
-コンテナごとに上限を設定した例です。転送先が止まってログ転送のプロセスがメモリを使い切り、そのコンテナの上限に達すると、[OOM Killer](/notes/computer-systems/oom-killer/) がプロセスを止めます。止められるのはログ転送のコンテナだけで、上限を共有していないアプリケーションまでは及びません。同梱の方式では、2 つのプロセスが 1 つの上限を分け合います。cgroup v2 で動く Kubernetes の既定では、上限を超えるとコンテナで動くプロセスがまとめて止められるので、原因はログの転送なのにアプリケーションも止まります。資源を用途ごとに区切って、1 つの用途の失敗を他に広げない考え方は、[Bulkhead](/notes/software-architecture/bulkhead/) と同じです。
+コンテナごとに上限を設定した例です。転送先が止まってログ転送のプロセスがメモリを使い切り、そのコンテナの上限に達すると、[OOM Killer](/notes/computer-systems/oom-killer/) がプロセスを止めます。止められるのはログ転送のコンテナだけで、上限を共有していないアプリケーションまでは及びません。同梱の方式では、2 つのプロセスが 1 つの上限を分け合います。cgroup v2 で動く Kubernetes のデフォルトでは、上限を超えるとコンテナで動くプロセスがまとめて止められるので、原因はログの転送なのにアプリケーションも止まります。資源を用途ごとに区切って、1 つの用途の失敗を他に広げない考え方は、[Bulkhead](/notes/software-architecture/bulkhead/) と同じです。
 
 一方で、「動く数」の列が弱みです。Pod を 100 個動かせば sidecar も 100 個動き、それぞれに確保しておく CPU とメモリの量（requests）を指定すれば、その枠が Pod の数だけ予約されます。
 
@@ -71,13 +71,13 @@ sidecar が隣のアプリケーションに機能を足せるのは、同じ Po
 
 Kubernetes の Pod では、コンテナはネットワークを共有するので、互いを `localhost` とポート番号で呼べます。ファイルは volume で共有します。volume は Pod に宣言するファイルの置き場で、双方のコンテナがマウントすれば同じ内容が見えます。Web サーバーはログをファイルに書くだけで、転送先も再試行も知りません。
 
-図では、イメージと資源の上限をコンテナごとに分けています。異常終了したコンテナの再起動も、コンテナごとです。何をどこまで分けられるかは実行基盤ごとに違い、既定が分離とは限りません。Amazon ECS には、コンテナの停止を Task の全体に波及させるかを決める `essential` という設定があり、[公式ドキュメント](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html)によると既定は true です。そのままでは sidecar が止まると Task ごと止まるので、切り離したい sidecar は明示的に false にします。
+図では、イメージと資源の上限をコンテナごとに分けています。異常終了したコンテナの再起動も、コンテナごとです。何をどこまで分けられるかは実行基盤ごとに違い、デフォルトが分離とは限りません。Amazon ECS には、コンテナの停止を Task の全体に波及させるかを決める `essential` という設定があり、[公式ドキュメント](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html)によるとデフォルトは true です。そのままでは sidecar が止まると Task ごと止まるので、切り離したい sidecar は明示的に false にします。
 
 ---
 
 ### sidecar を足した Job が終わらない理由
 
-冒頭の図の 1 段目は、次のマニフェストです。処理のコンテナ `main` は 5 秒で終わり、ログを送る想定の `log-shipper` は動き続けます。`restartPolicy: Never` はコンテナを再起動しない、`backoffLimit: 0` は失敗した Job を再試行しない設定です。
+最初の図で 1 段目は、次のマニフェストです。処理のコンテナ `main` は 5 秒で終わり、ログを送る想定の `log-shipper` は動き続けます。`restartPolicy: Never` はコンテナを再起動しない、`backoffLimit: 0` は失敗した Job を再試行しない設定です。
 
 ```yaml
 apiVersion: batch/v1
@@ -112,7 +112,7 @@ main: {"terminated":{"exitCode":0,"finishedAt":"2026-11-11T14:11:24Z","reason":"
 
 #### Sidecar Containers で直る箇所
 
-Kubernetes の [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) は、1.29 以降は既定で使え、1.33 で正式な機能になりました。`initContainers` は本来、`main` より前に順に動いて終わる準備用のコンテナを書く所です。そこに `restartPolicy: Always` を付けて置くと、終わらずに動き続ける sidecar として扱われます。Kubernetes は sidecar を `main` より先に起動し、`main` が終わったら sidecar を止めに行くので、sidecar が Pod の完了を妨げません。冒頭の図では、下の 2 段とも Job が始まってから `main` が終わるまでに 7 秒掛かっています。先ほどのマニフェストとの違いは、`log-shipper` を `initContainers` に移し、`restartPolicy: Always` を付けたことです。
+Kubernetes の [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) は、1.29 以降はデフォルトで使え、1.33 で正式な機能になりました。`initContainers` は本来、`main` より前に順に動いて終わる準備用のコンテナを書く所です。そこに `restartPolicy: Always` を付けて置くと、終わらずに動き続ける sidecar として扱われます。Kubernetes は sidecar を `main` より先に起動し、`main` が終わったら sidecar を止めに行くので、sidecar が Pod の完了を妨げません。最初の図では、下の 2 段とも Job が始まってから `main` が終わるまでに 7 秒掛かっています。先ほどのマニフェストとの違いは、`log-shipper` を `initContainers` に移し、`restartPolicy: Always` を付けたことです。
 
 ```yaml
       initContainers:
@@ -126,7 +126,7 @@ Kubernetes の [Sidecar Containers](https://kubernetes.io/docs/concepts/workload
         command: ["sh", "-c", "echo work; sleep 5; echo done"]
 ```
 
-この Job は完了しました。ただし、冒頭の図の 2 段目のように、完了までに 42 秒掛かりました。
+この Job は完了しました。ただし、最初の図で 2 段目のように、完了までに 42 秒掛かりました。
 
 ```text
 succeeded: 1  start: 2026-11-11T14:11:49Z  completion: 2026-11-11T14:12:31Z
@@ -134,7 +134,7 @@ main: finished 2026-11-11T14:11:56Z exit 0
 log-shipper: finished 2026-11-11T14:12:27Z exit 137
 ```
 
-`log-shipper` が止まったのは `main` の約 30 秒後です。終了コード 137 は 128 にシグナルの番号 9 を足した値で、強制終了の SIGKILL で止められたことと合います。Job の完了が記録されたのは、さらに 4 秒後でした。Kubernetes は、`main` が止まった後に sidecar へ SIGTERM を送り、止まるのを待ちます。待つ長さは Pod の [terminationGracePeriodSeconds](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) で、既定は 30 秒です。`docker stop` が SIGTERM の後に既定では 10 秒待って SIGKILL を送るのと同じ形です。
+`log-shipper` が止まったのは `main` の約 30 秒後です。終了コード 137 は 128 にシグナルの番号 9 を足した値で、強制終了の SIGKILL で止められたことと合います。Job の完了が記録されたのは、さらに 4 秒後でした。Kubernetes は、`main` が止まった後に sidecar へ SIGTERM を送り、止まるのを待ちます。待つ長さは Pod の [terminationGracePeriodSeconds](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) で、デフォルトは 30 秒です。`docker stop` が SIGTERM の後にデフォルトでは 10 秒待って SIGKILL を送るのと同じ形です。
 
 実験の `log-shipper` は、コンテナで最初に動くプロセス（PID 1）のシェルが回す無限ループです。PID 1 のプロセスは、SIGTERM を受け取る処理を書いていなければ SIGTERM を無視するので、止まらずに 30 秒待たされた後、強制終了されました。
 
@@ -152,7 +152,7 @@ main: finished 2026-11-11T14:12:38Z exit 0
 log-shipper: finished 2026-11-11T14:12:39Z exit 0
 ```
 
-`log-shipper` は `main` の 1 秒後に終了コード 0 で止まり、Job は冒頭の図の 3 段目のとおり 12 秒で完了しました。Sidecar Containers が決めるのは「いつ止めるか」で、「止まれるか」は sidecar 自身の作りに残ります。実際にログを転送するソフトウェアなら、SIGTERM を受けた時に、溜めたログを送り切ってから止まるかどうかも確認しておきたいです。処理中の仕事を終えてから止まる手順は、[Graceful Shutdown](/notes/distributed-systems/graceful-shutdown/) のノートで説明しています。
+`log-shipper` は `main` の 1 秒後に終了コード 0 で止まり、Job は最初の図で 3 段目のとおり 12 秒で完了しました。Sidecar Containers が決めるのは「いつ止めるか」で、「止まれるか」は sidecar 自身の作りに残ります。実際にログを転送するソフトウェアなら、SIGTERM を受けた時に、溜めたログを送り切ってから止まるかどうかも確認しておきたいです。処理中の仕事を終えてから止まる手順は、[Graceful Shutdown](/notes/distributed-systems/graceful-shutdown/) のノートで説明しています。
 
 ---
 
@@ -205,7 +205,7 @@ Kubernetes は、sidecar の startupProbe が通るまで `main` を起動せず
 
 他の実行基盤にも、同じことを宣言する手段があります。Amazon ECS では Task 定義の `dependsOn` に `condition: HEALTHY` を書き、補助コンテナに health check を設定しておくと、それが通るまでメインを起動させません。
 
-service mesh は、サービス間の通信をプロキシで仲介し、暗号化や計測をする仕組みです。その実装の 1 つの [Istio](https://istio.io/) には、プロキシが通信を受けられるまでアプリケーションの起動を待たせる [holdApplicationUntilProxyStarts](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/) という設定がありますが、既定は false です。どの手段も無い実行基盤では、アプリケーションのコードに接続の再試行を書くことになり、その間隔は [Retry and Backoff](/notes/distributed-systems/retry-backoff/) の考え方で決めます。
+service mesh は、サービス間の通信をプロキシで仲介し、暗号化や計測をする仕組みです。その実装の 1 つの [Istio](https://istio.io/) には、プロキシが通信を受けられるまでアプリケーションの起動を待たせる [holdApplicationUntilProxyStarts](https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/) という設定がありますが、デフォルトは false です。どの手段も無い実行基盤では、アプリケーションのコードに接続の再試行を書くことになり、その間隔は [Retry and Backoff](/notes/distributed-systems/retry-backoff/) の考え方で決めます。
 
 ---
 
@@ -229,11 +229,11 @@ ambient mode は、暗号化のような基本の処理をノードごとに 1 �
 
 ### sidecar を足す前に確認すること
 
-Job やバッチのように終わる処理に足すなら、Kubernetes 1.29 以降では Sidecar Containers で、`initContainers` に `restartPolicy: Always` を付けて置きます。そのうえで、sidecar が SIGTERM を受けて止まるかを確認します。止まらなかった例でも Job は完了しましたが、既定の猶予時間（約 30 秒）を待ちました。
+Job やバッチのように終わる処理に足すなら、Kubernetes 1.29 以降では Sidecar Containers で、`initContainers` に `restartPolicy: Always` を付けて置きます。そのうえで、sidecar が SIGTERM を受けて止まるかを確認します。止まらなかった例でも Job は完了しましたが、デフォルトの猶予時間（約 30 秒）を待ちました。
 
 通信を仲介する sidecar なら、待ち受けを始めたことを startupProbe や `dependsOn` で実行基盤に伝えます。伝えないと、この実験の `main` のように起動の直後に接続を拒否されたアプリケーションが落ち、再起動の回数が増えます。
 
-sidecar が止まった時にアプリケーションも止めるべきかを決めます。ログの転送なら止めない方がよく、通信の仲介なら sidecar が止まると、それを経由する通信も止まります。Amazon ECS では `essential` の既定が true なので、止めないなら明示します。
+sidecar が止まった時にアプリケーションも止めるべきかを決めます。ログの転送なら止めない方がよく、通信の仲介なら sidecar が止まると、それを経由する通信も止まります。Amazon ECS では `essential` のデフォルトが true なので、止めないなら明示します。
 
 最後に、全ての Pod に 1 つずつ必要なのかを考えます。言語が 1 つで足したい機能も 1 つならライブラリの方が軽く、全 Pod に同じ処理を置くならノードごとに 1 つ置く方式も候補です。
 

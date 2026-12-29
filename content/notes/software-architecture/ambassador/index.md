@@ -43,7 +43,7 @@ Redis は、書き込みを受け付ける 1 台の master と、その複製を
 
 同じ Pod のコンテナは、Linux が IP アドレスやポートを分ける単位であるネットワーク名前空間を共有します。そのため、アプリは `127.0.0.1` で隣の ambassador に届きます。
 
-どの実行基盤でもそうなるわけではありません。Amazon ECS で EC2 に置く Linux コンテナは、既定が [bridge モード](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html)で、同じ Task のコンテナもそれぞれ別のアドレスを持ちます。その場合、アプリは ambassador のアドレスを探して設定に持つ必要があります。Kubernetes が 2015 年に公開したブログ「[The Distributed System ToolKit](https://kubernetes.io/blog/2015/06/the-distributed-system-toolkit-patterns/)」が ambassador の例に挙げたのも、この Redis の構成でした。
+どの実行基盤でもそうなるわけではありません。Amazon ECS で EC2 に置く Linux コンテナは、デフォルトが [bridge モード](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html)で、同じ Task のコンテナもそれぞれ別のアドレスを持ちます。その場合、アプリは ambassador のアドレスを探して設定に持つ必要があります。Kubernetes が 2015 年に公開したブログ「[The Distributed System ToolKit](https://kubernetes.io/blog/2015/06/the-distributed-system-toolkit-patterns/)」が ambassador の例に挙げたのも、この Redis の構成でした。
 
 ブログの説明では、master と読み取り用の replica からなる Redis の前に ambassador を置けば、アプリは「localhost の Redis」に繋ぐだけで済みます。開発環境では ambassador を外し、同じ localhost のポートでローカルの Redis に直接繋げます。宛先が変わらないので、コードも設定も変えずに相手だけを差し替えられ、アプリを単体でテストできます。
 
@@ -77,7 +77,7 @@ backend redis_master
     server redis-c 172.28.0.13:6379 check inter 1s fall 1 rise 1
 ```
 
-`inter 1s fall 1 rise 1` は、1 秒ごとに確認し、1 回失敗したら外し、1 回通ったら戻す設定です。冒頭の図では、4 段目で書き込みが消えていました。この確認が「自分は master だ」と答えるサーバーを全て送り先に入れるからです。それを見るために、実験の組み方を先に示します。
+`inter 1s fall 1 rise 1` は、1 秒ごとに確認し、1 回失敗したら外し、1 回通ったら戻す設定です。最初の図では、4 段目で書き込みが消えていました。この確認が「自分は master だ」と答えるサーバーを全て送り先に入れるからです。それを見るために、実験の組み方を先に示します。
 
 <br>
 
@@ -112,7 +112,7 @@ ambassador の HAProxy は `network_mode: "service:writer-ambassador"` でアプ
     volumes: ["./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
 ```
 
-アプリは、通し番号を最短 100ms 間隔で `RPUSH` するだけの Python のプログラムで、`MODE` で繋ぎ方を変えます。redis-py が既定で掛ける再試行は切り、1 回の失敗をそのまま 1 マスに数えます。
+アプリは、通し番号を最短 100ms 間隔で `RPUSH` するだけの Python のプログラムで、`MODE` で繋ぎ方を変えます。redis-py がデフォルトで掛ける再試行は切り、1 回の失敗をそのまま 1 マスにカウントします。
 
 ```python
 import json, os, time
@@ -154,13 +154,13 @@ while True:
     time.sleep(max(0, 0.1 - (time.time() - t0)))
 ```
 
-`ambassador` と `ambassador_new` は同じ HAProxy に繋ぎ、違いは接続を張ったままにするか、書くたびに切るかだけです。最後に、Sentinel が master と答えるサーバーから `LRANGE` で一覧を読み、「成功」と返った通し番号がそこに無ければ「消えた」と数えます。Compose の全体・実行用のスクリプト・出力は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/software-architecture/ambassador/lab) にあります。
+`ambassador` と `ambassador_new` は同じ HAProxy に繋ぎ、違いは接続を張ったままにするか、書くたびに切るかだけです。最後に、Sentinel が master と答えるサーバーから `LRANGE` で一覧を読み、「成功」と返った通し番号がそこに無ければ「消えた」とカウントします。Compose の全体・実行用のスクリプト・出力は [lab/](https://github.com/nao1215/debimate/tree/main/content/notes/software-architecture/ambassador/lab) にあります。
 
 ---
 
 ### master が落ちた時
 
-冒頭の図で 0 秒から 20 秒までは、redis-a のコンテナを止めたままの区間です。`summarize.py` で、結果が変わった所だけを並べると次の通りでした。
+最初の図で 0 秒から 20 秒までは、redis-a のコンテナを止めたままの区間です。`summarize.py` で、結果が変わった所だけを並べると次の通りでした。
 
 ```text
 -- static
@@ -186,14 +186,14 @@ HAProxy は 1.6 秒の確認で、redis-c が `role:master` を返したこと�
 
 20.3 秒に redis-a を戻すと、話が変わります。redis-a は止められる前の設定のまま、master として起動しました。Sentinel はすぐには replica に戻さず、redis-a が replica にされたのは戻ってから約 10 秒後でした。
 
-[Sentinel の実装](https://github.com/redis/redis/blob/7.4.1/src/sentinel.c#L2682-L2696)を読むと、replica のはずのサーバーが master を名乗った時は、新しい設定が届くのを待つため、`sentinel_publish_period*4`（既定で 8 秒）の間は手を出しません。その約 10 秒、HAProxy の確認には redis-a も redis-c も `role:master` と答えます。HAProxy のログには、2 台とも送り先に入った様子が残っていました。
+[Sentinel の実装](https://github.com/redis/redis/blob/7.4.1/src/sentinel.c#L2682-L2696)を読むと、replica のはずのサーバーが master を名乗った時は、新しい設定が届くのを待つため、`sentinel_publish_period*4`（デフォルトで 8 秒）の間は手を出しません。その約 10 秒、HAProxy の確認には redis-a も redis-c も `role:master` と答えます。HAProxy のログには、2 台とも送り先に入った様子が残っていました。
 
 ```text
  21.04s  Server redis_master/redis-a is UP
  32.06s  Server redis_master/redis-a is DOWN
 ```
 
-HAProxy は、送り先が 2 台あれば新しい接続を順に振り分けます。ログの 21.0 秒から 32.1 秒までの 11 秒間、書くたびに繋ぎ直すアプリの書き込みは、redis-c と redis-a に交互に届きました。redis-a に届いた分も redis-a は受け付けますが、redis-a が replica にされた時に redis-c の内容で上書きされ、消えます。冒頭の図で、4 段目の赤と灰が縞になっている所です。
+HAProxy は、送り先が 2 台あれば新しい接続を順に振り分けます。ログの 21.0 秒から 32.1 秒までの 11 秒間、書くたびに繋ぎ直すアプリの書き込みは、redis-c と redis-a に交互に届きました。redis-a に届いた分も redis-a は受け付けますが、redis-a が replica にされた時に redis-c の内容で上書きされ、消えます。最初の図で、4 段目の赤と灰が縞になっている所です。
 
 30.7 秒に redis-a が replica にされた後も、HAProxy が redis-a を外す 32.1 秒までは、redis-a に届いた書き込みが `READONLY` で拒否されます。4 段目の最後に黄色の縞が続くのは、この 1.4 秒です。
 
@@ -225,7 +225,7 @@ HAProxy は、送り先が 2 台あれば新しい接続を順に振り分けま
 
 redis-a が replica にされた時、Sentinel は redis-a に繋がる接続を切ります。HAProxy はアプリとの接続も閉じ、アプリは localhost に繋ぎ直します。ところが HAProxy が redis-a を送り先から外したのは 13.1 秒で、繋ぎ直した 11.3 秒の時点では、redis-a はまだ送り先に残っていました。
 
-実験では、繋ぎ直した接続が redis-a に振り分けられ、その接続は HAProxy が redis-a を外した後もそのまま残りました。HAProxy は既定では、外したサーバーにつないだままの接続を切らないからです。アプリは redis-py で普通に作ったクライアントなので、`READONLY` を受けても接続を切らず、同じ接続で書き続けます。
+実験では、繋ぎ直した接続が redis-a に振り分けられ、その接続は HAProxy が redis-a を外した後もそのまま残りました。HAProxy はデフォルトでは、外したサーバーにつないだままの接続を切らないからです。アプリは redis-py で普通に作ったクライアントなので、`READONLY` を受けても接続を切らず、同じ接続で書き続けます。
 
 この結果は、張ったままの接続がどのサーバーに振り分けられたかで決まります。HAProxy は起動した直後、最初の確認が済むまで 3 台とも送り先に入れて順に振り分けるので、最初の接続がどのサーバーに張られるかは、その順番次第です。本記事に載せた回では最初の接続が redis-a に張られていました。同じ実験をもう一度回すと、最初の接続が replica の redis-c に振り分けられました。その回は Sentinel が redis-c を新しい master に選んだので、1.4 秒まで `READONLY` で拒否された後は最後まで書けて、消えた書き込みは 0 件でした。
 
@@ -265,11 +265,11 @@ ambassador の設定で直せたのは、接続の張り直しだけでした。
 
 設定ファイルに localhost の宛先を見つけた時に確認することは、4 つあります。
 
-最初に、ambassador の health check が何を見ているかを読みます。実験の `role:master` のように、各サーバーの自己申告だけで選んでいるなら、古い master が戻った時や、止めずに切り替えた時に、送り先が 2 台になります。冒頭の図で 4 段目の縞が出たのは、送り先が 2 台になった 11 秒の間でした。
+最初に、ambassador の health check が何を見ているかを読みます。実験の `role:master` のように、各サーバーの自己申告だけで選んでいるなら、古い master が戻った時や、止めずに切り替えた時に、送り先が 2 台になります。最初の図で 4 段目の縞が出たのは、送り先が 2 台になった 11 秒の間でした。
 
-次に、送り先から外したサーバーにつないだままの接続がどうなるかを見ます。HAProxy の既定では切らないので、接続を保つアプリは古いサーバーに繋がったまま残ります。`on-marked-down shutdown-sessions` が無ければ、付けるかどうかを決めます。
+次に、送り先から外したサーバーにつないだままの接続がどうなるかを見ます。HAProxy のデフォルトでは切らないので、接続を保つアプリは古いサーバーに繋がったまま残ります。`on-marked-down shutdown-sessions` が無ければ、付けるかどうかを決めます。
 
-アプリでは、接続を使い回すのか、リクエストのたびに繋ぐのかを見ます。同じ ambassador でも、冒頭の図では使い回すアプリが 0 件、繋ぎ直すアプリが 48 件を失いました。どちらが安全かは場面で入れ替わり、止めずに切り替えた時は、使い回すアプリの方が `READONLY` のまま戻りませんでした。
+アプリでは、接続を使い回すのか、リクエストのたびに繋ぐのかを見ます。同じ ambassador でも、最初の図では使い回すアプリが 0 件、繋ぎ直すアプリが 48 件を失いました。どちらが安全かは場面で入れ替わり、止めずに切り替えた時は、使い回すアプリの方が `READONLY` のまま戻りませんでした。
 
 書き込みを失って良いかも決めます。キャッシュなら、消えても次の読み込みで作り直せます。消失を減らすなら、ambassador ではなく Redis に `min-replicas-to-write` を付け、切り替えの間は書き込みが失敗として返ることを受け入れます。
 
@@ -283,7 +283,7 @@ min-replicas-to-write 1
 min-replicas-max-lag 10
 ```
 
-`min-replicas-max-lag 10` は、繋がっている replica として数える条件で、最後の応答から 10 秒以内のものだけを数えます。
+`min-replicas-max-lag 10` は、繋がっている replica としてカウントする条件で、最後の応答から 10 秒以内のものだけをカウントします。
 
 失敗を受けたアプリは [Retry and Backoff](/notes/distributed-systems/retry-backoff/) の考え方で間隔を空けて送り直します。`INCR` のように値を増やす操作は、1 回目が実は成功していると送り直しで二重に増えるので、[Idempotency](/notes/distributed-systems/idempotency/) で 1 回分に保ちます。
 
@@ -293,7 +293,7 @@ ambassador は届いたリクエストが送り直して良い操作かを知ら
 
 #### ambassador を置く前に
 
-これから置くなら、まず ambassador が必要かを考えます。言語が 1 つで、そのクライアントが Sentinel に対応しているなら、ライブラリでも冒頭の図と同じく約 2 秒で書けるようになりました。ambassador が役に立つのは、言語が多い時や、TLS や[接続の束ね方](/notes/database-systems/connection-pool/)を 1 か所に寄せたい時です。
+これから置くなら、まず ambassador が必要かを考えます。言語が 1 つで、そのクライアントが Sentinel に対応しているなら、ライブラリでも最初の図と同じく約 2 秒で書けるようになりました。ambassador が役に立つのは、言語が多い時や、TLS や[接続の束ね方](/notes/database-systems/connection-pool/)を 1 か所に寄せたい時です。
 
 相手のプロトコルを扱える ambassador があるかも見ます。実験の HAProxy が master を選べたのは、Redis に `INFO replication` を送ってレスポンスを読めたからです。中身を見て選ぶ処理や読み書きの振り分けは、ambassador が対応するプロトコルに限られ、独自のプロトコルで話す相手には使えません。
 

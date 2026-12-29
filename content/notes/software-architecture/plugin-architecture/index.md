@@ -181,7 +181,7 @@ func New(name string, cfg Config) (Exporter, error) {
 
 境界を公開すると、自チーム以外の人も拡張を書けるようになります。
 
-Go のようにインターフェースが既定実装を持てない言語で境界を表している限り、メソッドの追加も破壊的変更です。追加したメソッドを持たない既存の実装は、その時点でインターフェースを満たさなくなり、その型をこのインターフェースとして使う箇所でビルドが失敗します。安全なのは「メソッドを足すこと」ではなく「既存のインターフェースを触らないこと」です。
+Go のようにインターフェースがデフォルト実装を持てない言語で境界を表している限り、メソッドの追加も破壊的変更です。追加したメソッドを持たない既存の実装は、その時点でインターフェースを満たさなくなり、その型をこのインターフェースとして使う箇所でビルドが失敗します。安全なのは「メソッドを足すこと」ではなく「既存のインターフェースを触らないこと」です。
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#eaf1f5","primaryTextColor":"#28343b","primaryBorderColor":"#9cabb5","lineColor":"#596b76","textColor":"#28343b","actorBkg":"#eaf1f5","actorBorder":"#9cabb5","actorTextColor":"#28343b","actorLineColor":"#9cabb5","signalColor":"#596b76","signalTextColor":"#28343b","noteBkgColor":"#f7f1e5","noteBorderColor":"#c5b99b","noteTextColor":"#403c32","activationBkgColor":"#edf3ef","activationBorderColor":"#9aafa1"}}}%%
@@ -232,9 +232,9 @@ Go では、`recover` が止められるのは同じ goroutine の panic だけ�
 | 言語の制約 | コアと ABI（Application Binary Interface。関数の呼び方やデータの並びを機械語の水準で決めた取り決め）を共有できる言語に限る（Go の `plugin` はビルド条件や共通依存まで強く揃える必要がある） | 拡張を別の言語で書ける |
 | 直列化の要否 | 不要 | 必要 |
 
-表の 1 行目の差は、Go 1.26（Linux、AMD Ryzen AI Max+ 395）で測りました。比べたのは、前述の `Exporter` を計測の前にレジストリから 1 回だけ引き、インターフェース経由で呼ぶ形と、子プロセスに標準入出力のパイプで送る形、標準ライブラリの `net/rpc` で Unix ドメインソケット越しに呼ぶ形の 3 つです。
+表の 1 行目の差は、Go 1.26（Linux、AMD Ryzen AI Max+ 395）で計測しました。比べたのは、前述の `Exporter` を計測の前にレジストリから 1 回だけ引き、インターフェース経由で呼ぶ形と、子プロセスに標準入出力のパイプで送る形、標準ライブラリの `net/rpc` で Unix ドメインソケット越しに呼ぶ形の 3 つです。
 
-どの形も応答を待ってから次を送り、1 回あたりの平均を 9 回測った中央値を出しました。以下は、パイプで送る側の実装です（[全体](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/plugin-architecture/lab/callcost/main.go)からの抜粋）。
+どの形も応答を待ってから次を送り、1 回あたりの平均を 9 回計測した中央値を出しました。以下は、パイプで送る側の実装です（[全体](https://github.com/nao1215/debimate/blob/main/content/notes/software-architecture/plugin-architecture/lab/callcost/main.go)からの抜粋）。
 
 ```go
 // pipeExporter は Export を子プロセスの標準入力に送り、1 バイトの応答を待ちます。
@@ -256,7 +256,7 @@ func (p *pipeExporter) Export(data []byte) error {
 
 以下が、データの大きさごとの 1 回あたりの時間です。
 
-{{< figure src="images/plugin-architecture_call_cost.svg" alt="1 回の呼び出しにかかる時間を対数軸で比べた棒グラフ。in-process は測った 3 つのデータ量で 2 ns 前後、パイプは 7 から 28 マイクロ秒、net/rpc は 20 から 53 マイクロ秒で、別プロセスの呼び出しは 3 桁から 4 桁遅い" caption="1 回の呼び出しにかかる時間（9 回の中央値）" align="center" >}}
+{{< figure src="images/plugin-architecture_call_cost.svg" alt="1 回の呼び出しにかかる時間を対数軸で比べた棒グラフ。in-process は計測した 3 つのデータ量で 2 ns 前後、パイプは 7 から 28 マイクロ秒、net/rpc は 20 から 53 マイクロ秒で、別プロセスの呼び出しは 3 桁から 4 桁遅い" caption="1 回の呼び出しにかかる時間（9 回の中央値）" align="center" >}}
 
 <br>
 
@@ -275,7 +275,7 @@ payload      in-process           pipe   net/rpc+unix
 
 <br>
 
-in-process 側の拡張は受け取ったバイト列の長さを足すだけです。Go のスライスは[配列を指す値](https://go.dev/blog/slices-intro)だけが渡り、データは複製されないので、64 KiB でも時間は増えませんでした。16 バイトでも、パイプは in-process の約 2,900 倍、`net/rpc` は約 8,500 倍かかりました。この差は呼び出しにかかる手間だけで、拡張の処理が重ければ比は小さくなります。他の処理と同じマシンで測ったため値は実行ごとに 2 倍程度ぶれますが、桁の差は変わりません。
+in-process 側の拡張は受け取ったバイト列の長さを足すだけです。Go のスライスは[配列を指す値](https://go.dev/blog/slices-intro)だけが渡り、データは複製されないので、64 KiB でも時間は増えませんでした。16 バイトでも、パイプは in-process の約 2,900 倍、`net/rpc` は約 8,500 倍かかりました。この差は呼び出しにかかる手間だけで、拡張の処理が重ければ比は小さくなります。他の処理と同じマシンで計測したため値は実行ごとに 2 倍程度ぶれますが、桁の差は変わりません。
 
 WebAssembly のランタイムを挟めば、同一プロセスのまま隔離もできます。代わりに、値の受け渡しに変換が必要です。
 
@@ -314,7 +314,7 @@ mount namespace で見えるファイルの木を組み替えたり、コンテ�
 
 Plugin Architecture には、次の制約があります。
 
-- 既定実装を持てない言語では、既存の実装を壊さずに公開済みの境界にメソッドを足せず、別のインターフェースを足す形になる
+- デフォルト実装を持てない言語では、既存の実装を壊さずに公開済みの境界にメソッドを足せず、別のインターフェースを足す形になる
 - 同一プロセスに直接リンクする場合、ハングした拡張をコア側から安全に強制終了する手段を持ちにくい。`context.Context` のような協調的なキャンセルは拡張が対応していて初めて機能するもので、対応しない拡張を外から打ち切る手段にはならない
 - 別プロセスに分ける場合、通信と直列化に加えて、待ちを打ち切るタイムアウトとプロセスの kill が必要
 

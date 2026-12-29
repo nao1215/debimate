@@ -154,7 +154,7 @@ flowchart LR
 
 ### `encoding/json` v1 の入口
 
-デシリアライズも外部入力の入口なので、コンストラクタと同じ検査をそこでも通します。以下は標準ライブラリ `encoding/json`（v1）の挙動で、Go 1.25 で `GOEXPERIMENT` として追加された `encoding/json/v2` は API も既定の挙動も異なります。
+デシリアライズも外部入力の入口なので、コンストラクタと同じ検査をそこでも通します。以下は標準ライブラリ `encoding/json`（v1）の挙動で、Go 1.25 で `GOEXPERIMENT` として追加された `encoding/json/v2` は API もデフォルトの挙動も異なります。
 
 v1 の `Unmarshal` は未公開フィールドに書き込みません。そのため `Email` に `UnmarshalJSON` を実装しないと、JSON 側がオブジェクトの場合は `value` が更新されず、文字列の場合は型が合わずエラーになります。`Email` は未公開フィールドしか持たないので、`json.Marshal` も `{}` を返し、そこから元のメールアドレスを読み戻せません。入口と出口の両方を自分で実装します。以下も import を省いた抜粋で、上の `email` パッケージに足す形です。
 
