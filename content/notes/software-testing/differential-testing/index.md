@@ -11,13 +11,13 @@ topics: ["Test Oracles"]
 
 Differential Testing（差分テスト）は、同じ仕事をする 2 つ以上の実装に同じ入力を渡し、出力が一致するかを比べるテスト手法です。正解を人が書く代わりに、もう 1 つの実装の出力を比較の基準にします。名前は、[McKeeman 氏の 1998 年の論文](https://web.archive.org/web/20061031200115/http://www.hpl.hp.com/hpjournal/dtj/vol10num1/vol10num1art9.pdf)から広まりました。
 
-同じ仕事をする実装が 2 つある場面は、思ったより身近にあります。Ubuntu 25.10 では、`ls` や `sort` などの基本コマンドを集めた coreutils の既定が、C で書かれた [GNU coreutils](https://www.gnu.org/software/coreutils/) から Rust で書き直した [uutils coreutils](https://github.com/uutils/coreutils) に切り替わりました。経緯は [Ubuntu の告知](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773)にあります。
+同じ仕事をする実装が 2 つある場面は、思ったより身近にあります。Ubuntu 25.10 では、`ls` や `sort` などの基本コマンドを集めた coreutils のデフォルトが、C で書かれた [GNU coreutils](https://www.gnu.org/software/coreutils/) から Rust で書き直した [uutils coreutils](https://github.com/uutils/coreutils) に切り替わりました。経緯は [Ubuntu の告知](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773)にあります。
 
 著者の Ubuntu 26.04 には両方が入っていて、`ls` は uutils、`gnuls` は GNU です。シェルスクリプトから見ると、ある日を境に同じ名前で呼ぶコマンドの中身が入れ替わったことになります。
 
-著者はこの 2 つに、同じ 32 ケースの呼び出しを渡して比べました。GNU 9.7 と uutils 0.8.0 は、26 ケースで出力も終了コードも一致し、5 ケースではエラーの文面以外にも差がありました。残りの 1 ケースは、エラーの文面だけの差です。違った 5 ケースのうち 4 ケースは、書き込み先のディスクが一杯の時の振る舞いです。`/dev/full` は、書き込むと必ず「空き容量がない」エラーを返す特殊なファイルで、ディスクが一杯の状況を再現できます。
+著者はこの 2 つに、同じ 32 ケースの呼び出しを渡して比べました。GNU 9.7 と uutils 0.8.0 は、26 ケースで出力も終了コードも一致し、5 ケースではエラーの文面以外にも差がありました。残りの 1 ケースは、エラーの文面だけの差です。違った 5 ケースのうち 4 ケースは、書き込み先のディスクが一杯の時に示す挙動です。`/dev/full` は、書き込むと必ず「空き容量がない」エラーを返す特殊なファイルで、ディスクが一杯の状況を再現できます。
 
-{{< figure src="images/full_disk.webp" alt="/dev/full への書き込みで測った ls の結果と、ls > list.txt で同じ失敗が起きた場合の例。GNU 9.7 は書き込みが失敗すると stderr に ls: write error: No space left を出し、終了コード 2 で終わる。終了コードを調べて失敗時に止まるスクリプトなら、ここで止まる。uutils 0.8.0 は書き込みが失敗しても stderr に何も出さず、終了コード 0 で終わるので、同じスクリプトは成功とみなして欠けた list.txt を使う" caption="ディスクが一杯の時、uutils 0.8.0 の ls は失敗を報告しない" align="center" >}}
+{{< figure src="images/full_disk.webp" alt="/dev/full への書き込みで計測した ls の結果と、ls > list.txt で同じ失敗が起きた場合の例。GNU 9.7 は書き込みが失敗すると stderr に ls: write error: No space left を出し、終了コード 2 で終わる。終了コードを調べて失敗時に止まるスクリプトなら、ここで止まる。uutils 0.8.0 は書き込みが失敗しても stderr に何も出さず、終了コード 0 で終わるので、同じスクリプトは成功とみなして欠けた list.txt を使う" caption="ディスクが一杯の時、uutils 0.8.0 の ls は失敗を報告しない" align="center" >}}
 
 uutils 0.8.0 の `ls` は、書き込みに失敗しても何も表示せずに 0 で終わりました。`ls > list.txt` の終了コードで成否を判断するスクリプトなら、ディスクが一杯でも成功したと判断して、中身の欠けたファイルを次の処理に渡します。残りの差は後の節で扱います。
 
@@ -60,13 +60,13 @@ Csmith のように別の製品を用意できる場面は限られます。し�
 | 対象が自分で出す別の形式 | コマンドの表と JSON 出力（実験 2） |
 | 対象が準拠すると約束した製品 | PostgreSQL 互換のライブラリと PostgreSQL（実験 3） |
 
-書き直しや移行の作業では、古い実装がそのまま比較の相手になります。古い実装を消す前に、両方へ同じ入力を渡して比べておくと、書き直しで変わった振る舞いを一覧にできます。
+書き直しや移行の作業では、古い実装がそのまま比較の相手になります。古い実装を消す前に、両方へ同じ入力を渡して比べておくと、書き直しで変わった挙動を一覧にできます。
 
 ---
 
 ### 実験 1: GNU coreutils と uutils
 
-冒頭の結果は、以下のスクリプトで取りました。`/usr/bin/gnu<コマンド名>` が GNU、`/usr/lib/cargo/bin/coreutils/<コマンド名>` が uutils の実体です。以下は抜粋で、32 ケースの一覧の途中と、結果を表示する部分を略しています。全体は [lab の exp1_gnu_uutils.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/differential-testing/lab/exp1_gnu_uutils.py) にあります。公開用の出力では `ls -l` の所有者の名前を伏せていて、そのための置き換えも抜粋からは略しました。
+最初の結果は、以下のスクリプトで取りました。`/usr/bin/gnu<コマンド名>` が GNU、`/usr/lib/cargo/bin/coreutils/<コマンド名>` が uutils の実体です。以下は抜粋で、32 ケースの一覧の途中と、結果を表示する部分を略しています。全体は [lab の exp1_gnu_uutils.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/differential-testing/lab/exp1_gnu_uutils.py) にあります。公開用の出力では `ls -l` の所有者の名前を伏せていて、そのための置き換えも抜粋からは略しました。
 
 ```python
 GNU = "/usr/bin/gnu{}"
@@ -164,7 +164,7 @@ uufuzz は、stderr を比べる前に両方の stderr から `sort:` のよう�
 
 ### 差が出た時の判断
 
-2 つの実装の出力が違っても、どちらが正しいかは比べただけでは分かりません。実装が 3 つ以上あれば多数決を考えられますが、2 つでは決められません。そこで、両方が従うはずの文書を確認します。coreutils の場合は、UNIX 系 OS のコマンドの振る舞いを定めた標準規格である POSIX と、GNU のマニュアルです。
+2 つの実装の出力が違っても、どちらが正しいかは比べただけでは分かりません。実装が 3 つ以上あれば多数決を考えられますが、2 つでは決められません。そこで、両方が従うはずの文書を確認します。coreutils の場合は、UNIX 系 OS のコマンドが示す挙動を定めた標準規格である POSIX と、GNU のマニュアルです。
 
 実験 1 で出た差を 1 つずつ判断した結果が、以下の表です。`ls -l` の 1 列目の末尾の `+` は、ACL などのアクセス制御があるファイルに付く印です。[ACL](/notes/security/capability-based-security/)（Access Control List）は、ファイルに利用者ごとの権限を付ける仕組みです。
 
@@ -188,9 +188,9 @@ uutils 0.8.0 の [has_acl 関数](https://github.com/uutils/coreutils/blob/0.8.0
 
 #### 終了コードと panic
 
-`/dev/full` へ書いた `ls` と `printf` は、冒頭の `ls` と同じく、失敗しても 0 で終わりました。POSIX はエラーに 0 より大きい値を求めているので、どちらも誤りです。
+`/dev/full` へ書いた `ls` と `printf` は、最初の `ls` と同じく、失敗しても 0 で終わりました。POSIX はエラーに 0 より大きい値を求めているので、どちらも誤りです。
 
-`sort` の `-c` は、入力が並んでいるかを確認するオプションです。POSIX は、終了コード 1 を `-c` で並んでいなかった時の値として取っておき、他のエラーには 1 より大きい値を求めます。GNU の 2 は「1 より大きい値」に収まり、uutils の 1 は収まりません。uutils は `/dev/full` への書き込みの失敗にその 1 を使ったので、終了コードで原因を分けるスクリプトは、並びの問題と取り違えます。
+`sort` の `-c` は、入力が並んでいるかを確認するオプションです。POSIX は、終了コード 1 を `-c` で並んでいなかった時の値として取っておき、他のエラーには 1 より大きい値を求めます。GNU の 2 は「1 より大きい値」に該当し、uutils の 1 は該当しません。uutils は `/dev/full` への書き込みの失敗にその 1 を使ったので、終了コードで原因を分けるスクリプトは、並びの問題と取り違えます。
 
 `md5sum` の異常終了は、Rust の panic です。panic は、回復できないエラーで処理を止める仕組みです。uutils は panic した時にすぐ止まる設定（`panic = "abort"`）で[ビルドされている](https://github.com/uutils/coreutils/blob/0.8.0/Cargo.toml)ので、プロセスは SIGABRT（シグナル 6）で終わり、シェルからは 128 にシグナル番号の 6 を足した終了コード 134 に見えます。Python の `returncode` では -6 です。
 
@@ -212,7 +212,7 @@ uutils 0.8.0 の [has_acl 関数](https://github.com/uutils/coreutils/blob/0.8.0
 
 POSIX の ls は「0 より大きい値」としか定めていないので、この差は仕様の範囲内です。「終了コードは 0 かそれ以外かだけを比べる」と、`ls` の差は消えますが、`sort` で書き込みに失敗した時の 1 と 2 も同じ扱いになります。
 
-更新は利用者の知らない間にも入ります。比べるスクリプトを残しておけば、変わった振る舞いを 1 回の実行で一覧にできます。
+更新は利用者の知らない間にも入ります。比べるスクリプトを残しておけば、変わった挙動を 1 回の実行で一覧にできます。
 
 ---
 
@@ -254,9 +254,9 @@ for o, n in zip(ours, native):
 
 {{< figure src="images/native_json.webp" alt="上は修正前の jz。interface の値 veth3a8eedd@if2 が赤く、jz にだけある値。ip -j の ifname の veth3a8eedd と link_index の 2 も赤い枠で、ip -j にだけある値。state の UP、lladdr の MAC、flags に入る 4 つのフラグは ip -j の値と実線でつながる。下は修正後の v0.9.1。interface の veth3a8eedd は ifname と実線で、peer の if2 は link_index の 2 と点線でつながり、if2 と 2 は表現の違いと書かれている。線はこの行で意味が対応する値を結んでいる" caption="docker の veth の 1 行。修正前の jz は名前に相手の番号を含めていた" align="center" >}}
 
-修正前の jz は、`veth3a8eedd@if2` 全体をインターフェース名にしていました。`@` の後ろは veth の相手を表す番号で、`ip -j` では `link_index` という別の値です。この値をインターフェース名として次のコマンドに渡すと、`ip link show dev veth3a8eedd@if2` は `Device "veth3a8eedd@if2" does not exist.` で失敗します。
+修正前の jz は、`veth3a8eedd@if2` 全体をインターフェース名にしていました。`@` の後続部分は veth の相手を表す番号で、`ip -j` では `link_index` という別の値です。この値をインターフェース名として次のコマンドに渡すと、`ip link show dev veth3a8eedd@if2` は `Device "veth3a8eedd@if2" does not exist.` で失敗します。
 
-`classify` は、jz にだけある値のうち、同じ行で `ip -j` にだけある値と照らして、表現の違いと考えられる 2 種類を先に分けて数えます。1 つは「アドレスと長さ」で、jz の `127.0.0.1/8` に対して `ip -j` は `127.0.0.1` と `8` に分けています。もう 1 つは「ifN と N」で、jz の `if2` に対して `ip -j` は `2` です。
+`classify` は、jz にだけある値のうち、同じ行で `ip -j` にだけある値と照らして、表現の違いと考えられる 2 種類を先に分けてカウントします。1 つは「アドレスと長さ」で、jz の `127.0.0.1/8` に対して `ip -j` は `127.0.0.1` と `8` に分けています。もう 1 つは「ifN と N」で、jz の `if2` に対して `ip -j` は `2` です。
 
 ```python
 def classify(extra, missing):
@@ -398,6 +398,6 @@ jsonize の定義と `ip -j` は別の人が書いたので、同じ誤りを持
 
 <br>
 
-実装を書き直す時や、ライブラリ・DB を移行する時は、古い実装を消す前に比較のスクリプトを用意すると、変わった振る舞いを一覧にできます。最初に決めることは 3 つです。何を比べないか（文面、時刻、並び順など）、表現の違いをどの規則で同じとみなすか、差が出た時にどの文書で判断するかです。この 3 つを決めずに比べ始めると、差の一覧を読み切れなくなります。
+実装を書き直す時や、ライブラリ・DB を移行する時は、古い実装を消す前に比較のスクリプトを用意すると、変わった挙動を一覧にできます。最初に決めることは 3 つです。何を比べないか（文面、時刻、並び順など）、表現の違いをどの規則で同じとみなすか、差が出た時にどの文書で判断するかです。この 3 つを決めずに比べ始めると、差の一覧を読み切れなくなります。
 
 実験のスクリプトと出力は [lab](https://github.com/nao1215/debimate/tree/main/content/notes/software-testing/differential-testing/lab) にあります。

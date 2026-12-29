@@ -17,7 +17,7 @@ Metamorphic Testing（メタモルフィックテスト）は、出力の正解�
 
 {{< figure src="images/wc_relation.webp" alt="上段は jz run wc a.txt b.txt。wc の出力 3 行のうち最後の 3 4 12 total が赤く合計行と示され、jz が作る JSON の要素は a.txt、b.txt、total の 3 つで、total の要素が赤い。下段は jz run wc a.txt と jz run wc b.txt。wc の出力はそれぞれ 1 行で、つないだ JSON は a.txt と b.txt の 2 要素。下に、2 つの結果が一致しない（関係を満たさない）と書かれている" caption="1 回で読むと、wc の合計行が total という名前のファイルとして 1 件増える" align="center" >}}
 
-`wc` は引数が 2 つ以上ある時、最後に合計の行を `3 4 12 total` の形で出します。この行は `total` という名前のファイルの行と字面が同じです。jz はコマンドごとに、出力の各行を正規表現で読む「定義」を持っています。`wc` の定義は全ての行を同じ形で読むので、合計行もファイルの 1 件になります。そのため、JSON を受け取ったプログラムが全要素の行数を足すと、合計を二重に数えます。
+`wc` は引数が 2 つ以上ある時、最後に合計の行を `3 4 12 total` の形で出します。この行は `total` という名前のファイルの行と字面が同じです。jz はコマンドごとに、出力の各行を正規表現で読む「定義」を持っています。`wc` の定義は全ての行を同じ形で読むので、合計行もファイルの 1 件になります。そのため、JSON を受け取ったプログラムが全要素の行数を足すと、合計を二重にカウントします。
 
 jsonize の wc の定義にも、GNU coreutils 9.7 の `wc` の本物の出力から作った期待値の JSON があります。その [coreutils-9.7.json](https://github.com/nao1215/jsonize/blob/main/registry/parsers/wc/posix/testdata/coreutils-9.7.json) にも、合計行が `"filename": "total"` の 1 件として入っていて、テストは通っていました。関係で検証すると、期待値に頼らずにこの食い違いが見つかります。
 
@@ -50,12 +50,12 @@ jsonize の wc の定義にも、GNU coreutils 9.7 の `wc` の本物の出力�
 | テストの種類 | 正解とみなすもの | 用意するもの | 見つけた例 |
 |---|---|---|---|
 | 例を使うテスト | 人が書いた期待値 | 入力ごとの正解 | — |
-| golden テスト | 前に保存した出力 | 目で見た最初の出力 | 冒頭の合計行は見逃した |
+| golden テスト | 前に保存した出力 | 目で見た最初の出力 | 最初の合計行は見逃した |
 | Property-Based Testing | 入力に対して成り立つはずのプロパティ | プロパティと乱数の入力 | filesql の Distinct の重複 |
 | Metamorphic Testing | 複数の出力の間の関係 | 入力の変換と関係 | wc の合計行（実験 1） |
 | Differential Testing | 別の実装の出力 | 同じ仕様の別の実装 | 終了コードが 0 の失敗 |
 
-表の golden テストの行が、jsonize の形です。golden は定義の出力から生成し、定義を書いた本人が差分を目で見て置きます。冒頭の coreutils-9.7.json も golden です。そのため、冒頭の合計行のように本人が気付かなかった読み違いは golden にも入り、テストは通ります。golden が保証するのは「前と同じ」までで、「正しい」ではありません。golden に誤った出力が入る別の例と、毎回変わる値をマスクする処理の落とし穴は、[Snapshot Testing](../snapshot-testing/) のノートで扱っています。
+表の golden テストの行が、jsonize の形です。golden は定義の出力から生成し、定義を書いた本人が差分を目で見て置きます。最初の coreutils-9.7.json も golden です。そのため、最初の合計行のように本人が気付かなかった読み違いは golden にも入り、テストは通ります。golden が保証するのは「前と同じ」までで、「正しい」ではありません。golden に誤った出力が入る別の例と、毎回変わる値をマスクする処理の落とし穴は、[Snapshot Testing](../snapshot-testing/) のノートで扱っています。
 
 Metamorphic Testing は、1 つの出力だけでは正しさを判定できず、比べる別の実装も無い時に使います。入力を変えて同じ処理をもう一度実行し、自分の出力どうしを比べます。
 
@@ -67,7 +67,7 @@ Metamorphic Testing は、Chen 氏らが 1998 年の技術報告 [Metamorphic Te
 
 {{< figure src="images/mt_concept.webp" alt="上段に元の入力 x（a.txt b.txt）が f（jz run wc）で f(x)（3 要素の配列）になる流れがある。x から下へ変換 T（1 つずつに分ける）の矢印が伸び、下段では変換後の入力 T(x)（a.txt / b.txt）に対して f を 2 回実行し、結果をつないで 2 要素の配列にする。右の関係 R の箱に、2 つの配列が等しいはず、どちらの値が正しいかは問わない、と書かれている" caption="元の入力の出力と変換後の入力の出力を関係 R で比べる" align="center" >}}
 
-上記の図の上段が元の入力、下段が変換後の入力です。冒頭の例では、f が `jz run wc`、変換 T が「ファイルを 1 つずつに分ける」です。関係 R は「1 ファイルずつ実行して得た 2 つの配列をつなぐと、f(x) と等しい」です。
+上記の図の上段が元の入力、下段が変換後の入力です。最初の例では、f が `jz run wc`、変換 T が「ファイルを 1 つずつに分ける」です。関係 R は「1 ファイルずつ実行して得た 2 つの配列をつなぐと、f(x) と等しい」です。
 
 関係は、どちらの出力が正しいかを問いません。`a.txt` が 2 行なのか 3 行なのかを知らなくても、2 つの出力が食い違えば、想定した関係を満たしていないと分かります。よく使われる例は三角関数です。`sin(1.234)` の正しい値を知らなくても、`sin(x)` と `sin(π - x)` が等しいかは検証できます。
 
@@ -79,7 +79,7 @@ Metamorphic Testing は、Chen 氏らが 1998 年の技術報告 [Metamorphic Te
 
 ### 実験 1: wc の合計行
 
-冒頭の結果は、以下のスクリプトで検証しました。1 回で読んだ結果（together）と、1 ファイルずつ読んで [jq](https://jqlang.org/) の `add` で 1 つの配列につないだ結果（separate）を比べます。後半の `--total=never` と `gnuwc` の行は、後の段落で触れる合計行の消し方と、ロケールによる違いを調べる部分です。スクリプトは [exp1_wc_concat.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/metamorphic-testing/lab/exp1_wc_concat.sh) にもあります。
+最初の結果は、以下のスクリプトで検証しました。1 回で読んだ結果（together）と、1 ファイルずつ読んで [jq](https://jqlang.org/) の `add` で 1 つの配列につないだ結果（separate）を比べます。後半の `--total=never` と `gnuwc` の行は、後の段落で触れる合計行の消し方と、ロケールによる違いを調べる部分です。スクリプトは [exp1_wc_concat.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/metamorphic-testing/lab/exp1_wc_concat.sh) にもあります。
 
 ```bash
 #!/usr/bin/env bash
@@ -124,7 +124,7 @@ if command -v gnuwc >/dev/null; then
 fi
 ```
 
-1 つ目の `check` の結果は、冒頭の図の通りです。2 つ目の `check` は、`total` という名前のファイルを本当に置いた場合です。together の 2 つ目と 3 つ目の要素が両方とも `"filename":"total"` になり、JSON だけを見てどちらがファイルでどちらが合計かを見分けられません。
+1 つ目の `check` の結果は、最初の図に示す通りです。2 つ目の `check` は、`total` という名前のファイルを本当に置いた場合です。together の 2 つ目と 3 つ目の要素が両方とも `"filename":"total"` になり、JSON だけを見てどちらがファイルでどちらが合計かを見分けられません。
 
 ```text
 $ jz run wc a.txt total
@@ -160,7 +160,7 @@ relation: BROKEN
 
 そこで、以下の関係を使います。入力の英数字のトークンを 1 つ選び、1 文字だけ変えて読み直します。そのトークンが出力の値に反映されているなら、出力が変わるか、正規表現に一致しなくなってエラーになるはずです。エラーにならず出力も同じなら、その 1 文字の変更は出力に反映されていません。著者は jsonize の作業で、この検証をトークン感度と呼んでいます。
 
-以下は、DNS を問い合わせるコマンド `dig` の出力の末尾にある統計の 4 行を読む小さなパーサーで、この関係を検証した結果です。4 行は、問い合わせにかかった時間、問い合わせ先のサーバー、日時、レスポンスの大きさです。直す前の SERVER 行の正規表現は、jsonize の dig の定義に 2026-09 まであった形を写しました。
+以下は、DNS を問い合わせるコマンド `dig` の出力の末尾にある統計の 4 行を読む小さなパーサーで、この関係を検証した結果です。4 行は、クエリにかかった時間、クエリ先のサーバー、日時、レスポンスの大きさです。直す前の SERVER 行の正規表現は、jsonize の dig の定義に 2026-09 まであった形をコピーしました。
 
 {{< figure src="images/token_sweep.webp" alt="左に直す前、右に直した後の dig の統計 4 行が等幅で並び、英数字のトークンが枠で囲まれている。直す前は SERVER 行の括弧の中の 127、0、0、53 と UDP の 5 つが赤い枠で、1 文字変えても出力が同じことを表す。直した後は全てのトークンが灰色の枠" caption="直す前は、SERVER 行の括弧の中の 5 トークンが出力に反映されていない" align="center" >}}
 
@@ -168,7 +168,7 @@ relation: BROKEN
 
 <br>
 
-以下はスクリプトの抜粋です。`parse` が「全行がどれかの正規表現に一致しなければエラー」という jz の規則を写したもので、`sweep` がトークンを 1 つずつ変えて読み直します。結果を表示する部分を含む全体は [exp2_token_sweep.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/metamorphic-testing/lab/exp2_token_sweep.py) にあります。
+以下はスクリプトの抜粋です。`parse` が「全行がどれかの正規表現に一致しなければエラー」という jz の規則をコピーしたもので、`sweep` がトークンを 1 つずつ変えて読み直します。結果を表示する部分を含む全体は [exp2_token_sweep.py](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/metamorphic-testing/lab/exp2_token_sweep.py) にあります。
 
 ```python
 import re
@@ -279,7 +279,7 @@ jz では利用者も自分の定義を足せて、`jz test` でテストでき�
 
 関係は期待値を必要としないので、乱数で作った入力や、[Fuzzing](/notes/software-testing/fuzzing/) が作った入力とも組み合わせられます。Go の標準ライブラリには [testing/quick](https://pkg.go.dev/testing/quick) があり、関数が受け取る引数の型に合わせて乱数の入力を作り、渡した関数が false を返す入力を探します。この入力を反例と呼びます。
 
-この節では、テストが失敗した原因が関係にあった例を説明します。以下は、語の数を数える関数 `Words` で、「つないだ文字列の語数は、それぞれの語数の和になる」という関係を testing/quick で検証した実験です。実験 1 の分割と同じ形の関係です。
+この節では、テストが失敗した原因が関係にあった例を説明します。以下は、語の数をカウントする関数 `Words` で、「つないだ文字列の語数は、それぞれの語数の和になる」という関係を testing/quick で検証した実験です。実験 1 の分割と同じ形の関係です。
 
 ```go
 // 語数を数える関数で、つないだ文字列の語数の関係を testing/quick を使って検証する。

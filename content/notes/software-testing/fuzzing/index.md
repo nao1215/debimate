@@ -19,7 +19,7 @@ Fuzzing（ファジング）は、テスト対象に渡す入力を機械に大�
 
 この fuzz のテストは 1 MiB までの入力を受け付けるので、同じ形の表で倍率が変わらなければ、1 MiB の入力でヒープ使用量は十数 GB になる計算です。Go の fuzz は複数のプロセスで並列に入力を試すので、合計はさらに増えます。
 
-{{< figure src="images/retain.webp" alt="修正前の jsonize の表の読み取りに、256 列の見出しと x だけの行 160,000 行を渡した結果。入力 321.2 KB は左下の小さな点で、読み取り直後のヒープ使用量 4.63 GB は大きな赤い正方形。面積が大きさに比例し、入力の約 14,419 倍" caption="修正前の jsonize で別に測ると、321.2 KB の表を読んだ直後のヒープ使用量は 4.63 GB だった" align="center" >}}
+{{< figure src="images/retain.webp" alt="修正前の jsonize の表の読み取りに、256 列の見出しと x だけの行 160,000 行を渡した結果。入力 321.2 KB は左下の小さな点で、読み取り直後のヒープ使用量 4.63 GB は大きな赤い正方形。面積が大きさに比例し、入力の約 14,419 倍" caption="修正前の jsonize で別に計測すると、321.2 KB の表を読んだ直後のヒープ使用量は 4.63 GB だった" align="center" >}}
 
 GUI が固まった時、fuzz のテスト自体はメモリ不足を失敗として報告していません。テストが検査していたのは「panic しないこと」だけで、メモリの量は検査していなかったからです。異常はテストの失敗としてではなく、マシンが固まる形で現れました。
 
@@ -50,7 +50,7 @@ Fuzzing の始まりは、1988 年の雷雨の夜です。[Barton Miller 氏の�
 
 カバレッジは、実行中にプログラムのどの分岐を通ったかの記録です。現在の主な fuzz の道具は、カバレッジを記録し、新しい分岐を通った入力を残して、それを少しずつ変えます。[AFL](https://lcamtuf.coredump.cx/afl/) や [libFuzzer](https://llvm.org/docs/LibFuzzer.html) が広めた方法で、Go は 1.18 から [`go test` に組み込んでいます](https://go.dev/doc/security/fuzz/)。
 
-残した入力の集まりを corpus、最初に人が渡す入力を seed と呼びます。入力を少し変えることを変異（mutation）と呼びます。入力ではなくテスト対象のコードを変えて、テストの強さを測る [Mutation Testing](/notes/software-testing/mutation-testing/) とは別の手法です。
+残した入力の集まりを corpus、最初に人が渡す入力を seed と呼びます。入力を少し変えることを変異（mutation）と呼びます。入力ではなくテスト対象のコードを変えて、テストの強さを計測する [Mutation Testing](/notes/software-testing/mutation-testing/) とは別の手法です。
 
 {{< figure src="images/loop.webp" alt="新しい分岐を手掛かりにする例。corpus（seed と、新しい分岐に届いた入力）から 1 つ選び、変異（バイトを足す・消す・変える）を加え、対象の関数に渡して実行し、前に通っていない分岐を通ったかを見る。通ったら corpus に足し、通らなければ捨てる。Go では実行中に失敗（panic、t.Fatal、時間切れ）したら、入力を testdata/fuzz/ に保存して止まる" caption="新しい分岐を通った入力を残し、それを元に次の入力を作る" align="center" >}}
 
@@ -138,7 +138,7 @@ func TestRandom(t *testing.T) {
 }
 ```
 
-`go test -run '^$' -fuzz '^FuzzByteByByte$'` で fuzz を始めます。`-run '^$'` は、普段のテストを走らせない指定です。`TestRandom` は普段の `go test` で走ります。条件と結果は以下の通りです。見つかるまでの回数は、ワーカーを 1 つにして（`-parallel 1`）数えました。
+`go test -run '^$' -fuzz '^FuzzByteByByte$'` で fuzz を始めます。`-run '^$'` は、普段のテストを走らせない指定です。`TestRandom` は普段の `go test` で走ります。条件と結果は以下の通りです。見つかるまでの回数は、ワーカーを 1 つにして（`-parallel 1`）カウントしました。
 
 | 条件 | 実行した回数 | 結果 |
 |---|---|---|
@@ -149,7 +149,7 @@ func TestRandom(t *testing.T) {
 <br>
 
 <details>
-<summary>表の回数を数えた fuzz のテスト（count_test.go）</summary>
+<summary>表の回数をカウントした fuzz のテスト（count_test.go）</summary>
 
 `FuzzByteByByte` と同じ対象を呼び、何回目の呼び出しで見つけたかを panic のメッセージに入れます。実行は [exp1_magic.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/fuzzing/lab/exp1_magic.sh) です。
 
@@ -238,18 +238,18 @@ func FuzzSleep(f *testing.F) {
 }
 ```
 
-メモリの使い過ぎは検査しないので、冒頭の jsonize のように、OS がプロセスを止めるまで動き続けます。
+メモリの使い過ぎは検査しないので、最初の jsonize のように、OS がプロセスを止めるまで動き続けます。
 
 jsonize の問題は、1 行の入力が小さくても、読み取りが列の数だけ値を作る所にありました。256 列の見出しの下に `x` だけの行を並べると、各行は `x` と改行の 2 バイトですが、読み取りは 1 行ごとに 256 個の値を持つ JSON のオブジェクトを作ります。
 
 {{< figure src="images/row.webp" alt="左は入力で、1 行目は c0 c1 c2 … c255 の見出し、2 行目以降は x だけの行。1 行は x と改行の 2 バイト。右は読み取りが保持する 1 行分で、256 個の値の細い帯。c0 だけが x で、c1 から c255 は null。列の数は 256 で止めていたが、行の数は止めていなかった。読み取り直後のヒープ使用量を行数で割ると、1 行当たり約 29 KB になる" caption="1 行 2 バイトの入力が、256 個の値になる" align="center" >}}
 
-冒頭の図は、修正前と修正後の jsonize に計測用のプログラムを置いて測りました。[exp0_jsonize_retain.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/fuzzing/lab/exp0_jsonize_retain.sh) が、行の数を 20,000 から 160,000 まで変えて走らせます。
+最初の図は、修正前と修正後の jsonize に計測用のプログラムを置いて計測しました。[exp0_jsonize_retain.sh](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/fuzzing/lab/exp0_jsonize_retain.sh) が、行の数を 20,000 から 160,000 まで変えて走らせます。
 
 <br>
 
 <details>
-<summary>冒頭の図を測ったプログラム（retain.go.txt）</summary>
+<summary>最初の図を計測したプログラム（retain.go.txt）</summary>
 
 jsonize の定義を読み込み、256 列の見出しの下に `x` だけの行を並べた入力を表として読み、直後のヒープの使用量（HeapAlloc）を表示します。
 
@@ -301,7 +301,7 @@ func main() {
 
 <br>
 
-修正では、読み取りが作った値の数を数え、4,194,304 個を超えたら入力を拒否するようにしました。修正後の jsonize に同じ入力を渡すと、16,386 行目で `the input yields more than 4194304 values` というエラーで止まります。入力の大きさではなく、読み取りが作るものの量に上限を置いたわけです。
+修正では、読み取りが作った値の数をカウントし、4,194,304 個を超えたら入力を拒否するようにしました。修正後の jsonize に同じ入力を渡すと、16,386 行目で `the input yields more than 4194304 values` というエラーで止まります。入力の大きさではなく、読み取りが作るものの量に上限を置いたわけです。
 
 ---
 
@@ -349,13 +349,13 @@ func FuzzParquetCeiling(f *testing.F) {
 }
 ```
 
-`runtime.MemStats` の `TotalAlloc` は、プロセスがそれまでにヒープに確保したメモリの累計で、解放しても減りません。`Parse` の前後の差が、その読み取り中にプロセス全体で確保した量になります。64 KiB を超える入力は飛ばすので、16 MiB は入力の 256 倍以上です。
+`runtime.MemStats` の `TotalAlloc` は、プロセスがそれまでにヒープに確保したメモリの累計で、解放しても減りません。`Parse` の前後の差が、その読み取り中にプロセス全体で確保した量になります。64 KiB を超える入力はスキップするので、16 MiB は入力の 256 倍以上です。
 
 5 分ずつ 3 回走らせると、2 回で見つかりました。57 秒で見つけた 472 バイトのファイルは、16 MiB 余りを確保しました。1 分 48 秒で見つけた 471 バイトのファイルは、44 MiB を確保しました。3 回目は 5 分で見つかりませんでした。修正後のコードには 5 分で約 1,370 万回の入力を渡し、上限を超える入力は見つかりませんでした。
 
 #### 473 バイトのファイルが確保した 98 MiB
 
-filesql の修正（[Issue #526](https://github.com/nao1215/filesql/issues/526)）のきっかけになった 473 バイトのファイルも、`FuzzParseBinary` に確保の上限を足して見つけたものです。Go の fuzz は、失敗する入力を見つけると、失敗することを保ったまま、できるだけ小さく縮めてから保存します。473 バイトは、そうして縮めた後の大きさです。
+filesql の修正（[Issue #526](https://github.com/nao1215/filesql/issues/526)）のきっかけになった 473 バイトのファイルも、`FuzzParseBinary` に確保の上限を足して見つけたものです。Go の fuzz は、失敗する入力を見つけると、失敗することを保ったまま、できるだけ小さく縮小してから保存します。473 バイトは、そうして縮小した後の大きさです。
 
 <br>
 
@@ -418,11 +418,11 @@ func TestPageHeaderCost(t *testing.T) {
 
 Parquet のファイルは、列ごとのデータの塊を持ちます。この塊を列のチャンクと呼び、その位置と大きさをファイルの中で宣言しています。チャンクの中はページに分かれていて、各ページの見出しも、続くデータの大きさを宣言しています。
 
-{{< figure src="images/parquet.webp" alt="473 バイトの Parquet のファイルの帯と、列のチャンク 0 が 42 バイト目から 3113 バイトと宣言する赤い点線の帯。宣言はファイルの終わりを大きく越えている。修正前は、中のページの見出しが宣言する大きさを先に確保してから読み、ファイルの終わりで失敗して 98.1 MiB を確保した。修正後は、読む前にチャンクとページの宣言がファイルに収まるかを見て拒否し、40.1 KiB で済んだ" caption="473 バイトのファイルで、長さ 3113 バイトと宣言したチャンクがファイル末尾を越えていた" align="center" >}}
+{{< figure src="images/parquet.webp" alt="473 バイトの Parquet のファイルの帯と、列のチャンク 0 が 42 バイト目から 3113 バイトと宣言する赤い点線の帯。宣言はファイルの終わりを大きく越えている。修正前は、中のページの見出しが宣言する大きさを先に確保してから読み、ファイルの終わりで失敗して 98.1 MiB を確保した。修正後は、読む前にチャンクとページの宣言がファイルの範囲内になるかを見て拒否し、40.1 KiB で済んだ" caption="473 バイトのファイルで、長さ 3113 バイトと宣言したチャンクがファイル末尾を越えていた" align="center" >}}
 
 読み取りに使っている [parquet-go](https://github.com/parquet-go/parquet-go) は、ページの見出しが宣言した大きさのメモリを確保してから、その分のバイトがあるかを確認していました。そのため、同じファイルを何度も開く常駐のプロセスでは、開くたびに 98 MiB を確保します。
 
-修正後の filesql は、ライブラリに渡す前に、各チャンクとページの宣言がファイルの大きさに収まるかを確認します。
+修正後の filesql は、ライブラリに渡す前に、各チャンクとページの宣言がファイルの大きさ以内になるかを確認します。
 
 ---
 

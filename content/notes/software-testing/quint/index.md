@@ -23,7 +23,7 @@ Quint は、3036574 の設計で保証が崩れるこの順序を 6 秒ほどで
 
 <br>
 
-本記事では、sqly の `.save` を題材に、Quint で何を書き、何が見つかり、何が見つからないかを確認します。後半では、Quint が出した操作の列を Go のテストで本物の `.save` に流し、Go の [rapid](https://github.com/flyingmutant/rapid) と比べます。rapid は、入力や操作の列を乱数で作り、テストが失敗した例を小さく縮める Go のライブラリです。扱う疑問は以下の通りです。
+本記事では、sqly の `.save` を題材に、Quint で何を書き、何が見つかり、何が見つからないかを確認します。後半では、Quint が出した操作の列を Go のテストで本物の `.save` に流し、Go の [rapid](https://github.com/flyingmutant/rapid) と比べます。rapid は、入力や操作の列を乱数で作り、テストが失敗した例を小さく縮小する Go のライブラリです。扱う疑問は以下の通りです。
 
 - Quint では何を書き、何を調べるのか。
 - sqly の `.save` に当てると、何が見つかり、何が見つからないのか。
@@ -50,7 +50,7 @@ module counter {
 
 Quint の CLI は、この仕様を 2 つの方法で調べます。`quint run` はシミュレーターで、`init` から操作を乱数で選んで進める実行を何千回も繰り返し、不変条件に違反する実行を探します。
 
-`quint verify` では、[Apalache](https://apalache-mc.org/) が、指定したステップ数（既定は 10 ステップ）までの全ての実行を調べます。ステップは操作 1 回のことです。
+`quint verify` では、[Apalache](https://apalache-mc.org/) が、指定したステップ数（デフォルトは 10 ステップ）までの全ての実行を調べます。ステップは操作 1 回のことです。
 
 Apalache は、実行を連立した条件式に直し、条件を満たす値を探す SMT ソルバーの [Z3](https://github.com/Z3Prover/z3) に解かせます。Apalache は Scala で書かれていて、JVM の上で動きます。ステップ数で区切って全部を調べるので、[有界モデル検査](https://quint.sh/docs/model-checkers)（bounded model checking）と呼ばれます。
 
@@ -76,7 +76,7 @@ $ quint verify counter.qnt --invariant=small
 
 #### 書くのはコードではなく抽象
 
-Quint で書くのは、システムの振る舞いを抜き出した抽象です。例えば Quint の文字列は、[言語の文書](https://quint.sh/docs/lang)にある通り、等しいかを比べ、集合や辞書に入れることしかできません。文字列をつなぐ演算も無く、著者が仕様に `"stage " + target` と書いた時は、`+` が整数の演算なので型の誤りになりました。後で取り上げる、TSV で引用符が増えるバグのようなバイト列の誤りは、仕様に書けません。
+Quint で書くのは、システムの挙動を抜き出した抽象です。例えば Quint の文字列は、[言語の文書](https://quint.sh/docs/lang)にある通り、等しいかを比べ、集合や辞書に入れることしかできません。文字列をつなぐ演算も無く、著者が仕様に `"stage " + target` と書いた時は、`+` が整数の演算なので型の誤りになりました。後で取り上げる、TSV で引用符が増えるバグのようなバイト列の誤りは、仕様に書けません。
 
 ---
 
@@ -85,7 +85,7 @@ Quint で書くのは、システムの振る舞いを抜き出した抽象で�
 `.save --in-place` は、シェルを起動してから変えた表を取り込み元のファイルへ書き戻します。表が 2 つあれば、2 つのファイルを書きます。今の sqly にある [executeWriteBack](https://github.com/nao1215/sqly/blob/4f67868/shell/save.go#L631) は、次の順に進めます。
 
 1. 全ての表を一時ファイルに書く。一時ファイルは元のファイルと同じディレクトリに置く。
-2. 元のファイルを全てバックアップとして写す。
+2. 元のファイルを全てバックアップとしてコピーする。
 3. 一時ファイルを 1 つずつ元のファイルへ移す。
 4. 3 で失敗したら、移し終えたファイルと、上書きが途中で失敗したファイルをバックアップから戻す。
 
@@ -113,7 +113,7 @@ Quint で書くのは、システムの振る舞いを抜き出した抽象で�
 
 ローカルでは、上記の修正で移り変わった 7 つの設計を 1 つの仕様（[save.qnt](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/quint/lab/save.qnt)）に書きました。対象は a と b の 2 つのファイルで、中身は「元の中身」「新しい中身」「書き込み途中」の 3 つの値で表し、仕様ではそれぞれ old・new・broken と書きます。中身の文字列は持ちません。
 
-以下は、一時ファイルを 1 つ移す操作の抜粋です。`nondet` は値を 1 つ選ぶ所で、`run` は乱数で選び、`verify` は全ての選び方を調べます。`outcome` は移した結果、`bad` はバックアップから戻すのに失敗するファイルの集合です。`renameFailed` は、sqly では rename の直前に権限を写す所で失敗した場合に当たり、元のファイルは触られません。以下、これを移す前の失敗と呼びます。rename を断られた後の上書きで失敗する場合は、`copyFailed` の方です。
+以下は、一時ファイルを 1 つ移す操作の抜粋です。`nondet` は値を 1 つ選ぶ所で、`run` は乱数で選び、`verify` は全ての選び方を調べます。`outcome` は移した結果、`bad` はバックアップから戻すのに失敗するファイルの集合です。`renameFailed` は、sqly では rename の直前に権限をコピーする所で失敗した場合に当たり、元のファイルは触られません。以下、これを移す前の失敗と呼びます。rename を断られた後の上書きで失敗する場合は、`copyFailed` の方です。
 
 ```quint
   action commitStep = {
@@ -204,9 +204,9 @@ $ quint run save.qnt --main=touched --mbt --max-steps=6 --max-samples=500 \
     --n-traces=500 --seed=7 --out-itf='traces/t{seq}.itf.json'
 ```
 
-1742eca の設計から書き出した 500 本のトレースに含まれていた振る舞いは、12 通りでした。一時ファイルで失敗する順序が 2 通り、a を移す所で失敗する順序が 3 通り、a を移した後の順序が 7 通りで、この仕様が取り得る順序の全部です。
+1742eca の設計から書き出した 500 本のトレースに含まれていた挙動は、12 通りでした。一時ファイルで失敗する順序が 2 通り、a を移す所で失敗する順序が 3 通り、a を移した後の順序が 7 通りで、この仕様が取り得る順序の全部です。
 
-ただし偏りがあり、243 本は最初の一時ファイルで失敗する順序でした。本題の、上書きが途中で失敗する順序は 69 本で、a で失敗するのが 50 本、a を移した後に b で失敗するのが 19 本です。シミュレーターは各ステップの選択肢を同じ確率で選ぶので、長い順序ほど少なくなります。振る舞いごとの本数は [exp2_traces.txt](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/quint/lab/output/exp2_traces.txt) にあります。
+ただし偏りがあり、243 本は最初の一時ファイルで失敗する順序でした。本題の、上書きが途中で失敗する順序は 69 本で、a で失敗するのが 50 本、a を移した後に b で失敗するのが 19 本です。シミュレーターは各ステップの選択肢を同じ確率で選ぶので、長い順序ほど少なくなります。挙動ごとの本数は [exp2_traces.txt](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/quint/lab/output/exp2_traces.txt) にあります。
 
 #### Go でトレースを再生する
 
@@ -278,13 +278,13 @@ sqly で最近見つかったバグは、Quint ではなく rapid が見つけ�
 
 | 道具 | 人が書くもの | 調べ方 |
 |---|---|---|
-| [testing/quick](https://pkg.go.dev/testing/quick) | プロパティ（Go の関数） | 乱数の入力。操作の列は作らず、反例を縮めない |
-| [rapid](https://github.com/flyingmutant/rapid) | 操作とテストオラクル（Go） | 操作の列を乱数で作る。反例を縮める |
-| [gopter の commands](https://github.com/leanovate/gopter/tree/master/commands) | 操作とテストオラクル（Go） | 操作の列を乱数で作る。反例を縮める |
+| [testing/quick](https://pkg.go.dev/testing/quick) | プロパティ（Go の関数） | 乱数の入力。操作の列は作らず、反例を縮小しない |
+| [rapid](https://github.com/flyingmutant/rapid) | 操作とテストオラクル（Go） | 操作の列を乱数で作る。反例を縮小する |
+| [gopter の commands](https://github.com/leanovate/gopter/tree/master/commands) | 操作とテストオラクル（Go） | 操作の列を乱数で作る。反例を縮小する |
 | [porcupine](https://github.com/anishathalye/porcupine) | Go で書いた逐次の仕様と、並行の履歴 | 並行の履歴が、1 つずつ順に実行した結果として説明できるか（線形化可能か）を調べる |
 | Quint | 仕様（Quint） | 操作の列を乱数で作るか、ステップ数の中で全ての実行を調べる |
 
-反例を縮めるとは、失敗した入力から関係の無い部分を削り、失敗したままの小さな入力にすることです。testing/quick は Go の標準ライブラリで、文書には新しい機能を受け付けないとあります。
+反例を縮小するとは、失敗した入力から関係の無い部分を削り、失敗したままの小さな入力にすることです。testing/quick は Go の標準ライブラリで、文書には新しい機能を受け付けないとあります。
 
 testing/quick と rapid の違いは、[Property-Based Testing のノート](/notes/software-testing/property-based-testing/)で扱いました。Go の道具は、どれも本物のコードを動かします。Quint は仕様を動かすので、コードがまだ無い段階で設計を調べられ、ステップ数の中では全ての実行を調べたと言えます。
 
@@ -298,9 +298,9 @@ Quint は TypeScript で書かれた CLI で、モデル検査は JVM の上で�
 
 {{< figure src="images/runtime.webp" alt="左の Go のリポジトリに save.qnt と savemodel_test.go がある。save.qnt は中央の quint（npm で Node.js 18 以上、43 MiB・79 パッケージ、または Node 同梱の実行ファイル 128 MiB）へ渡る。quint run は Rust 製の評価器 2.1 MiB、quint verify は Apalache 188 MiB と JDK 21 以上を使う。評価器も Apalache も、初回に GitHub から ~/.quint へダウンロードする。quint run --mbt が書き出す traces/*.itf.json は savemodel_test.go が読む" caption="CLI は Node で動き、run は Rust 製の評価器、verify は JVM を使う。go test は保存済みの JSON を読む" align="center" >}}
 
-以下の結果は、空の HOME で測ったものです。出力の全体は [exp3_runtime.txt](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/quint/lab/output/exp3_runtime.txt) にあります。
+以下の結果は、空の HOME で計測したものです。出力の全体は [exp3_runtime.txt](https://github.com/nao1215/debimate/blob/main/content/notes/software-testing/quint/lab/output/exp3_runtime.txt) にあります。
 
-大きさは図の通りです。Node を同梱した単体の実行ファイルは、PATH から node を外しても `quint run` が動きました。ただし初回に評価器を展開する時に `tar` を呼ぶので、PATH を空にすると失敗しました。`quint verify` が使う Apalache 0.62.4 は JDK 21 以上が必要で、自分の PC で既定にしている JDK 17 では次のエラーで起動しませんでした。
+大きさは図の通りです。Node を同梱した単体の実行ファイルは、PATH から node を外しても `quint run` が動きました。ただし初回に評価器を展開する時に `tar` を呼ぶので、PATH を空にすると失敗しました。`quint verify` が使う Apalache 0.62.4 は JDK 21 以上が必要で、自分の PC でデフォルトにしている JDK 17 では次のエラーで起動しませんでした。
 
 ```text
 Error: LinkageError occurred while loading main class at.forsyte.apalache.tla.Tool
@@ -329,6 +329,6 @@ Quint を試すかどうかは、次の 3 つで決まります。
 
 最後に、CI に何を入れるかです。`quint run` と `quint verify` はどちらも Node か Node 同梱の 128 MiB の実行ファイルを使い、`verify` には JVM も必要です。トレースだけを commit して `go test` で再生する形なら、Go の CI はそのままで済みます。
 
-sqly の `.save` のように、失敗の順序が十数通りに収まり、正解を Go で書ける手順なら、rapid のテストで足ります。一時ファイルを書く時・移す前・上書きの途中・戻す時という 4 種類の失敗を入れた仕様で後退は見つかりましたが、Quint で 7 本の修正と 1 回の後退を避けられたかは分かりません。
+sqly の `.save` のように、失敗の順序が十数通り以内になり、正解を Go で書ける手順なら、rapid のテストで足ります。一時ファイルを書く時・移す前・上書きの途中・戻す時という 4 種類の失敗を入れた仕様で後退は見つかりましたが、Quint で 7 本の修正と 1 回の後退を避けられたかは分かりません。
 
 実験のスクリプトと出力は [lab](https://github.com/nao1215/debimate/tree/main/content/notes/software-testing/quint/lab) にあります。
