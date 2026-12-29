@@ -24,7 +24,7 @@ topics: ["Image Generation"]
 - 同じプロンプトで描いて似て見える絵は、どこがずれているのか。
 - seed を固定すれば、表情やポーズを変えても同じ顔になるのか。
 - 画風 LoRA・img2img・ControlNet・参照画像（IP-Adapter）は、それぞれ何を揃え、何を揃えないのか（いずれも後の節で説明します）。
-- 揃い具合は、数値で測れるのか。
+- 揃い具合は、数値で計測できるのか。
 
 キャラクター LoRA の学習の手順と、動画で人物を揃える方法は説明しません。
 
@@ -40,7 +40,7 @@ topics: ["Image Generation"]
 
 さらに、書いた属性も必ず守られるとは限りません。語の色が別のものに移る話は [Attribute Binding のノート](/notes/generative-ai/attribute-binding/)、語に重みを付けると絵が崩れる話は [Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/)で扱いました。
 
-冒頭の紺のカーディガンも、`cardigan` は 4 枚とも描かれたのに、`navy` は反映されていません。詳しい外見の語を足しても、揃うのは語で書ける属性までで、語を積むほど別の崩れ方の危険が増えます。
+最初に示した紺のカーディガンも、`cardigan` は 4 枚とも描かれたのに、`navy` は反映されていません。詳しい外見の語を足しても、揃うのは語で書ける属性までで、語を積むほど別の崩れ方の危険が増えます。
 
 そこで、語以外の経路で情報を渡す手段が使われます。以下は、生成の流れのどこに各手段が入るかを描いた図です。
 
@@ -87,7 +87,7 @@ topics: ["Image Generation"]
 
 <br>
 
-`<trigger>` は LoRA を効かせる起動語です。プロンプトの全文、ネガティブプロンプト（描かせたくないものを並べるプロンプト）、候補から外した絵の理由は [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/character-consistency/lab/README.txt) にあります。冒頭の 4 枚のうち、目がはっきり見えて正面を向いた右端（seed 20261114）を基準の絵にし、そこから描き分けました。
+`<trigger>` は LoRA を効かせる起動語です。プロンプトの全文、ネガティブプロンプト（描かせたくないものを並べるプロンプト）、候補から外した絵の理由は [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/character-consistency/lab/README.txt) にあります。最初の 4 枚のうち、目がはっきり見えて正面を向いた右端（seed 20261114）を基準の絵にし、そこから描き分けました。
 
 <br>
 
@@ -113,7 +113,7 @@ for i in (1, 2):
 
 揃い具合は、目で見るのに加えて、顔の切り抜きを 2 つの方法で比べました。顔の範囲は、文字で指定したものの範囲を推定する [CLIPSeg](https://huggingface.co/CIDAS/clipseg-rd64-refined)（[論文](https://arxiv.org/abs/2112.10003)）に `face` を探させて切り抜いています（[lab/metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/character-consistency/lab/metrics.py)）。
 
-| 指標 | 数え方 |
+| 指標 | 集計方法 |
 |---|---|
 | 顔の CLIP の近さ | 画像と文章を同じ空間に埋め込む [CLIP](https://arxiv.org/abs/2103.00020) の [ViT-L/14](https://huggingface.co/openai/clip-vit-large-patch14) で顔の切り抜きをベクトルにし、基準の顔との [cos 類似度](/ml/math/vector-matrix-ops/)（2 つのベクトルが同じ向きなら 1） |
 | 顔のタグの一致 | 画像から Danbooru 形式のタグ（イラスト投稿サイト Danbooru のタグの体系。`brown hair` のような英語の語）を推定する [WD tagger（EVA02-Large v3）](https://huggingface.co/SmilingWolf/wd-eva02-large-tagger-v3/tree/b25b82a)に顔の切り抜きを掛け、表情・視線・背景などの語を除いたタグの集合の Jaccard 係数（共通するタグ数 ÷ 少なくとも片方にあるタグ数） |
@@ -122,7 +122,7 @@ for i in (1, 2):
 
 ### 同じプロンプトで seed を変える
 
-冒頭の 4 枚の顔を切り抜いて並べると、違いがはっきり出ます。
+最初の 4 枚の顔を切り抜いて並べると、違いがはっきり出ます。
 
 <div style="display:flex;justify-content:center;gap:8px;margin:1rem 0">
 <figure style="margin:0;flex:0 1 150px;min-width:0"><img src="images/seed_0_face.webp" alt="seed 20261111 の顔。細めの目で、やや横を向き、口を閉じる" width="256" height="256" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">20261111</figcaption></figure>
@@ -135,7 +135,7 @@ for i in (1, 2):
 
 <br>
 
-冒頭の 4 枚と 1 枚ずつ seed を揃え、画風 LoRA とプロンプトの起動語だけを外した 4 枚が以下です。
+最初の 4 枚と 1 枚ずつ seed を揃え、画風 LoRA とプロンプトの起動語だけを外した 4 枚が以下です。
 
 <div style="display:flex;justify-content:center;gap:8px;margin:1rem 0">
 <figure style="margin:0;flex:0 1 170px;min-width:0"><img src="images/nolora_0.webp" alt="画風 LoRA なし、seed 20261111。正面を向いて立つ茶髪の女性。平らなアニメ塗りで、灰青のカーディガン" width="416" height="608" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">20261111</figcaption></figure>
@@ -163,13 +163,13 @@ for i in (1, 2):
 
 語を 1 つ変えただけの笑顔は、構図も顔もほぼ基準のままでした。顔のタグの一致は 0.73 です。ただし、カーディガンの色はベージュから黄緑に、耳飾りは緑の石の飾りから銀の輪に変わっています。
 
-手を振る・カフェでは、構図ごと変わりました。顔のタグの一致は 0.33 と 0.38 で、seed を変えた冒頭の 3 枚（0.41〜0.73）より低い値です。同じ seed でも、プロンプトが変われば各ステップでモデルが向かう先が変わるので、最初のノイズが同じでも途中から別の絵になります。今回は、seed を固定して揃ったのは、構図をほとんど変えない小さな差分まででした。
+手を振る・カフェでは、構図ごと変わりました。顔のタグの一致は 0.33 と 0.38 で、seed を変えた最初の 3 枚（0.41〜0.73）より低い値です。同じ seed でも、プロンプトが変われば各ステップでモデルが向かう先が変わるので、最初のノイズが同じでも途中から別の絵になります。今回は、seed を固定して揃ったのは、構図をほとんど変えない小さな差分まででした。
 
 ---
 
 ### 基準の絵から描き直す（img2img）
 
-img2img は、下絵の画像を潜在表現（画像を縮めた内部の表現）に変えてノイズを混ぜ、途中の段から描き直します（[img2img Denoise のノート](/notes/generative-ai/img2img-denoise/)）。基準の絵を下絵にし、手を振るプロンプトで denoise（下絵をどこまで描き直すか）を変えた絵が以下です。
+img2img は、下絵の画像を潜在表現（画像を縮小した内部の表現）に変えてノイズを混ぜ、途中の段から描き直します（[img2img Denoise のノート](/notes/generative-ai/img2img-denoise/)）。基準の絵を下絵にし、手を振るプロンプトで denoise（下絵をどこまで描き直すか）を変えた絵が以下です。
 
 <div style="display:flex;justify-content:center;gap:8px;margin:1rem 0">
 <figure style="margin:0;flex:0 1 170px;min-width:0"><img src="images/base.webp" alt="基準の絵" width="416" height="608" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">基準</figcaption></figure>
@@ -222,7 +222,7 @@ IP-Adapter の SDXL のモデルは SDXL 1.0 向けに公開されたもので�
 
 ---
 
-### 揃い具合を数える
+### 揃い具合を集計する
 
 以下は、目で見た「似ている」「別人に見える」の差を 2 つの指標で並べたグラフです。各点が 1 枚、縦の線が条件ごとの平均、点線が基準の絵（1.0）です。一番上は、金髪・青い目・黒いタートルネックと書いた別人の 2 枚で、物差しの目盛りとして描きました（絵は本文に載せず、数値にだけ使っています）。点の色は、灰色が別人、黄土がプロンプトと seed を変える条件、緑が骨格、青が画像を渡す手段です。
 
@@ -248,9 +248,9 @@ ipa80_cafe      face_clip=0.692 face_tags=0.417 ...
 
 左の CLIP は、物差しとしては目盛りが詰まっていました。髪も目の色も違う別人が 0.90 で、seed を変えた同じプロンプトの絵（0.92〜0.98）とほとんど差がありません。参照画像（IP-Adapter）の絵は、別人より低い 0.69〜0.88 で、前の節の色の崩れが影響していると見ています。img2img の 0.85 は、タグの一致が下がったのに CLIP では最も高い条件の 1 つ（0.98）でした。今回の 36 枚では、CLIP の埋め込みは顔立ちよりも塗り・色・構図の違いに強く反応しているように見えます。
 
-右のタグの一致は、別人を 0.21〜0.23 と低く出し、denoise 0.5・0.7 の img2img を 0.67〜0.89 と高く出しました。ただし、タグが数えるのは「緑の目」「茶髪」「耳飾り」のような語で書ける特徴です。冒頭の 4 枚のように、語の上では同じでも顔立ちが違う絵は、別人と判定できません。
+右のタグの一致は、別人を 0.21〜0.23 と低く出し、denoise 0.5・0.7 の img2img を 0.67〜0.89 と高く出しました。ただし、タグがカウントするのは「緑の目」「茶髪」「耳飾り」のような語で書ける特徴です。最初の 4 枚のように、語の上では同じでも顔立ちが違う絵は、別人と判定できません。
 
-どちらの指標も、同じ人物かどうかを直接は測っていません。数値は[外れを先に落とす目安](/notes/generative-ai/image-linting/)に使い、最後は目で比べることになります。
+どちらの指標も、同じ人物かどうかを直接は計測していません。数値は[外れを先に落とす目安](/notes/generative-ai/image-linting/)に使い、最後は目で比べることになります。
 
 ---
 
@@ -274,7 +274,7 @@ ipa80_cafe      face_clip=0.692 face_tags=0.417 ...
 
 著者は、ゲームの立ち絵を作るワークフローで、この壁に当たりました。1 枚の立ち絵を確定させ、そこから表情差分や服・姿勢の違う立ち絵を派生させる流れを組み、表情差分は目と口だけを変える形を目指しています（[2026/11/02 週の weeknotes](/weeknotes/2026-11-02/e2cecb994e2c/)）。目と口の範囲だけを img2img で描き直す方法（inpaint）は、顔と服を基準のまま残す点で、今回の img2img の結果と同じ性質を使っています。
 
-その一方で、同じ仕組みを作った最初の週には「まったく解決できていない課題があり、それは画像間で服が変わることだ」と書いていました（[2026/10/26 週の weeknotes](/weeknotes/2026-10-26/8575939c5076/)）。本記事の冒頭と seed 固定の実験で、紺と書いたカーディガンが灰緑・ベージュ・黄緑に変わったのも同じ現象です。
+その一方で、同じ仕組みを作った最初の週には「まったく解決できていない課題があり、それは画像間で服が変わることだ」と書いていました（[2026/10/26 週の weeknotes](/weeknotes/2026-10-26/8575939c5076/)）。本記事の最初と seed 固定の実験で、紺と書いたカーディガンが灰緑・ベージュ・黄緑に変わったのも同じ現象です。
 
 1 人を何枚も同じに描くための手段には、そのキャラクターの絵を何枚も集めて学習するキャラクター LoRA もあります。画風 LoRA が塗りの傾向を覚えるのと同じ仕組みで、顔と服の傾向を覚えさせます。ただし、学習には同じキャラクターの絵が揃っている必要があり、最初の何枚かは、ここまでの手段を組み合わせて作ることになります。
 
@@ -283,7 +283,7 @@ ipa80_cafe      face_clip=0.692 face_tags=0.417 ...
 ### 揃えにくいケース
 
 - 構図や視点を大きく変える場合。基準の絵からの img2img では新しい構図が出ず、プロンプトで描くと顔が変わる
-- 顔立ちが似ていることを数値で保証したい場合。CLIP は別人と同じキャラの差が小さく、タグは語で書けない顔の差を測れない
+- 顔立ちが似ていることを数値で保証したい場合。CLIP は別人と同じキャラの差が小さく、タグは語で書けない顔の差を計測できない
 - 服の色や小物の形が語で縛れない場合。今回の `navy` のように、語が反映されずに塗りの傾向に引っ張られる
 - 今回の組み合わせのように、参照画像を使うと色と塗りが崩れる場合。顔を寄せる前に使えなくなる
 

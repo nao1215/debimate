@@ -14,9 +14,9 @@ Stable Diffusion 系の画像生成では、text encoder と呼ぶ部品がプ�
 
 text encoder には [CLIP](https://arxiv.org/abs/2103.00020)（画像と文章を同じベクトルの空間に対応付けるよう学習したモデル）の文章側が使われていて、一度に 77 トークン（語や語の断片。分け方は [Tokenizer のノート](/notes/generative-ai/tokenizer/)を参照）までしか読めません。
 
-77 トークンのうち 2 個は始まりと終わりの記号に使うので、語に使えるのは 75 トークンです。そこで、道具によっては、長いプロンプトを 75 トークンずつの枠（chunk）に区切って読みます。このため、「75 トークンより後ろ、つまり 2 つ目の枠に書いた語は効かない」と言われることがあります。
+77 トークンのうち 2 個は始まりと終わりの記号に使うので、語に使えるのは 75 トークンです。そこで、道具によっては、長いプロンプトを 75 トークンずつの枠（chunk）に区切って読みます。このため、「75 トークンより後、つまり 2 つ目の枠に書いた語は効かない」と言われることがあります。
 
-しかし、ローカルの [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で同じ語を前と後ろに置いて比べると、最初の枠で先頭近くに置いても、次の枠で末尾に置いても、同じくらい効きました。
+しかし、ローカルの [ComfyUI](https://github.com/Comfy-Org/ComfyUI)（ノードをつないで画像生成の処理を組む OSS）で同じ語を前と後に置いて比べると、最初の枠で先頭近くに置いても、次の枠で末尾に置いても、同じくらい効きました。
 
 以下は、`red background`（赤い背景）を置く場所だけを変えて生成した絵の、画面の赤い画素（色相が赤の範囲に入り、彩度と明度も一定以上の画素）の割合です。seed（初期のノイズを決めるシード値）を 4 通り変えて生成しています。図の none は `red background` を入れていない基準です。front は 1 つ目の枠（chunk 1）の先頭近く（`still life` の後）、chunk1_end はその末尾、chunk2_start と chunk2_end は 2 つ目の枠（chunk 2）の先頭と末尾に置いた絵です。
 
@@ -29,7 +29,7 @@ text encoder には [CLIP](https://arxiv.org/abs/2103.00020)（画像と文章�
 本記事では、ComfyUI の実装とローカルの実験から、次の疑問に答えます。
 
 - 長いプロンプトは、どこで区切られ、どう読まれるのか。
-- 区切りの後ろの語は、どれだけ効くのか。
+- 区切りに続く語は、どれだけ効くのか。
 - 長いプロンプトのどの語が絵を変えたのか、どう探すのか。
 
 語に重みを付ける `(word:1.3)` の書式と、ネガティブプロンプト（negative prompt）の重みは [Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/)で扱います。実験はすべて 2026 年 11 月 10 日に、ComfyUI v0.35.0 と、SDXL（画像生成モデルの 1 つ）系のモデル 1 つを使いました。数値はこの条件での結果です。
@@ -58,7 +58,7 @@ SDXL の pooled は ViT-bigG 側から取られ、画像の大きさなどの情
 
 ### 77 トークンの区切り
 
-冒頭で述べた通り、道具によっては、長いプロンプトを 75 トークンずつ区切って複数回 encoder に通しています。
+最初に述べた通り、道具によっては、長いプロンプトを 75 トークンずつ区切って複数回 encoder に通しています。
 
 ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/sd1_clip.py#L624-L668) の通りです。重みの書式（`(word:1.3)`）を使っていない長いプロンプトは、語の切れ目やカンマの位置に関係なく、75 トークンちょうどで切られます（重みの書式を使った時の区切り方は、本記事では扱いません）。
 
@@ -66,7 +66,7 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 
 {{< figure src="images/clip-token-limit_concept.webp" alt="プロンプトは前後に始まりの記号 S と終わりの記号 E を付けた 77 トークンの枠に区切られる。1〜75 の枠 1 と 76〜150 の枠 2 は別々に text encoder を通り、連結した 154 トークンの列として UNet に渡り、画像の各位置から参照される。点線の pooled は枠 1 の E の位置から取られ、絵全体に効く" caption="長いプロンプトは 75 トークンずつ別々に読まれる（S は始まり、E は終わりの記号）" width="580" align="center" >}}
 
-区切った枠は、それぞれ別に text encoder を通ってから横に連結され、UNet には始まりと終わりの記号を含む 154 トークン（77 × 2）の列として渡ります。ここから、後ろの枠の語が不利になりそうな理由が 2 つ読み取れます。
+区切った枠は、それぞれ別に text encoder を通ってから横に連結され、UNet には始まりと終わりの記号を含む 154 トークン（77 × 2）の列として渡ります。ここから、後続する枠の語が不利になりそうな理由が 2 つ読み取れます。
 
 1 つ目は、枠の間で文脈がつながらないことです。CLIP の text encoder は、各トークンが自分とそれより前のトークンだけを見てベクトルになる作りです（[comfy/clip_model.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/clip_model.py#L174) の causal mask。仕組みは [KV キャッシュのノート](/notes/generative-ai/kv-cache/)の前提の節を参照）。UNet の cross-attention とは別の仕組みです。
 
@@ -76,9 +76,9 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 
 2 つ目は、pooled のベクトルが 1 つ目の枠からだけ取られることです（[encode_token_weights() の first_pooled](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/sd1_clip.py#L49)）。CLIP の pooled は、終わりの記号の位置の出力です（[comfy/clip_model.py](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/clip_model.py#L186-L189)）。
 
-後ろのトークンを見ない作りなので、終わりの記号の位置は枠の語を全て見ていて、その枠の語のまとめになります。区切りの図の右の pooled（枠 1 の E の位置）がこれで、絵全体に効きます。2 つ目の枠の語は、pooled には入りません。
+後続のトークンを見ない作りなので、終わりの記号の位置は枠の語を全て見ていて、その枠の語のまとめになります。区切りの図の右の pooled（枠 1 の E の位置）がこれで、絵全体に効きます。2 つ目の枠の語は、pooled には入りません。
 
-一方で、UNet の cross-attention は 154 トークンの全てを参照します。そのため、後ろの枠の語も無視されるわけではありません。効きが弱まるかどうかは、画像で確認するしかありません。
+一方で、UNet の cross-attention は 154 トークンの全てを参照します。そのため、後続する枠の語も無視されるわけではありません。効きが弱まるかどうかは、画像で確認するしかありません。
 
 ---
 
@@ -96,17 +96,17 @@ ComfyUI v0.35.0 の区切り方は、[tokenize_with_weights()](https://github.co
 
 全ての生成を終えた後に、実験 2 の 1 条件を同じ seed と同じ設定でもう一度生成すると、画素が完全に一致しました。以下の差は、生成のたびに出るぶれではなく、文字列を変えた結果です。
 
-画像の色は、全画素を HSV（色相・彩度・明度）に変換し、赤・黄などの色相に入り、彩度と明度もしきい値を超える画素の割合として数えました。画素の差（`diff`）は、同じ seed の基準の画像との、RGB（赤・緑・青）の値の差の絶対値の平均（0〜255）です。しきい値は [analyze.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/analyze.py) にあります。
+画像の色は、全画素を HSV（色相・彩度・明度）に変換し、赤・黄などの色相に入り、彩度と明度もしきい値を超える画素の割合として集計しました。画素の差（`diff`）は、同じ seed の基準の画像との、RGB（赤・緑・青）の値の差の絶対値の平均（0〜255）です。しきい値は [analyze.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/analyze.py) にあります。
 
 ---
 
-### 実験 1: 同じ語を区切りの前と後ろに置く
+### 実験 1: 同じ語を区切りの前と後に置く
 
 静物の語を並べて 146 トークンにしたプロンプト（基準）に、`red background` を以下の 4 か所のどれかに入れて比べました。`red background` はカンマを含めて 3 トークンなので、入れた後は 149 トークン（75 + 74）で、2 つの枠に分かれます。1 つ目の枠に入れると、末尾にあった `quiet mood ,` は 2 つ目の枠に移ります。
 
 {{< figure src="images/clip-token-limit_position_map.webp" alt="149 トークンが枠 1 の 75 トークンと枠 2 の 74 トークンに分かれ、赤い印で 4 か所を示す。front は枠 1 の先頭近く、chunk1_end は枠 1 の末尾、chunk2_start は枠 2 の先頭、chunk2_end は枠 2 の末尾" caption="red background を入れた 4 か所" align="center" >}}
 
-プロンプトのどこで区切られるかは、上記の区切り方を写した [token_chunks.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/token_chunks.py) で確認できます。以下は、2 つ目の枠の先頭に入れた時の区切りを表示した結果です（各枠の 2 行目以降は、トークンを文字に戻したもの）。
+プロンプトのどこで区切られるかは、上記の区切り方を反映した [token_chunks.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/token_chunks.py) で確認できます。以下は、2 つ目の枠の先頭に入れた時の区切りを表示した結果です（各枠の 2 行目以降は、トークンを文字に戻したもの）。
 
 ```text
 chunk 1: 75 tokens, weights [1.0]
@@ -144,15 +144,15 @@ seed 201 では、どこに置いても壁は赤くなりました。以下は�
 
 差は 4 か所とも 43〜53 で、どこに置いても絵は同じくらい変わっています。
 
-赤い画素で見ると、2 つ目の枠の先頭（chunk2_start）が 4 seed の平均では一番弱い 26.1% でした。冒頭のグラフでは seed ごとの値は他の場所と重なっていますが、同じ seed で比べると、4 通りとも枠 2 の末尾より先頭の方が低くなりました。2 つ目の枠の末尾は、1 つ目の枠の先頭近く（front）と同じくらい効いています。seed ごとの値は [result_position.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/result_position.json) にあります。
+赤い画素で見ると、2 つ目の枠の先頭（chunk2_start）が 4 seed の平均では一番弱い 26.1% でした。最初のグラフでは seed ごとの値は他の場所と重なっていますが、同じ seed で比べると、4 通りとも枠 2 の末尾より先頭の方が低くなりました。2 つ目の枠の末尾は、1 つ目の枠の先頭近く（front）と同じくらい効いています。seed ごとの値は [result_position.json](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/prompt-weighting/lab/result_position.json) にあります。
 
-つまり、ComfyUI v0.35.0 では、75 トークンを超えた語も cross-attention を通して効きます。この条件では、区切りの節で挙げた、不利になりそうな 2 つの理由があっても、効きは大きく下がりませんでした。pooled だけの効きは測っていません。
+つまり、ComfyUI v0.35.0 では、75 トークンを超えた語も cross-attention を通して効きます。この条件では、区切りの節で挙げた、不利になりそうな 2 つの理由があっても、効きは大きく下がりませんでした。pooled だけの効きは計測していません。
 
 ---
 
 ### 実験 2: 語を 1 つずつ外して原因を探す
 
-後ろの語も効くということは、長いプロンプトでは、どこに書いた語も絵に関わるということです。すると、例えば「絵が赤すぎる」のような困った症状が出た時、原因の語は 150 トークンのどこにあってもおかしくありません。しかも、1 つの語が他の語の描く物まで変えるので、プロンプトを眺めても分かりません（[Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/#実験-1-色の語に重みを付ける)）。
+後続の語も効くということは、長いプロンプトでは、どこに書いた語も絵に関わるということです。すると、例えば「絵が赤すぎる」のような困った症状が出た時、原因の語は 150 トークンのどこにあってもおかしくありません。しかも、1 つの語が他の語の描く物まで変えるので、プロンプトを眺めても分かりません（[Prompt Weighting のノート](/notes/generative-ai/prompt-weighting/#実験-1-色の語に重みを付ける)）。
 
 本記事では、このように 1 つの語が他の語の描く物を減らしたり置き換えたりすることを競合と呼びます。
 
@@ -160,7 +160,7 @@ seed 201 では、どこに置いても壁は赤くなりました。以下は�
 
 {{< figure src="images/clip-token-limit_procedure.webp" alt="4 つの段階。全部の語で seed を固定して生成し、同じ seed で品名を 1 つずつ外して生成し、赤い画素の割合などの症状の指標を比べ、指標が下がった品名を原因の候補にする。" caption="品名を 1 つずつ外して原因の語を探す手順" align="center" >}}
 
-この切り分けは、区切りの有無に関係なく使えます。ここでは結果を見やすくするため、1 つの枠に収まる 47 トークンの短いプロンプトで試しました。症状は「赤い物が多い」「黄色い物が多い」を仮に置き、赤い画素と黄色い画素の割合で比べます。
+この切り分けは、区切りの有無に関係なく使えます。ここでは結果を見やすくするため、1 つの枠に入る 47 トークンの短いプロンプトで試しました。症状は「赤い物が多い」「黄色い物が多い」を仮に置き、赤い画素と黄色い画素の割合で比べます。
 
 題材は、白いポットのある机に 8 個の品（`lemons, glass bottle, red apple, candle, books, potted plant, silver spoon, blue cup`）を並べたプロンプトです。seed 301 と 302 で、品を 1 つずつ外した 8 通りと外さない 1 通りの絵を生成しました。以下は seed 301 の 6 枚です。
 
@@ -222,12 +222,12 @@ no_potted_plant  0.030   0.031  0.002   40.6
 
 ---
 
-### 後ろの語が効かない時に疑うこと
+### 後続の語が効かない時に疑うこと
 
-実験 1 の通り、区切りの後ろの語も効きます。「後ろに書いた語が効かない」と感じる場合は、区切りそのものより先に、次の 2 つを疑います。
+実験 1 の通り、区切りに続く語も効きます。「末尾に書いた語が効かない」と感じる場合は、区切りそのものより先に、次の 2 つを疑います。
 
 1 つ目は、道具が上限を超えた語を捨てている場合です。区切って読む ComfyUI と違い、77 トークンで切り捨てる道具もあります。例えば [diffusers](https://github.com/huggingface/diffusers)（Hugging Face の拡散モデルのライブラリ）の SDXL のパイプラインは、77 トークンを超えた分を切り捨て、警告を出します（[pipeline_stable_diffusion_xl.py](https://github.com/huggingface/diffusers/blob/v0.31.0/src/diffusers/pipelines/stable_diffusion_xl/pipeline_stable_diffusion_xl.py#L388-L408)、v0.31.0）。
 
-2 つ目は、後ろの語が他の語と競合している場合です。この時は、実験 2 のように同じ seed で語句を 1 つずつ外し、困っている症状の指標で比べると、原因の語を絞れます。実験 2 は区切りのない短いプロンプトで試したので、長いプロンプトの後ろの語でも同じように絞れるかは、本記事では確認していません。
+2 つ目は、後続の語が他の語と競合している場合です。この時は、実験 2 のように同じ seed で語句を 1 つずつ外し、困っている症状の指標で比べると、原因の語を絞れます。実験 2 は区切りのない短いプロンプトで試したので、長いプロンプトの末尾にある語でも同じように絞れるかは、本記事では確認していません。
 
-まとめると、ComfyUI では 75 トークンの区切りの後ろの語も効きます。後ろの語が効かないと感じたら、区切りより先に、切り捨てと競合を疑います。diffusers では切り捨てを警告で確認できます。実験 2 では、同じ seed で 1 か所ずつ変えて比べ、原因の候補を絞りました。
+まとめると、ComfyUI では 75 トークンの区切りに続く語も効きます。後続の語が効かないと感じたら、区切りより先に、切り捨てと競合を疑います。diffusers では切り捨てを警告で確認できます。実験 2 では、同じ seed で 1 か所ずつ変えて比べ、原因の候補を絞りました。

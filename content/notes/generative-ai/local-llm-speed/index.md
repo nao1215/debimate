@@ -1,5 +1,5 @@
 ---
-title: "Local LLM Speed - 入力を読む速さと生成する速さを分けて見積もる"
+title: "Local LLM Speed - 入力を読む速さと生成する速さを分けて推定する"
 date: 2026-11-11
 draft: false
 series: ["技術ノート", "Generative AI"]
@@ -11,7 +11,7 @@ topics: ["LLM"]
 
 ローカル LLM（自分の PC で動かす Large Language Model、大規模言語モデル）が質問に答えるまでの時間は、2 つの段に分かれます。1 つは、入力の[トークン](../tokenizer/)（文を区切った単位で、LLM はこの単位で読み書きします）をまとめて読む段で、prefill と呼びます。もう 1 つは、答えを 1 トークンずつ生成する段で、decode と呼びます。[Ollama](https://ollama.com/) では、`ollama run --verbose` の表示の prompt eval rate が prefill、eval rate が decode の速さです。
 
-以下は、2026 年 11 月に自分の機材（AMD Ryzen AI Max+ 395、内蔵 GPU の Radeon 8060S）で 3 つのモデルに 500〜3.6 万トークンの入力を渡し、2 つの段の速さを分けて測った結果です。
+以下は、2026 年 11 月に自分の機材（AMD Ryzen AI Max+ 395、内蔵 GPU の Radeon 8060S）で 3 つのモデルに 500〜3.6 万トークンの入力を渡し、2 つの段の速さを分けて計測した結果です。
 
 {{< figure src="images/speed_by_length.webp" alt="左は prefill、右は decode の速さの折れ線グラフ。横軸は入力のトークン数（500 から 32K、対数）。prefill は gpt-oss-20b が 1,419 から 742、qwen3:8b が 1,032 から 416、qwen3-coder:30b が 1,029 から 307 トークン毎秒に下がる。decode は gpt-oss-20b が 69 から 50、qwen3-coder:30b が 62 から 30、qwen3:8b が 38 から 20 トークン毎秒に下がる" caption="入力の長さと、prefill・decode の速さ（Ollama 0.22.1、3〜4 回の中央値。縦軸の目盛りは左右で 20 倍違う）" align="center" >}}
 
@@ -19,11 +19,11 @@ prefill は 1 秒に 300〜1,400 トークンを読みますが、decode は 1 �
 
 <br>
 
-本記事では、この 2 つの段の速さを左右するものは何か、自分の機材で測った値と計算で説明します。扱う疑問は次の通りです。
+本記事では、この 2 つの段の速さを左右するものは何か、自分の機材で計測した値と計算で説明します。扱う疑問は次の通りです。
 
 - prefill と decode は、なぜ速さが 1 桁以上違うのか。
-- decode の上限は、メモリ帯域とモデルのファイルからどう見積もれるのか。
-- 見積もりと実測は、どれだけ合うのか。
+- decode の上限は、メモリ帯域とモデルのファイルからどう推定できるのか。
+- 推定と実測は、どれだけ合うのか。
 - 入力が長くなると、なぜ両方の段が遅くなるのか。
 - 答えを待つ時間を短くしたい時に、どこを変えればよいのか。
 
@@ -41,7 +41,7 @@ decode では、次のトークンは前のトークンが決まるまで計算�
 
 <br>
 
-そのため、重みを何度も使う prefill は GPU（行列の計算を並列に実行する装置）の計算の速さで決まり、重みを 1 回ずつしか使わない decode は、メモリから重みを読み出す速さ（メモリ帯域）に縛られます。decode のこの性質から、1 秒に生成できるトークン数の上限は、次の式でおおよそ見積もれます。
+そのため、重みを何度も使う prefill は GPU（行列の計算を並列に実行する装置）の計算の速さで決まり、重みを 1 回ずつしか使わない decode は、メモリから重みを読み出す速さ（メモリ帯域）に縛られます。decode のこの性質から、1 秒に生成できるトークン数の上限は、次の式でおおよそ推定できます。
 
 ```text
 decode の上限（トークン毎秒） ≒ メモリ帯域（バイト毎秒） ÷ 1 トークンで読むバイト数
@@ -52,7 +52,7 @@ KV キャッシュは、既に読んだトークンの計算結果（注意機�
 
 ---
 
-### decode の上限を見積もる
+### decode の上限を推定する
 
 式の 2 つの値のうち、メモリ帯域は機材の仕様から計算できます。自分の機材は Ryzen AI Max+ 395 を載せた GMKtec の小型 PC、NucBox EVO-X2 です。
 
@@ -62,7 +62,7 @@ EVO-X2 は、GMKtec の[公式ブログ](https://de.gmktec.com/en/blogs/news/hig
 
 <br>
 
-1 トークンで読む重みのバイト数は、Ollama が保存しているモデルのファイル（[GGUF](https://github.com/ggml-org/ggml/blob/v0.29.0/docs/gguf.md) 形式）のヘッダーから数えました。[lab/gguf_bytes.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/gguf_bytes.py) は、テンソル（重みの配列）ごとの形と型からバイト数を出し、次のように足し合わせます。
+1 トークンで読む重みのバイト数は、Ollama が保存しているモデルのファイル（[GGUF](https://github.com/ggml-org/ggml/blob/v0.29.0/docs/gguf.md) 形式）のヘッダーからカウントしました。[lab/gguf_bytes.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/gguf_bytes.py) は、テンソル（重みの配列）ごとの形と型からバイト数を出し、次のように足し合わせます。
 
 ```python
 # lab/gguf_bytes.py の summarize() から抜粋
@@ -72,7 +72,7 @@ frac = n_used / n_exp if n_exp else 1.0          # MoE なら、全エキスパ�
 read_b = groups["other"]["bytes"] + groups["experts"]["bytes"] * frac + embed_row
 ```
 
-入力の埋め込み（`token_embd`）は、トークンの番号で 1 行を引くだけなので、1 行分しか数えません。qwen3-coder と gpt-oss は、エキスパート（expert）と呼ぶ小さな層の束から一部だけを選んで動かす MoE（Mixture of Experts）のモデルで、エキスパートの重みは選ぶ割合だけを数えます。MoE の仕組みは [MoE のノート](/notes/generative-ai/mixture-of-experts/)で説明しています。
+入力の埋め込み（`token_embd`）は、トークンの番号で 1 行を引くだけなので、1 行分しかカウントしません。qwen3-coder と gpt-oss は、エキスパート（expert）と呼ぶ小さな層の束から一部だけを選んで動かす MoE（Mixture of Experts）のモデルで、エキスパートの重みは選ぶ割合だけをカウントします。MoE の仕組みは [MoE のノート](/notes/generative-ai/mixture-of-experts/)で説明しています。
 
 | モデル | ファイル | 1 トークンで読む重み | 重みだけで計算した上限（256 GB/s） |
 |---|---|---|---|
@@ -127,7 +127,7 @@ prompt = f"Session {uuid.uuid4().hex}\n" + filler(n, seed=rnd) + TAIL
 
 gpt-oss は、Ollama のライブラリの `gpt-oss:20b` が 0.22.1 では取得できなかった（新しいバージョンの Ollama が必要というエラー）ので、Hugging Face の [ggml-org/gpt-oss-20b-GGUF](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF) を使いました。
 
-この組み合わせでは、128 トークンを生成しても返答の本文と思考の欄（thinking）はどちらも空で返りました（[lab/output_check_gptoss.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/output_check_gptoss.txt)）。生成したトークンの数と時間は返るので速さは測れますが、答えの中身は確認していません。
+この組み合わせでは、128 トークンを生成しても返答の本文と思考の欄（thinking）はどちらも空で返りました（[lab/output_check_gptoss.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/output_check_gptoss.txt)）。生成したトークンの数と時間は返るので速さは計測できますが、答えの中身は確認していません。
 
 </details>
 
@@ -141,7 +141,7 @@ gpt-oss は、Ollama のライブラリの `gpt-oss:20b` が 0.22.1 では取得
 
 {{< figure src="images/decode_ceiling.webp" alt="3 組の横棒。qwen3:8b は実測 38、上限 52 で 73%。qwen3-coder:30b は実測 62、上限 130 で 47%。gpt-oss-20b は実測 69、上限 99 で 69%" caption="帯域から計算した decode の上限と実測（入力 約 500 トークン、上限は KV キャッシュ込み）" align="center" >}}
 
-qwen3:8b は上限の 73%、gpt-oss-20b は 69% でした。qwen3:8b で 1 トークンあたりに読む量を 4.95 GB と見積もると、37.8 トークン毎秒 × 4.95 GB ≈ 187 GB/s で、仕様上の 256 GB/s の 7 割に相当します。
+qwen3:8b は上限の 73%、gpt-oss-20b は 69% でした。qwen3:8b で 1 トークンあたりに読む量を 4.95 GB と推定すると、37.8 トークン毎秒 × 4.95 GB ≈ 187 GB/s で、仕様上の 256 GB/s の 7 割に相当します。
 
 decode が計算の速さで決まっていないことは、prefill と比べると分かります。qwen3:8b の 1 トークンの計算は、重み 1 個につき掛け算と足し算の 2 回なので、約 2 × 76 億（埋め込みを除いた重みの数）= 150 億回です。
 
@@ -149,7 +149,7 @@ decode が計算の速さで決まっていないことは、prefill と比べ�
 
 <br>
 
-qwen3-coder:30b は、上限の 47% にとどまりました。この MoE は 48 層のそれぞれで 128 個から 8 個のエキスパートを選び、小さな行列を何度も掛けます。読む量のほかに、層やエキスパートごとの処理の切り替えにかかる時間が速さを下げていると考えられます（推測です。GPU の内部の時間の内訳は測っていません）。
+qwen3-coder:30b は、上限の 47% にとどまりました。この MoE は 48 層のそれぞれで 128 個から 8 個のエキスパートを選び、小さな行列を何度も掛けます。読む量のほかに、層やエキスパートごとの処理の切り替えにかかる時間が速さを下げていると考えられます（推測です。GPU の内部の時間の内訳は計測していません）。
 
 それでも、qwen3-coder:30b は qwen3:8b の 1.6 倍の速さで生成しました。decode の速さを決めるのは総パラメーター数ではなく、主に 1 トークンで読むバイト数です。
 
@@ -157,13 +157,13 @@ qwen3-coder:30b は、上限の 47% にとどまりました。この MoE は 48
 
 ### 入力が長いほど両方の段が遅くなる
 
-decode の 1 トークンの時間と、重みと KV キャッシュを足した読む量の関係を描くと、どのモデルもほぼ直線に乗りました。KV キャッシュは、Ollama の既定の f16（1 個 2 バイト）として、モデルの層の数と K・V の幅から 1 トークンあたりのバイト数を計算し（qwen3:8b は 147,456 バイト）、入力のトークン数を掛けています。
+decode の 1 トークンの時間と、重みと KV キャッシュを足した読む量の関係を描くと、どのモデルもほぼ直線に乗りました。KV キャッシュは、Ollama でデフォルトの f16（1 個 2 バイト）として、モデルの層の数と K・V の幅から 1 トークンあたりのバイト数を計算し（qwen3:8b は 147,456 バイト）、入力のトークン数を掛けています。
 
 {{< figure src="images/decode_bytes.webp" alt="横軸が 1 トークンで読むバイト数（重みと KV キャッシュ、GB）、縦軸が 1 トークンの時間（ミリ秒）。qwen3:8b は 4.95 GB で 26.4 ms から 10.14 GB で 48.8 ms、qwen3-coder:30b は 1.97 GB で 16.3 ms から 5.43 GB で 33.1 ms、gpt-oss-20b は 2.59 GB で 14.6 ms から 3.35 GB で 20.0 ms。どれも右上がりの直線に近く、256 GB/s で読み切った時の破線より上にある" caption="1 トークンで読むバイト数と、decode の 1 トークンの時間（各線の点は左から入力 約 500・4K・16K・32K トークン）" align="center" >}}
 
 qwen3:8b では、入力が約 3.6 万トークンの時、KV キャッシュが 5.3 GB になり、重みの 4.87 GB を超えます。読む量は約 2 倍になり、decode は 37.8 から 20.5 トークン毎秒に落ちました。破線は 256 GB/s で読み切った時の理論上の最短で、実測は全てその上にあります。qwen3:8b の点を結ぶ直線の傾きは 1 GB あたり 4.3 ミリ秒で、増えた分を帯域に換算すると約 234 GB/s と、仕様上の上限に近い値です。
 
-gpt-oss-20b の線が右に伸びないのは、24 層の半分が直近 128 トークンだけを見る作り（sliding window）で、各トークンの K・V のベクトルの長さの合計も qwen3:8b の半分だからです。残りの 12 層で数えると、1 トークンあたりの KV キャッシュは qwen3:8b の 6 分の 1 です。3.2 万トークンでも KV キャッシュは計算上 約 0.8 GB で、decode は 69 から 50 トークン毎秒にしか落ちませんでした。
+gpt-oss-20b の線が右に伸びないのは、24 層の半分が直近 128 トークンだけを見る作り（sliding window）で、各トークンの K・V のベクトルの長さの合計も qwen3:8b の半分だからです。残りの 12 層でカウントすると、1 トークンあたりの KV キャッシュは qwen3:8b の 6 分の 1 です。3.2 万トークンでも KV キャッシュは計算上 約 0.8 GB で、decode は 69 から 50 トークン毎秒にしか落ちませんでした。
 
 <br>
 
@@ -183,7 +183,7 @@ qwen3:8b の prefill は、約 500 トークンで 1,032 トークン毎秒、�
 
 著者は、[weeknotes](/weeknotes/2026-09-28/#ローカル-llmollamaを導入したが実用的ではない)で、この機材の Ollama に Qwen3 8B・gpt-oss 20B・Qwen3-Coder 30B を用途で使い分け、コンテキスト長を 128K にしたが、受け答えが遅く実用的ではなかったと書きました。[長いコンテキストのノート](/notes/generative-ai/long-context/)の実験でも、同じ機材の qwen3:8b に約 2.26 万トークンを入れると、応答まで約 99 秒（中央値）かかりました。
 
-本記事の計測から 2.26 万トークンの prefill を見積もると 40 秒台で、依頼を送ってから返答を受け取るまでの 99 秒はその 2 倍強です。ただし、その計測は num_ctx や送り方が本記事と違い、回ごとの値も 59〜195 秒とばらつき、計測時の負荷も記録していないので、参考に留めます。
+本記事の計測から 2.26 万トークンの prefill を推定すると 40 秒台で、依頼を送ってから返答を受け取るまでの 99 秒はその 2 倍強です。ただし、その計測は num_ctx や送り方が本記事と違い、回ごとの値も 59〜195 秒とばらつき、計測時の負荷も記録していないので、参考に留めます。
 
 <br>
 
@@ -193,9 +193,9 @@ qwen3:8b の prefill は、約 500 トークンで 1,032 トークン毎秒、�
 
 ---
 
-### 見積もりが外れやすいケース
+### 推定が外れやすいケース
 
-- 重みと KV キャッシュが GPU のメモリに収まらず、一部を CPU で計算する時（`ollama ps` の SIZE と、GPU に載った量を比べる）
+- 重みと KV キャッシュが GPU のメモリ容量を超え、一部を CPU で計算する時（`ollama ps` の SIZE と、GPU に載った量を比べる）
 - 他の GPU の作業と同時に動かす時。本記事の計測でも、除いた回（画像生成と重なった回など）は decode が 1〜4 割遅かった
 - 思考（thinking）を有効にしたモデル。答えの前に生成する思考のトークンも decode の時間に入る
 - 複数の依頼をまとめて処理するサーバー。1 回読んだ重みを複数の依頼で使うので、合計の生成速度は 1 件の依頼について帯域から求めた上限を超えられる

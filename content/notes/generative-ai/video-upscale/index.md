@@ -11,7 +11,7 @@ topics: ["Image Generation"]
 
 アップスケール（upscale）は、画像や動画の画素数を増やして大きくする処理です。画素の間を計算で埋める補間のほかに、学習したモデルが足りない細部を推測して描き足す超解像（super-resolution）があります。画像生成では、小さく生成した絵を [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) のような拡大モデルで大きくし、さらに[拡散モデル](../diffusion-model/)で弱く描き直して仕上げる流れがよく使われます。
 
-以下は、元の動画を縮めてノイズを乗せ、3 通りの方法で 1 枚ずつ 4 倍に戻した結果と元の動画（正解）を並べた図です。各列で、隣り合う 2 フレームの差を一部の範囲で白黒に描いています。差が大きい画素ほど白く光ります。
+以下は、元の動画を縮小してノイズを乗せ、3 通りの方法で 1 枚ずつ 4 倍に戻した結果と元の動画（正解）を並べた図です。各列で、隣り合う 2 フレームの差を一部の範囲で白黒に描いています。差が大きい画素ほど白く光ります。
 
 {{< figure src="images/video-upscale_diff.webp" alt="隣り合う 2 フレームの差の絶対値を 8 倍して白黒で描いた 4 枚。正解はドラゴンの輪郭がわずかに光るだけでほぼ黒い。bicubic は輪郭の周りが少し光る。Real-ESRGAN は鱗の縁や手の輪郭が細く光る。拡散モデルで描き直したものは、ドラゴンの顔や体の全面が白く光る" caption="隣り合う 2 フレーム（20 と 21 フレーム目）の差。右の 3 列はノイズ有りの入力から作った。明るいほど差が大きく、8 倍に強調。Real-ESRGAN は x4plus_anime_6B のモデル" align="center" >}}
 
@@ -35,11 +35,11 @@ topics: ["Image Generation"]
 
 [補間](/notes/image-processing/image-resampling/)（bicubic など）は、周りの画素の値から、間の値を滑らかな式で計算します。元に無かった細部は作らないので、拡大した画像はぼやけますが、同じ入力からは必ず同じ出力が出ます。入力が少し変われば、出力も少しだけ変わります。
 
-超解像のモデルは、高解像度の画像と、それを縮めて劣化させた画像のペアで学習し、劣化した画像から元の画像らしいものを描くように作られています。[Real-ESRGAN の論文](https://arxiv.org/abs/2107.10833)（2021 年）では、ぼかし・縮小・ノイズ・JPEG 圧縮の組み合わせを 2 回重ねて劣化させた画像を学習に使い、実際の写真にあるノイズや圧縮の跡も消せるようにしました。Real-ESRGAN は GAN（Generative Adversarial Network）の一種で、描いた画像を本物と見分ける別のモデルと競わせて、本物らしい細部を描くように学習します。
+超解像のモデルは、高解像度の画像と、それを縮小して劣化させた画像のペアで学習し、劣化した画像から元の画像らしいものを描くように作られています。[Real-ESRGAN の論文](https://arxiv.org/abs/2107.10833)（2021 年）では、ぼかし・縮小・ノイズ・JPEG 圧縮の組み合わせを 2 回重ねて劣化させた画像を学習に使い、実際の写真にあるノイズや圧縮の跡も消せるようにしました。Real-ESRGAN は GAN（Generative Adversarial Network）の一種で、描いた画像を本物と見分ける別のモデルと競わせて、本物らしい細部を描くように学習します。
 
 <br>
 
-ただし、小さい画像から大きい画像は 1 つに決まりません。縮めると同じ小さい画像になる大きい画像は、無数にあります。超解像のモデルは、その中から「それらしい 1 枚」を選んで描きます。毛糸の編み目や鱗の模様のように、入力に写っていない細部は、学習したものから推測した創作です。静止画 1 枚で、推測した細部が文字や目の色を変える例は [Image Upscaling](/notes/image-processing/image-upscaling/) のノートで測りました。
+ただし、小さい画像から大きい画像は 1 つに決まりません。縮小すると同じ小さい画像になる大きい画像は、無数にあります。超解像のモデルは、その中から「それらしい 1 枚」を選んで描きます。毛糸の編み目や鱗の模様のように、入力に写っていない細部は、学習したものから推測した創作です。静止画 1 枚で、推測した細部が文字や目の色を変える例は [Image Upscaling](/notes/image-processing/image-upscaling/) のノートで計測しました。
 
 ---
 
@@ -55,14 +55,14 @@ topics: ["Image Generation"]
 
 ---
 
-### 実験: 縮めた動画を 4 倍に戻す
+### 実験: 縮小した動画を 4 倍に戻す
 
-1 枚ずつの拡大がどれだけちらつくかを確認するために、2026 年 11 月に、高解像度の動画を縮めて劣化させ、4 倍に戻して元の動画と比べました。素材は、Blender Foundation のオープンムービー『[Sintel](https://studio.blender.org/films/sintel/)』の[予告編](https://download.blender.org/durian/trailer/)（1080p、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)、[© copyright Blender Foundation | durian.blender.org](https://durian.blender.org/sharing/)）です。34.0 秒からの 48 フレーム（2 秒）で、鱗のあるドラゴンと、毛糸の手袋をはめた手が写っています。
+1 枚ずつの拡大がどれだけちらつくかを確認するために、2026 年 11 月に、高解像度の動画を縮小して劣化させ、4 倍に戻して元の動画と比べました。素材は、Blender Foundation のオープンムービー『[Sintel](https://studio.blender.org/films/sintel/)』の[予告編](https://download.blender.org/durian/trailer/)（1080p、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)、[© copyright Blender Foundation | durian.blender.org](https://durian.blender.org/sharing/)）です。34.0 秒からの 48 フレーム（2 秒）で、鱗のあるドラゴンと、毛糸の手袋をはめた手が写っています。
 
 | 名前 | 作り方 |
 |---|---|
-| 正解 | 中央の 1280×720 を切り出し、1024×576 に縮めた 48 フレーム |
-| ノイズ無し | 正解を 256×144 に縮めただけの入力 |
+| 正解 | 中央の 1280×720 を切り出し、1024×576 に縮小した 48 フレーム |
+| ノイズ無し | 正解を 256×144 に縮小しただけの入力 |
 | ノイズ有り | ノイズ無しに、フレームごとに独立な[ガウスノイズ](/ml/math/probability-distributions/)（標準偏差 σ=4。画素値は 0〜255）を足し、[H.264](https://www.itu.int/rec/T-REC-H.264)（CRF 26。値が大きいほど強く圧縮）で圧縮した入力 |
 | 除去後 | ノイズ有りに、[FFmpeg](https://ffmpeg.org/) の 3 次元（縦・横・時間）のノイズ除去（[hqdn3d](https://ffmpeg.org/ffmpeg-filters.html#hqdn3d)。時間方向を強め、空間方向にも弱く掛けた）を掛けた入力 |
 
@@ -70,7 +70,7 @@ topics: ["Image Generation"]
 
 {{< figure src="images/video-upscale_inputs.webp" alt="ドラゴンの顔の 100×56 画素の範囲を 4 倍に引き伸ばした 2 枚。左のノイズ無しは画素の境目がはっきりしたモザイク状。右のノイズ有りは圧縮で色の境目がにじむ" caption="拡大する前の入力（左: ノイズ無し、右: ノイズ有り。20 フレーム目）" align="center" >}}
 
-次の 4 つの方法で、この入力を 4 倍の 1024×576 に戻しました。冒頭の図で Real-ESRGAN と書いたものは x4plus_anime_6B、拡散モデルで描き直したものは 6B + 描き直しです。
+次の 4 つの方法で、この入力を 4 倍の 1024×576 に戻しました。最初の図で Real-ESRGAN と書いたものは x4plus_anime_6B、拡散モデルで描き直したものは 6B + 描き直しです。
 
 | 方法 | 中身 |
 |---|---|
@@ -79,7 +79,7 @@ topics: ["Image Generation"]
 | x4plus_anime_6B | Real-ESRGAN の[アニメ画像向けのモデル](https://github.com/xinntao/Real-ESRGAN/blob/master/docs/anime_model.md)（RealESRGAN_x4plus_anime_6B） |
 | 6B + 描き直し | x4plus_anime_6B で拡大した後、[ComfyUI](https://github.com/Comfy-Org/ComfyUI) で画像生成の拡散モデル（Stable Diffusion XL、略して SDXL の系統）に denoise 0.35 の img2img で描き直させる（seed は全フレームで同じ） |
 
-拡大モデルは、[spandrel](https://github.com/chaiNNer-org/spandrel)（拡大モデルの重みを読み込むライブラリ）で読み込み、CPU で 1 枚ずつ動かしました。素材は CG の映像ですが、animevideov3 と x4plus_anime_6B はどちらもアニメ向けのモデルです。冒頭の図では、animevideov3 を省いています。
+拡大モデルは、[spandrel](https://github.com/chaiNNer-org/spandrel)（拡大モデルの重みを読み込むライブラリ）で読み込み、CPU で 1 枚ずつ動かしました。素材は CG の映像ですが、animevideov3 と x4plus_anime_6B はどちらもアニメ向けのモデルです。最初の図では、animevideov3 を省いています。
 
 描き直しは、[hires fix](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/Features/fbff21b0d67505cc760904cfab80bc2acfba76b1#hires-fix) と同じ「拡大してから弱く描き直す」手順で、モデルは Illustrious 系（SDXL から派生し、アニメ絵を多く学習したモデルの系統）の中で写実寄りのモデルです。
 
@@ -112,7 +112,7 @@ for p in sorted(src.glob("*.png")):
     out.save(dst / p.name)
 ```
 
-ちらつきは、2 つの数で測りました（[lab/metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/video-upscale/lab/metrics.py)）。1 つは、正解で隣のフレームとほとんど変わらない画素（輝度の差が 1.5 未満。隣り合う 2 枚ごとに選び、平均で全画素の 52%）だけを取り出し、拡大した動画でその画素の輝度が隣のフレームからどれだけ変わったかの平均です。
+ちらつきは、2 つの数で計測しました（[lab/metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/video-upscale/lab/metrics.py)）。1 つは、正解で隣のフレームとほとんど変わらない画素（輝度の差が 1.5 未満。隣り合う 2 枚ごとに選び、平均で全画素の 52%）だけを取り出し、拡大した動画でその画素の輝度が隣のフレームからどれだけ変わったかの平均です。
 
 もう 1 つは全画素が対象で、隣のフレームからの輝度変化を拡大した動画と正解で比べ、ずれの絶対値を平均します。式で書くと、同じ画素の輝度について |（拡大の t − t−1）−（正解の t − t−1）| の平均です。どちらも単位は輝度（0〜255）で、1 つ目は 0.64 に近いほど平均の変化量が正解に近く、2 つ目は 0 に近いほど各画素の輝度変化が正解とよく合います。
 
@@ -140,7 +140,7 @@ for p in sorted(src.glob("*.png")):
 
 先に hqdn3d でノイズを除くと、正解で輝度差が小さい画素の変化は 1.2 から 1.0 前後に下がりました。一方で、正解との輝度変化のずれはほとんど下がらず（2.2〜2.3 から 2.1〜2.2）、正解との近さを表す PSNR（dB。高いほど正解に近い）は bicubic で 35.2 dB から 34.2 dB に下がっています。
 
-hqdn3d による時間方向の除去は、前のフレームを混ぜてノイズをならします。止まった所は落ち着きますが、動いた所には前のフレームの絵が混ざるので、正解から離れやすくなります。PSNR が下がったのは、これが影響していると見ています（動いた所だけの誤差は測っていません）。全ての値は [lab/output_metrics.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/video-upscale/lab/output_metrics.txt) にあります。
+hqdn3d による時間方向の除去は、前のフレームを混ぜてノイズをならします。止まった所は落ち着きますが、動いた所には前のフレームの絵が混ざるので、正解から離れやすくなります。PSNR が下がったのは、これが影響していると見ています（動いた所だけの誤差は計測していません）。全ての値は [lab/output_metrics.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/video-upscale/lab/output_metrics.txt) にあります。
 
 ---
 
@@ -148,9 +148,9 @@ hqdn3d による時間方向の除去は、前のフレームを混ぜてノイ�
 
 1 枚ずつの拡大がちらつくのは、隣のフレームを入力に入れずに各フレームを描くからでした。動画用の超解像（VSR、Video Super-Resolution）は、隣のフレームにある情報を使って描くことで、この問題を扱います。
 
-[BasicVSR](https://arxiv.org/abs/2012.02181)（2020 年）は、光学フロー（フレーム間で画素がどう動いたかの推定）で前後のフレームから得た特徴（モデルが画像から取り出した中間の数値の表現）の位置を合わせ、動画の前向きと後ろ向きに順に伝えながら拡大します。同じ物体の表面は、何枚ものフレームで見た情報を合わせて描くので、フレームごとに模様が入れ替わりにくくなります。
+[BasicVSR](https://arxiv.org/abs/2012.02181)（2020 年）は、光学フロー（フレーム間で画素がどう動いたかの推定）で前後のフレームから得た特徴（モデルが画像から取り出した中間の数値の表現）の位置を合わせ、動画の前向きと逆向きに順に伝えながら拡大します。同じ物体の表面は、何枚ものフレームで見た情報を合わせて描くので、フレームごとに模様が入れ替わりにくくなります。
 
-{{< figure src="images/video-upscale_vsr.webp" alt="左は 1 枚ずつの拡大。入力 t−1・t・t+1 がそれぞれ真下の出力へ拡大され、フレームの間に線がない。右は BasicVSR。各入力から作った特徴を青の矢印で前向きに、黄の矢印で後ろ向きに伝え、合わせた特徴から各フレームを拡大する" caption="1 枚ずつの拡大と、前後の情報を双方向に伝える動画用の超解像（BasicVSR の論文が示す構成を縮めた概念図）" align="center" >}}
+{{< figure src="images/video-upscale_vsr.webp" alt="左は 1 枚ずつの拡大。入力 t−1・t・t+1 がそれぞれ真下の出力へ拡大され、フレームの間に線がない。右は BasicVSR。各入力から作った特徴を青の矢印で前向きに、黄の矢印で逆向きに伝え、合わせた特徴から各フレームを拡大する" caption="1 枚ずつの拡大と、前後の情報を双方向に伝える動画用の超解像（BasicVSR の論文が示す構成を縮小した概念図）" align="center" >}}
 
 ただし、伝える情報にノイズが混じっていると、ノイズも一緒に伝わります。BasicVSR の筆頭著者らによる [RealBasicVSR](https://arxiv.org/abs/2111.12704)（2021 年）の論文には、実際の動画にある強い劣化は伝えるうちに強調されることがあるとして、伝える前に画像のノイズや圧縮の跡などを減らす段階が欠かせないと書かれています。
 
@@ -171,7 +171,7 @@ hqdn3d による時間方向の除去は、前のフレームを混ぜてノイ�
 - 画像用の拡大モデルや画像生成のワークフローがそのまま使える
 - フレームを互いに独立に処理するので、並列に分けやすく、途中から再開しやすい
 - GAN の拡大モデルなら、この実験ではちらつきの増え方は bicubic と大きく変わらない
-- 今回のような小さなモデルなら、手元の CPU でも動かせる
+- 今回のような小さなモデルなら、ローカルの CPU でも動かせる
 
 ### 欠点
 

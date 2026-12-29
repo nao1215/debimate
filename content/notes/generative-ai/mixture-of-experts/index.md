@@ -9,13 +9,13 @@ wrapTables: true
 topics: ["LLM"]
 ---
 
-MoE（Mixture of Experts）は、LLM（Large Language Model、大規模言語モデル）の層の一部を「エキスパート（expert）」と呼ぶ小さなネットワークの束に分け、トークン（文を区切った単位で、LLM はこの単位で読み書きします）ごとにその一部だけを動かす作りです。どのエキスパートを動かすかは、ルーター（router。原論文では gating network）と呼ぶ小さな層がトークンごとに決めます。そのため、MoE のモデルには、モデル全体の重み（学習で決まる数値）を数えた総パラメーター数と、1 トークンを処理する時に実際に動くパラメーター数（active parameters）の 2 つの数があります。
+MoE（Mixture of Experts）は、LLM（Large Language Model、大規模言語モデル）の層の一部を「エキスパート（expert）」と呼ぶ小さなネットワークの束に分け、トークン（文を区切った単位で、LLM はこの単位で読み書きします）ごとにその一部だけを動かす作りです。どのエキスパートを動かすかは、ルーター（router。原論文では gating network）と呼ぶ小さな層がトークンごとに決めます。そのため、MoE のモデルには、モデル全体の重み（学習で決まる数値）をカウントした総パラメーター数と、1 トークンを処理する時に実際に動くパラメーター数（active parameters）の 2 つの数があります。
 
 例えば、[Qwen3-Coder-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) の名前の「30B」は総パラメーター数（305 億）で、「A3B」は 1 トークンで動く数（33 億）です。では、自分の PC で動かす時、305 億パラメーターのこのモデルは、82 億パラメーターの dense（全パラメーターを毎回動かす、MoE でない作り）の Qwen3-8B より遅く、メモリも多く使うのでしょうか。
 
 以下は、2026 年 11 月に [Ollama](https://ollama.com/) 0.22.1 で 2 つの MoE と 1 つの dense のモデルを動かし、重みのバイト数と生成の速さを並べたグラフです。重みは 4 bit 前後に[量子化](/notes/generative-ai/quantization/)されているので、1 パラメーターは約 0.5〜0.6 バイトです。図の「MoE 4/32」は、32 個のエキスパートから 4 個を選ぶという意味です。生成では 1 トークンごとに、動く部分の重みをメモリから読み直します。
 
-{{< figure src="images/moe_decode.webp" alt="左は重み全体と、1 トークンで読む量の見積もりを比べた横棒。qwen3:8b は重み全体 5.2 GB のうち 1 トークンで読むのが 4.9 GB、gpt-oss-20b は 12.1 GB のうち 2.6 GB、qwen3-coder:30b は 18.6 GB のうち 1.9 GB。右は生成（decode）の速さを測った横棒で、qwen3:8b が 38、gpt-oss-20b が 69、qwen3-coder:30b が 62 トークン毎秒" caption="重み全体と、モデルファイルから見積もった 1 トークン分の読み出し量、生成速度の実測（入力 約 500 トークン、3 回の中央値）" align="center" >}}
+{{< figure src="images/moe_decode.webp" alt="左は重み全体と、1 トークンで読む量の推定を比べた横棒。qwen3:8b は重み全体 5.2 GB のうち 1 トークンで読むのが 4.9 GB、gpt-oss-20b は 12.1 GB のうち 2.6 GB、qwen3-coder:30b は 18.6 GB のうち 1.9 GB。右は生成（decode）の速さを計測した横棒で、qwen3:8b が 38、gpt-oss-20b が 69、qwen3-coder:30b が 62 トークン毎秒" caption="重み全体と、モデルファイルから推定した 1 トークン分の読み出し量、生成速度の実測（入力 約 500 トークン、3 回の中央値）" align="center" >}}
 
 答えは、速さとメモリで逆になりました。qwen3-coder:30b は qwen3:8b の 1.6 倍の速さで生成（図の decode）しましたが、メモリに載せる重み全体は 3 倍以上です。生成の速さを左右するのは、1 トークンで実際に動くアクティブパラメーター（active parameters）で、メモリの量を左右するのは総パラメーターです。
 
@@ -24,7 +24,7 @@ MoE（Mixture of Experts）は、LLM（Large Language Model、大規模言語モ
 本記事では、MoE が何を分けているのか、Ollama で動かした 3 つのモデルの実測で説明します。扱う疑問は次の通りです。
 
 - ルーターは、どうやってエキスパートを選ぶのか。
-- 総パラメーター数とアクティブパラメーター数は、モデルカードのどこに書かれ、どう数えられるのか。
+- 総パラメーター数とアクティブパラメーター数は、モデルカードのどこに書かれ、どうカウントされるのか。
 - 生成の速さは、アクティブパラメーターのバイト数でどこまで説明できるのか。
 - メモリの使用量は、どちらの数で決まるのか。
 - MoE を選ぶと、何を得て何を払うのか。
@@ -61,7 +61,7 @@ MoE の層では、1 つの大きな FFN の代わりに、小さな FFN（エ�
 
 ### 総パラメーターとアクティブパラメーター
 
-以下は、本記事で動かした 3 つのモデルの数を公式のモデルカードから写した表です。gpt-oss-20b は [OpenAI のモデルカード（論文）](https://arxiv.org/abs/2508.10925)の表 1 と [Hugging Face の config.json](https://huggingface.co/openai/gpt-oss-20b/blob/6cee5e81ee83917806bbde320786a8fb61efebee/config.json)、Qwen の 2 つは Hugging Face のモデルカード（[Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B)、[Qwen3-Coder-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct)）の値です。
+以下は、本記事で動かした 3 つのモデルの数を公式のモデルカードからコピーした表です。gpt-oss-20b は [OpenAI のモデルカード（論文）](https://arxiv.org/abs/2508.10925)の表 1 と [Hugging Face の config.json](https://huggingface.co/openai/gpt-oss-20b/blob/6cee5e81ee83917806bbde320786a8fb61efebee/config.json)、Qwen の 2 つは Hugging Face のモデルカード（[Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B)、[Qwen3-Coder-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct)）の値です。
 
 | モデル | 総パラメーター | 1 トークンで動く | 層 | 1 層あたりのエキスパート数 | 1 層で 1 トークンにつき選ぶ数 |
 |---|---|---|---|---|---|
@@ -73,7 +73,7 @@ MoE の層では、1 つの大きな FFN の代わりに、小さな FFN（エ�
 
 <br>
 
-この数え方は、Ollama が保存しているモデルのファイル（[GGUF](https://github.com/ggml-org/ggml/blob/v0.29.0/docs/gguf.md) 形式）でも確認しました。[ローカル LLM の速さのノート](/notes/generative-ai/local-llm-speed/)の [lab/gguf_bytes.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/gguf_bytes.py) は、ファイルのヘッダーからテンソル（重みの配列）ごとの形と型を読み、名前に `_exps` を含むエキスパートの重みだけは選ぶ割合で数えます。入力の埋め込み（トークンの番号で 1 行を引く表）は 1 行分だけを数えます。
+このカウント方法は、Ollama が保存しているモデルのファイル（[GGUF](https://github.com/ggml-org/ggml/blob/v0.29.0/docs/gguf.md) 形式）でも確認しました。[ローカル LLM の速さのノート](/notes/generative-ai/local-llm-speed/)の [lab/gguf_bytes.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/gguf_bytes.py) は、ファイルのヘッダーからテンソル（重みの配列）ごとの形と型を読み、名前に `_exps` を含むエキスパートの重みだけは選ぶ割合でカウントします。入力の埋め込み（トークンの番号で 1 行を引く表）は 1 行分だけをカウントします。
 
 ```text
 $ python3 gguf_bytes.py qwen3-8b=... qwen3-coder-30b=... gpt-oss-20b=...（抜粋）
@@ -88,15 +88,15 @@ $ python3 gguf_bytes.py qwen3-8b=... qwen3-coder-30b=... gpt-oss-20b=...（抜�
   bytes read per decoded token (weights only) ~ 2,574,705,396
 ```
 
-gpt-oss-20b は、総パラメーター 209.1 億、1 トークンで動く 36.1 億で、モデルカードの表 1 の 20.91B・3.61B と一致しました。Qwen3-Coder は 30.4 億で、モデルカードの 3.3B より少し少なく出ます。このスクリプトは埋め込みの表を 1 行分しか数えないので、表の全体（約 3 億）を数えるかどうかの違いだと考えられます。全体の出力は [lab/output_gguf.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/output_gguf.txt) にあります。
+gpt-oss-20b は、総パラメーター 209.1 億、1 トークンで動く 36.1 億で、モデルカードの表 1 の 20.91B・3.61B と一致しました。Qwen3-Coder は 30.4 億で、モデルカードの 3.3B より少し少なく出ます。このスクリプトは埋め込みの表を 1 行分しかカウントしないので、表の全体（約 3 億）をカウントするかどうかの違いだと考えられます。全体の出力は [lab/output_gguf.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/local-llm-speed/lab/output_gguf.txt) にあります。
 
 ---
 
 ### 生成速度の上限はメモリ帯域と読むバイト数で決まる
 
-LLM が 1 トークンずつ生成する段（decode）は、1 トークンごとに重みをメモリから読み直すので、速さはメモリから読み出す速さ（メモリ帯域）に縛られます。仕組みと見積もりの式は[ローカル LLM の速さのノート](/notes/generative-ai/local-llm-speed/)で説明しています。MoE のモデルでは、選ばれなかったエキスパートの重みを読まないので、読む量は総パラメーターではなく、1 トークンで動くパラメーターのバイト数です。
+LLM が 1 トークンずつ生成する段（decode）は、1 トークンごとに重みをメモリから読み直すので、速さはメモリから読み出す速さ（メモリ帯域）に縛られます。仕組みと推定の式は[ローカル LLM の速さのノート](/notes/generative-ai/local-llm-speed/)で説明しています。MoE のモデルでは、選ばれなかったエキスパートの重みを読まないので、読む量は総パラメーターではなく、1 トークンで動くパラメーターのバイト数です。
 
-測り方は、そのノートの実験と同じです。2026 年 11 月 11 日に、AMD Ryzen AI Max+ 395（内蔵 GPU は Radeon 8060S、RAM 128GB のうち 64GB を GPU に割り当て）の Ollama 0.22.1 へ、約 500 トークンの入力を送って 128 トークンを生成させ、レスポンスの `eval_count` と `eval_duration` から速さを出しました。条件ごとに 3 回の中央値です。gpt-oss-20b の取得元と注意点は、速さのノートの実験の条件にあります。
+計測方法は、そのノートの実験と同じです。2026 年 11 月 11 日に、AMD Ryzen AI Max+ 395（内蔵 GPU は Radeon 8060S、RAM 128GB のうち 64GB を GPU に割り当て）の Ollama 0.22.1 へ、約 500 トークンの入力を送って 128 トークンを生成させ、レスポンスの `eval_count` と `eval_duration` から速さを出しました。条件ごとに 3 回の中央値です。gpt-oss-20b の取得元と注意点は、速さのノートの実験の条件にあります。
 
 | モデル | 1 トークンで読む重み | 256 GB/s での上限 | 実測 | 上限との比 |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ LLM が 1 トークンずつ生成する段（decode）は、1 トークンご�
 
 総パラメーター数が最も少ない qwen3:8b は、生成が最も遅くなりました。総パラメーターが最も多い qwen3-coder:30b は、qwen3:8b の 1.6 倍、gpt-oss-20b は 1.8 倍の速さです。1 トークンで読む量は、qwen3:8b の 4.87 GB に対して、2 つの MoE は 2 GB 前後です。
 
-ただし、比例はしていません。qwen3-coder:30b は gpt-oss-20b より読む量が少ないのに、生成は遅く、上限の 46% にとどまりました。qwen3-coder:30b は 48 層のそれぞれで 128 個から 8 個を選び、小さな行列の掛け算を何度も繰り返します。gpt-oss-20b は 24 層で、32 個から 4 個です。層とエキスパートごとの処理の切り替えが多いほど、読む量以外の時間が増えると考えられます（推測です。GPU の内部の時間の内訳は測っていません）。アクティブパラメーターのバイト数で分かるのは速さの上限で、実際の速さはその 5 割弱〜7 割強でした。
+ただし、比例はしていません。qwen3-coder:30b は gpt-oss-20b より読む量が少ないのに、生成は遅く、上限の 46% にとどまりました。qwen3-coder:30b は 48 層のそれぞれで 128 個から 8 個を選び、小さな行列の掛け算を何度も繰り返します。gpt-oss-20b は 24 層で、32 個から 4 個です。層とエキスパートごとの処理の切り替えが多いほど、読む量以外の時間が増えると考えられます（推測です。GPU の内部の時間の内訳は計測していません）。アクティブパラメーターのバイト数で分かるのは速さの上限で、実際の速さはその 5 割弱〜7 割強でした。
 
 ---
 
@@ -126,7 +126,7 @@ LLM が 1 トークンずつ生成する段（decode）は、1 トークンご�
 
 <br>
 
-この機材は、128GB の RAM のうち 64GB を GPU に割り当てられるので、19 GB の qwen3-coder:30b も GPU に収まりました。このモデルは 16GB の GPU には収まらず、24GB の GPU でもモデルに必要な空きがなければ、一部を CPU 側に置くことになります。CPU 側に置いた重みは CPU とそのメモリで計算するので、1 トークンで読む量が少ない MoE でも生成は遅くなります。
+この機材は、128GB の RAM のうち 64GB を GPU に割り当てられるので、19 GB の qwen3-coder:30b も GPU のメモリ容量以内でした。このモデルは 16GB の GPU ではメモリ容量を超え、24GB の GPU でもモデルに必要な空きがなければ、一部を CPU 側に置くことになります。CPU 側に置いた重みは CPU とそのメモリで計算するので、1 トークンで読む量が少ない MoE でも生成は遅くなります。
 
 著者は [weeknotes](/weeknotes/2026-09-28/#ローカル-llmollamaを導入したが実用的ではない)で、この機材で Qwen3-Coder 30B と gpt-oss 20B を使い、さらに大きな 35B のモデルも試しました。速さだけを見れば、MoE はこの規模のモデルをローカルで動かす現実的な選択肢です。メモリの容量が、どこまで大きなモデルを選べるかの上限になります。
 

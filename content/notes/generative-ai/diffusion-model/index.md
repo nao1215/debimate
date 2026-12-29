@@ -40,7 +40,7 @@ SDXL で 1 枚を描く時に使う部品と、データの流れは次の通り
 
 {{< figure src="images/diffusion_pipeline.webp" alt="プロンプトはテキストエンコーダーで語ごとのベクトルになり、ノイズを予測する UNet に渡る。UNet とサンプラーは潜在空間で 28 回更新を繰り返す。繰り返しの入口は seed から作ったノイズで、出口の潜在表現は VAE のデコーダーで 1024 × 1024 の画像になる" caption="SDXL で 1 枚を描く時の部品の流れ" align="center" >}}
 
-SDXL は [Latent Diffusion Model](https://arxiv.org/abs/2112.10752)（LDM）の構成で、画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画像を縮めた潜在表現（latent）の上でノイズを取り除きます。1024 × 1024 の画像を縮めた潜在表現は、128 × 128 の各位置に 4 つの数を持つ配列です。
+SDXL は [Latent Diffusion Model](https://arxiv.org/abs/2112.10752)（LDM）の構成で、画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画像を縮小した潜在表現（latent）の上でノイズを取り除きます。1024 × 1024 の画像を縮小した潜在表現は、128 × 128 の各位置に 4 つの数を持つ配列です。
 
 テキストエンコーダー（text encoder）はプロンプトを語ごとのベクトルに変え、ノイズを予測する [UNet](https://arxiv.org/abs/1505.04597) が各ステップでそれを参照します。UNet の予測を使って、ノイズを少し引いた次の状態を計算する手順をサンプラーと呼びます。
 
@@ -58,7 +58,7 @@ SDXL は [Latent Diffusion Model](https://arxiv.org/abs/2112.10752)（LDM）の�
 x = x_0 + σ × eps
 ```
 
-この式の `x_0` は正解の画像から作った潜在表現で、冒頭の図で k = 0 とした生成開始時の状態とは異なります。`eps` は[標準正規分布](/ml/math/probability-distributions/)のノイズです。SDXL は学習でノイズの大きさを 1000 通り（1000 段）に分けていて、σ は 0.0292 から 14.6146 までです。なお、生成の時は、ステップ数と同じ数の σ を大きい側から順に使います（どの σ を使うかは、σ の並びを決めるスケジューラーで決まります）。
+この式の `x_0` は正解の画像から作った潜在表現で、最初の図で k = 0 とした生成開始時の状態とは異なります。`eps` は[標準正規分布](/ml/math/probability-distributions/)のノイズです。SDXL は学習でノイズの大きさを 1000 通り（1000 段）に分けていて、σ は 0.0292 から 14.6146 までです。なお、生成の時は、ステップ数と同じ数の σ を大きい側から順に使います（どの σ を使うかは、σ の並びを決めるスケジューラーで決まります）。
 
 ノイズを足した状態には、サンプラーが持つ `x` と、モデルに渡す入力の 2 つの形があります。生成の時にサンプラーが持って更新していくのは、この `x` です。ただし σ が大きいと `x` の値の幅も大きくなるので、モデル（UNet）に渡す直前にだけ `x` を `sqrt(1 + σ²)` で割り、値の幅がほぼ一定の入力にします。モデルがその形の入力で学習しているためです（DDPM の論文の式との対応は下の補足に載せました）。
 
@@ -66,9 +66,9 @@ x = x_0 + σ × eps
 
 {{< figure src="images/diffusion_noise_mix.webp" alt="上に、σ 0.03、0.37、0.72、1.52、2.54、6.51、11.74 でノイズを足した灯台の絵を左から並べ、下のグラフの同じ σ の点へ線でつなぐ。グラフの横軸は対数目盛の σ で、潜在表現に掛かる係数は σ 0.37 で 0.94、1.52 で 0.55、6.51 で 0.15 と下がり、ノイズに掛かる係数は逆に 1 へ上がる。σ 0.37 では灯台と雲がはっきり見え、1.52 では雲の橙色の塊と崖の位置だけが分かり、6.51 以上ではノイズだけになる" caption="σ と、潜在表現・ノイズに掛かる係数" align="center" >}}
 
-先に消えるのは灯台の窓や波の筋のような細部で、雲と崖の大きな塊は σ 1.52（潜在表現の係数 0.55）でもまだ見えます。σ 6.51（係数 0.15）では、目で分かる形は残っていません。σ が下がる順に見ると、この図では右から左、冒頭の上段では左から右です。
+先に消えるのは灯台の窓や波の筋のような細部で、雲と崖の大きな塊は σ 1.52（潜在表現の係数 0.55）でもまだ見えます。σ 6.51（係数 0.15）では、目で分かる形は残っていません。σ が下がる順に見ると、この図では右から左、最初の上段では左から右です。
 
-図の画像は、28 ステップで描き終えた潜在表現に σ を変えてノイズを足し、`1 / sqrt(1 + σ²)` を掛けてから VAE で画像に戻したものです。冒頭の図の上段も、同じく割った後の形で画像に戻しています。
+図の画像は、28 ステップで描き終えた潜在表現に σ を変えてノイズを足し、`1 / sqrt(1 + σ²)` を掛けてから VAE で画像に戻したものです。最初に示した図の上段も、同じく割った後の形で画像に戻しています。
 
 なお、生成は描く画像がまだない状態から始めるので、`x_0` を 0 として、seed から作ったノイズだけを置きます。ただし、ComfyUI はこのノイズを上の式の σ 倍ではなく、`sqrt(1 + σ²)` 倍（最大の σ 14.6146 なら約 14.65 倍）にします。割った後のモデルへの入力が、ちょうど標準正規分布のノイズになります（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L39-L47)）。
 
@@ -97,7 +97,7 @@ x_t = sqrt(abar_t) × x_0 + sqrt(1 − abar_t) × eps
 
 学習では、ランダムに選んだ段の σ で正解の画像から作った潜在表現にノイズ `eps` を足し、できた `x` を `sqrt(1 + σ²)` で割ってモデルに渡し、足した `eps` を当てさせます（DDPM の論文の Algorithm 1）。予測と本当のノイズの[差の 2 乗](/ml/ml/loss-functions/)が小さくなるように[重みを更新する](/ml/ml/backpropagation/)ので、モデルの出力は「この中のノイズの推定値 `eps_hat`」になります。
 
-ノイズの推定値が分かれば、`x = x_0 + σ × eps` を逆に解いて、完成図の推定値 `x0_hat = x − σ × eps_hat` も計算できます（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L35-L37)）。冒頭の図の下段は、この `x0_hat` です。
+ノイズの推定値が分かれば、`x = x_0 + σ × eps` を逆に解いて、完成図の推定値 `x0_hat = x − σ × eps_hat` も計算できます（[ComfyUI の実装](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L35-L37)）。最初に示した図の下段は、この `x0_hat` です。
 
 <br>
 
@@ -107,7 +107,7 @@ x_t = sqrt(abar_t) × x_0 + sqrt(1 − abar_t) × eps
 
 ### サンプラーが少しずつ引く
 
-モデルが 1 回で完成図を予測できるなら、最初のステップで `x0_hat` を答えにすればよいと思うかもしれません。しかし、σ の大きい段の `x0_hat` は、冒頭の図の下段の 2 ステップ目（1 ステップ目を終えた σ 11.7 の状態から出した予測）のように、ぼやけた平均の絵です。そこで、サンプラーは少しだけノイズを引いて、小さくなった σ の段で予測し直します。
+モデルが 1 回で完成図を予測できるなら、最初のステップで `x0_hat` を答えにすればよいと思うかもしれません。しかし、σ の大きい段の `x0_hat` は、最初に示した図で下段の 2 ステップ目（1 ステップ目を終えた σ 11.7 の状態から出した予測）のように、ぼやけた平均の絵です。そこで、サンプラーは少しだけノイズを引いて、小さくなった σ の段で予測し直します。
 
 サンプラーのコードに渡る `model` は、UNet が出した `eps_hat` を上の式で `x0_hat` に直して返します。以下は、ComfyUI の [euler サンプラー](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/k_diffusion/sampling.py#L190-L212)の抜粋です（ノイズを足し直す `s_churn` の分岐と、プレビューに `denoised` を渡す `callback` の行は省きました）。
 
@@ -121,7 +121,7 @@ for i in trange(len(sigmas) - 1, disable=disable):
     x = x + d * dt
 ```
 
-`x − x0_hat` は `σ × eps_hat` なので、`d` はノイズの推定値 `eps_hat` と同じです。代入すると、次の状態は `x0_hat + σ_{i+1} × eps_hat` になります。予測した完成図に、予測したノイズを次の段の大きさまで縮めて乗せ直した状態です。図にすると、今の状態から予測 `x0_hat` へ向かう直線の上を次の σ まで進むことになります。
+`x − x0_hat` は `σ × eps_hat` なので、`d` はノイズの推定値 `eps_hat` と同じです。代入すると、次の状態は `x0_hat + σ_{i+1} × eps_hat` になります。予測した完成図に、予測したノイズを次の段の大きさまで縮小して乗せ直した状態です。図にすると、今の状態から予測 `x0_hat` へ向かう直線の上を次の σ まで進むことになります。
 
 {{< figure src="images/diffusion_euler_step.webp" alt="横軸は σ で、左の σ_i から右の 0 へ進む。縦軸は説明用の 1 次元の状態。今の状態 x から 1 回目の予測 x0_hat（σ 0 の位置の四角）へ点線を引き、その線の上を σ_{i+1} まで矢印で進んだ点が次の状態になる。次の状態から 2 回目の予測へ別の点線を引き、σ_{i+2} まで進む。この例では 2 回目の予測が変わり、点線の傾きも変わる" caption="euler の 1 ステップ：予測へ向かう直線の上を次の σ まで進む" align="center" >}}
 
@@ -134,9 +134,9 @@ ComfyUI でプレビューを有効にした時（起動オプションの `--pr
 <br>
 
 <details>
-<summary>冒頭の図の作り方（lab/wf.py の抜粋）</summary>
+<summary>最初の図の作り方（lab/wf.py の抜粋）</summary>
 
-冒頭の図は、このループを途中で止めて作りました。ComfyUI の `SplitSigmas` で 28 ステップの σ の列の先頭 `k + 1` 個だけを切り出し、`SamplerCustom` に渡しています。`SamplerCustom` の 2 つ目の出力は、最後のステップの `x0_hat` です。以下は、送ったワークフローを組み立てる [lab/wf.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/wf.py) の抜粋です。
+最初の図は、このループを途中で止めて作りました。ComfyUI の `SplitSigmas` で 28 ステップの σ の列の先頭 `k + 1` 個だけを切り出し、`SamplerCustom` に渡しています。`SamplerCustom` の 2 つ目の出力は、最後のステップの `x0_hat` です。以下は、送ったワークフローを組み立てる [lab/wf.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/wf.py) の抜粋です。
 
 ```python
 # lab/wf.py の partial() から抜粋。1〜5 はモデル・プロンプト・空の潜在表現を作るノード
@@ -166,14 +166,14 @@ wf["14"] = {"class_type": "LatentMultiply", "inputs": {"samples": ["13", 0], "mu
 
 {{< figure src="images/diffusion_schedule.webp" alt="左は 28 ステップの σ を対数目盛で描いたもの（末尾の 0 は対数目盛に描けないので省いた）。normal と karras はどちらも 14.6 から始まり、ほぼ一定の割合で下がる。normal は最後の 1〜2 ステップで急に落ちる。karras は 11〜26 ステップ目で normal より小さく、27 ステップ目で同じ値になる。右は潜在表現に掛かる係数で、0.07 から 1 に向かって上がり、karras は 15〜20 ステップ目で normal より早く 1 に近づく" caption="28 ステップの σ と、潜在表現に掛かる係数" align="center" >}}
 
-左のグラフは対数目盛なので、ほぼ直線に見えても、前半で σ の値を大きく下げ、後半は小さな σ の間を細かく刻んでいます。右のグラフの係数で見ると、`normal` では 14 ステップ目で 0.55 です。冒頭の図で 10〜14 ステップ目から下段の配置がほとんど変わらないのは、この辺りで大きな形が決まっているためだと考えられます。
+左のグラフは対数目盛なので、ほぼ直線に見えても、前半で σ の値を大きく下げ、後半は小さな σ の間を細かく刻んでいます。右のグラフの係数で見ると、`normal` では 14 ステップ目で 0.55 です。最初の図で 10〜14 ステップ目から下段の配置がほとんど変わらないのは、この辺りで大きな形が決まっているためだと考えられます。
 
 <br>
 
 <details>
-<summary>σ の列を NumPy で写したコード（lab/schedule.py の抜粋）</summary>
+<summary>σ の列を NumPy でコピーしたコード（lab/schedule.py の抜粋）</summary>
 
-以下は、Python の数値計算ライブラリ [NumPy](https://numpy.org/) でこの 2 つを写した [lab/schedule.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/schedule.py) の中心部分です。
+以下は、Python の数値計算ライブラリ [NumPy](https://numpy.org/) でこの 2 つをコピーした [lab/schedule.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/schedule.py) の中心部分です。
 
 ```python
 # lab/schedule.py から抜粋。ModelSamplingDiscrete と同じ 1000 段の sigma
@@ -218,7 +218,7 @@ def karras(steps, rho=7.0):
 <div style="display:flex;justify-content:center;gap:8px;margin:1.5rem 0">
 <figure style="margin:0;flex:0 1 180px;min-width:0"><img src="images/steps_08.webp" alt="8 ステップ。灯台と雲と崖の配置は 28 ステップとほぼ同じ。崖の輪郭と波の形が少し違う" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">8 ステップ・8.5 秒</figcaption></figure>
 <figure style="margin:0;flex:0 1 180px;min-width:0"><img src="images/steps_16.webp" alt="16 ステップ。同じ配置で、崖の輪郭が少し違う" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">16 ステップ・15.6 秒</figcaption></figure>
-<figure style="margin:0;flex:0 1 180px;min-width:0"><img src="images/steps_28.webp" alt="28 ステップ。冒頭の図の最後と同じ画像" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">28 ステップ・26.7 秒</figcaption></figure>
+<figure style="margin:0;flex:0 1 180px;min-width:0"><img src="images/steps_28.webp" alt="28 ステップ。最初の図の最後と同じ画像" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">28 ステップ・26.7 秒</figcaption></figure>
 <figure style="margin:0;flex:0 1 180px;min-width:0"><img src="images/steps_50.webp" alt="50 ステップ。同じ配置で、沖に小さな岩と灯台のような影が増える" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">50 ステップ・46.4 秒</figcaption></figure>
 </div>
 
@@ -316,7 +316,7 @@ CFG が 1.0 の時はネガティブプロンプト側の予測が式から消�
 
 <div style="display:flex;justify-content:center;gap:8px;margin:1.5rem 0">
 <figure style="margin:0;flex:0 1 200px;min-width:0"><img src="images/cfg_1_0.webp" alt="CFG 1.0。全体が灰色がかってくすみ、灯台は遠くの小島に小さく立つ。夕焼けの色が薄い" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">CFG 1.0・13.5 秒</figcaption></figure>
-<figure style="margin:0;flex:0 1 200px;min-width:0"><img src="images/steps_28.webp" alt="CFG 5.5。冒頭の図の最後と同じ画像" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">CFG 5.5・26.7 秒</figcaption></figure>
+<figure style="margin:0;flex:0 1 200px;min-width:0"><img src="images/steps_28.webp" alt="CFG 5.5。最初の図の最後と同じ画像" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">CFG 5.5・26.7 秒</figcaption></figure>
 <figure style="margin:0;flex:0 1 200px;min-width:0"><img src="images/cfg_9_0.webp" alt="CFG 9.0。5.5 と同じ配置で、雲と夕焼けの橙色が濃くなり、波の白も強くなる" width="320" height="320" loading="lazy" style="width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">CFG 9.0・26.1 秒</figcaption></figure>
 </div>
 
@@ -328,7 +328,7 @@ CFG 1.0 は、時間がほぼ半分でした。一方で、夕焼けの色は薄
 
 seed は、最初のノイズを決める値です。ComfyUI は、seed で初期化した CPU の[乱数](/notes/security/random-number/)からノイズを作ります（[comfy/sample.py の prepare_noise](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/sample.py#L22-L27) と、[11 行目](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/sample.py#L11) の `device="cpu"`）。euler は、その後に乱数を使いません。
 
-間に別の依頼を挟んで同じ設定の 28 ステップをもう一度送ると、PNG の画素は完全に一致しました。`KSampler` で描いた画像と、冒頭の図を作った `SamplerCustom` の 28 ステップ目も一致しています（[lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/run.py) の `rerun`）。
+間に別の依頼を挟んで同じ設定の 28 ステップをもう一度送ると、PNG の画素は完全に一致しました。`KSampler` で描いた画像と、最初の図を作った `SamplerCustom` の 28 ステップ目も一致しています（[lab/run.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/diffusion-model/lab/run.py) の `rerun`）。
 
 ```text
 $ python3 run.py rerun <PNG の保存先>      # 実行時間をまとめた output_runs.txt の該当行

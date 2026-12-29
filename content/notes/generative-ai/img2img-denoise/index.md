@@ -13,7 +13,7 @@ topics: ["Image Generation"]
 
 この値の名前から、denoise 0.6 は「絵の 6 割を描き直す」、1.0 は「下絵を捨てて描く」と読めるかもしれません。しかし、立った姿の下絵から座った絵を描かせると、0.8〜0.9 でも立った姿のまま残ります。逆に、仕上げのつもりで全体を 0.6 で描き直すと、小物の金貨が別の物体に化けることがあります。以下は、denoise が 0.6 の時に、生成の途中のどこから描き始めるかを描いた図です。
 
-{{< figure src="images/denoise_concept.svg" alt="左から右へ、ノイズの多い段からノイズが最小の段まで 46 本の棒が並ぶ。左端は下絵なし（txt2img）で描き始める時のノイズ量。denoise 0.6 は前の 18 段を飛ばし、19 段目に下絵とノイズを混ぜたものを置いて、残りの 28 段を描く。各段のノイズ量に終点の 0 を加えた 29 個の値を使う" caption="ComfyUI で 28 ステップ、denoise 0.6 を指定した場合（46 段のうち先頭の 18 段を飛ばす）" align="center" >}}
+{{< figure src="images/denoise_concept.svg" alt="左から右へ、ノイズの多い段からノイズが最小の段まで 46 本の棒が並ぶ。左端は下絵なし（txt2img）で描き始める時のノイズ量。denoise 0.6 は前の 18 段をスキップし、19 段目に下絵とノイズを混ぜたものを置いて、残りの 28 段を描く。各段のノイズ量に終点の 0 を加えた 29 個の値を使う" caption="ComfyUI で 28 ステップ、denoise 0.6 を指定した場合（46 段のうち先頭の 18 段をスキップする）" align="center" >}}
 
 denoise は「何割を描き直すか」の割合ではなく、ノイズを取り除いていく段の列の「どこから始めるか」を指す値です。0.6 で始まる段にも、まだ多くのノイズが残っています。
 
@@ -35,7 +35,7 @@ denoise は「何割を描き直すか」の割合ではなく、ノイズを取
 
 [Stable Diffusion XL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)（SDXL）系の画像生成モデルは、ノイズだけの画像から、少しずつノイズを取り除いて絵を作る[拡散モデル](../diffusion-model/)です。1 回の除去をステップと呼び、例えば 28 ステップなら 28 回除去します。各ステップでノイズがどれだけ残っているかは、スケジューラーが決める数の列（sigma の列）で与えます。sigma はノイズの大きさで、列の先頭が最大、末尾が 0 です。
 
-SDXL は画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画素を縦横 8 分の 1 に縮めた潜在表現（latent）と呼ばれる数の配列の上でノイズを取り除きます。プロンプトだけから描く txt2img（text-to-image）は、空の潜在表現に最大の sigma に応じたノイズを足して列の先頭から始めます。img2img は、下絵を VAE で潜在表現に変え、列の途中の大きさのノイズを足して、その段から始めます。
+SDXL は画素の上ではなく、[VAE](https://arxiv.org/abs/1312.6114)（Variational Autoencoder）で画素を縦横 8 分の 1 に縮小した潜在表現（latent）と呼ばれる数の配列の上でノイズを取り除きます。プロンプトだけから描く txt2img（text-to-image）は、空の潜在表現に最大の sigma に応じたノイズを足して列の先頭から始めます。img2img は、下絵を VAE で潜在表現に変え、列の途中の大きさのノイズを足して、その段から始めます。
 
 つまり、denoise が決めるのは、この開始の段です。開始の段のノイズが大きいほど、下絵の情報はノイズに埋もれ、モデルがプロンプトに従って描き直す余地が増えます。
 
@@ -59,7 +59,7 @@ def set_steps(self, steps, denoise=None):
             self.sigmas = sigmas[-(steps + 1):]
 ```
 
-`0 < denoise <= 0.9999` なら `int(steps / denoise)` 段の列を作り、末尾の `steps + 1` 個を使います。例えば 28 ステップで denoise 0.6 なら、`int(28 / 0.6) = 46` 段の列を作り、先頭の 18 段を飛ばします。冒頭の図は、この 46 段です。
+`0 < denoise <= 0.9999` なら `int(steps / denoise)` 段の列を作り、末尾の `steps + 1` 個を使います。例えば 28 ステップで denoise 0.6 なら、`int(28 / 0.6) = 46` 段の列を作り、先頭の 18 段をスキップします。最初の図は、この 46 段です。
 
 開始の段のノイズを下絵に足すのは、[comfy/samplers.py の 993 行目](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L993)から呼ばれる [noise_scaling](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L39-L47) です。SDXL のようなノイズを予測するモデル（EPS）では、`下絵の潜在表現 + sigma × ノイズ` を作ります。開始の sigma が列の最大値の時（denoise 1.0。28 ステップなら `int(28 / d)` が 28 になる 0.97 以上も同じ）だけは `sqrt(1 + sigma²) × ノイズ` を足しますが、下絵の潜在表現を消す処理はありません。
 
@@ -67,14 +67,14 @@ def set_steps(self, steps, denoise=None):
 
 ここから、開始の段で下絵がどれだけ残るかを計算できます。モデルの入力は `sqrt(sigma² + 1)` で割ってから渡すので（[EPS の calculate_input](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/model_sampling.py#L31-L33)）、下絵の潜在表現に掛かる係数は `1 / sqrt(1 + sigma²)` になります。ここでの潜在表現は、VAE の出力に SDXL の係数 0.13025 を掛けて、分散をほぼ 1 に揃えたものです（[samplers.py の 1224 行目](https://github.com/Comfy-Org/ComfyUI/blob/v0.35.0/comfy/samplers.py#L1224)の `process_latent_in`）。
 
-Python の数値計算ライブラリ [NumPy](https://numpy.org/) で ComfyUI の SDXL の sigma の列（scheduler は `normal`）を写した [lab/schedule.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/schedule.py) で、denoise ごとにこの係数を数えました。
+Python の数値計算ライブラリ [NumPy](https://numpy.org/) で ComfyUI の SDXL の sigma の列（scheduler は `normal`）を反映した [lab/schedule.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/schedule.py) で、denoise ごとにこの係数を求めました。
 
 {{< figure src="images/denoise_keep.svg" alt="横軸が denoise、縦軸が開始の段で下絵の潜在表現に掛かる係数の折れ線グラフ。0.3 で 0.776、0.6 で 0.402、0.86 で 0.138、1.0 で 0.068 と下がり、1.0 でも 0 にならない" caption="denoise ごとの、開始の段で下絵に掛かる係数（28 ステップ）" align="center" >}}
 
 <br>
 
 <details>
-<summary>schedule.py の出力（列の長さ・飛ばす段・開始の sigma・係数 keep）</summary>
+<summary>schedule.py の出力（列の長さ・スキップする段・開始の sigma・係数 keep）</summary>
 
 ```text
 $ python3 schedule.py 28 schedule.json
@@ -102,7 +102,7 @@ denoise  long_schedule  skipped  sigma_start  keep(1/sqrt(1+s^2))
 
 <br>
 
-一方で、[Stable Diffusion web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui)（AUTOMATIC1111）の v1.10.1 は、既定の設定では [`steps` 段の列の途中から始め](https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/v1.10.1/modules/sd_samplers_common.py#L22-L31)、[残りの段だけを除去します](https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/v1.10.1/modules/sd_samplers_kdiffusion.py#L134-L138)。同じ「denoise 0.3・28 ステップ」でも、前者は 28 回、後者は 9 回です。
+一方で、[Stable Diffusion web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui)（AUTOMATIC1111）の v1.10.1 は、デフォルトの設定では [`steps` 段の列の途中から始め](https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/v1.10.1/modules/sd_samplers_common.py#L22-L31)、[残りの段だけを除去します](https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/v1.10.1/modules/sd_samplers_kdiffusion.py#L134-L138)。同じ「denoise 0.3・28 ステップ」でも、前者は 28 回、後者は 9 回です。
 
 後者でも、設定の「With img2img, do exactly the amount of steps the slider specifies」（img2img でもスライダーで指定したステップ数をそのまま実行する）を有効にすると、ComfyUI と同じく長い列を作って `steps` 回除去します。
 
@@ -202,14 +202,14 @@ denoise を 1.0 まで上げれば下絵から自由になる、と思うかも�
 
 ---
 
-### 下絵との近さを数える
+### 下絵との近さを集計する
 
-画像を目で並べるだけでは、どこで変わったかの判断がぶれます。そこで、[lab/metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/metrics.py) で、下絵と出力の近さを 3 つの指標で数えました。
+画像を目で並べるだけでは、どこで変わったかの判断がぶれます。そこで、[lab/metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/metrics.py) で、下絵と出力の近さを 3 つの指標で集計しました。
 
-| 指標 | 数え方 | 見るもの |
+| 指標 | 集計方法 | 見るもの |
 |---|---|---|
-| SSIM | 下絵と出力を灰色にし、256 × 256 に縮めて [SSIM](https://scikit-image.org/docs/0.26.x/api/skimage.metrics.html#skimage.metrics.structural_similarity)（Structural Similarity、明るさ・コントラスト・構造の近さ。1 が同一）を計算 | 明暗の配置が下絵に近いか |
-| 輪郭の一致 | crisp の図形の縁と机の線を正解とし、出力の [Canny エッジ](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.canny)（明るさの勾配から検出した輪郭）との一致を 256 × 256 上で 4 px の許容で数えた [F1](/ml/ml/confusion-matrix/)（再現率と適合率の調和平均） | 下絵の輪郭が残り、余計な模様が増えていないか |
+| SSIM | 下絵と出力を灰色にし、256 × 256 に縮小して [SSIM](https://scikit-image.org/docs/0.26.x/api/skimage.metrics.html#skimage.metrics.structural_similarity)（Structural Similarity、明るさ・コントラスト・構造の近さ。1 が同一）を計算 | 明暗の配置が下絵に近いか |
+| 輪郭の一致 | crisp の図形の縁と机の線を正解とし、出力の [Canny エッジ](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.canny)（明るさの勾配から検出した輪郭）との一致を 256 × 256 上で 4 px の許容で求めた [F1](/ml/ml/confusion-matrix/)（再現率と適合率の調和平均） | 下絵の輪郭が残り、余計な模様が増えていないか |
 | 彩度 | 出力を CIELAB に変換し、`a*` と `b*` の長さ（色の鮮やかさ）を平均 | 色がくすんでいないか |
 
 以下は、3 つの指標を下絵ごとに denoise に対して並べたグラフです。
@@ -254,13 +254,13 @@ txt2img (no sketch) vs crisp: ssim=0.400 edge_f1=0.232 dE= 27.4 chroma= 23.4 fla
 
 <br>
 
-出力には、ほかに 2 つの値も出しています。`dE` は、色の付いた下絵（blurred）と出力を 32 × 32 に縮めた時の色差（[CIEDE2000](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.deltaE_ciede2000)）の平均で、gray から描いた絵も同じ色の配置と比べています。`flat` は、図形の内側の明るさの[標準偏差](/ml/math/stddev/)で、0 に近いほど平らな板です。
+出力には、ほかに 2 つの値も出しています。`dE` は、色の付いた下絵（blurred）と出力を 32 × 32 に縮小した時の色差（[CIEDE2000](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.deltaE_ciede2000)）の平均で、gray から描いた絵も同じ色の配置と比べています。`flat` は、図形の内側の明るさの[標準偏差](/ml/math/stddev/)で、0 に近いほど平らな板です。
 
 3 つの指標は、同じ順に下がりませんでした。crisp の SSIM は 0.6 まで 0.96 以上で、0.75 で 0.70、0.86 で 0.44 まで一気に下がっています。0.95 以上の 0.40 は、下絵なしの txt2img（0.400）と同じ水準です。輪郭の一致も、0.95 以上で 0.18〜0.29 と、txt2img（0.232）に近い値になりました。明暗と輪郭で見る限り、下絵の細部は 0.95 でほぼ消えています。
 
 しかし、色の配置は 1.0 でも残りました。下絵なしの txt2img の `dE` は 27.4 ですが、crisp と blurred の 1.0 は 13.2〜13.4 で、半分以下です。開始の段で係数 0.068 しか残らない下絵でも、大まかな色の塊は最後まで構図を左右したことになります。
 
-冒頭の、立った姿の下絵から 0.8〜0.9 でも座った絵にならない現象も、立ち姿の色の塊が最後まで残り、座った姿の構図を選ばせないと考えると説明できます。ここは推測で、人物の下絵で同じ数え方はしていません。
+最初の、立った姿の下絵から 0.8〜0.9 でも座った絵にならない現象も、立ち姿の色の塊が最後まで残り、座った姿の構図を選ばせないと考えると説明できます。ここは推測で、人物の下絵で同じ集計はしていません。
 
 <br>
 
@@ -268,7 +268,7 @@ txt2img (no sketch) vs crisp: ssim=0.400 edge_f1=0.232 dE= 27.4 chroma= 23.4 fla
 
 1 つ目は、くっきりした図形が平らな塗りのまま残りやすいことです。crisp の図形の内側の `flat` は 0.6 で 6.7 と、ほぼ平らなままでした。blurred は 0.45 で 19.2、0.6 で 30.5 と、陰影と質感が付いています。
 
-境目のはっきりした単色の面は、潜在空間でも「平らな面」という強い手掛かりになり、低い denoise ではモデルがそれを写し直すと考えられます。人物の絵でも、原色の図形を置いた下絵は半透明の板のように描かれ、下絵をぼかすと解消しました。
+境目のはっきりした単色の面は、潜在空間でも「平らな面」という強い手掛かりになり、低い denoise ではモデルがそれをコピーし直すと考えられます。人物の絵でも、原色の図形を置いた下絵は半透明の板のように描かれ、下絵をぼかすと解消しました。
 
 2 つ目は、灰色の下絵では denoise が低いと色がくすむことです。gray の彩度は 0.6 まで 1.0〜4.6 で、色の付いた下絵（24〜34）の 5 分の 1 以下でした。プロンプトに red apple や blue book と書いても、0.6 までは壁と机が灰色のままでした。
 
@@ -307,7 +307,7 @@ txt2img (no sketch) vs crisp: ssim=0.400 edge_f1=0.232 dE= 27.4 chroma= 23.4 fla
 
 化けたかどうかは、拡大した画像を目で見て判定しました（正解のラベルは自分で付けています）。0.3 は金貨のままで、0.45 で金属の光沢が消えて茶色の丸い粒に、0.5 で角ばった塊に、0.6 で木の棒になりました。
 
-判定の補助として、明るい金色の画素（HSV で色相 35〜60 度、彩度 0.5 以上、明度 0.75 以上）の割合と、1 枚目との SSIM を [lab/coins_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/coins_metrics.py) で数えました。
+判定の補助として、明るい金色の画素（HSV で色相 35〜60 度、彩度 0.5 以上、明度 0.75 以上）の割合と、1 枚目との SSIM を [lab/coins_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/coins_metrics.py) でカウントしました。
 
 {{< figure src="images/denoise_coins.svg" alt="条件ごとの金色の画素の割合の横棒グラフと、右に 1 枚目との SSIM。1 枚目 3.03%、0.3 で 2.16%（SSIM 0.850）、0.45 で 1.26%（0.740）、0.5 で 0.43%（0.689）、0.6 で 0.07%（0.611）、0.75 で 0.08%（0.406）。黄土色の棒は元のプロンプトで金貨を指定した 0.6 で、 1.86%（0.620）" caption="描き直しの条件ごとの金色の画素の割合と、1 枚目との SSIM" align="center" >}}
 
@@ -351,7 +351,7 @@ SDXL は学習の最後の段で 1024 × 1024 前後の画素数の画像を使�
 
 denoise が低い 2 段目は、仕上げの軽い処理に見えるかもしれません。しかし、2 段目は 1 段目より大きな画像を描くので、時間は 1 段目より長く掛かります。同じ環境の別の設定（896 × 1120 を 1.3 倍）でも、1 枚が約 28 秒から約 70 秒に延びています（[2026/10/26 週の weeknotes](/weeknotes/2026-10-26/8575939c5076/)）。また、1.3 倍・denoise 0.4 で描き直す別の設定では、顔が小さい絵の描き込みは増えず、白い服がクリーム色に黄ばむ問題も直りませんでした。
 
-時間と効果を測るために、成人の女性の全身（1 色の黒髪、白いブラウスまたは黒い服に白い袖口、ワイドパンツ、灰色の背景）を描きました。人物の例は、本記事の説明用に用意した独自の画風 LoRA を強さ 1.0 で当てています（[LoRA](/notes/generative-ai/lora/) は、学習済みモデルに画風の差分を足すファイルです）。
+時間と効果を計測するために、成人の女性の全身（1 色の黒髪、白いブラウスまたは黒い服に白い袖口、ワイドパンツ、灰色の背景）を描きました。人物の例は、本記事の説明用に用意した独自の画風 LoRA を強さ 1.0 で当てています（[LoRA](/notes/generative-ai/lora/) は、学習済みモデルに画風の差分を足すファイルです）。
 
 1 段目は 768 × 1344 で 28 ステップ描き、lanczos で 1.5 倍（1152 × 2016）に拡大して、20 ステップ・denoise 0.45 で描き直しました。ネガティブには nsfw・nude・cleavage・child などを入れ、載せる絵は全て目で確認しています。プロンプトと、候補から外した絵の枚数と理由は [lab/README.txt](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/README.txt) にあります。
 
@@ -383,7 +383,7 @@ denoise が低い 2 段目は、仕上げの軽い処理に見えるかもしれ
 <figure style="margin:0;flex:0 1 210px;min-width:0"><img src="images/person_20261193_hires_face.webp" alt="seed 20261193 の hires fix 後の顔。目が茶色がかり、眉と睫毛の線がはっきりする" width="210" height="225" loading="lazy" style="width:210px;max-width:100%;height:auto;margin:0"><figcaption style="margin:4px 0 0;text-align:center;font-weight:normal;font-size:14px">20261193・hires fix</figcaption></figure>
 </div>
 
-[lab/hires_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/hires_metrics.py) で、細かさ（明るさのラプラシアンの分散）と、白い服の黄み（CIELAB の `b*`）を数えた結果が以下です。顔と白い服の範囲は、1 段目の絵を目で見て矩形で付けました。
+[lab/hires_metrics.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/img2img-denoise/lab/hires_metrics.py) で、細かさ（明るさのラプラシアンの分散）と、白い服の黄み（CIELAB の `b*`）を集計した結果が以下です。顔と白い服の範囲は、1 段目の絵を目で見て矩形で付けました。
 
 ```text
 $ python3 hires_metrics.py <PNG のディレクトリ> hires_metrics.json
@@ -395,7 +395,7 @@ seed 20261193: white b* -1.99 -> -0.67 (5768 px)  sharpness 57.4 -> 116.3  face(
 
 しかし、seed 20261190 では目の色が青みがかった灰色から茶色に変わり、顔に髪の毛の線も足されました（顔の範囲の画素の差は平均 17.5）。denoise 0.45 は低い値に見えるかもしれませんが、小さな所は「細部の描き込み」ではなく描き直しになります。顔だけを拡大して描き直す方法と、hires fix を同じ絵で比べた結果は [Face Redraw のノート](../face-redraw/)にあります。
 
-黄みを測った範囲は、2 枚で違います。seed 20261190 は白いブラウスの左袖のあたり（47,000 px）、seed 20261193 は服が黒いので白い袖口だけ（5,768 px）です。`b*` は、seed 20261190 では +1.25 から +0.76 と少し青に寄り、seed 20261193 では -1.99 から -0.67 と少し黄に寄りました。
+黄みを計測した範囲は、2 枚で違います。seed 20261190 は白いブラウスの左袖のあたり（47,000 px）、seed 20261193 は服が黒いので白い袖口だけ（5,768 px）です。`b*` は、seed 20261190 では +1.25 から +0.76 と少し青に寄り、seed 20261193 では -1.99 から -0.67 と少し黄に寄りました。
 
 袖口は範囲が狭く、レースの陰影で値が動きやすいので、この 2 枚からは、hires fix で白が黄ばむとも黄ばまないとも言えません。並べて見ても、黄ばみは分かりませんでした。
 

@@ -21,7 +21,7 @@ LoRA（Low-Rank Adaptation）は、学習済みモデルの重み行列 `W` を�
 
 <br>
 
-本記事では、[拡散モデル](../diffusion-model/)の細部を知らないエンジニアに向けて、LoRA の仕組みを説明します。自作の LoRA ファイルの中身を数える実験と、強さだけを変えて画像を生成する実験を通して、次の疑問に答えます。
+本記事では、[拡散モデル](../diffusion-model/)の細部を知らないエンジニアに向けて、LoRA の仕組みを説明します。自作の LoRA ファイルの中身をカウントする実験と、強さだけを変えて画像を生成する実験を通して、次の疑問に答えます。
 
 - 重みを直接追加学習すると、何が困るのか。
 - なぜ細長い 2 つの行列で、画風のような変化を足せるのか。
@@ -69,11 +69,11 @@ r : ランク。d や k よりずっと小さい値（例: 32）
 α : 差分の大きさを調整する定数（alpha）
 ```
 
-`B` は縦に長く、`A` は横に長い行列です。積 `BA` は `d × k` なので、`α / r` を掛けた差分も `W` と同じ形です。例えば、冒頭の図にある層（`d = k = 1280`、`r = 32`）では、`W` の 1,638,400 個に対して、`B` と `A` は合わせて `32 × (1280 + 1280) = 81,920` 個です。保存する量は `d × k` から `r × (d + k)` に減ります。
+`B` は縦に長く、`A` は横に長い行列です。積 `BA` は `d × k` なので、`α / r` を掛けた差分も `W` と同じ形です。例えば、最初の図にある層（`d = k = 1280`、`r = 32`）では、`W` の 1,638,400 個に対して、`B` と `A` は合わせて `32 × (1280 + 1280) = 81,920` 個です。保存する量は `d × k` から `r × (d + k)` に減ります。
 
 #### ランクの意味
 
-行列のランクは、その行列の出力が持つ独立な方向の数です。`A` は入力の `k` 次元のベクトルを `r` 次元に縮め、`B` はそれを `d` 次元に広げます。途中で `r` 次元を通るので、`BA` が作れる変化は、最大 `r` 個の独立な方向を組み合わせたものに限られます。
+行列のランクは、その行列の出力が持つ独立な方向の数です。`A` は入力の `k` 次元のベクトルを `r` 次元に縮小し、`B` はそれを `d` 次元に広げます。途中で `r` 次元を通るので、`BA` が作れる変化は、最大 `r` 個の独立な方向を組み合わせたものに限られます。
 
 この制限で困らない理由について、論文は「追加学習で起きる重みの変化は、もともと低いランク（intrinsic rank）で表せる」という仮説を置いています。[GPT-3](https://arxiv.org/abs/2005.14165)（OpenAI の 1,750 億パラメータの言語モデル）で、注意機構のクエリと値の重み行列（`Wq` と `Wv`）の両方に LoRA を入れた実験では、`r` を 1 にしても `r = 64` とほぼ同じ精度が出たと報告しています。`Wq` だけに入れた場合は、`r` を大きくする必要がありました。
 
@@ -97,13 +97,13 @@ weight += function(((strength * alpha) * lora_diff).type(weight.dtype))
 
 ---
 
-### 実験 1: LoRA ファイルの中身を数える
+### 実験 1: LoRA ファイルの中身をカウントする
 
 本記事の LoRA とベースモデルは、どちらも [safetensors](https://github.com/huggingface/safetensors) 形式のファイルです。safetensors は、先頭 8 バイトにヘッダーの長さ（リトルエンディアンの符号なし 64 ビット整数）を置き、続けて JSON のヘッダー、その後にテンソルの中身を並べた形式です。ヘッダーには、テンソルごとの名前・型（`dtype`）・形（`shape`）・データの位置が入っています。`__metadata__` という特別なキーには、文字列のキーと値のペアを自由に入れられます。
 
-そのため、ヘッダーだけを読めば、6.9 GB のファイルでもテンソルの中身を読まずにパラメータ数を数えられます。スクリプト（[lab/count_params.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/count_params.py)）は、Python の標準ライブラリだけで、LoRA が対象とする層・ランク・パラメータ数と、ベースモデルの部品ごとのパラメータ数を出します。
+そのため、ヘッダーだけを読めば、6.9 GB のファイルでもテンソルの中身を読まずにパラメータ数をカウントできます。スクリプト（[lab/count_params.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/count_params.py)）は、Python の標準ライブラリだけで、LoRA が対象とする層・ランク・パラメータ数と、ベースモデルの部品ごとのパラメータ数を出します。
 
-以下は、ヘッダーを読む関数と、LoRA の層・ランク・パラメータ数を数える部分の抜粋です。sd-scripts の形式では、`B` が `lora_up.weight`、`A` が `lora_down.weight` という名前で保存されています。
+以下は、ヘッダーを読む関数と、LoRA の層・ランク・パラメータ数をカウントする部分の抜粋です。sd-scripts の形式では、`B` が `lora_up.weight`、`A` が `lora_down.weight` という名前で保存されています。
 
 ```python
 # lab/count_params.py から抜粋（全体は下の折りたたみ）
@@ -449,7 +449,7 @@ weight=1.00  diff_from_0= 60.45  diff_from_prev= 28.11  brightness= 115.8
 
 <br>
 
-この差の大きさを読むには、比べる基準が必要です。そこで、LoRA を使わずに、euler_ancestral で seed だけを変えた 5 枚を生成し、全てのペア（10 組）の差を数えました（[lab/seed_baseline.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/seed_baseline.py)）。生成部分は run_sweep.py と同じなので、差を数える部分だけを抜粋します。
+この差の大きさを読むには、比べる基準が必要です。そこで、LoRA を使わずに、euler_ancestral で seed だけを変えた 5 枚を生成し、全てのペア（10 組）の差を集計しました（[lab/seed_baseline.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/lora/lab/seed_baseline.py)）。生成部分は run_sweep.py と同じなので、差を集計する部分だけを抜粋します。
 
 ```python
 # lab/seed_baseline.py の main() から抜粋（paths は seed ごとの PNG のパス）

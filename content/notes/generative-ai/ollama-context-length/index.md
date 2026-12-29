@@ -1,5 +1,5 @@
 ---
-title: "Ollama Context Length - num_ctx の既定値と超えた入力の切り詰め"
+title: "Ollama Context Length - num_ctx のデフォルト値と超えた入力の切り詰め"
 date: 2026-11-11
 draft: false
 series: ["技術ノート", "Generative AI"]
@@ -28,38 +28,38 @@ num_ctx は、Ollama が KV キャッシュのために用意する枠の数で�
 - num_ctx より長い入力を送ると、何が起きるか。
 - KV キャッシュのメモリを減らす設定と、プレフィックスが使い回されたかの確かめ方。
 
-実験は [KV キャッシュのノート](../kv-cache/)と同じ時に、同じ環境で実行しました。コードと出力は、そのノートの [lab](https://github.com/nao1215/debimate/tree/main/content/notes/generative-ai/kv-cache/lab) にあります。挙動は Ollama のバージョンで変わり得るので、本記事の観察は全て 0.22.1 の時点のものです。また、実験のサーバーは他の作業と共有しており、設定は既定のまま変えていません。
+実験は [KV キャッシュのノート](../kv-cache/)と同じ時に、同じ環境で実行しました。コードと出力は、そのノートの [lab](https://github.com/nao1215/debimate/tree/main/content/notes/generative-ai/kv-cache/lab) にあります。挙動は Ollama のバージョンで変わり得るので、本記事の観察は全て 0.22.1 の時点のものです。また、実験のサーバーは他の作業と共有しており、設定はデフォルトのまま変えていません。
 
 ---
 
 ### num_ctx を指定しない時の長さ
 
-num_ctx を指定しない時の既定値は、2026 年 11 月時点の Ollama の[コンテキスト長のドキュメント](https://docs.ollama.com/context-length)によると、GPU のメモリの量で変わります。
+num_ctx を指定しない時のデフォルト値は、2026 年 11 月時点の Ollama の[コンテキスト長のドキュメント](https://docs.ollama.com/context-length)によると、GPU のメモリの量で変わります。
 
-| GPU のメモリ（ドキュメント上の区分） | 既定の num_ctx |
+| GPU のメモリ（ドキュメント上の区分） | デフォルトの num_ctx |
 |---|---|
 | 24 GiB 未満 | 4k（4,096） |
 | 24 GiB 以上 48 GiB 未満 | 32k（32,768） |
 | 48 GiB 以上 | 256k（262,144） |
 
-ただし、既定値がモデルの上限（モデルが扱えるように作られた最大のコンテキスト長）より大きい時は、上限で頭打ちになります。
+ただし、デフォルト値がモデルの上限（モデルが扱えるように作られた最大のコンテキスト長）より大きい時は、上限で頭打ちになります。
 
 <br>
 
 <details>
 <summary>FAQ との食い違いと、0.22.1 のコード</summary>
 
-同じ時点の [FAQ](https://docs.ollama.com/faq)（よくある質問のページ）には「既定は 4096 トークン」と書かれており、2 つのページは食い違っています。0.22.1 のコードでは、既定値は GPU のメモリの量で 4,096・32,768・262,144 から選ばれ（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go#L1887-L1896)）、モデルの上限より大きければ上限まで下げられます（[llm/server.go](https://github.com/ollama/ollama/blob/v0.22.1/llm/server.go#L165-L171)）。表の 3 通りの既定値はコードと合っています（コードの境目は、誤差を見込んで 47 GiB と 23 GiB）。
+同じ時点の [FAQ](https://docs.ollama.com/faq)（よくある質問のページ）には「デフォルトは 4096 トークン」と書かれており、2 つのページは食い違っています。0.22.1 のコードでは、デフォルト値は GPU のメモリの量で 4,096・32,768・262,144 から選ばれ（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go#L1887-L1896)）、モデルの上限より大きければ上限まで下げられます（[llm/server.go](https://github.com/ollama/ollama/blob/v0.22.1/llm/server.go#L165-L171)）。表の 3 通りのデフォルト値はコードと合っています（コードの境目は、誤差を見込んで 47 GiB と 23 GiB）。
 
 </details>
 
 <br>
 
-実験に使った GPU は CPU とメモリを共有するタイプ（AMD の [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html) に内蔵された Radeon 8060S）で、Ollama は 94.7 GiB を GPU のメモリと見なしていました。そのため既定値は 262,144 になり、上限が 40,960 の Qwen3-1.7B は 40,960 で読み込まれました。冒頭の図の下の棒が、この場合です。以下は、この既定値と、同じ PC で 2 つのモデルが読み込まれた長さを比べた図です。
+実験に使った GPU は CPU とメモリを共有するタイプ（AMD の [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html) に内蔵された Radeon 8060S）で、Ollama は 94.7 GiB を GPU のメモリと見なしていました。そのためデフォルト値は 262,144 になり、上限が 40,960 の Qwen3-1.7B は 40,960 で読み込まれました。最初に示した図で下の棒が、この場合です。以下は、このデフォルト値と、同じ PC で 2 つのモデルが読み込まれた長さを比べた図です。
 
-{{< figure src="images/ollama-context-length_default.webp" alt="上の枠に、GPU のメモリ 94.7 GiB（48 GiB 以上）なので既定の num_ctx は 262,144 と書かれている。下に 2 本の横棒。点線の枠が既定の 262,144 の長さを表す。Qwen3-1.7B は上限 40,960 で頭打ちになり、棒は点線の約 6 分の 1 で、KV キャッシュ 4.4 GiB。Qwen3-4B は上限と同じ 262,144 で読み込まれており、棒は点線いっぱいで、KV キャッシュ 36.0 GiB" caption="既定の num_ctx とモデルの上限（同じ PC で読み込まれていた 2 つのモデル）" align="center" >}}
+{{< figure src="images/ollama-context-length_default.webp" alt="上の枠に、GPU のメモリ 94.7 GiB（48 GiB 以上）なのでデフォルトの num_ctx は 262,144 と書かれている。下に 2 本の横棒。点線の枠がデフォルトの 262,144 の長さを表す。Qwen3-1.7B は上限 40,960 で頭打ちになり、棒は点線の約 6 分の 1 で、KV キャッシュ 4.4 GiB。Qwen3-4B は上限と同じ 262,144 で読み込まれており、棒は点線いっぱいで、KV キャッシュ 36.0 GiB" caption="デフォルトの num_ctx とモデルの上限（同じ PC で読み込まれていた 2 つのモデル）" align="center" >}}
 
-図の GiB は 2 の 30 乗バイトで、Qwen3-1.7B の 4.4 GiB は、冒頭の図の 4.70 GB（10 の 9 乗バイト単位）と同じ量です。
+図の GiB は 2 の 30 乗バイトで、Qwen3-1.7B の 4.4 GiB は、最初に示した図の 4.70 GB（10 の 9 乗バイト単位）と同じ量です。
 
 上限が 262,144 のモデルでは、頭打ちになりません。同じ PC で他の作業が読み込んでいた qwen3:4b（[Qwen3-4B-Thinking-2507](https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507)）は、262,144 で読み込まれ、`size` は 42.31 GB でした。
 
@@ -69,7 +69,7 @@ Qwen3-4B は 36 層・KV ヘッド 8・ヘッドの次元 128 なので、[KV �
 
 ### 読み込み時に確保されるメモリ
 
-冒頭の図の `size` は、実行中のモデルを返す [/api/ps](https://docs.ollama.com/api/ps)（`ollama ps` と同じ情報）の値です。KV キャッシュの部分は、1 トークンあたりの大きさ（Qwen3-1.7B では 114,688 バイト）に num_ctx を掛けて計算しました。
+最初に示した図の `size` は、実行中のモデルを返す [/api/ps](https://docs.ollama.com/api/ps)（`ollama ps` と同じ情報）の値です。KV キャッシュの部分は、1 トークンあたりの大きさ（Qwen3-1.7B では 114,688 バイト）に num_ctx を掛けて計算しました。
 
 KV キャッシュ以外の部分（重みと計算用の作業領域）は、num_ctx を 10 倍にしても 1.42 GB と 1.51 GB で、ほとんど変わりません。差の大部分は KV キャッシュの枠です。[量子化のノート](../quantization/)で見た「q4_K_M のファイルは 1.36 GB なのに、`ollama ps` は 6.2 GB」という差も、大部分はこの枠の分です。
 
@@ -81,11 +81,11 @@ KV キャッシュ以外の部分（重みと計算用の作業領域）は、nu
 
 ### num_ctx を超えた入力
 
-Ollama 0.22.1 では、num_ctx より長い入力を送ると、既定ではエラーを返さずに入力の一部を捨てます（以下、切り詰めと呼びます）。`/api/generate` のリクエストに `"truncate": false` を付けた場合、入力が上限を超えるとエラーを返す実装です（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go)・[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L149-L152)。API のドキュメントには載っておらず、この指定は実験で試していません）。
+Ollama 0.22.1 では、num_ctx より長い入力を送ると、デフォルトではエラーを返さずに入力の一部を捨てます（以下、切り詰めと呼びます）。`/api/generate` のリクエストに `"truncate": false` を付けた場合、入力が上限を超えるとエラーを返す実装です（[server/routes.go](https://github.com/ollama/ollama/blob/v0.22.1/server/routes.go)・[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L149-L152)。API のドキュメントには載っておらず、この指定は実験で試していません）。
 
 qwen3:1.7b-q8_0（8 ビットの型）で、先頭に合言葉を置いた約 3,100 トークンの入力を作り、最後に合言葉を尋ね、num_ctx 2,048（足りない）と 8,192（足りる）で比べました。
 
-`generate` は Ollama の `/api/generate` を temperature 0（最も確率の高いトークンを選ぶ設定）で呼ぶ補助関数、`filler` は数えやすい詰め物の文章を作る関数で、どちらも [kvlab.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/kv-cache/lab/kvlab.py) にあります。
+`generate` は Ollama の `/api/generate` を temperature 0（最も確率の高いトークンを選ぶ設定）で呼ぶ補助関数、`filler` はカウントしやすい詰め物の文章を作る関数で、どちらも [kvlab.py](https://github.com/nao1215/debimate/blob/main/content/notes/generative-ai/kv-cache/lab/kvlab.py) にあります。
 
 ```python
 # lab/exp_truncate.py から抜粋（全体は下の折りたたみ）
@@ -162,7 +162,7 @@ num_ctx 8,192 では、同じ入力で `BLUE-FALCON-42` と答えました。以
 
 {{< figure src="images/ollama-context-length_truncate.webp" alt="3,084 トークンの入力を表す横長の帯。左端の細い青は先頭の 4 トークン（keep=4）で残る。続く点線の白い部分は捨てる 1,036 トークンで、合言葉はこの範囲にあったと推定している。右の青い部分は残す 2,044 トークンで、右端に最後の質問がある。下に、モデルに届くのは計 2,048 トークン（new=2048）、エラーは返らない" caption="num_ctx 2,048 で 3,084 トークンの入力を切り詰めた範囲" align="center" >}}
 
-入力 3,084 トークンのうち、先頭の 4 トークン（`keep=4`。中身は確認していません）を残して、その後ろの 1,036 トークンが捨てられます（[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L154-L188)）。モデルに届いたトークン列は確認していませんが、ログの数とこの切り詰め方から、先頭の文にある合言葉は捨てた範囲に入ったと考えられます。最後の質問は残っているので、合言葉が届かなくてもモデルは質問に答えられます。
+入力 3,084 トークンのうち、先頭の 4 トークン（`keep=4`。中身は確認していません）を残して、その後続の 1,036 トークンが捨てられます（[runner.go](https://github.com/ollama/ollama/blob/v0.22.1/runner/ollamarunner/runner.go#L154-L188)）。モデルに届いたトークン列は確認していませんが、ログの数とこの切り詰め方から、先頭の文にある合言葉は捨てた範囲に入ったと考えられます。最後の質問は残っているので、合言葉が届かなくてもモデルは質問に答えられます。
 
 API のレスポンスで気付ける手がかりは、`prompt_eval_count`（モデルに届いた入力のトークン数。切り詰めた後の数）が num_ctx と同じ 2,048 になっていることだけです。ただし、これは疑うきっかけで、確かな判定ではありません。入力がちょうど num_ctx の長さで切り詰められていない場合も、同じ値になります。
 
@@ -178,7 +178,7 @@ KV キャッシュの大きさは、1 トークンあたりの大きさ × num_c
 |---|---|---|
 | リクエストごとの `num_ctx` | 枠の数 | 超えた入力は切り詰められる |
 | サーバーの環境変数 `OLLAMA_CONTEXT_LENGTH` | num_ctx を指定しないリクエストに割り当てる枠の数 | 同上 |
-| サーバーの環境変数 `OLLAMA_KV_CACHE_TYPE` | K・V の数値 1 個のバイト数。既定の `f16`（16 ビット）に対し、`q8_0` で約半分、`q4_0` で約 4 分の 1 | 精度が少し落ちる。全てのモデルが対象になる |
+| サーバーの環境変数 `OLLAMA_KV_CACHE_TYPE` | K・V の数値 1 個のバイト数。デフォルトの `f16`（16 ビット）に対し、`q8_0` で約半分、`q4_0` で約 4 分の 1 | 精度が少し落ちる。全てのモデルが対象になる |
 | サーバーの環境変数 `OLLAMA_NUM_PARALLEL` | 同時に処理するリクエストの数。リクエストごとに num_ctx 個の枠を別に用意するので、その数だけ確保する量が増える | 減らすと同時に処理できるリクエストが減る |
 
 リクエストごとの `num_ctx` は、`/api/generate` や `/api/chat` の `options` に書きます。
@@ -187,7 +187,7 @@ KV キャッシュの大きさは、1 トークンあたりの大きさ × num_c
 {"model": "qwen3:1.7b-q8_0", "prompt": "...", "options": {"num_ctx": 8192}}
 ```
 
-[FAQ](https://docs.ollama.com/faq) によると、`OLLAMA_KV_CACHE_TYPE` の既定値は `f16` で、[Flash Attention](https://arxiv.org/abs/2205.14135)（メモリの読み書きを減らす順序で注意機構を計算する手法）が有効な時だけ使えます。本記事の環境では、サーバーのログに Flash Attention を有効にしたと出ていました。KV キャッシュの型と並列数は既定（`f16` と 1）のままで、変えた時の効果は試していません。
+[FAQ](https://docs.ollama.com/faq) によると、`OLLAMA_KV_CACHE_TYPE` のデフォルト値は `f16` で、[Flash Attention](https://arxiv.org/abs/2205.14135)（メモリの読み書きを減らす順序で注意機構を計算する手法）が有効な時だけ使えます。本記事の環境では、サーバーのログに Flash Attention を有効にしたと出ていました。KV キャッシュの型と並列数はデフォルト（`f16` と 1）のままで、変えた時の効果は試していません。
 
 ---
 
@@ -215,9 +215,9 @@ KV キャッシュの大きさは、1 トークンあたりの大きさ × num_c
 
 ### num_ctx の決め方
 
-num_ctx は、大きくするほど長い入力を扱える代わりに、メモリを多く使う設定です。速さについて実験で確認したのは、num_ctx を固定したまま、実際に読ませた入力が長いほど遅くなることです（[KV キャッシュのノート](../kv-cache/)の実験 2）。num_ctx を大きくしただけで速さが変わるかは測っていません。決める時は、次の順で確認します。
+num_ctx は、大きくするほど長い入力を扱える代わりに、メモリを多く使う設定です。速さについて実験で確認したのは、num_ctx を固定したまま、実際に読ませた入力が長いほど遅くなることです（[KV キャッシュのノート](../kv-cache/)の実験 2）。num_ctx を大きくしただけで速さが変わるかは計測していません。決める時は、次の順で確認します。
 
-1. 送る入力と出力の長さを足したトークン数を見積もり、num_ctx をそれより少し大きくする。指定しないと、GPU のメモリから選ばれた既定値がモデルの上限以上なら、その上限まで確保される。
+1. 送る入力と出力の長さを足したトークン数を推定し、num_ctx をそれより少し大きくする。指定しないと、GPU のメモリから選ばれたデフォルト値がモデルの上限以上なら、その上限まで確保される。
 2. 読み込んだ後に `/api/ps` の `size` と `context_length`（読み込んだ num_ctx）を見て、想定した num_ctx で読み込まれたかを確認する。
 3. レスポンスの `prompt_eval_count` が、読み込まれた num_ctx（`/api/ps` の `context_length`）と同じになっていたら、切り詰めを疑う。確認するには、送信時のサーバーログで `truncating input prompt` を見る。
 

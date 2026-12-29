@@ -11,11 +11,11 @@ topics: ["LLM"]
 
 サンプリング（sampling）は、LLM（Large Language Model、大規模言語モデル）が次に出すトークンの候補ごとに求めた確率から、出力するトークンを 1 つ選ぶ処理です。トークンは LLM が文章を扱う単位で、日本語では 1 文字の一部から数文字ほどの断片です。LLM はトークンを 1 つずつ選んで文章を作ります。temperature・top-p・top-k は、その選び方を調整するパラメータです。
 
-以下は、自分の PC で LLM を動かす [Ollama](https://ollama.com/) 0.22.1 で、Qwen3 の 8B モデル（`qwen3:8b`）に「日本の首都について 3 文で説明してください。」を 30 回ずつ送り、返ってきたレスポンスが全文で何種類あったかを数えた結果です。同じレスポンスは同じ色の点にしています。
+以下は、自分の PC で LLM を動かす [Ollama](https://ollama.com/) 0.22.1 で、Qwen3 の 8B モデル（`qwen3:8b`）に「日本の首都について 3 文で説明してください。」を 30 回ずつ送り、返ってきたレスポンスが全文で何種類あったかをカウントした結果です。同じレスポンスは同じ色の点にしています。
 
 {{< figure src="images/sampling_repeat.webp" alt="4 行の点の並び。1 つの点が 1 回分のレスポンスで、全文が同じなら同じ色。1 行目の指定なしは 30 個の点が全て違う色で 30 種類。2 行目の temperature 0 と、3 行目の temperature 0 を 8 件並行で送った場合（サーバーは 1 件ずつ処理）は、30 個とも同じ色で 1 種類、2 行と 3 行も同じ色。4 行目の temperature 0.6 と seed 42 は 30 個とも同じ色で 1 種類だが、2・3 行目とは別の色" caption="同じ問いを 30 回送って返ったレスポンスの種類（qwen3:8b、Ollama 0.22.1、上の行から順に実行）" align="center" >}}
 
-何も指定しないと 30 回とも違う文になり、temperature を 0 にすると 30 回とも同じ文になりました。指定しない時に使われた値は Ollama の文書にある既定の temperature 0.8 ではなく、モデルに付いてきた 0.6 でした。temperature を 0.6 のままシード（seed）を固定しても、30 回とも同じ文になりました。
+何も指定しないと 30 回とも違う文になり、temperature を 0 にすると 30 回とも同じ文になりました。指定しない時に使われた値は Ollama の文書にあるデフォルトの temperature 0.8 ではなく、モデルに付いてきた 0.6 でした。temperature を 0.6 のままシード（seed）を固定しても、30 回とも同じ文になりました。
 
 ただし、この 4 つの条件は上から順に続けて実行したもので、temperature 0 の 30 回は、直前に同じ問いを送った後に始まっています。モデルを読み込み直した直後に送ると、temperature 0 でも 1 回目だけは別の文が返りました。
 
@@ -37,18 +37,18 @@ topics: ["LLM"]
 
 ### 指定しない時に使われる値
 
-Ollama の値は 3 段で決まります。Ollama 本体に既定の値があり、モデルに付いてくる設定（Modelfile の `PARAMETER`）がそれを上書きし、API に送るリクエストの `options` がさらに上書きします。モデルに付いてくる値は `ollama show --parameters qwen3:8b` で見られます。以下は、自分の PC で動かした 3 つのモデルで確認した値です。
+Ollama の値は 3 段で決まります。Ollama 本体にデフォルトの値があり、モデルに付いてくる設定（Modelfile の `PARAMETER`）がそれを上書きし、API に送るリクエストの `options` がさらに上書きします。モデルに付いてくる値は `ollama show --parameters qwen3:8b` で見られます。以下は、自分の PC で動かした 3 つのモデルで確認した値です。
 
 | | temperature | top_p | top_k |
 |---|---|---|---|
-| Ollama 本体の既定 | 0.8 | 0.9 | 40 |
+| Ollama 本体のデフォルト | 0.8 | 0.9 | 40 |
 | qwen3:8b | 0.6 | 0.95 | 20 |
 | qwen3-coder:30b | 0.7 | 0.8 | 20 |
 | gpt-oss-20b | 指定なし | 指定なし | 指定なし |
 
-本体の既定は、[Modelfile の文書](https://docs.ollama.com/modelfile#valid-parameters-and-values)と、v0.22.1 のソースにある [`DefaultOptions`](https://github.com/ollama/ollama/blob/v0.22.1/api/types.go) で同じ値でした。Ollama の公式のライブラリから取った Qwen3 の 2 つは、モデルの作者が勧める値を持っています。Hugging Face から [GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) で直接取った gpt-oss-20b は表の 3 つの値を持っていないので、v0.22.1 では本体が既定とする 0.8 で動きます。GGUF は、llama.cpp や Ollama が読み込むモデルを収めるファイル形式です。
+本体のデフォルトは、[Modelfile の文書](https://docs.ollama.com/modelfile#valid-parameters-and-values)と、v0.22.1 のソースにある [`DefaultOptions`](https://github.com/ollama/ollama/blob/v0.22.1/api/types.go) で同じ値でした。Ollama の公式のライブラリから取った Qwen3 の 2 つは、モデルの作者が勧める値を持っています。Hugging Face から [GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) で直接取った gpt-oss-20b は表の 3 つの値を持っていないので、v0.22.1 では本体がデフォルトとする 0.8 で動きます。GGUF は、llama.cpp や Ollama が読み込むモデルを収めるファイル形式です。
 
-コンテキストの長さを決める `num_ctx` も同じ 3 段で上書きされ、その既定値の落とし穴は [Ollama のコンテキスト長のノート](/notes/generative-ai/ollama-context-length/)で扱っています。
+コンテキストの長さを決める `num_ctx` も同じ 3 段で上書きされ、そのデフォルト値の落とし穴は [Ollama のコンテキスト長のノート](/notes/generative-ai/ollama-context-length/)で扱っています。
 
 [Qwen3-8B のモデルの説明](https://huggingface.co/Qwen/Qwen3-8B)は、考えてから答える思考モードと、考えずに答えるモードで、別の値を勧めています。
 
@@ -57,9 +57,9 @@ Ollama の値は 3 段で決まります。Ollama 本体に既定の値があり
 | 思考モード | 0.6 | 0.95 | 20 |
 | 考えずに答えるモード | 0.7 | 0.8 | 20 |
 
-Ollama の `qwen3:8b` が持つのは思考モードの値なので、思考を切って使う時は、勧められた値とずれます。冒頭の実験も `"think": false` で思考を切っていました。思考の切り替えは[量子化のノート](/notes/generative-ai/quantization/)で行った実験でも使っています。
+Ollama の `qwen3:8b` が持つのは思考モードの値なので、思考を切って使う時は、勧められた値とずれます。最初の実験も `"think": false` で思考を切っていました。思考の切り替えは[量子化のノート](/notes/generative-ai/quantization/)で行った実験でも使っています。
 
-Python で LLM を扱う [Hugging Face Transformers](https://huggingface.co/docs/transformers/main/en/main_classes/text_generation) も同じ形です。`GenerationConfig` の既定は temperature 1.0・top_p 1.0・top_k 50 ですが、同時に `do_sample=False` が既定です。これは確率が最大のトークンを選ぶ設定なので、既定のままでは temperature などの値は使われません。モデルに `generation_config.json` があれば、その値が上書きします。
+Python で LLM を扱う [Hugging Face Transformers](https://huggingface.co/docs/transformers/main/en/main_classes/text_generation) も同じ形です。`GenerationConfig` のデフォルトは temperature 1.0・top_p 1.0・top_k 50 ですが、同時に `do_sample=False` がデフォルトです。これは確率が最大のトークンを選ぶ設定なので、デフォルトのままでは temperature などの値は使われません。モデルに `generation_config.json` があれば、その値が上書きします。
 
 ---
 
@@ -121,7 +121,7 @@ temperature を下げると上位に確率が集まるので、同じ top-p で�
 
 最大のロジットを持つトークンが 1 つなら、T を 0 に近づけると、そのトークンの確率が 1 に近づきます。T = 0 はそのままでは 0 で割ることになるので、多くの実装は、確率から選ぶ代わりにロジットが最大のトークンを選びます。この選び方を greedy decoding と呼びます。Ollama も、temperature が 0 なら greedy decoding に切り替えます。このことは、後の節でソースから確認します。
 
-冒頭の実験は、確率から選ぶ既定の動きと greedy decoding を並べたものです。サーバーが複数のリクエストをまとめて計算すると結果が揺れることがあるので、8 並列で送る条件も入れました。使ったスクリプトは次の通りで、同じ問いを 30 回送り、レスポンスが何種類あるかを数えます。
+最初の実験は、確率から選ぶデフォルトの動きと greedy decoding を並べたものです。サーバーが複数のリクエストをまとめて計算すると結果が揺れることがあるので、8 並列で送る条件も入れました。使ったスクリプトは次の通りで、同じ問いを 30 回送り、レスポンスが何種類あるかをカウントします。
 
 ```python
 """同じ問いを Ollama に何度も投げ、出力が何種類になるかを数える。
@@ -190,11 +190,11 @@ if __name__ == "__main__":
 
 #### 1 回目だけ違う文になる
 
-temperature 0 の 30 回の前には、同じ問いを指定なしで 30 回送っていました。モデルを読み込み直して temperature 0 で送り直すと、1 回目だけ別の文が返り、2 回目からは上の `bbdc1719` に揃いました。読み込み直しを 3 回繰り返しても、`num_ctx` を変えても同じです。そこで、冒頭と同じ問いを A、別の問いを B として A・A・A・B・A・A の順に送り、レスポンスに含まれる、問いを処理した時間（`prompt_eval_duration`）と並べました。
+temperature 0 の 30 回の前には、同じ問いを指定なしで 30 回送っていました。モデルを読み込み直して temperature 0 で送り直すと、1 回目だけ別の文が返り、2 回目からは上の `bbdc1719` に揃いました。読み込み直しを 3 回繰り返しても、`num_ctx` を変えても同じです。そこで、最初と同じ問いを A、別の問いを B として A・A・A・B・A・A の順に送り、レスポンスに含まれる、問いを処理した時間（`prompt_eval_duration`）と並べました。
 
 {{< figure src="images/sampling_cache.webp" alt="6 本の棒グラフ。A の 1 回目は読み込み直後で 181 ms、出力 1。A の 2・3 回目は 46 ms と 37 ms で出力 2。次の B（別の問い）は 190 ms。B の後の A の 4 回目は 159 ms で出力 1 に戻り、A の 5 回目は 54 ms で出力 2" caption="temperature 0 で A・A・A・B・A・A の順に送った時の出力と、問いを処理した時間（lab/cache.py）" align="center" >}}
 
-A のうち、問いの処理に 159〜181 ms 掛かった回は出力 1（`832a7755`）になり、37〜54 ms で済んだ回は、冒頭の図で temperature 0 にした回と同じ出力 2（`bbdc1719`）になりました。
+A のうち、問いの処理に 159〜181 ms 掛かった回は出力 1（`832a7755`）になり、37〜54 ms で済んだ回は、最初の図で temperature 0 にした回と同じ出力 2（`bbdc1719`）になりました。
 
 Ollama は直前に処理した問いの計算結果をプロンプトのキャッシュとして残しておき、同じ問いが来るとその部分を使い回します。この仕組みと、使い回せたかを処理の時間で見分ける方法は、[KV Cache のノートの実験 3](/notes/generative-ai/kv-cache/#実験-3-同じプレフィックスの再利用) で詳しく扱っています。
 
@@ -216,7 +216,7 @@ AI の研究企業の Thinking Machines Lab は「[Defeating Nondeterminism in L
 
 毎回同じになるからといって、temperature 0 が良い答えになるとは限りません。[Qwen3-8B の説明](https://huggingface.co/Qwen/Qwen3-8B)には、思考モードについて "DO NOT use greedy decoding, as it can lead to performance degradation and endless repetitions." と書かれています。greedy decoding を使うと性能が落ちたり、同じ言い回しを延々と繰り返したりすることがある、という警告です。
 
-思考モードで再現性が欲しい時は、勧められた temperature のまま seed を固定する方法があります。思考を切った本記事の実験では、冒頭の 4 行目のように揃いました。思考モードで揃うかと、seed を固定した時に使い回しの有無で 1 回目が変わるかは確認していません。
+思考モードで再現性が欲しい時は、勧められた temperature のまま seed を固定する方法があります。思考を切った本記事の実験では、最初の 4 行目のように揃いました。思考モードで揃うかと、seed を固定した時に使い回しの有無で 1 回目が変わるかは確認していません。
 
 ---
 
@@ -228,15 +228,15 @@ top-p は、確率の大きい順に並べて、累積が p に届くまでの�
 
 どちらを先に掛けるかは実装で違います。v0.22.1 の Ollama の [sample/samplers.go](https://github.com/ollama/ollama/blob/v0.22.1/sample/samplers.go) は、temperature が 0 なら greedy decoding を返します。それ以外は、top-k で上位 k 個を残し、temperature で割り、残った k 個の中で softmax を計算し直してから、top-p で切り、最後に min-p で切ります。min-p は、1 位の確率に対する割合で下限を決めて切る方法です。
 
-{{< figure src="images/sampling_order.webp" alt="左から右へ 7 つの箱が矢印でつながる。全語彙のロジット、top-k で上位 k 個を残す、temperature でロジットを T で割る、softmax で残った k 個を合計 1 にする、top-p で累積 p まで残す、min-p で 1 位の割合で切る、残った候補から乱数で 1 つ選ぶ。ロジットの箱から赤い破線の矢印が上へ伸び、temperature が 0 なら途中を飛ばして、乱数を使わない greedy の箱でロジットが最大の 1 つを選ぶ" caption="Ollama v0.22.1 自身のエンジンが次のトークンを選ぶ順（sample/samplers.go）" align="center" >}}
+{{< figure src="images/sampling_order.webp" alt="左から右へ 7 つの箱が矢印でつながる。全語彙のロジット、top-k で上位 k 個を残す、temperature でロジットを T で割る、softmax で残った k 個を合計 1 にする、top-p で累積 p まで残す、min-p で 1 位の割合で切る、残った候補から乱数で 1 つ選ぶ。ロジットの箱から赤い破線の矢印が上へ伸び、temperature が 0 なら途中をスキップして、乱数を使わない greedy の箱でロジットが最大の 1 つを選ぶ" caption="Ollama v0.22.1 自身のエンジンが次のトークンを選ぶ順（sample/samplers.go）" align="center" >}}
 
 Ollama には、モデルを llama.cpp を通して動かす経路と、Ollama 自身のエンジンで動かす経路があり、上のソースは後者のものです。ローカルの `qwen3:8b` は、起動のログに `--ollama-engine` とあったので後者で動き、この順で選ばれています。
 
-`qwen3:8b` の既定の top_k 20・top_p 0.95 に当てはめると、まず 20 個に絞り、その 20 個の中で計算し直した確率の累積で top-p が切ります。先ほどの累積の図は、これを 10 個で試したものです。
+`qwen3:8b` でデフォルトの top_k 20・top_p 0.95 に当てはめると、まず 20 個に絞り、その 20 個の中で計算し直した確率の累積で top-p が切ります。先ほどの累積の図は、これを 10 個で試したものです。
 
-#### 1 万回選んで数える
+#### 1 万回選んでカウントする
 
-切り捨てで選ばれる回数がどう変わるかを見るため、7 個のトークンに説明用のロジットを与え、temperature と top-p の組み合わせごとに 1 万回選んで数えました。ロジットは実在のモデルの出力ではありません。乱数は [NumPy](https://numpy.org/doc/stable/reference/random/generator.html) で作り、seed は 1 です。
+切り捨てで選ばれる回数がどう変わるかを見るため、7 個のトークンに説明用のロジットを与え、temperature と top-p の組み合わせごとに 1 万回選んでカウントしました。ロジットは実在のモデルの出力ではありません。乱数は [NumPy](https://numpy.org/doc/stable/reference/random/generator.html) で作り、seed は 1 です。
 
 ```python
 """temperature と top-p で次のトークンの選ばれ方がどう変わるかを数える。
@@ -289,7 +289,7 @@ temperature 1.5 では、文脈に合わない「カレー」も 126 回選ば�
 
 ### temperature を決める前に確かめること
 
-まず、今どの値で動いているかを確認します。Ollama なら `ollama show --parameters`、Transformers ならモデルの `generation_config.json` です。冒頭の実験の `qwen3:8b` のように、文書の既定の値とは別の値で動いていることがあります。
+まず、今どの値で動いているかを確認します。Ollama なら `ollama show --parameters`、Transformers ならモデルの `generation_config.json` です。最初に行った実験の `qwen3:8b` のように、文書にあるデフォルト値とは別の値で動いていることがあります。
 
 毎回同じ答えが欲しいなら、実際に使う環境で数十回送り、temperature 0 か seed の固定で揃うかを確認します。ローカルの並列数 1 の Ollama でも、読み込み直後や別の問いを挟んだ直後は、同じ問いを続けて送った時と違う文になりました。比べる時は、同じ問いを続けて送った回とそれ以外の回を分けるか、全ての回を同じ条件にそろえます。決まった形式の出力が欲しいだけなら、[構造化出力](/notes/generative-ai/structured-output/)で形式を守らせる方が確実です。
 
