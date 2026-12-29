@@ -37,7 +37,7 @@ topics: ["Mathematics（数学の基礎）"]
 
 ### 件数の表の中の 3 つの分布
 
-最初に、離散の変数で 3 つの分布を表の上に置きます。使うのは、冒頭で触れた UC Berkeley の 1973 年の大学院の出願のうち、出願の多い 6 学科への 4526 件の出願について、学科・性別・合否の組ごとに件数を数えたデータです。R に [UCBAdmissions](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html) として同梱されており、ここでは [Rdatasets](https://vincentarelbundock.github.io/Rdatasets/) が配布している CSV を使いました。
+最初に、離散の変数で 3 つの分布を表の上に置きます。使うのは、最初に触れた UC Berkeley の 1973 年の大学院の出願のうち、出願の多い 6 学科への 4526 件の出願について、学科・性別・合否の組ごとに件数をカウントしたデータです。R に [UCBAdmissions](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html) として同梱されており、ここでは [Rdatasets](https://vincentarelbundock.github.io/Rdatasets/) が配布している CSV を使いました。
 
 ```python
 import pandas as pd
@@ -55,7 +55,7 @@ rate_all = by_gender["Admitted"] / by_gender.sum(axis=1)  # P(合格 | 性別)
 print("P(合格 | 性別):", rate_all.round(3).to_dict())
 ```
 
-`load_csv` は、配布元から 1 回だけ取得して手元の写しを読む小さな関数です。出力は次の通りでした。
+`load_csv` は、配布元から 1 回だけ取得して手元のコピーを読む小さな関数です。出力は次の通りでした。
 
 ```text
 Admit   Admitted  Rejected
@@ -157,7 +157,7 @@ for c in [40, 44, 48]:
 
 ### 種を足すと回帰の係数の符号が変わる
 
-冒頭の図の 2 本の回帰は、scikit-learn の [LinearRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html) で学習しました。種は、種ごとに 0 か 1 を立てる列に変える one-hot エンコーディングで特徴量にしています。カテゴリの列を数値の列に変える方法は、[カテゴリ変数のエンコーディング](../../ml/categorical-encoding/)で扱っています。
+最初に示した図の 2 本の回帰は、scikit-learn の [LinearRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html) で学習しました。種は、種ごとに 0 か 1 を立てる列に変える one-hot エンコーディングで特徴量にしています。カテゴリの列を数値の列に変える方法は、[カテゴリ変数のエンコーディング](../../ml/categorical-encoding/)で扱っています。
 
 ```python
 from sklearn.linear_model import LinearRegression
@@ -177,7 +177,7 @@ print("長さ + 種:", {c: round(float(v), 3) for c, v in zip(X2.columns, m2.coe
 
 `drop_first=True` は、種の 3 列のうち先頭の Adelie の列を落とす指定です。3 列を全て残すと、どの行でも合計が 1 になり、切片と区別できなくなるためです。Adelie は `species_Chinstrap` と `species_Gentoo` がどちらも 0 の行として表され、残った 2 列の係数は Adelie との差になります。
 
-長さだけのモデル `m1` の係数 -0.085 は、混ぜたデータで「長さが 1 mm 違うと、厚さの予測がどれだけ違うか」で、前の節の `E[厚さ | 長さ]` の傾きです。種を足したモデル `m2` の係数 +0.200 は、種の列を固定した時の傾き、つまり同じ種の中で長さが 1 mm 違う時の差です。`species_Gentoo` の -5.106 は、同じ長さなら Gentoo は Adelie より 5.1 mm 薄いという意味で、冒頭の図で緑の実線が青の実線より下にある距離に当たります。
+長さだけのモデル `m1` の係数 -0.085 は、混ぜたデータで「長さが 1 mm 違うと、厚さの予測がどれだけ違うか」で、前の節の `E[厚さ | 長さ]` の傾きです。種を足したモデル `m2` の係数 +0.200 は、種の列を固定した時の傾き、つまり同じ種の中で長さが 1 mm 違う時の差です。`species_Gentoo` の -5.106 は、同じ長さなら Gentoo は Adelie より 5.1 mm 薄いという意味で、最初の図で緑の実線が青の実線より下にある距離に当たります。
 
 2 つの係数は、どちらも計算としては正しく、使う目的が違います。種が分からないペンギンの厚さを長さだけから予測するなら、`m1` の右下がりの直線は、手元の 3 種の混ざり方の下で二乗誤差が最も小さい直線です。長さが厚さにどう効くかを読みたいなら、種を固定した `m2` の係数を見ます。[線形回帰](../../ml/linear-regression/)の係数を「他の特徴量を固定した時の効き方」と読めるのは、固定する特徴量がモデルに入っている時だけです。
 
@@ -187,7 +187,7 @@ print("長さ + 種:", {c: round(float(v), 3) for c, v in zip(X2.columns, m2.coe
 
 `m1` の予測は、混ぜ方の `P(種 | 長さ)` が変わらない限り使えます。この `P(種 | 長さ)` は、種ごとの長さの分布と、全体に占める種の割合 `P(種)` で決まります。種ごとの長さの分布が同じでも、`P(種)` が変われば、各帯の中の種の内訳も変わります。
 
-では、全体に占める種の割合が変わると、傾きはどこまで動くのか。比率を 1 つの数で表せるように、Adelie と Gentoo の 2 種だけを使い、全体に占める Gentoo の割合を 0% から 100% まで 2.5% 刻みで動かして、回帰の傾きを測りました。羽数は変えず、[LinearRegression の fit](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html#sklearn.linear_model.LinearRegression.fit) の `sample_weight` で各羽の重みを変えています。
+では、全体に占める種の割合が変わると、傾きはどこまで動くのか。比率を 1 つの数で表せるように、Adelie と Gentoo の 2 種だけを使い、全体に占める Gentoo の割合を 0% から 100% まで 2.5% 刻みで動かして、回帰の傾きを計測しました。羽数は変えず、[LinearRegression の fit](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html#sklearn.linear_model.LinearRegression.fit) の `sample_weight` で各羽の重みを変えています。
 
 ```python
 ag = peng[peng["species"].isin(["Adelie", "Gentoo"])]
@@ -233,16 +233,16 @@ Gentoo の割合 100.0%: 傾き +0.205
 
 <br>
 
-独立かどうかは、[相関係数](../correlation/)が 0 かどうかでは判定できません。相関係数は線形の関係だけを測るので、0 を中心に左右対称に散らばる x と `y = x^2` の相関係数は 0 ですが、独立ではありません。同時分布が周辺分布の積からどれだけ離れているかを測る量が、[情報理論](../information-theory/)の相互情報量です。
+独立かどうかは、[相関係数](../correlation/)が 0 かどうかでは判定できません。相関係数は線形の関係だけを計測するので、0 を中心に左右対称に散らばる x と `y = x^2` の相関係数は 0 ですが、独立ではありません。同時分布が周辺分布の積からどれだけ離れているかを計測する量が、[情報理論](../information-theory/)の相互情報量です。
 
 ---
 
 ### 集計やモデルの関係を読む前に確認すること
 
-全体の合格率や、混ぜたデータで学習した回帰の傾きを読む前に、その値が周辺の値か、何かを固定した条件付きの値かを確認します。周辺の値は、グループの混ざり方で重みを付けた、グループごとの値の平均です。グループを分ける変数が手元にあるなら、冒頭の図のように、分けて同じ比較をやり直します。分けた結果と大小や符号が揃っているかを見るだけで、Berkeley のような取り違えは防げます。
+全体の合格率や、混ぜたデータで学習した回帰の傾きを読む前に、その値が周辺の値か、何かを固定した条件付きの値かを確認します。周辺の値は、グループの混ざり方で重みを付けた、グループごとの値の平均です。グループを分ける変数が手元にあるなら、最初の図のように、分けて同じ比較をやり直します。分けた結果と大小や符号が揃っているかを見るだけで、Berkeley のような取り違えは防げます。
 
 次に、分けた比較と混ぜた比較のどちらを使うかを決めます。これはデータだけでは決まりません。Berkeley では、どの学科に出願するかを選ぶのは出願者で、合否を決めるのは学科なので、Bickel らは学科ごとの比較から、女性に不利な選考の証拠は無いと結論しました。ペンギンの予測なら、種が分からないまま長さだけで予測するのか、種を入力に足せるのかで、使う係数が変わります。
 
 <br>
 
-最後に、混ぜた関係をそのままモデルに使うなら、混ぜ方が本番で変わらないかを監視します。Gentoo と Adelie の比率で傾きが +0.205 から -0.212 まで動いたように、グループの比率は、グループの中で何も変わっていなくても `P(y | x)` を動かします。グループを分ける変数を特徴量に入れておけば、その変化は入力の分布の変化として現れ、[モデル性能劣化の監視](../../mlops/model-performance-monitoring/)でも原因を切り分けやすくなります。冒頭の破線と実線のどちらを使うかは、種が分からないまま長さだけで予測したいのか、同じ種の中での長さの効き方を知りたいのかで決まります。
+最後に、混ぜた関係をそのままモデルに使うなら、混ぜ方が本番で変わらないかを監視します。Gentoo と Adelie の比率で傾きが +0.205 から -0.212 まで動いたように、グループの比率は、グループの中で何も変わっていなくても `P(y | x)` を動かします。グループを分ける変数を特徴量に入れておけば、その変化は入力の分布の変化として現れ、[モデル性能劣化の監視](../../mlops/model-performance-monitoring/)でも原因を切り分けやすくなります。最初の破線と実線のどちらを使うかは、種が分からないまま長さだけで予測したいのか、同じ種の中での長さの効き方を知りたいのかで決まります。

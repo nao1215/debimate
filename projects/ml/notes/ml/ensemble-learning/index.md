@@ -54,7 +54,7 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 
 ### 決定境界で見る違い
 
-同じデータに単一の決定木、Bagging（[`RandomForestClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html)）、Boosting（[`GradientBoostingClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html)）を適用して、決定境界の形と精度を比べます。データは 2 つの三日月が重なる合成データ（[make_moons](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_moons.html)）で、半分の 200 点で学習し、残り 200 点で測ります。
+同じデータに単一の決定木、Bagging（[`RandomForestClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html)）、Boosting（[`GradientBoostingClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html)）を適用して、決定境界の形と精度を比べます。データは 2 つの三日月が重なる合成データ（[make_moons](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_moons.html)）で、半分の 200 点で学習し、残り 200 点で計測します。
 
 以下は scikit-learn 1.9.1、[NumPy](https://numpy.org/) 2.5.4 で実行したコードです。本記事のコードは計算部分で、図の描画を省いています。描画を含む[図と数値の生成コード](https://github.com/nao1215/debimate/blob/main/projects/ml/scripts/notes/ensemble-learning_gen.py)は GitHub で公開しています。
 
@@ -214,7 +214,7 @@ flowchart LR
     F --> G["最終予測"]
 ```
 
-scikit-learn の StackingClassifier は、既定で 5 分割の交差検証から out-of-fold 予測を作り、別に全データで base を学習し直します。base ごとに 6 回学習する計算です。
+scikit-learn の StackingClassifier は、デフォルトで 5 分割の交差検証から out-of-fold 予測を作り、別に全データで base を学習し直します。base ごとに 6 回学習する計算です。
 
 単一決定木、3 系統のアンサンブル、Stacking の base を単体で使った場合の 5 分割交差検証の正解率を比べます。データは [make_classification](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_classification.html) で作った合成データ（1500 サンプル、15 特徴量）です。
 

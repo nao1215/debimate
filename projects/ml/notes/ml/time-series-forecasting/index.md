@@ -118,7 +118,7 @@ forward pred : [134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.
 
 ![左: ランダム分割、右: 時間順の分割](./ts_train_test_split.svg)
 
-左のランダム分割では、test の月 40 の前後にある月 39 と月 41 が訓練に入っています。モデルは隣の月の値を写すだけで当たるので、[MAE](../regression-metrics/) は 4.1 に収まりました。本番では未来の値は手に入らないので、この評価は本番の性能を表しません（[データリーク](../data-leakage/)の典型）。
+左のランダム分割では、test の月 40 の前後にある月 39 と月 41 が訓練に入っています。モデルは隣の月の値をコピーするだけで当たるので、[MAE](../regression-metrics/) は 4.1 以内でした。本番では未来の値は手に入らないので、この評価は本番の性能を表しません（[データリーク](../data-leakage/)の典型）。
 
 右は月 0〜47 を訓練、月 48〜59 をテストにした分割で、MAE は 10.0 まで悪化しました。[決定木](../decision-tree/)は訓練データの範囲の外へ値を伸ばせないので、12 か月すべてを 134.5 と予測しています。ランダム分割の評価では、この弱点が見えません。
 
@@ -126,7 +126,7 @@ forward pred : [134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.5 134.
 
 ### Walk-forward CV
 
-単一の分割では、特定の時期の精度しか測れません。複数の時点で評価したい場合は、訓練期間を少しずつ伸ばしながら、その直後をテストにする walk-forward CV（expanding window CV）を使います。scikit-learn の [`TimeSeriesSplit`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) で、60 か月を 5 回に分けます。
+単一の分割では、特定の時期の精度しか計測できません。複数の時点で評価したい場合は、訓練期間を少しずつ伸ばしながら、その直後をテストにする walk-forward CV（expanding window CV）を使います。scikit-learn の [`TimeSeriesSplit`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) で、60 か月を 5 回に分けます。
 
 ```python
 from sklearn.model_selection import TimeSeriesSplit
@@ -155,9 +155,9 @@ gap=2
   fold 5: train  0-49, test 52-59
 ```
 
-![Walk-forward CV: 訓練期間が伸び、テストは常に訓練の後ろに来る](./ts_walkforward_cv.svg)
+![Walk-forward CV: 訓練期間が伸び、テストは常に訓練に後続する](./ts_walkforward_cv.svg)
 
-各 fold で訓練期間が伸び、テストは常に訓練の後ろに来ます。`gap=2` では、訓練の末尾 2 か月を捨ててからテストが始まります。月末に締めたデータを 2 か月後の予測に使う、のようにデータの確定と予測の間に空きがある時、この空きを評価でも再現できます。
+各 fold で訓練期間が伸び、テストは常に訓練に後続します。`gap=2` では、訓練の末尾 2 か月を捨ててからテストが始まります。月末に締めたデータを 2 か月後の予測に使う、のようにデータの確定と予測の間に空きがある時、この空きを評価でも再現できます。
 
 訓練期間の長さを固定して古い月を捨てる rolling window CV は、`max_train_size` で指定します。市場の構造が変わったなど、古いデータが今の予測に役立たない時は rolling、古いデータも信号を持つ時は expanding を選びます。
 

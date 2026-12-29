@@ -96,9 +96,9 @@ PCA が探すのは、分散の大きい向きです。分散は値の 2 乗の�
 
 {{< figure src="pca_wine_std.webp" alt="横棒グラフ。proline の標準偏差 314.02 が飛び抜けて大きく、次が magnesium の 14.24、残りの 11 列は 0.12〜3.33。赤い破線は、proline を 1000 で割った時の 0.31 の位置" caption="wine の列ごとの標準偏差（対数の軸）" align="center" >}}
 
-proline の標準偏差は 314.02 で、2 番目の magnesium の 14.24 の 22 倍です。分散にすると約 490 倍の差があり、PC1 の向きはほぼ proline の軸と重なります。proline を 1000 で割ると標準偏差は 0.31 まで下がり、今度は magnesium が飛び抜けて大きい列になります。冒頭の図の 1 段目と 2 段目は、この順位の入れ替わりを写しただけです。
+proline の標準偏差は 314.02 で、2 番目の magnesium の 14.24 の 22 倍です。分散にすると約 490 倍の差があり、PC1 の向きはほぼ proline の軸と重なります。proline を 1000 で割ると標準偏差は 0.31 まで下がり、今度は magnesium が飛び抜けて大きい列になります。最初に示した図の 1 段目と 2 段目は、この順位の入れ替わりを反映しただけです。
 
-scikit-learn の `PCA` の文書には「入力のデータは列ごとに中心化するが、スケールは揃えない」とあります。標準化したい時は、自分で前に [`StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) を置きます。以下は、冒頭の図の 3 通りを比べたコードです。主成分の向きは、符号を反転しても同じ軸を表すので、重みは絶対値で比べます。最後の 2 行では、そのまま掛けた時の PC2 がどの列でできているかも出します。
+scikit-learn の `PCA` の文書には「入力のデータは列ごとに中心化するが、スケールは揃えない」とあります。標準化したい時は、自分で前に [`StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) を置きます。以下は、最初に示した図の 3 通りを比べたコードです。主成分の向きは、符号を反転しても同じ軸を表すので、重みは絶対値で比べます。最後の 2 行では、そのまま掛けた時の PC2 がどの列でできているかも出します。
 
 ```python
 wine = load_wine()
@@ -133,7 +133,7 @@ proline だけ 1000 で割る: PC1 の寄与率 0.9091、重みの大きい列 [
 
 標準化は、各列から平均を引いて標準偏差で割り、どの列も分散 1 に揃える操作です。標準化すると、PC1 は flavanoids や total_phenols など多くの列に重みを分け、寄与率は 36.2% まで下がりました。
 
-寄与率が下がったのは悪くなったからではありません。どの列の 1 標準偏差も同じ重さで扱った結果で、99.8% の方が 1 列の桁を測っていただけです。scikit-learn の例「[Importance of Feature Scaling](https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html)」も、同じ wine で proline が PC1 を占めることを示しています。
+寄与率が下がったのは悪くなったからではありません。どの列の 1 標準偏差も同じ重さで扱った結果で、99.8% の方が 1 列の桁を計測していただけです。scikit-learn の例「[Importance of Feature Scaling](https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html)」も、同じ wine で proline が PC1 を占めることを示しています。
 
 <br>
 
@@ -143,7 +143,7 @@ proline だけ 1000 で割る: PC1 の寄与率 0.9091、重みの大きい列 [
 
 ### 標準化の有無で変わる分類の精度
 
-PC1 が 1 列だけでできていると、後に続くモデルの精度にも響きます。PCA で減らした列から[ロジスティック回帰](../logistic-regression/)で wine の 3 品種を当て、その精度を 5 分割の[交差検証](../cross-validation/)で測りました。
+PC1 が 1 列だけでできていると、後に続くモデルの精度にも響きます。PCA で減らした列から[ロジスティック回帰](../logistic-regression/)で wine の 3 品種を当て、その精度を 5 分割の[交差検証](../cross-validation/)で計測しました。
 
 標準化と PCA は、`make_pipeline` で分類器と 1 本につなぎます。こうすると、交差検証の分割ごとに学習用のデータだけで平均や主成分を求めるので、検証用のデータの情報が前処理に漏れません。この漏れは[データリーク](../data-leakage/)のノートで扱っています。
 
@@ -189,7 +189,7 @@ for k in [1, 2, 3, 5, 10, 13]:
 
 累積寄与率が 95% を超えるのは 10 個で、scikit-learn 1.9.1 で `PCA(n_components=0.95)` と書いても 10 個が選ばれました。一方で、分類の精度は 2 個の時点で 96.1% に届いていて、その時の累積寄与率は 55.4% しかありません。13 個全部を使っても 98.3% です。
 
-この差は、2 つの目安が別のものを測っているから生まれます。累積寄与率は、最初の節で見たとおり、元のデータをどれだけ復元できるかの目安です。予測に使うなら、残す数は他の[ハイパーパラメータ](../hyperparameter/)と同じく、交差検証の精度で選びます。
+この差は、2 つの目安が別のものを計測しているから生まれます。累積寄与率は、最初の節で見たとおり、元のデータをどれだけ復元できるかの目安です。予測に使うなら、残す数は他の[ハイパーパラメータ](../hyperparameter/)と同じく、交差検証の精度で選びます。
 
 前の節の pipeline なら、[`GridSearchCV`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html) で `pca__n_components` を動かせば選べます。`make_pipeline` は各段にクラス名を小文字にした名前を付けるので、PCA の段は `pca` です。段の名前と引数の名前を `__` でつなぐと、pipeline の中の引数を指定できます。
 
@@ -203,7 +203,7 @@ wine では、標準化した PC1 だけで 83.7% の精度が出ました。分
 
 {{< figure src="pca_low_variance.webp" alt="横長の散布図。縦横の縮尺を揃えた図で、横軸の a は -8〜8 に広がり、縦軸の b は -1.5〜1.5 の細い帯になる。赤いクラス 1 は上側、青いクラス 0 は下側に分かれている。PC1 の矢印は横軸と平行で、寄与率 95.1%、PC1 だけで精度 48.5% と書かれている" caption="クラスの違いが分散の小さい列 b にある人工データと、PC1 の向き（縦横の縮尺は同じ）" align="center" >}}
 
-PCA と比べる相手として、LDA（Linear Discriminant Analysis、線形判別分析）も使います。LDA はラベルを使い、クラスの平均同士が、クラスの中のばらつきに比べて最も離れて見える向きを選ぶ手法で、scikit-learn では [`LinearDiscriminantAnalysis`](https://scikit-learn.org/stable/modules/generated/sklearn.discriminant_analysis.LinearDiscriminantAnalysis.html) です。以下のコードは、PC1 だけ、2 列のまま、LDA で 1 軸に減らした場合の精度を測ります。
+PCA と比べる相手として、LDA（Linear Discriminant Analysis、線形判別分析）も使います。LDA はラベルを使い、クラスの平均同士が、クラスの中のばらつきに比べて最も離れて見える向きを選ぶ手法で、scikit-learn では [`LinearDiscriminantAnalysis`](https://scikit-learn.org/stable/modules/generated/sklearn.discriminant_analysis.LinearDiscriminantAnalysis.html) です。以下のコードは、PC1 だけ、2 列のまま、LDA で 1 軸に減らした場合の精度を計測します。
 
 ```python
 rng = np.random.RandomState(0)
@@ -234,10 +234,10 @@ PC1 は寄与率 95.1% で、向きはほぼ列 a そのものです。PC1 だ�
 
 ### PCA を掛ける前に確かめること
 
-PCA を手元のデータに掛ける前に、まず列ごとの標準偏差を並べます。1 列だけ桁が違えば、冒頭の図の 1 段目のように PC1 はその列になり、高い寄与率はデータの構造ではなく単位を写しています。単位の違う列が混ざっていれば標準化し、画素のように同じ単位なら、そのままも候補にします。
+PCA を手元のデータに掛ける前に、まず列ごとの標準偏差を並べます。1 列だけ桁が違えば、最初に示した図の 1 段目のように PC1 はその列になり、高い寄与率はデータの構造ではなく単位を反映しています。単位の違う列が混ざっていれば標準化し、画素のように同じ単位なら、そのままも候補にします。
 
 次に、PCA の後に何をするかで、残す数の決め方を変えます。データを小さく保存して後で戻すなら累積寄与率で、[k-means](../k-means/) や分類器の前処理なら、標準化と PCA を pipeline に入れて、交差検証の精度で数を選びます。列が多すぎてモデルが不安定になる問題は、[次元の呪い](../curse-of-dimensionality/)のノートで扱っています。
 
 ラベルがあるなら、PC1 だけの精度と、PCA を使わない時や LDA の精度を一度比べます。PC1 だけの精度が低く、PCA を使わない時に高ければ、前の節の人工データのように、答えが分散の小さい向きにあります。
 
-最後に、2 次元の散布図で塊が重なって見えた時です。標準化を忘れていないかを先に確認し、それでも重なるなら、PCA が直線の向きにしか写せないことを疑います。曲がった構造を保って 2 次元に並べたい時は、[t-SNE / UMAP](../tsne-umap/) が向いています。冒頭の図の 3 段目のように、PC1 の重みが多くの列に散らばっていれば、少なくとも 1 列の単位に振り回されてはいません。
+最後に、2 次元の散布図で塊が重なって見えた時です。標準化を忘れていないかを先に確認し、それでも重なるなら、PCA が直線の向きにしか写せないことを疑います。曲がった構造を保って 2 次元に並べたい時は、[t-SNE / UMAP](../tsne-umap/) が向いています。最初に示した図の 3 段目のように、PC1 の重みが多くの列に散らばっていれば、少なくとも 1 列の単位に振り回されてはいません。

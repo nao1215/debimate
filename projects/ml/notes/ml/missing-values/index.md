@@ -114,10 +114,10 @@ scikit-learn の [`sklearn.impute`](https://scikit-learn.org/stable/modules/impu
 | 手法 | クラス | 仕組み | 弱み |
 |---|---|---|---|
 | 平均 / 中央値 / 最頻値 | `SimpleImputer` | 列ごとの統計量で埋める | 他の変数との関係を潰し、[分散](/ml/math/variance/)が縮む |
-| [KNN](../knn/) | `KNNImputer` | 双方に値がある特徴量で距離を測り、近い k 件の平均で埋める | 計算が重い。[スケールを揃えない](../standardization/)と距離が偏る |
+| [KNN](../knn/) | `KNNImputer` | 双方に値がある特徴量で距離を計測し、近い k 件の平均で埋める | 計算が重い。[スケールを揃えない](../standardization/)と距離が偏る |
 | Iterative | `IterativeImputer` | 欠けた列を他の列から回帰で予測し、これを繰り返す | 実験的な機能。重く、収束しないことがある |
 
-`IterativeImputer` は R の [mice](https://cran.r-project.org/web/packages/mice/index.html) パッケージ（MICE: 連鎖方程式による多重代入）を参考にした実装ですが、既定では補完値を 1 組だけ返します。推定のばらつきまで扱う多重代入（multiple imputation）にするには、`sample_posterior=True` で乱数シードを変えて複数回実行します。
+`IterativeImputer` は R の [mice](https://cran.r-project.org/web/packages/mice/index.html) パッケージ（MICE: 連鎖方程式による多重代入）を参考にした実装ですが、デフォルトでは補完値を 1 組だけ返します。推定のばらつきまで扱う多重代入（multiple imputation）にするには、`sample_posterior=True` で乱数シードを変えて複数回実行します。
 
 以下は、`y = 2x + ノイズ` のデータで `x > 7` の範囲の `y` を 60% 隠し（`x` に依存するので MAR）、4 つの設定で補完した結果です。
 
@@ -163,7 +163,7 @@ Iterative (RandomForest)   補完値の平均= 16.95  MAE=0.91
 
 平均値補完（左端）は、欠けた 70 件を全て 8.89 で埋めます。隠した値の平均は 17.11 なので、`x` との関係が消え、値も大きく外れます。KNN と Iterative は右上がりの関係を保ち、MAE は 1 未満です。
 
-`IterativeImputer` の既定の推定器は線形回帰の一種の `BayesianRidge` で、線形なこのデータでは最も誤差が小さくなりました。ランダムフォレストに替えると、KNN より誤差が増えています。手法は、観測できた値の一部を隠して当てる検証で選びます。
+`IterativeImputer` がデフォルトで使う推定器は線形回帰の一種の `BayesianRidge` で、線形なこのデータでは最も誤差が小さくなりました。ランダムフォレストに替えると、KNN より誤差が増えています。手法は、観測できた値の一部を隠して当てる検証で選びます。
 
 ---
 

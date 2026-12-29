@@ -16,16 +16,16 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 
 本記事では、無関係な乱数の列が高く評価される例と、同じ値を持つ列の重要度が違って見える例を確認します。
 
-{{< note-panels caption="知りたいことによって、重要度の測り方を変えます。" >}}
+{{< note-panels caption="知りたいことによって、重要度の計測方法を変えます。" >}}
 - title: 学習時の使われ方
-  body: 木の分割で不純度がどれだけ下がったか。MDI で測ります。
+  body: 木の分割で不純度がどれだけ下がったか。MDI で計測します。
 - title: 予測時の依存
-  body: 列を並べ替えると評価スコアがどれだけ落ちるか。Permutation importance で測ります。
+  body: 列を並べ替えると評価スコアがどれだけ落ちるか。Permutation importance で計測します。
 - title: 個別の予測への寄与
   body: ある 1 件の予測値を特徴量ごとの寄与へ分けます。SHAP（予測値を特徴量の寄与へ分配する手法）などで調べます。
 {{< /note-panels >}}
 
-以下は [scikit-learn](https://scikit-learn.org/) 1.8.0、[NumPy](https://numpy.org/) 2.4.1 で実行した結果です（scikit-learn 1.9.1、NumPy 2.5.4 でも同じ値になりました）。[図と数値の生成コード](https://github.com/nao1215/debimate/blob/main/projects/ml/scripts/notes/feature-importance_gen.py)は GitHub で公開しています。本文のコードは抜粋で、[Matplotlib](https://matplotlib.org/) の描画設定を省略しています。図に使う色の定数 `BLUE`・`GREEN`・`BROWN` と、図を保存する関数 `save` は生成コードの冒頭で定義しているので、そのまま貼って動かす時は生成コードから写してください。
+以下は [scikit-learn](https://scikit-learn.org/) 1.8.0、[NumPy](https://numpy.org/) 2.4.1 で実行した結果です（scikit-learn 1.9.1、NumPy 2.5.4 でも同じ値になりました）。[図と数値の生成コード](https://github.com/nao1215/debimate/blob/main/projects/ml/scripts/notes/feature-importance_gen.py)は GitHub で公開しています。本文のコードは抜粋で、[Matplotlib](https://matplotlib.org/) の描画設定を省略しています。図に使う色の定数 `BLUE`・`GREEN`・`BROWN` と、図を保存する関数 `save` は生成コードの先頭で定義しているので、そのまま貼って動かす時は生成コードからコピーしてください。
 
 ---
 
@@ -68,14 +68,14 @@ save("featimp_mdi.svg")
 
 ### 列を崩した時のスコア低下
 
-Permutation importance（並べ替え重要度）は、モデルを学習し直さずに 1 列の値を行間で並べ替え、予測スコアの変化を測ります。値の集合を保ったまま、その列と正解ラベルの対応を崩す操作です。
+Permutation importance（並べ替え重要度）は、モデルを学習し直さずに 1 列の値を行間で並べ替え、予測スコアの変化を計測します。値の集合を保ったまま、その列と正解ラベルの対応を崩す操作です。
 
 {{< note-steps caption="同じ学習済みモデルと評価データを使い、列の並びだけを変えます。" >}}
-- title: 基準を測る
+- title: 基準を計測する
   body: 元の評価データでスコアを計算。
 - title: 1 列を並べ替える
   body: 他の列と正解ラベルは動かさない。
-- title: 差を測る
+- title: 差を計測する
   body: 元のスコアから並べ替え後のスコアを引く。
 - title: 繰り返す
   body: 並べ替えを変え、差の平均とばらつきを求める。

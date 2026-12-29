@@ -12,11 +12,11 @@ topics: ["Mathematics（数学の基礎）"]
 
 バンド幅を自分で決めずに済むよう、[scipy の gaussian_kde](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html)、[seaborn の kdeplot](https://seaborn.pydata.org/generated/seaborn.kdeplot.html)、[scikit-learn の KernelDensity](https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KernelDensity.html) は、どれも `"scott"` という文字列を受け付けます。[Scott の規則](https://doi.org/10.1002/9780470316849)という同じ名前の決め方なので、同じデータに渡せば同じ曲線になりそうです。
 
-scikit-learn に同梱の [load_breast_cancer](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html) は、乳房の腫瘍 569 件について、細胞核の画像から測った値を 30 列並べたデータです。そのうち細胞核の面積（mean area）と輪郭の凹み（mean concavity）の 2 列に、scipy と scikit-learn で同じ `"scott"` を渡しました。
+scikit-learn に同梱の [load_breast_cancer](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html) は、乳房の腫瘍 569 件について、細胞核の画像から計測した値を 30 列並べたデータです。そのうち細胞核の面積（mean area）と輪郭の凹み（mean concavity）の 2 列に、scipy と scikit-learn で同じ `"scott"` を渡しました。
 
 {{< figure src="kde_cover.webp" alt="2 枚の図。左は mean area のヒストグラムに 2 本の曲線を重ねた図で、scipy の scott（幅 98.95）の青い曲線は 500 付近に山を持つ滑らかな形、scikit-learn の scott（幅 0.281）の赤い曲線は細い針が数百本並ぶ形になる。右は mean concavity で、scipy の scott（幅 0.0224）の青い曲線はヒストグラムに沿うが、scikit-learn の scott（幅 0.281）の赤い曲線は -0.75 から 1.0 まで低く広がり、0 の破線より左にも大きくはみ出す" caption="同じ bandwidth=\"scott\" を渡した scipy と scikit-learn の KDE" align="center" >}}
 
-mean area では、scipy の幅が 98.95、scikit-learn の幅が 0.281 で、352 倍違いました。scikit-learn の曲線は 569 件の点ごとに尖り、0.05 刻みで評価して山を数えると 395 個ありました。mean concavity では逆に scikit-learn の幅が 12.5 倍広く、負にならない値なのに曲線の面積の 38% が 0 未満に出ました。どちらもエラーや警告は出ません。
+mean area では、scipy の幅が 98.95、scikit-learn の幅が 0.281 で、352 倍違いました。scikit-learn の曲線は 569 件の点ごとに尖り、0.05 刻みで評価して山をカウントすると 395 個ありました。mean concavity では逆に scikit-learn の幅が 12.5 倍広く、負にならない値なのに曲線の面積の 38% が 0 未満に出ました。どちらもエラーや警告は出ません。
 
 KernelDensity は点ごとの密度を返し、学習したデータに似た新しい点も引けます。そのため、seaborn で描いた形を見て特徴量を選び、同じ列を KernelDensity に渡して異常検知やデータの生成に使う時に、この違いに出会います。曲線の形を見ずにスコアだけを使うと、別の分布を推定していることに気付けません。
 
@@ -70,7 +70,7 @@ print(f"面積: {np.trapezoid(kde, xs):.3f}")
 
 ### バンド幅と山の数
 
-冒頭の図で曲線の形を変えたのは、この `h` だけです。中心が -2 と 2 の正規分布から 200 点ずつ引いた 2 峰性のデータで、`h` を 3 通りに変え、曲線の山の数を [scipy.signal.find_peaks](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.find_peaks.html) で数えます。`gaussian_kde` の `bw_method` に数値を渡すと、データの標準偏差に掛ける倍率として扱われるので、`h` を標準偏差で割って渡します。`gaussian_kde` は標準偏差を `n - 1` で割って求めるので、コードも `std(ddof=1)` で揃えます。
+最初の図で曲線の形を変えたのは、この `h` だけです。中心が -2 と 2 の正規分布から 200 点ずつ引いた 2 峰性のデータで、`h` を 3 通りに変え、曲線の山の数を [scipy.signal.find_peaks](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.find_peaks.html) でカウントします。`gaussian_kde` の `bw_method` に数値を渡すと、データの標準偏差に掛ける倍率として扱われるので、`h` を標準偏差で割って渡します。`gaussian_kde` は標準偏差を `n - 1` で割って求めるので、コードも `std(ddof=1)` で揃えます。
 
 ```python
 rng = np.random.default_rng(0)
@@ -90,7 +90,7 @@ h=2.0: 山の数 1
 
 {{< figure src="kde_bandwidth.webp" alt="2 峰性のデータのヒストグラムに、h = 0.1、0.5、2.0 の KDE を重ねた 3 枚の図。h = 0.1 は小さな山が 15 個残り、h = 0.5 は 2 つの山、h = 2.0 は 1 つの山に潰れる" caption="バンド幅 h による KDE の形の違い" align="center" >}}
 
-`h = 0.1` では個々の点の小山が残り、元の分布に無い山が 15 個現れます。これを過小平滑（under-smoothing）と呼び、冒頭の mean area の赤い曲線はこの状態です。`h = 2.0` では 2 つの山が 1 つに潰れ、2 峰性が見えなくなります。これを過剰平滑（over-smoothing）と呼び、mean concavity の赤い曲線がこの状態です。
+`h = 0.1` では個々の点の小山が残り、元の分布に無い山が 15 個現れます。これを過小平滑（under-smoothing）と呼び、最初の mean area の赤い曲線はこの状態です。`h = 2.0` では 2 つの山が 1 つに潰れ、2 峰性が見えなくなります。これを過剰平滑（over-smoothing）と呼び、mean concavity の赤い曲線がこの状態です。
 
 カーネルの形も選べます。KernelDensity はガウスの他に、範囲が有限の [Epanechnikov](https://doi.org/10.1137/1114019) や箱型の tophat などを持ちます。scipy のドキュメントにも、推定への影響はカーネルの形よりバンド幅の方がはるかに大きいとあり、特別な理由が無ければガウスで十分です。
 
@@ -152,7 +152,7 @@ silverman: h=0.68, 山の数 2
 
 ### scikit-learn の "scott" は標準偏差を掛けない
 
-規則の式の `σ` を思い出すと、冒頭の違いの原因が分かります。scikit-learn 1.9.1 の [KernelDensity の実装](https://github.com/scikit-learn/scikit-learn/blob/1.9.1/sklearn/neighbors/_kde.py)は、`"scott"` の幅を `n^(-1/(d+4))` とし、`σ` を掛けていません。569 件の 1 列なら、どの列でも `569^(-1/5) = 0.281` です。
+規則の式の `σ` を思い出すと、最初に示した違いの原因が分かります。scikit-learn 1.9.1 の [KernelDensity の実装](https://github.com/scikit-learn/scikit-learn/blob/1.9.1/sklearn/neighbors/_kde.py)は、`"scott"` の幅を `n^(-1/(d+4))` とし、`σ` を掛けていません。569 件の 1 列なら、どの列でも `569^(-1/5) = 0.281` です。
 
 load_breast_cancer の 30 列について、列の標準偏差に対して scipy の幅と scikit-learn の幅を並べました。
 
@@ -175,7 +175,7 @@ mean concavity: scipy 0.022  scikit-learn 0.281  比 0.0797
 
 {{< figure src="kde_scott_width.webp" alt="横軸が列の標準偏差、縦軸がバンド幅 h の両対数の散布図。scipy・seaborn の scott の 30 列の点は、標準偏差 0.003 で幅 0.001、標準偏差 350 で幅 99 と、右上がりの直線に並ぶ。scikit-learn の scott は、どの列も 0.281 の水平な赤い線になる。mean area は線より 352 倍上、mean concavity は線より下にある" caption="列の標準偏差と、scott で決まるバンド幅" align="center" >}}
 
-scipy の幅は列の標準偏差に比例し、点が右上がりの直線に並びます。scikit-learn の幅は 0.281 の水平な線で、列の散らばりを見ません。標準偏差が 1 より大きい列では幅が狭すぎて冒頭の mean area のように尖り、1 より小さい列では広すぎて mean concavity のように潰れます。
+scipy の幅は列の標準偏差に比例し、点が右上がりの直線に並びます。scikit-learn の幅は 0.281 の水平な線で、列の散らばりを見ません。標準偏差が 1 より大きい列では幅が狭すぎて最初の mean area のように尖り、1 より小さい列では広すぎて mean concavity のように潰れます。
 
 seaborn の kdeplot は内部で scipy の gaussian_kde を呼ぶので、曲線は scipy と一致します。scikit-learn の `"scott"` を scipy と揃えるには、列を平均 0・標準偏差 1 に揃える[標準化](../../ml/standardization/)をしてから渡します。
 
@@ -205,7 +205,7 @@ seaborn と scipy の差の最大: 0.0
 
 KernelDensity は、学習したデータの密度を `score_samples` で返し、`sample` で新しい点を引けます。密度の低い点を異常とする[異常検知](../../ml/anomaly-detection/)や、[scikit-learn の例](https://scikit-learn.org/stable/auto_examples/neighbors/plot_digits_kde_sampling.html)のような手書き数字の生成はこの 2 つを使います。どちらも幅を間違えると、針の列か潰れた山から点数や新しい点を出すことになります。
 
-なお、KernelDensity の既定は `bandwidth=1.0` の固定値で、これも列の単位を見ません。2 列以上を渡すと、全ての列に同じ幅のカーネルを置くので、列ごとの単位の違いがそのまま曲線の形に出ます。どちらの場合も、標準化してから渡すのが安全です。
+なお、KernelDensity のデフォルトは `bandwidth=1.0` の固定値で、これも列の単位を見ません。2 列以上を渡すと、全ての列に同じ幅のカーネルを置くので、列ごとの単位の違いがそのまま曲線の形に出ます。どちらの場合も、標準化してから渡すのが安全です。
 
 ---
 
@@ -270,12 +270,12 @@ print("件数が逆転する mean area:", a[np.flatnonzero(np.diff(np.sign(diff_
 
 ### KDE の曲線を使う前に確認すること
 
-KDE の曲線を読む前に、まずバンド幅をデータの単位で出します。scipy なら `kde.factor * x.std(ddof=1)`、scikit-learn なら `bandwidth_` です。冒頭の図の mean area のように、幅が列の標準偏差より極端に小さければ針の列に、mean concavity のように標準偏差を超えるほど大きければ潰れた山になっています。scikit-learn に文字列や `1.0` を渡す時は、先に標準化します。
+KDE の曲線を読む前に、まずバンド幅をデータの単位で出します。scipy なら `kde.factor * x.std(ddof=1)`、scikit-learn なら `bandwidth_` です。最初に示した図の mean area のように、幅が列の標準偏差より極端に小さければ針の列に、mean concavity のように標準偏差を超えるほど大きければ潰れた山になっています。scikit-learn に文字列や `1.0` を渡す時は、先に標準化します。
 
 幅が妥当な桁でも、1 つの値で決めずに、規則の値と交差検証の値を含む何本かの `h` で描き、山の数と位置が変わらないかを見ます。多峰のデータでは、規則の値が広めに出ます。
 
-次に、値に下限や上限があるかを見ます。あれば、範囲の外にはみ出した面積を測り、折り返すか変換してから使います。クラスごとに重ねた曲線から「どちらのクラスが多いか」を読むなら、クラスの件数を掛けてから比べます。
+次に、値に下限や上限があるかを見ます。あれば、範囲の外にはみ出した面積を計測し、折り返すか変換してから使います。クラスごとに重ねた曲線から「どちらのクラスが多いか」を読むなら、クラスの件数を掛けてから比べます。
 
 一般に、KDE は数十件以下のデータでは形も幅の選び方も不安定で、[次元の呪い](../../ml/curse-of-dimensionality/)のため次元が増えるほど必要なデータ数が急に増えます。scikit-learn の手書き数字の例も、64 次元を [PCA](../../ml/pca/) で 15 次元にしてから KDE を計算しています。
 
-冒頭の図の 2 本の曲線は、同じ 569 件から作ったものです。どちらを信じるかは、幅を単位付きで見れば決まります。
+最初に示した図の 2 本の曲線は、同じ 569 件から作ったものです。どちらを信じるかは、幅を単位付きで見れば決まります。

@@ -10,7 +10,7 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 
 損失関数（loss function、cost function、objective function）は、モデルの予測 `ŷ` と正解 `y` のずれを 1 つの数に変換する関数です。学習はこの損失関数の値を最小化する操作で、どの損失関数を選ぶかは学習結果に大きく影響します。
 
-回帰では平均二乗誤差（mean squared error, MSE）と平均絶対誤差（mean absolute error, MAE）が標準で、外れ値への感度で使い分けます。分類では[確率分布](/ml/math/probability-distributions/)の差を測る交差エントロピー（cross-entropy）が標準です。どの損失関数も、[最急降下法・確率的勾配降下法（SGD）](../../math/gradient-descent-sgd/)でパラメータを更新する時の最小化の対象になります。
+回帰では平均二乗誤差（mean squared error, MSE）と平均絶対誤差（mean absolute error, MAE）が標準で、外れ値への感度で使い分けます。分類では[確率分布](/ml/math/probability-distributions/)の差を計測する交差エントロピー（cross-entropy）が標準です。どの損失関数も、[最急降下法・確率的勾配降下法（SGD）](../../math/gradient-descent-sgd/)でパラメータを更新する時の最小化の対象になります。
 
 ---
 
@@ -19,7 +19,7 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 損失関数の選び方は次の 3 点を直接決めます。
 
 - どの予測誤差を「重い」と見るか（外れ値への感度、誤分類の重み付け）
-- パラメータの勾配の振る舞い（学習の安定性、収束速度）
+- パラメータに対する勾配の挙動（学習の安定性、収束速度）
 - 学習結果が何を最適化するか（平均的な予測か、[中央値](/ml/math/median/)的な予測か、確率分布の一致か）
 
 例えば回帰問題で平均を当てたいなら MSE、外れ値の影響を抑えて中央値を当てたいなら MAE、その中間なら Huber 損失を選びます。[scikit-learn の Quantile Regression の説明](https://scikit-learn.org/stable/modules/linear_model.html#quantile-regression)にある通り、MSE を最小化する最小二乗法は `X` を条件にした `y` の平均を推定し、MAE は中央値を推定します。MSE は大きな誤差ほど重く罰するので、外れ値に引きずられやすくなります。
@@ -80,7 +80,7 @@ plt.savefig("loss_regression_shapes.svg", bbox_inches="tight")
 
 ### 勾配が「学習の動き方」を決める
 
-損失関数の[勾配](/ml/math/partial-derivative-gradient/)は、SGD の各ステップで「どの方向にどれだけパラメータを動かすか」を決める量です。MSE と MAE では勾配の振る舞いが対照的です。
+損失関数の[勾配](/ml/math/partial-derivative-gradient/)は、SGD の各ステップで「どの方向にどれだけパラメータを動かすか」を決める量です。MSE と MAE では勾配の挙動が対照的です。
 
 ```python
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
@@ -178,7 +178,7 @@ plt.savefig("loss_cross_entropy.svg", bbox_inches="tight")
 
 `L = -log p_c = -z_c + log(Σ_j exp(z_j))`
 
-の形になります。第 1 項は正解クラスの logit を上げる方向に効き、第 2 項の log-sum-exp は確率の正規化を担います。正解を one-hot の分布（正解クラスだけ確率 1）と見ると、この損失は正解分布と予測分布の KL ダイバージェンス（Kullback-Leibler divergence、2 つの確率分布のずれを測る量）に一致します。詳しくは[情報理論](../../math/information-theory/)で扱います。
+の形になります。第 1 項は正解クラスの logit を上げる方向に効き、第 2 項の log-sum-exp は確率の正規化を担います。正解を one-hot の分布（正解クラスだけ確率 1）と見ると、この損失は正解分布と予測分布の KL ダイバージェンス（Kullback-Leibler divergence、2 つの確率分布のずれを計測する量）に一致します。詳しくは[情報理論](../../math/information-theory/)で扱います。
 
 ---
 
@@ -199,7 +199,7 @@ plt.savefig("loss_cross_entropy.svg", bbox_inches="tight")
 - 多クラス分類（softmax 回帰、ニューラルネット）: 多クラス交差エントロピー
 - [サポートベクターマシン](../svm/): ヒンジ損失 `max(0, 1 - y · ŷ)`（`y ∈ {-1, +1}`）
 - そのほか: 順位学習の ranking loss、メトリック学習の triplet loss、画像のセグメンテーションの Dice loss のように、タスク専用の損失関数がある
-- 超解像（画像の拡大）: 画素の差（L1）に、学習済みのネットワークで測った特徴の差（知覚損失）や GAN の損失を足す。足すと出力がどう変わるかは[超解像の学習](../super-resolution/)で扱う
+- 超解像（画像の拡大）: 画素の差（L1）に、学習済みのネットワークで計測した特徴の差（知覚損失）や GAN の損失を足す。足すと出力がどう変わるかは[超解像の学習](../super-resolution/)で扱う
 
 実装上、scikit-learn では `LinearRegression`（MSE）、`HuberRegressor`、`QuantileRegressor`、`LogisticRegression`（交差エントロピー）のように、損失関数がモデル名に組み込まれているのが普通です。[PyTorch](https://pytorch.org/) では `nn.MSELoss`、`nn.L1Loss`、`nn.HuberLoss`、`nn.CrossEntropyLoss` を選んで `loss.backward()` で勾配を計算する形になります。この勾配の計算方法は[誤差逆伝播法](../backpropagation/)で扱います。
 

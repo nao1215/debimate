@@ -8,15 +8,15 @@ weight: 1
 topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 ---
 
-混同行列（confusion matrix）は、分類モデルの予測を「正解のクラス」と「予測したクラス」の組ごとに数えた表です。2 クラスなら 2×2 のマスになり、どのマスに何件入ったかを見ると、モデルが何を見逃し、何を誤って拾ったかが分かります。
+混同行列（confusion matrix）は、分類モデルの予測を「正解のクラス」と「予測したクラス」の組ごとに集計した表です。2 クラスなら 2×2 のマスになり、どのマスに何件入ったかを見ると、モデルが何を見逃し、何を誤って拾ったかが分かります。
 
-以下は、[scikit-learn](https://scikit-learn.org/stable/) に同梱の [breast_cancer](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html) で[ロジスティック回帰](../logistic-regression/)を学習し、テスト用の 285 件を予測した結果です。breast_cancer は、乳房のしこりから採った細胞を画像で測った 30 列の値と、悪性か良性かの正解を 569 件並べたデータで、機械学習のデータを集めた [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) で公開されています。学習用に配られている古典的なデータで、本記事の話は診断の判断基準を示すものではありません。
+以下は、[scikit-learn](https://scikit-learn.org/stable/) に同梱の [breast_cancer](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html) で[ロジスティック回帰](../logistic-regression/)を学習し、テスト用の 285 件を予測した結果です。breast_cancer は、乳房のしこりから採った細胞を画像で計測した 30 列の値と、悪性か良性かの正解を 569 件並べたデータで、機械学習のデータを集めた [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) で公開されています。学習用に配られている古典的なデータで、本記事の話は診断の判断基準を示すものではありません。
 
-ロジスティック回帰は、1 件ごとに 0〜1 の確率を出し、その確率が境目の値（閾値）以上かどうかで 2 つのクラスに分けます。境目の既定は 0.5 です。悪性の見逃しを減らすつもりで、scikit-learn の解説でよく見る書き方のまま、境目を 0.1 に下げました。
+ロジスティック回帰は、1 件ごとに 0〜1 の確率を出し、その確率が境目の値（閾値）以上かどうかで 2 つのクラスに分けます。境目のデフォルトは 0.5 です。悪性の見逃しを減らすつもりで、scikit-learn の解説でよく見る書き方のまま、境目を 0.1 に下げました。
 
 {{< figure src="confusion-matrix_cover.webp" alt="2 つの 2×2 の混同行列。行は正解の悪性 (0) と良性 (1)、列は予測の悪性と良性。左の閾値 0.5 は 104、2、4、175 で、recall_score 0.978、悪性の見逃し 2 件。右の閾値 0.1 は 92、14、0、179 で、recall_score 1.000、悪性の見逃し 14 件。悪性を良性と予測した右上のマスが赤く囲まれている" caption="閾値を 0.5 から 0.1 に下げると、recall_score は 1.000 に上がり、悪性の見逃しは 14 件に増える" align="center" >}}
 
-図の上に書いた `recall_score` は、scikit-learn で「拾うべきものを何割拾えたか」を測る関数で、0.978 から 1.000 に上がりました。数字だけ見れば、取りこぼしが無くなったように見えます。ところが、悪性を良性と判定した右上の赤いマスは 2 件から 14 件に増えました。数字が良くなったのに、見逃しは 7 倍になったわけです。なぜ逆向きに動いたのかは、混同行列のマスと指標を定義した後、「scikit-learn が陽性とみなすラベル」の節で明かします。
+図の上に書いた `recall_score` は、scikit-learn で「拾うべきものを何割拾えたか」を計測する関数で、0.978 から 1.000 に上がりました。数字だけ見れば、取りこぼしが無くなったように見えます。ところが、悪性を良性と判定した右上の赤いマスは 2 件から 14 件に増えました。数字が良くなったのに、見逃しは 7 倍になったわけです。なぜ逆向きに動いたのかは、混同行列のマスと指標を定義した後、「scikit-learn が陽性とみなすラベル」の節で明かします。
 
 手元のデータでも、正解を 0 と 1 の番号で持つと、見つけたい側がどちらの番号になるかはデータ次第です。検品の結果を "NG" と "OK" の文字列で持っていれば、名前の順に並べた結果で NG が 0 になります。不正検知や障害の通知のように、見逃し 1 件の方が誤報 1 件より高くつく場面では、閾値を下げて見逃しを減らそうとします。その前に、どのマスが見逃しで、どの数字で閾値を決めるのかを押さえておく必要があります。
 
@@ -25,7 +25,7 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 本記事では、ML を学び始めた人と、scikit-learn の分類器を手元のデータに使う人に向けて、次の疑問に答えます。
 
 - 混同行列のどのマスが見逃しで、どのマスが誤報なのか。
-- scikit-learn は、どちらのラベルを陽性として数えるのか。
+- scikit-learn は、どちらのラベルを陽性としてカウントするのか。
 - 閾値を動かすと、4 つのマスと Precision はどう動くのか。
 - 見逃しと誤報のコストが違う時、閾値をどう決めるのか。
 
@@ -42,7 +42,7 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 - FP（False Positive）: 正解が陰性なのに、陽性と予測した（誤報）
 - TN（True Negative）: 正解が陰性で、陰性と予測した
 
-scikit-learn の [`confusion_matrix`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html) は、行に正解、列に予測を並べます。ラベルは小さい順に並ぶので、ラベル 0 の悪性が上の行と左の列です。冒頭の図の左の混同行列に、悪性を陽性とした名前を当てると次のようになります。
+scikit-learn の [`confusion_matrix`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html) は、行に正解、列に予測を並べます。ラベルは小さい順に並ぶので、ラベル 0 の悪性が上の行と左の列です。最初の図で左にある混同行列に、悪性を陽性とした名前を当てると次のようになります。
 
 | | 予測: 悪性 (0) | 予測: 良性 (1) |
 | --- | ---: | ---: |
@@ -61,7 +61,7 @@ scikit-learn の [`confusion_matrix`](https://scikit-learn.org/stable/modules/ge
 
 ### scikit-learn が陽性とみなすラベル
 
-冒頭の実験のコードです。`train_test_split` で半分を学習用、半分をテスト用に分けます。各列の平均と散らばりを揃える[標準化](../standardization/)とロジスティック回帰は、`make_pipeline` で 1 本の処理につなぎ、まとめて学習します。
+最初の実験に使ったコードです。`train_test_split` で半分を学習用、半分をテスト用に分けます。各列の平均と散らばりを揃える[標準化](../standardization/)とロジスティック回帰は、`make_pipeline` で 1 本の処理につなぎ、まとめて学習します。
 
 ```python
 data = load_breast_cancer()
@@ -85,17 +85,17 @@ for threshold in [0.5, 0.1]:
 閾値 0.1: 混同行列 [[92, 14], [0, 179]]、recall_score 1.000、悪性の Recall 0.868、悪性の見逃し 14 件
 ```
 
-出力の 1 行目のとおり、ラベル 0 が malignant（悪性）、1 が benign（良性）です。[`recall_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html) や [`precision_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html) は、引数 `pos_label` で陽性のラベルを決め、その既定値は 1 です。何も指定しないと、良性を陽性として数えます。冒頭の図の上に書いた `recall_score` の 0.978 と 1.000 は、悪性ではなく良性を何割拾えたかの数字でした。
+出力の 1 行目のとおり、ラベル 0 が malignant（悪性）、1 が benign（良性）です。[`recall_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html) や [`precision_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html) は、引数 `pos_label` で陽性のラベルを決め、そのデフォルト値は 1 です。何も指定しないと、良性を陽性としてカウントします。最初に載せた図の上に書いた `recall_score` の 0.978 と 1.000 は、悪性ではなく良性を何割拾えたかの数字でした。
 
-`predict_proba` が返す列も、学習したモデルの `classes_` の順、つまりラベルの小さい順に並びます。列 1 は良性である確率で、`proba >= 0.1` は「良性の確率が 10% あれば良性と判定する」という意味になります。冒頭で下げたのは、悪性ではなく良性と判定する閾値でした。以下は、閾値を 0.95 から 0.05 まで下げながら、既定の `recall_score` と、`pos_label=0` を指定した悪性の Recall を並べた図です。
+`predict_proba` が返す列も、学習したモデルの `classes_` の順、つまりラベルの小さい順に並びます。列 1 は良性である確率で、`proba >= 0.1` は「良性の確率が 10% あれば良性と判定する」という意味になります。最初に下げたのは、悪性ではなく良性と判定する閾値でした。以下は、閾値を 0.95 から 0.05 まで下げながら、デフォルトの `recall_score` と、`pos_label=0` を指定した悪性の Recall を並べた図です。
 
-{{< figure src="confusion-matrix_two_recalls.webp" alt="横軸は predict_proba(X)[:, 1] に掛ける閾値で、右へ行くほど 0.95 から 0.05 へ下がる。灰色の recall_score の既定は右へ行くほど上がり、0.35 付近で 1.000 に達する。赤い pos_label=0 の Recall は 0.5 付近の 0.981 から右へ行くほど下がり、0.05 で 0.840 になる。冒頭の図の閾値 0.5 と 0.1 に名前付きの点線" caption="閾値を下げた時の、既定の recall_score（良性）と悪性の Recall" align="center" >}}
+{{< figure src="confusion-matrix_two_recalls.webp" alt="横軸は predict_proba(X)[:, 1] に掛ける閾値で、右へ行くほど 0.95 から 0.05 へ下がる。灰色の recall_score のデフォルトは右へ行くほど上がり、0.35 付近で 1.000 に達する。赤い pos_label=0 の Recall は 0.5 付近の 0.981 から右へ行くほど下がり、0.05 で 0.840 になる。最初の図の閾値 0.5 と 0.1 に名前付きの点線" caption="閾値を下げた時の、デフォルトの recall_score（良性）と悪性の Recall" align="center" >}}
 
 閾値を下げるほど、灰色の線は 1.000 に近づき、赤い線は下がります。良性と判定する件数が増えるので、良性の取りこぼしは減り、悪性まで良性と判定されるようになるからです。灰色の線だけを見ていると、改善したと判断してしまいます。
 
 <br>
 
-直し方は 2 つあります。1 つは、学習の前に `y = 1 - data.target` のように見つけたい側を 1 に付け替えることです。こうすると `predict_proba(X)[:, 1]` も既定の `recall_score` も悪性を指し、後の節の閾値の調整もそのまま書けます。もう 1 つは、ラベルを変えずに `pos_label=0` と `predict_proba(X)[:, 0]` を使うことで、指定を 1 か所でも忘れると冒頭の図と同じことが起きます。
+直し方は 2 つあります。1 つは、学習の前に `y = 1 - data.target` のように見つけたい側を 1 に付け替えることです。こうすると `predict_proba(X)[:, 1]` もデフォルトの `recall_score` も悪性を指し、後の節の閾値の調整もそのまま書けます。もう 1 つは、ラベルを変えずに `pos_label=0` と `predict_proba(X)[:, 0]` を使うことで、指定を 1 か所でも忘れると最初の図と同じことが起きます。
 
 文字列のラベルでも順番の問題は残ります。"NG" と "OK" なら名前の順で NG が上の行に来ます。`recall_score` は `pos_label=1 is not a valid label` という `ValueError` の例外で止まってくれますが、`confusion_matrix` は黙って表を返します。
 
@@ -170,7 +170,7 @@ for threshold in [0.3, 0.5, 0.7]:
 
 <br>
 
-確率が実際の割合と合っているかは、モデルによって違います。合っていない時に頼れるのが、scikit-learn 1.5 で入った [`TunedThresholdClassifierCV`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TunedThresholdClassifierCV.html) です。学習用のデータの中で[交差検証](../cross-validation/)を回し、指定した評価の関数が最も良くなる閾値を選びます。評価の関数の既定は `balanced_accuracy` で、見逃しと誤報のコストの違いは見ません。コストで選ぶなら、評価の関数を自分で渡します。
+確率が実際の割合と合っているかは、モデルによって違います。合っていない時に頼れるのが、scikit-learn 1.5 で入った [`TunedThresholdClassifierCV`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TunedThresholdClassifierCV.html) です。学習用のデータの中で[交差検証](../cross-validation/)を回し、指定した評価の関数が最も良くなる閾値を選びます。評価に使う関数のデフォルトは `balanced_accuracy` で、見逃しと誤報のコストの違いは見ません。コストで選ぶなら、評価の関数を自分で渡します。
 
 以下のコードは、図を描く処理を除いた抜粋で、`X` と `y` は前の節と同じです。悪性を 1 に付け替えた上で、学習とテストの分け方の乱数を 20 通りに変え、閾値 0.5、1/11、`TunedThresholdClassifierCV` が選んだ閾値の 3 つについて、テスト用の 285 件でコストを比べます。`StratifiedKFold` は、陽性と陰性の比を各分割で揃える交差検証の分け方です。
 
@@ -226,8 +226,8 @@ seed 0 だけ: 閾値 0.5 24、閾値 1/11 27
 
 分類器の閾値を動かす前に、まず見つけたい側がどのラベルかを確認します。`model.classes_` を表示し、`predict_proba` のどの列が見つけたい側の確率か、`recall_score` の `pos_label` がどちらを指しているかを揃えます。迷うなら、見つけたい側を 1 に付け替えてから学習します。
 
-次に、`confusion_matrix` に `labels` を渡して混同行列を出し、見逃しのマスと誤報のマスを指で指せる状態にします。Recall や F1 の 1 つの数字だけを追うと、冒頭の図のように、数字が上がったのに見たいマスが悪くなっていても気付けません。
+次に、`confusion_matrix` に `labels` を渡して混同行列を出し、見逃しのマスと誤報のマスを指で指せる状態にします。Recall や F1 の 1 つの数字だけを追うと、最初の図のように、数字が上がったのに見たいマスが悪くなっていても気付けません。
 
-閾値は、見逃しと誤報のコストの比から決めます。確率が実際の割合と合っていれば `C_FP / (C_FP + C_FN)` が起点になり、合っていなければ `TunedThresholdClassifierCV` にコストを渡して選びます。比べる時は、分け方を変えて何度か測り、1 回の分割の差で決めないようにします。
+閾値は、見逃しと誤報のコストの比から決めます。確率が実際の割合と合っていれば `C_FP / (C_FP + C_FN)` が起点になり、合っていなければ `TunedThresholdClassifierCV` にコストを渡して選びます。比べる時は、分け方を変えて何度か計測し、1 回の分割の差で決めないようにします。
 
-最後に、本番で陽性が現れる割合がテストのデータと違わないかを考えます。割合が変わると、同じ閾値でも Precision が変わります。その仕組みは[ベイズの定理](../../math/bayes-theorem/)で説明しています。閾値を変えるたびに、冒頭の図で赤く囲んだマスのように、見逃しのマスの件数がどちらへ動いたかを確認します。
+最後に、本番で陽性が現れる割合がテストのデータと違わないかを考えます。割合が変わると、同じ閾値でも Precision が変わります。その仕組みは[ベイズの定理](../../math/bayes-theorem/)で説明しています。閾値を変えるたびに、最初の図で赤く囲んだマスのように、見逃しのマスの件数がどちらへ動いたかを確認します。

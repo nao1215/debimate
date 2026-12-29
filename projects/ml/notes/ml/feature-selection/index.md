@@ -74,13 +74,13 @@ shape: (1000, 5) -> (1000, 2)
 
 [`SelectKBest`](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.SelectKBest.html) は、統計的な指標で「目的変数との関係が強い」上位 `k` 個を残します。代表的なスコアは次の通りです。
 
-- ANOVA F 値（[`f_classif`](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.f_classif.html)）: 分類でクラス間とクラス内の平均差を分散比で見る単変量[検定](/ml/math/hypothesis-test/)。特徴量単独での有用性を測る
+- ANOVA F 値（[`f_classif`](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.f_classif.html)）: 分類でクラス間とクラス内の平均差を分散比で見る単変量[検定](/ml/math/hypothesis-test/)。特徴量単独での有用性を計測する
 - 相互情報量（[`mutual_info_classif`](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.mutual_info_classif.html)）: 非線形依存も含めた一般的な依存性
 - カイ二乗（[`chi2`](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.chi2.html)）: 非負特徴量とカテゴリ目的変数（テキスト分類で頻出）
 
 データは [make_classification](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_classification.html) で作ります。20 列のうち 5 列が予測に効く informative、2 列が informative の線形結合である redundant、残り 13 列がノイズです。
 
-make_classification は既定で列を並べ替えるので、どの列が informative かは生成コードで `shuffle=False` の同じデータと突き合わせて調べました（informative は 1・7・10・12・17、redundant は 3・13）。
+make_classification はデフォルトで列を並べ替えるので、どの列が informative かは生成コードで `shuffle=False` の同じデータと突き合わせて調べました（informative は 1・7・10・12・17、redundant は 3・13）。
 
 ```python
 from sklearn.datasets import make_classification

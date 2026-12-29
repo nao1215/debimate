@@ -13,7 +13,7 @@ topics: ["Mathematics（数学の基礎）"]
 - 母標準偏差: `sigma = sqrt(sigma2)`（データ数 `n` で割った分散の平方根）
 - 標本標準偏差: `s = sqrt(s2)`（`n - 1` で割った分散の平方根）
 
-どちらで割るかはライブラリの既定値で違います。[`numpy.std`](https://numpy.org/doc/stable/reference/generated/numpy.std.html) は `ddof=0`（`n` で割る）、[`pandas.Series.std`](https://pandas.pydata.org/docs/reference/api/pandas.Series.std.html) は `ddof=1`（`n - 1` で割る）が既定です。
+どちらで割るかはライブラリのデフォルト値で違います。[`numpy.std`](https://numpy.org/doc/stable/reference/generated/numpy.std.html) は `ddof=0`（`n` で割る）、[`pandas.Series.std`](https://pandas.pydata.org/docs/reference/api/pandas.Series.std.html) は `ddof=1`（`n - 1` で割る）がデフォルトです。
 
 ```python
 import numpy as np
@@ -27,7 +27,7 @@ print(f"{np.std(h):.2f} {np.std(h, ddof=1):.2f} {pd.Series(h).std():.2f}")
 3.41 3.81 3.81
 ```
 
-同じ 5 人の身長でも、numpy の既定では 3.41 cm、pandas の既定では 3.81 cm です。比は `sqrt(n / (n - 1))` で、`n = 5` では約 12% の差になります。
+同じ 5 人の身長でも、numpy のデフォルトでは 3.41 cm、pandas のデフォルトでは 3.81 cm です。比は `sqrt(n / (n - 1))` で、`n = 5` では約 12% の差になります。
 
 平均 10・標準偏差 2 の正規分布から 500 個を作り、平均 ± 標準偏差の位置に線を引くと次の図になります。
 
@@ -51,7 +51,7 @@ print(f"{np.std(h):.2f} {np.std(h, ddof=1):.2f} {pd.Series(h).std():.2f}")
 
 {{< figure src="stddev_normal_rule.svg" alt="標準正規分布の密度曲線に、±1σ・±2σ・±3σ の範囲を入れ子の 3 色の帯で重ねた図。それぞれ 68.3%・95.4%・99.7% を覆う" caption="標準正規分布の 68-95-99.7 ルール" align="center" >}}
 
-横軸は平均からの距離を σ 単位で測った値で、入れ子の 3 色の帯が ±1σ・±2σ・±3σ の範囲です。±3σ の外側は 0.27% で、1000 個に 3 個程度しか出ない値です。[異常検知](/ml/ml/anomaly-detection/)で使う「3σ を超えたら異常」という判定は、この数字を根拠にしています。
+横軸は平均からの距離を σ 単位で計測した値で、入れ子の 3 色の帯が ±1σ・±2σ・±3σ の範囲です。±3σ の外側は 0.27% で、1000 個に 3 個程度しか出ない値です。[異常検知](/ml/ml/anomaly-detection/)で使う「3σ を超えたら異常」という判定は、この数字を根拠にしています。
 
 <br>
 
@@ -126,7 +126,7 @@ english: mean=49.6 std=5.1 z=+1.65
 
 左の生の点数では、数学 85 点の方が高く見えます。右の Z スコアでは、英語は平均との差 8.4 点を σ = 5.1 で割って +1.65、数学は差 14.8 点を σ = 14.4 で割って +1.02 になり、英語の方が上位にいます。偏差値は Z スコアを `50 + 10z` に変換した値で、この生徒は数学 60.2、英語 66.5 です。
 
-機械学習の[標準化](../../ml/standardization/)は、特徴量ごとに同じ変換を掛けて平均 0・標準偏差 1 に揃える操作です。距離で近さを測る [kNN](../../ml/knn/) や [k-means](../../ml/k-means/)、係数の大きさに罰則を掛ける [Ridge・Lasso](../../ml/regularization/) では、単位の大きい特徴量が結果を支配しないように標準化します。
+機械学習の[標準化](../../ml/standardization/)は、特徴量ごとに同じ変換を掛けて平均 0・標準偏差 1 に揃える操作です。距離で近さを計測する [kNN](../../ml/knn/) や [k-means](../../ml/k-means/)、係数の大きさに罰則を掛ける [Ridge・Lasso](../../ml/regularization/) では、単位の大きい特徴量が結果を支配しないように標準化します。
 
 ---
 

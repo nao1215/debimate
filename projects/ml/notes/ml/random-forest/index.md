@@ -10,7 +10,7 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 
 RandomForest は、[Breiman（2001）](https://doi.org/10.1023/A:1010933404324)が提案した、少しずつ異なるデータで学習した多数の[決定木](../decision-tree/)を平均または多数決で束ねる手法です。単体の深い木は学習データの違いで予測が変わりやすいため、その揺れを平均して安定させます。
 
-各木を異ならせる仕組みは二つあります。復元抽出した行で木を学習する bootstrap と、各分岐で見る列を一部に絞る `max_features` です。scikit-learn では [`RandomForestClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html) で使え、分類での `max_features` の既定値は列数の平方根（`"sqrt"`）です。本記事では、単体木との安定性の違い、木数の決め方、重要度を読む際の限界を確認します。
+各木を異ならせる仕組みは二つあります。復元抽出した行で木を学習する bootstrap と、各分岐で見る列を一部に絞る `max_features` です。scikit-learn では [`RandomForestClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html) で使え、分類では `max_features` のデフォルト値は列数の平方根（`"sqrt"`）です。本記事では、単体木との安定性の違い、木数の決め方、重要度を読む際の限界を確認します。
 
 <br>
 
@@ -39,9 +39,9 @@ flowchart LR
 
 ### 単体の木と比べる
 
-次の実験では、`make_classification` で作った 900 行・10 列の分類データを学習 585 行とテスト 315 行に分けます。学習データから 24 種類の bootstrap 標本を作り、標本ごとに単体の深い木と 200 本の木からなる RandomForest を学習して、同じテスト集合で精度を測ります。
+次の実験では、`make_classification` で作った 900 行・10 列の分類データを学習 585 行とテスト 315 行に分けます。学習データから 24 種類の bootstrap 標本を作り、標本ごとに単体の深い木と 200 本の木からなる RandomForest を学習して、同じテスト集合で精度を計測します。
 
-本節と次節のコードは、[完全なコード](https://github.com/nao1215/debimate/blob/main/projects/ml/scripts/notes/random-forest_gen.py)から学習の部分だけを抜き出したものです。import、データの作成（`X_train` などの分割）、結果を入れるリストの用意は、完全なコードの冒頭にあります。
+本節と次節のコードは、[完全なコード](https://github.com/nao1215/debimate/blob/main/projects/ml/scripts/notes/random-forest_gen.py)から学習の部分だけを抜き出したものです。import、データの作成（`X_train` などの分割）、結果を入れるリストの用意は、完全なコードの先頭にあります。
 
 ```python
 for seed in range(24):
@@ -56,7 +56,7 @@ for seed in range(24):
 
 ![bootstrap 標本を変えた時の単体木と RandomForest のテスト精度](./random-forest_stability.svg)
 
-図の箱は、24 個の標本で得たテスト精度の散らばりです。単体木は平均 0.771（[標準偏差](/ml/math/stddev/) 0.028）で、0.695〜0.819 と 0.1 以上揺れました。RandomForest は平均 0.851（標準偏差 0.010）で 0.832〜0.876 に収まり、24 個の標本すべてで単体木を上回りました。
+図の箱は、24 個の標本で得たテスト精度の散らばりです。単体木は平均 0.771（[標準偏差](/ml/math/stddev/) 0.028）で、0.695〜0.819 と 0.1 以上揺れました。RandomForest は平均 0.851（標準偏差 0.010）で 0.832〜0.876 の範囲内で、24 個の標本すべてで単体木を上回りました。
 
 これは上記の乱数列での結果で、常に精度が上がる保証ではありません。ただし、木の誤りが完全に同じでなければ平均化で分散を下げられます。[バイアス-バリアンス分解](../bias-variance-tradeoff/) でいう [bagging](../ensemble-learning/) 側の効果です。木を並べて平均するのではなく、前の木の誤りを次の木で順に直していく方法が[勾配ブースティング](../gradient-boosting/)です。
 
@@ -121,4 +121,4 @@ OOB 精度が安定しても、その値を何度も見て木数を選べば楽�
 - 推論時間とモデルサイズは木の数と深さに比例して増えます。低遅延の用途では、本数と深さを絞って計測してから選びます。
 - scikit-learn の `RandomForestClassifier` が[欠損値](../missing-values/)（NaN）をそのまま扱えるのは [1.4](https://scikit-learn.org/stable/whats_new/v1.4.html) からです。それより古いバージョンでは、欠損を先に埋めます。
 - 多数の木を平均しても、因果関係や単純な IF-THEN 規則を説明できるわけではありません。
-- [時系列](../time-series-forecasting/)では、学習とテストを時刻で分けます。OOB 精度はランダムに外れた行で測るので、未来の行で学んだ木が過去の行を当てる形になり、本番より高く出ることがあります。
+- [時系列](../time-series-forecasting/)では、学習とテストを時刻で分けます。OOB 精度はランダムに外れた行で計測するので、未来の行で学んだ木が過去の行を当てる形になり、本番より高く出ることがあります。

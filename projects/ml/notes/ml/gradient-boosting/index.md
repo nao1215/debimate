@@ -10,15 +10,15 @@ topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 
 勾配ブースティング（gradient boosting）は、浅い[決定木](../decision-tree/)を 1 本ずつ足し、それまでの予測が外した分を次の木に当てさせる教師あり学習の手法です。Friedman の論文「[Greedy function approximation: A gradient boosting machine](https://doi.org/10.1214/aos/1013203451)」（2001 年）で提案されました。表の形のデータでよく使われ、[scikit-learn](https://scikit-learn.org/stable/) には、素直に実装した [`GradientBoostingRegressor`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingRegressor.html) と、計算を速くした [`HistGradientBoostingRegressor`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html) があります。分類なら、名前の Regressor を Classifier に変えたものです。
 
-以下は、scikit-learn に同梱の [California Housing](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html) で、学習に使う行数を変えながら `HistGradientBoostingRegressor` を既定の設定のまま 10 回ずつ学習した結果です。California Housing は、1990 年のアメリカの国勢調査から、カリフォルニア州の区画ごとに住宅価格の中央値と、所得・築年数・緯度・経度など 8 列を並べた 20640 行のデータです。
+以下は、scikit-learn に同梱の [California Housing](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html) で、学習に使う行数を変えながら `HistGradientBoostingRegressor` をデフォルトの設定のまま 10 回ずつ学習した結果です。California Housing は、1990 年のアメリカの国勢調査から、カリフォルニア州の区画ごとに住宅価格の中央値と、所得・築年数・緯度・経度など 8 列を並べた 20640 行のデータです。
 
-縦軸は、学習に使わずに取り分けたテストデータで測った[決定係数](../regression-metrics/) R² です。1 なら全て当たり、0 なら平均値を返すだけの予測と同じです。
+縦軸は、学習に使わずに取り分けたテストデータで計測した[決定係数](../regression-metrics/) R² です。1 なら全て当たり、0 なら平均値を返すだけの予測と同じです。
 
-{{< figure src="gradient-boosting_cover.webp" alt="横軸は学習に使った行数で、8,000、9,000、10,000、10,001、11,000、12,000、14,000、16,000 の 8 つ。縦軸はテストデータの R²。10,000 行までは 10 回の点が 1 つに重なり、R² は 0.827 前後。10,001 行からは 10 回の点が縦にばらけ、10,001 行では 0.825〜0.830 に散らばる" caption="既定の設定のまま 10 回ずつ学習した時のテストデータの R²（scikit-learn 1.9.1）" align="center" >}}
+{{< figure src="gradient-boosting_cover.webp" alt="横軸は学習に使った行数で、8,000、9,000、10,000、10,001、11,000、12,000、14,000、16,000 の 8 つ。縦軸はテストデータの R²。10,000 行までは 10 回の点が 1 つに重なり、R² は 0.827 前後。10,001 行からは 10 回の点が縦にばらけ、10,001 行では 0.825〜0.830 に散らばる" caption="デフォルトの設定のまま 10 回ずつ学習した時のテストデータの R²（scikit-learn 1.9.1）" align="center" >}}
 
-10,000 行までは 10 回とも同じ R² で、1 行足した 10,001 行からは 10 回とも違う値になりました。`HistGradientBoostingRegressor` は、渡された行が 10,000 を超えると、その 10% を学習に使わずに取り分けます。取り分けた行は、木を 1 本足すごとに予測の誤差を測るためだけに使い、誤差が下がらなくなった所で木を足すのを止めます。取り分ける行は、学習のたびに乱数で選ばれます。
+10,000 行までは 10 回とも同じ R² で、1 行足した 10,001 行からは 10 回とも違う値になりました。`HistGradientBoostingRegressor` は、渡された行が 10,000 を超えると、その 10% を学習に使わずに取り分けます。取り分けた行は、木を 1 本足すごとに予測の誤差を計測するためだけに使い、誤差が下がらなくなった所で木を足すのを止めます。取り分ける行は、学習のたびに乱数で選ばれます。
 
-手元の CSV で試す時も、数千行のサンプルで試した時は何度学習しても同じスコアだったのに、全データで学習し直したら実行のたびに小数点以下 3 桁目が動く、という場面があります。木の本数の上限を `max_iter=1000` と書いたのに、学習した木が数百本しかないこともあります。どちらもバグではなく、既定値どおりの動きです。
+手元の CSV で試す時も、数千行のサンプルで試した時は何度学習しても同じスコアだったのに、全データで学習し直したら実行のたびに小数点以下 3 桁目が動く、という場面があります。木の本数の上限を `max_iter=1000` と書いたのに、学習した木が数百本しかないこともあります。どちらもバグではなく、デフォルト値どおりの動きです。
 
 <br>
 
@@ -85,13 +85,13 @@ print("手書きのループと GradientBoostingRegressor の予測の差の最�
 
 ### learning_rate と木の本数
 
-`learning_rate` を小さくすると、1 本の木で動かす量が減るので、同じ所まで届くのに要る木の本数が増えます。ここからは California Housing を使い、テストデータとは別に、学習用のデータから検証データを取り分けます。誤差は平均二乗誤差で測ります。予測と正解の差を二乗して平均した値で、小さいほど当たっています。
+`learning_rate` を小さくすると、1 本の木で動かす量が減るので、同じ所まで届くのに要る木の本数が増えます。ここからは California Housing を使い、テストデータとは別に、学習用のデータから検証データを取り分けます。誤差は平均二乗誤差で計測します。予測と正解の差を二乗して平均した値で、小さいほど当たっています。
 
-検証データは、学習に使わずに本数などの設定を選ぶためのデータで、テストデータは選び終えた後の評価に 1 回だけ使います。テストデータで本数を選ぶと、その分だけ未知のデータでの性能を楽観的に見積もるからです。
+検証データは、学習に使わずに本数などの設定を選ぶためのデータで、テストデータは選び終えた後の評価に 1 回だけ使います。テストデータで本数を選ぶと、その分だけ未知のデータでの性能を楽観的に推定するからです。
 
 <br>
 
-以降の実験は、速い方の `HistGradientBoostingRegressor` を使います。2 つの実装の違いは後の節で比べます。以下のコードは、`learning_rate` を 4 通りに変えて木を 1000 本まで足し、1 本足すごとに検証データの平均二乗誤差を測ります。`early_stopping=False` は、次の節で扱う、学習を途中で止める仕組みを切る指定です。
+以降の実験は、速い方の `HistGradientBoostingRegressor` を使います。2 つの実装の違いは後の節で比べます。以下のコードは、`learning_rate` を 4 通りに変えて木を 1000 本まで足し、1 本足すごとに検証データの平均二乗誤差を計測します。`early_stopping=False` は、次の節で扱う、学習を途中で止める仕組みを切る指定です。
 
 ```python
 X, y = fetch_california_housing(return_X_y=True)
@@ -130,9 +130,9 @@ learning_rate=0.01: 最小は 1000 本で 0.2236、100 本で 0.5303、1000 本�
 
 ### 学習を途中で止める early stopping
 
-early stopping（早期停止）は、木を 1 本足すごとに検証データの誤差を測り、決めた本数だけ続けて良くならなければ、その時点で学習を止める仕組みです。`HistGradientBoostingRegressor` では、何本続けて良くならなければ止めるかを `n_iter_no_change` で決め、既定は 10 本です。
+early stopping（早期停止）は、木を 1 本足すごとに検証データの誤差を計測し、決めた本数だけ続けて良くならなければ、その時点で学習を止める仕組みです。`HistGradientBoostingRegressor` では、何本続けて良くならなければ止めるかを `n_iter_no_change` で決め、デフォルトは 10 本です。
 
-検証データは、学習用のデータから `validation_fraction` の割合で自動で取り分けます。既定は 10% です。以下のコードでは、前の節と比べられるように、前の節と同じ検証データを `X_val` と `y_val` で渡しています。
+検証データは、学習用のデータから `validation_fraction` の割合で自動で取り分けます。デフォルトは 10% です。以下のコードでは、前の節と比べられるように、前の節と同じ検証データを `X_val` と `y_val` で渡しています。
 
 止めるかの判定に使った誤差は `validation_score_` に入っていますが、損失として二乗誤差の半分を使い、大きいほど良い値にするため負号を付けています。そのため、コードでは -2 倍して平均二乗誤差に戻しています。
 
@@ -169,9 +169,9 @@ print(f"テストデータの平均二乗誤差: {es.n_iter_} 本で止めたモ
 
 ### RandomForest と 2 つの実装の比較
 
-`HistGradientBoostingRegressor` は、各列の値を最大 255 個の区間に分け、分岐の候補を区間の境目だけに絞ります。区間ごとの行の数を数えた表をヒストグラムと呼ぶのが、名前の由来です。`GradientBoostingRegressor` は、全ての値を分岐の候補として調べます。
+`HistGradientBoostingRegressor` は、各列の値を最大 255 個の区間に分け、分岐の候補を区間の境目だけに絞ります。区間ごとの行の数をカウントした表をヒストグラムと呼ぶのが、名前の由来です。`GradientBoostingRegressor` は、全ての値を分岐の候補として調べます。
 
-以下のコードは、California Housing の学習用のデータ全体で 3 つのモデルを既定値のまま学習し、テストデータの R²・保存した時の大きさ・学習の時間を測ります。学習は全て 1 スレッドに揃え、時間は 3 回学習した中央値を取りました。最後の行の `do_early_stopping_` は、その学習で early stopping を使ったかを表す属性です。
+以下のコードは、California Housing の学習用のデータ全体で 3 つのモデルをデフォルト値のまま学習し、テストデータの R²・保存した時の大きさ・学習の時間を計測します。学習は全て 1 スレッドに揃え、時間は 3 回学習した中央値を取りました。最後の行の `do_early_stopping_` は、その学習で early stopping を使ったかを表す属性です。
 
 ```python
 models = {
@@ -206,9 +206,9 @@ HistGradientBoostingRegressor の early stopping: True 、木の本数: 100
 
 出力の残りの 3 行は学習の時間で、下の折り畳みに置きました。
 
-{{< figure src="gradient-boosting_models.webp" alt="2 つの横棒グラフ。テストデータの R² は RandomForest 0.798、GradientBoosting 0.777、HistGradientBoosting 0.837。保存した大きさは 144.77 MB、0.14 MB、0.37 MB" caption="California Housing で、3 つのモデルを既定値のまま学習した時の R² と大きさ" align="center" >}}
+{{< figure src="gradient-boosting_models.webp" alt="2 つの横棒グラフ。テストデータの R² は RandomForest 0.798、GradientBoosting 0.777、HistGradientBoosting 0.837。保存した大きさは 144.77 MB、0.14 MB、0.37 MB" caption="California Housing で、3 つのモデルをデフォルト値のまま学習した時の R² と大きさ" align="center" >}}
 
-3 つの中で R² が最も高かったのは `HistGradientBoostingRegressor` で、学習の時間も、何度測っても他の 2 つより 1 桁以上短くなりました。RandomForest は R² 0.798 で、保存すると 145MB ありました。深さを制限しない木を 100 本持つので、`HistGradientBoostingRegressor` の約 400 倍の大きさです。
+3 つの中で R² が最も高かったのは `HistGradientBoostingRegressor` で、学習の時間も、何度計測しても他の 2 つより 1 桁以上短くなりました。RandomForest は R² 0.798 で、保存すると 145MB ありました。深さを制限しない木を 100 本持つので、`HistGradientBoostingRegressor` の約 400 倍の大きさです。
 
 <br>
 
@@ -228,7 +228,7 @@ HistGradientBoostingRegressor: 学習 0.29 秒
 
 <br>
 
-R² の差には、既定値の違いも入っています。以下は、3 つの既定値を並べた表です。
+R² の差には、デフォルト値の違いも入っています。以下は、3 つのデフォルト値を並べた表です。
 
 | | RandomForest | GradientBoosting | HistGradientBoosting |
 |---|---|---|---|
@@ -238,17 +238,17 @@ R² の差には、既定値の違いも入っています。以下は、3 つ�
 
 葉は、決定木の分岐の先にある、予測値を持つ末端です。`GradientBoostingRegressor` の深さ 3 の木は、葉が最大 8 枚です。`HistGradientBoostingRegressor` の木は葉が 31 枚まで育つので、1 本で表せる形が多く、同じ 100 本でも R² が高くなったと考えられます。
 
-表の最後の行が、冒頭の図の境目です。学習用のデータは 16512 行なので、出力の最後の行のとおり、この比較の `HistGradientBoostingRegressor` でも early stopping が入っていました。100 本の上限に先に届いたので止まってはいませんが、学習に使ったのは 16512 行の 90% です。
+表の最後の行が、最初に載せた図の境目です。学習用のデータは 16512 行なので、出力の最後の行のとおり、この比較の `HistGradientBoostingRegressor` でも early stopping が入っていました。100 本の上限に先に届いたので止まってはいませんが、学習に使ったのは 16512 行の 90% です。
 
 ---
 
 ### 10,000 行の境目で変わること
 
-`HistGradientBoostingRegressor` の `early_stopping` の既定は `'auto'` で、[scikit-learn 1.9.1 の文書](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html)には「行数が 10,000 より多ければ early stopping を使う」とあります。検証データは `validation_fraction` の既定の 10% で、どの行を選ぶかは `random_state` で決まります。`random_state` の既定は `None` で、学習のたびに違う乱数を使います。
+`HistGradientBoostingRegressor` では `early_stopping` のデフォルトは `'auto'` で、[scikit-learn 1.9.1 の文書](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html)には「行数が 10,000 より多ければ early stopping を使う」とあります。検証データは `validation_fraction` のデフォルトである 10% で、どの行を選ぶかは `random_state` で決まります。`random_state` のデフォルトは `None` で、学習のたびに違う乱数を使います。
 
 <br>
 
-以下は、冒頭の図を作ったコードです。学習用のデータから同じ順に `n` 行を取り、既定の設定で 10 回学習します。同じ行で `max_iter=1000` も 10 回学習し、木の本数を数えます。
+以下は、最初の図を作ったコードです。学習用のデータから同じ順に `n` 行を取り、デフォルトの設定で 10 回学習します。同じ行で `max_iter=1000` も 10 回学習し、木の本数をカウントします。
 
 最初の `np.random.seed(0)` は、本記事の数字を再現できるようにするためだけの行です。`random_state` を渡さない学習は NumPy の大域の乱数を順に使うので、10 回の学習は互いに違う乱数を使い、スクリプト全体を流し直した時だけ同じ結果になります。
 
@@ -282,7 +282,7 @@ for n in sizes:
 
 10,000 行までは `do_early_stopping_` が `False` で、R² の最小と最大が一致し、`max_iter=1000` の木は 10 回とも 1000 本です。10,001 行からは `True` になり、R² は 10 回とも違い、木の本数は 99〜334 本に散らばりました。以下は、その木の本数を並べた図です。
 
-{{< figure src="gradient-boosting_n_iter.webp" alt="横軸は学習に使った行数で、冒頭の図と同じ 8 つ。縦軸は max_iter=1000 で学習した木の本数。10,000 行までは 10 回とも 1000 本で点が重なる。10,001 行からは 99〜334 本に 10 個の点が散らばる" caption="max_iter=1000 で 10 回ずつ学習した時の木の本数" align="center" >}}
+{{< figure src="gradient-boosting_n_iter.webp" alt="横軸は学習に使った行数で、最初の図と同じ 8 つ。縦軸は max_iter=1000 で学習した木の本数。10,000 行までは 10 回とも 1000 本で点が重なる。10,001 行からは 99〜334 本に 10 個の点が散らばる" caption="max_iter=1000 で 10 回ずつ学習した時の木の本数" align="center" >}}
 
 10,001 行では、1 行足しただけで、学習する木が 1000 本から 100〜249 本に減り、学習に使う行は 10,001 行から 9,000 行ほどに減ります。R² が学習のたびに変わるのは、検証データに回る 1,000 行ほどが毎回入れ替わり、学習に使う行と止まる本数が変わるからです。
 
@@ -307,15 +307,15 @@ for label, params in [("random_state=0", {"random_state": 0}), ("early_stopping=
 
 <br>
 
-この境目は、[交差検証](../cross-validation/)でも効きます。データ全体が 12,000 行でも、5 分割の学習側は 9,600 行で、early stopping は入りません。同じ設定で全データを学習し直した本番のモデルだけが、10% を検証に回して途中で止まります。交差検証で測ったモデルと本番のモデルの作り方を揃えるなら、`early_stopping` を `True` か `False` に明示します。
+この境目は、[交差検証](../cross-validation/)でも効きます。データ全体が 12,000 行でも、5 分割の学習側は 9,600 行で、early stopping は入りません。同じ設定で全データを学習し直した本番のモデルだけが、10% を検証に回して途中で止まります。交差検証で計測したモデルと本番のモデルの作り方を揃えるなら、`early_stopping` を `True` か `False` に明示します。
 
 ---
 
 ### 表のデータで最初に試す時に確かめること
 
-勾配ブースティングを手元の表のデータに使う時は、まず `HistGradientBoostingRegressor` か `HistGradientBoostingClassifier` から始めます。前の節の比較のとおり、California Housing では `GradientBoostingRegressor` より 1 桁以上短い時間で学習し、既定値のままで最も高い R² でした。比べる相手として、[線形回帰](../linear-regression/)か[ロジスティック回帰](../logistic-regression/)、RandomForest のスコアも同じ分け方で測っておきます。数百行ほどの小さいデータでは、木を何百本も足す前にデータが足りなくなるので、これらの方が安定することがあります。
+勾配ブースティングを手元の表のデータに使う時は、まず `HistGradientBoostingRegressor` か `HistGradientBoostingClassifier` から始めます。前の節の比較のとおり、California Housing では `GradientBoostingRegressor` より 1 桁以上短い時間で学習し、デフォルト値のままで最も高い R² でした。比べる相手として、[線形回帰](../linear-regression/)か[ロジスティック回帰](../logistic-regression/)、RandomForest のスコアも同じ分け方で計測しておきます。数百行ほどの小さいデータでは、木を何百本も足す前にデータが足りなくなるので、これらの方が安定することがあります。
 
-次に、`early_stopping` と `random_state` を明示します。冒頭の図のように、書かなければ行数が 10,000 を超えたかどうかで、検証用に 10% を取り分けるか、学習のたびに結果が変わるかが黙って切り替わります。以下は、本記事の実験と scikit-learn 1.9.1 の文書から、書き方ごとの振る舞いを並べた表です。
+次に、`early_stopping` と `random_state` を明示します。最初の図のように、書かなければ行数が 10,000 を超えたかどうかで、検証用に 10% を取り分けるか、学習のたびに結果が変わるかが黙って切り替わります。以下は、本記事の実験と scikit-learn 1.9.1 の文書から、書き方ごとの挙動を並べた表です。
 
 | 書き方 | 10,000 行以下 | 10,001 行以上 |
 |---|---|---|
@@ -333,4 +333,4 @@ for label, params in [("random_state=0", {"random_state": 0}), ("early_stopping=
 
 学習した後に、どの列が効いたかを見るなら[特徴量重要度](../feature-importance/)を使います。分類で出した確率をそのまま判断に使うなら、その確率が実際の割合と合っているかを[確率の校正](../probability-calibration/)で確認します。
 
-同じ設定で 2 回学習してスコアが変わったら、冒頭の図のように、学習に渡した行数が 10,000 を超えていないかを最初に見てください。
+同じ設定で 2 回学習してスコアが変わったら、最初の図のように、学習に渡した行数が 10,000 を超えていないかを最初に見てください。

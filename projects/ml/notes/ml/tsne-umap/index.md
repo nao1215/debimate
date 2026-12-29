@@ -73,7 +73,7 @@ for perp in [5, 30, 100, 500]:
 ![perplexity による t-SNE 結果の変化](./tsne_perplexity_sensitivity.png)
 
 - perplexity = 5: 1 つの数字が複数の小さな島に割れます
-- perplexity = 30: 数字ごとに 1 つの島にまとまります（scikit-learn の既定値）
+- perplexity = 30: 数字ごとに 1 つの島にまとまります（scikit-learn のデフォルト値）
 - perplexity = 100: 島はまだ分かれていますが、間の隙間が狭くなります
 - perplexity = 500: 島同士が接し、境界が不明瞭になります
 
@@ -86,8 +86,8 @@ for perp in [5, 30, 100, 500]:
 UMAP も近傍を保つ手法で、元の空間で k 近傍のグラフを作り、そのグラフに近い形を低次元に描きます。t-SNE との実用上の違いは次の通りです。
 
 - 学習済みの写像で新しいデータを変換できる（`reducer.transform(X_new)`）。scikit-learn の `TSNE` には `transform` がありません
-- 出力を 4 次元以上にできる。scikit-learn の t-SNE は既定の Barnes-Hut 法だと 3 次元までです
-- 大きなデータで速い。[umap-learn のベンチマーク](https://umap-learn.readthedocs.io/en/latest/benchmarking.html)では、umap-learn 0.6.0 と scikit-learn 1.9.0 を 64 スレッドで動かした時、70,000 枚の手書き数字 MNIST で UMAP が約 8.6 秒、scikit-learn の t-SNE が約 102 秒でした。1797 枚の digits では、手元で t-SNE 1.9 秒、UMAP 4.1 秒と逆転します
+- 出力を 4 次元以上にできる。scikit-learn の t-SNE はデフォルトの Barnes-Hut 法だと 3 次元までです
+- 大きなデータで速い。[umap-learn のベンチマーク](https://umap-learn.readthedocs.io/en/latest/benchmarking.html)では、umap-learn 0.6.0 と scikit-learn 1.9.0 を 64 スレッドで動かした時、70,000 枚の手書き数字 MNIST で UMAP が約 8.6 秒、scikit-learn の t-SNE が約 102 秒でした。1797 枚の digits では、ローカルで t-SNE 1.9 秒、UMAP 4.1 秒と逆転します
 
 主要なハイパーパラメータは `n_neighbors`（近傍の数）と `min_dist`（低次元での点同士の最小間隔）です。次のコードも上の `X` を使った抜粋です。
 
@@ -104,7 +104,7 @@ for n_neighbors in [5, 15, 50]:
 - `min_dist` を小さく: 島が密に縮みます
 - `min_dist` を大きく: 島の中の点が広がり、島同士が近づきます
 
-既定値は `n_neighbors=15, min_dist=0.1` です。EDA（探索的データ分析）では複数の設定を並べ、どの設定でも残る島だけを信用します。
+デフォルト値は `n_neighbors=15, min_dist=0.1` です。EDA（探索的データ分析）では複数の設定を並べ、どの設定でも残る島だけを信用します。
 
 ---
 
@@ -136,13 +136,13 @@ UMAP trustworthiness=0.985
 
 PCA は分散の大きい x・z 方向へ射影するので、渦巻きの断面が残ったまま幅（y）が消えます。UMAP は色の順序を保って渦巻きをほどきますが、シートは途中で裂け、黄緑の端が切り離されています。
 
-シートの本当の座標（巻き方向の位置と y）に対する近傍の保ち方を [trustworthiness](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.trustworthiness.html)（埋め込みでの近傍 10 点が元でも近傍かを 0〜1 で表す指標）で測ると、上の出力の通り PCA が 0.840、UMAP が 0.985 でした。近傍は保てても、全体の形まで正しく展開できるとは限りません。
+シートの本当の座標（巻き方向の位置と y）に対する近傍の保ち方を [trustworthiness](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.trustworthiness.html)（埋め込みでの近傍 10 点が元でも近傍かを 0〜1 で表す指標）で計測すると、上の出力の通り PCA が 0.840、UMAP が 0.985 でした。近傍は保てても、全体の形まで正しく展開できるとは限りません。
 
 ---
 
 ### 散布図の距離の意味
 
-UMAP の島は t-SNE よりはっきり分かれていましたが、島同士の距離は元データの距離を表しているのでしょうか。数字ごとの重心を 64 次元と 2 次元でそれぞれ求め、10 個の重心から作る 45 組の距離の順位がどれだけ一致するかを [Spearman の順位相関](../../math/correlation/)で比べます。あわせて、各点の近傍 10 点がどれだけ保たれたかを trustworthiness で測ります。最初のコードの `X_pca`・`X_tsne`・`X_umap` と、Swiss Roll の節で import した `np`・`trustworthiness` を使います。
+UMAP の島は t-SNE よりはっきり分かれていましたが、島同士の距離は元データの距離を表しているのでしょうか。数字ごとの重心を 64 次元と 2 次元でそれぞれ求め、10 個の重心から作る 45 組の距離の順位がどれだけ一致するかを [Spearman の順位相関](../../math/correlation/)で比べます。あわせて、各点の近傍 10 点がどれだけ保たれたかを trustworthiness で計測します。最初のコードの `X_pca`・`X_tsne`・`X_umap` と、Swiss Roll の節で import した `np`・`trustworthiness` を使います。
 
 ```python
 from scipy.spatial.distance import pdist
@@ -166,7 +166,7 @@ UMAP  重心間距離の順位相関=0.54 trustworthiness=0.989
 
 近傍の保ち方は t-SNE と UMAP がほぼ 0.99 で、同じ島の中で隣り合う点は元でも近いと読めます。一方で、島同士の距離の順位は UMAP が 0.54 と最も低くなりました。`random_state` を 0〜4 に変えても、UMAP は 0.54〜0.62、t-SNE は 0.82 でした。
 
-「UMAP は t-SNE より島同士の配置（大局構造）を保つ」とよく言われますが、この例では逆です。[Kobak と Linderman](https://doi.org/10.1038/s41587-020-00809-z) は、UMAP が大局構造で優れるとした比較の差は、手法ではなく初期値の違いから来ると報告しています。scikit-learn の t-SNE は 1.2 から PCA 初期化が既定になっており、上の t-SNE もその既定値で動いています。
+「UMAP は t-SNE より島同士の配置（大局構造）を保つ」とよく言われますが、この例では逆です。[Kobak と Linderman](https://doi.org/10.1038/s41587-020-00809-z) は、UMAP が大局構造で優れるとした比較の差は、手法ではなく初期値の違いから来ると報告しています。scikit-learn の t-SNE は 1.2 から PCA 初期化がデフォルトになっており、上の t-SNE もそのデフォルト値で動いています。
 
 <br>
 

@@ -24,7 +24,7 @@ flowchart LR
 
 本記事では、次の疑問を順に扱います。
 
-- レスポンスの速さは、なぜ平均ではなく P99 で測るのか
+- レスポンスの速さは、なぜ平均ではなく P99 で計測するのか
 - 事前に全件を計算するバッチ推論は、いつ安くなるのか
 - 同じモデルを API とバッチ処理で使うと、コードはどう違うのか
 - レプリカやキャッシュを増やすと、遅いリクエストはどこまで減るのか
@@ -46,7 +46,7 @@ flowchart LR
 
 ---
 
-### レスポンスタイムは平均ではなく P99 で測る
+### レスポンスタイムは平均ではなく P99 で計測する
 
 オンライン推論のレスポンスタイムは、平均ではなく P95（95 パーセンタイル）や P99 で決めます。P99 は、全リクエストを速い順に並べた時に 99% 目の位置にあるレスポンスタイムです。ユーザーが覚えているのは遅かった時なので、遅い側の裾を見る指標を使います。
 
@@ -75,7 +75,7 @@ P99 = 159.6ms
 
 同じデータをヒストグラムにした図が次です。
 
-{{< figure src="serving_latency_distribution.svg" alt="10 万リクエストのレスポンスタイムのヒストグラム。山は 30ms 前後にあり、右に長い裾が伸びる。縦線で P50 = 26ms、P95 = 83ms、P99 = 160ms を示す" caption="オンライン推論で測ったレスポンスタイムの分布と、P50・P95・P99" align="center" >}}
+{{< figure src="serving_latency_distribution.svg" alt="10 万リクエストのレスポンスタイムのヒストグラム。山は 30ms 前後にあり、右に長い裾が伸びる。縦線で P50 = 26ms、P95 = 83ms、P99 = 160ms を示す" caption="オンライン推論で計測したレスポンスタイムの分布と、P50・P95・P99" align="center" >}}
 
 平均は 34ms で、P50（中央値）の 26ms と大差ありません。一方で P99 は 160ms あり、P50 の約 6 倍です。100 回に 1 回は 160ms 以上待つユーザーがいるのに、平均だけを見ていると気付けません。
 
@@ -174,7 +174,7 @@ def healthz():
 
 以前の `models:/churn-classifier/Production` のようなステージ指定は、MLflow 2.9.0 から[非推奨](https://mlflow.org/docs/latest/ml/model-registry/workflow/)です。
 
-`/healthz` は [Kubernetes の liveness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) 用、`/predict` が本体です。`model.predict` の前後で時間を測って [Prometheus](https://prometheus.io/) などに送れば、前節のような分布を本番で確認できます。
+`/healthz` は [Kubernetes の liveness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) 用、`/predict` が本体です。`model.predict` の前後で時間を計測して [Prometheus](https://prometheus.io/) などに送れば、前節のような分布を本番で確認できます。
 
 <br>
 
@@ -316,7 +316,7 @@ hit=70%: P50 =   3.8ms, P99 = 110.6ms
 
 ### 数学での使いどころ
 
-- 待ち行列理論（queueing theory）: M/M/c モデルで、レプリカ数と待ち時間の関係を見積もる
+- 待ち行列理論（queueing theory）: M/M/c モデルで、レプリカ数と待ち時間の関係を推定する
 - パーセンタイル: 平均ではなく P50/P95/P99 で評価する（[四分位点](../../math/quantile/) の応用）
 - 新旧モデルの比較: canary deployment で得た指標の差を[仮説検定](../../math/hypothesis-test/)で確かめる
 

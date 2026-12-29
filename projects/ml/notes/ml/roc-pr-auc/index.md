@@ -1,5 +1,5 @@
 ---
-title: "ROC-AUC / PR-AUC - 閾値を決めずにランキングの良さを測る"
+title: "ROC-AUC / PR-AUC - 閾値を決めずにランキングの良さを計測する"
 date: 2026-05-24
 draft: false
 series: ["機械学習ノート", "Machine Learning"]
@@ -8,13 +8,13 @@ weight: 2
 topics: ["Machine Learning（評価・概念・アルゴリズム）"]
 ---
 
-ROC-AUC（Receiver Operating Characteristic - Area Under the Curve）と PR-AUC（Precision-Recall - Area Under the Curve）は、二値分類モデルの性能を「閾値に依存せず」 1 つの数で比較するための指標です。両者は同じ予測スコアから計算できます。ただし、不均衡データ（陽性クラスが極端に少ないデータ）における振る舞いが大きく違うため、目的によって使い分けます。
+ROC-AUC（Receiver Operating Characteristic - Area Under the Curve）と PR-AUC（Precision-Recall - Area Under the Curve）は、二値分類モデルの性能を「閾値に依存せず」 1 つの数で比較するための指標です。両者は同じ予測スコアから計算できます。ただし、不均衡データ（陽性クラスが極端に少ないデータ）における挙動が大きく違うため、目的によって使い分けます。
 
 ROC-AUC は、陽性と陰性の比率が変わっても値がほとんど変わりません。そのため、陽性が少ないデータで「陽性と判定した中に誤検知がどれだけ混ざるか」は ROC-AUC から読み取れず、PR-AUC を併用します。詳しい対処手段は [クラス不均衡](../class-imbalance/) のノートで扱います。
 
 ---
 
-### 何を測っているか
+### 何を計測しているか
 
 ROC-AUC と PR-AUC は、いずれもモデルが出した「陽性である確率」 (`y_score`) を真のラベル (`y_true`, 0/1) と突き合わせて、閾値 `t` を 1.0 から 0.0 まで動かしながら点を打って描いた曲線を 1 つの数にまとめたものです。閾値 1 つにつき次の 4 つの値が決まります。
 
@@ -142,7 +142,7 @@ plt.legend(); plt.tight_layout()
 plt.savefig("roc-pr-auc_pr_imbalance.svg", bbox_inches="tight")
 ```
 
-PR-AUC が下がる理由は、陽性の 80% を拾う閾値で件数を数えると分かります。
+PR-AUC が下がる理由は、陽性の 80% を拾う閾値で件数をカウントすると分かります。
 
 ```python
 for ratio in [0.5, 0.1, 0.02]:
