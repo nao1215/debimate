@@ -15,9 +15,9 @@ topics: ["Metadata"]
 
 縦長に切り抜いたフクロウの写真を反時計回りに 90° 回して横長の画素にし、Orientation に「時計回りに 90° 回して表示する」を表す 6 を書いた JPEG を作りました。カメラを縦に構えて撮影し、画素を回さずに保存した場合を再現したファイルで、画素は 1200×900 の横長です。このファイルを 5 通りで読み込み・保存しました。保存したファイルは、Orientation に従って向きを直してから並べています。
 
-{{< figure src="images/cover.webp" alt="同じ JPEG を 5 通りで表示した結果。Chrome の img 要素はタグに従って回し、杭の上に立つフクロウが正しい向きで見える。Pillow の Image.open で読んだ画素と、Pillow で縮めて保存したサムネイルと、exiftool でメタデータを全て消したファイルは、反時計回りに 90° 回転していて、フクロウの頭が左にある。回した後に元の Exif を付けて保存したファイルは、時計回りに 90° 回転していて、頭が右にある" caption="Orientation が 6 の JPEG を 5 通りで表示した結果（写真は Charles J. Sharp による CC BY-SA 4.0 の作品を切り抜き・縮小）" align="center" >}}
+{{< figure src="images/cover.webp" alt="同じ JPEG を 5 通りで表示した結果。Chrome の img 要素はタグに従って回し、杭の上に立つフクロウが正しい向きで見える。Pillow の Image.open で読んだ画素と、Pillow で縮小して保存したサムネイルと、exiftool でメタデータを全て消したファイルは、反時計回りに 90° 回転していて、フクロウの頭が左にある。回した後に元の Exif を付けて保存したファイルは、時計回りに 90° 回転していて、頭が右にある" caption="Orientation が 6 の JPEG を 5 通りで表示した結果（写真は Charles J. Sharp による CC BY-SA 4.0 の作品を切り抜き・縮小）" align="center" >}}
 
-ブラウザは Orientation に従って回すので、正しい向きで見えます。Python の画像ライブラリ [Pillow](https://pillow.readthedocs.io/) で読み込んだ画素はそのままでは横向きで、縮めて保存するとタグが消え、横向きのサムネイルができます。メタデータを編集するツールの [ExifTool](https://exiftool.org/) でメタデータを全て消したファイルも、横向きになります。画素を回した後に元のメタデータを付け直すと、Orientation 6 に従ってもう一度時計回りに 90° 回され、フクロウの頭が右を向きます。
+ブラウザは Orientation に従って回すので、正しい向きで見えます。Python の画像ライブラリ [Pillow](https://pillow.readthedocs.io/) で読み込んだ画素はそのままでは横向きで、縮小して保存するとタグが消え、横向きのサムネイルができます。メタデータを編集するツールの [ExifTool](https://exiftool.org/) でメタデータを全て消したファイルも、横向きになります。画素を回した後に元のメタデータを付け直すと、Orientation 6 に従ってもう一度時計回りに 90° 回され、フクロウの頭が右を向きます。
 
 <br>
 
@@ -25,7 +25,7 @@ topics: ["Metadata"]
 
 - Orientation の 8 つの値はそれぞれ何を表すのか。
 - よく使うライブラリは読み込む時に向きを直すのか。
-- 縮めて保存すると、なぜ横を向いたり、2 回回ったりするのか。
+- 縮小して保存すると、なぜ横を向いたり、2 回回ったりするのか。
 - 向きはファイルのどこに書いてあり、JPEG 以外の形式ではどう扱われるのか。
 - ブラウザはいつ向きを使うのか。
 
@@ -91,7 +91,7 @@ up.save("thumb.jpg")  # 192x256 の正しい向きのサムネイル
 
 ### 書き出す時に向きを間違う箇所
 
-向きを補正する前に Orientation が消えると、必要な補正が失われます。補正した後に古い Orientation を付け直すと、同じ補正が重ねて掛かります。Pillow で縮めて保存する流れで、サムネイルを作る処理のどこでタグが消えるかを並べました。
+向きを補正する前に Orientation が消えると、必要な補正が失われます。補正した後に古い Orientation を付け直すと、同じ補正が重ねて掛かります。Pillow で縮小して保存する流れで、サムネイルを作る処理のどこでタグが消えるかを並べました。
 
 ```mermaid
 flowchart LR
@@ -112,7 +112,7 @@ Pillow の `save` は `exif` 引数を渡さない限り Exif を書きません
 
 画素は正しい向きなのに、Orientation には回す前の 6 が残っています。タグに従ってもう一度時計回りに 90° 回され、フクロウの頭が右を向きます。撮影日時などを残したい時は、`save(exif=up.getexif())` のように、回した後の画像から取った Exif を渡します。回した後の Exif には Orientation が入らないので、正しい向きのままでした。
 
-縮めた後にタグをどう扱うかは、ツールごとに違います。lab で各ツールに縮小させ、保存したファイルを Pillow で開いて Orientation に従って直した向きは、次の通りです。
+縮小した後にタグをどう扱うかは、ツールごとに違います。lab で各ツールに縮小させ、保存したファイルを Pillow で開いて Orientation に従って直した向きは、次の通りです。
 
 | 処理 | 保存したファイル | Orientation に従って直した向き |
 |---|---|---|
@@ -122,7 +122,7 @@ Pillow の `save` は `exif` 引数を渡さない限り Exif を書きません
 | ImageMagick の `-resize 25%` | 画素は横、Orientation 6 | 正しい向き |
 | ImageMagick の `-auto-orient -strip -resize 25%` | 画素を回す、Orientation なし | 正しい向き |
 
-libvips の [thumbnail](https://www.libvips.org/API/current/ctor.Image.thumbnail.html) は既定で Orientation に従って画素を回し、Orientation を 1（そのまま）にして書きました。ImageMagick の `-resize` は画素を回さず Orientation を残すので、タグに従うソフトウェアでは正しく見えます。
+libvips の [thumbnail](https://www.libvips.org/API/current/ctor.Image.thumbnail.html) はデフォルトで Orientation に従って画素を回し、Orientation を 1（そのまま）にして書きました。ImageMagick の `-resize` は画素を回さず Orientation を残すので、タグに従うソフトウェアでは正しく見えます。
 
 正しく見える 4 つのうち、画素そのものが正しい向きなのは libvips と `-auto-orient` だけです。タグを残しただけのファイルは、後でタグを見ないソフトウェアに渡すと、また横を向きます。
 
@@ -174,7 +174,7 @@ Chrome は img 要素の画像を Orientation に従って回して表示しま�
 
 `image-orientation: none` を指定すると回さなくなりますが、効かない画像があります。ページと画像の配信元（オリジン）が違う時です。lab では最初に HTML と画像を file:// で開いて撮り、実験した Chrome では、この画像がページと同じオリジンとして扱われず、`none` を指定しても回して表示されました。ローカルの HTTP サーバーから、ページと同じオリジンで配ると、横向きで表示されました。
 
-{{< figure src="images/browser.webp" alt="Chrome で Orientation が 6 の画像を表示した 3 枚。1 枚目は既定の from-image で、同じオリジンの画像を回して正しい向きで表示。2 枚目は image-orientation: none を指定し、同じオリジンの画像を回さずに横向きで表示。3 枚目は none を指定しても、file:// で開いた別オリジン扱いの画像は回して表示" caption="Chrome 158 で Orientation が 6 の画像を表示した結果" align="center" width="760" >}}
+{{< figure src="images/browser.webp" alt="Chrome で Orientation が 6 の画像を表示した 3 枚。1 枚目はデフォルトの from-image で、同じオリジンの画像を回して正しい向きで表示。2 枚目は image-orientation: none を指定し、同じオリジンの画像を回さずに横向きで表示。3 枚目は none を指定しても、file:// で開いた別オリジン扱いの画像は回して表示" caption="Chrome 158 で Orientation が 6 の画像を表示した結果" align="center" width="760" >}}
 
 別オリジンの画像を回すかどうかをページから変えられると、ページのスクリプトが、別オリジンから来た画像の情報を知ることができてしまいます。正方形でない画像なら、`from-image` と `none` で表示した幅と高さを比べると、縦横を入れ替える向きのタグがあるかを推測できます。
 
@@ -191,13 +191,13 @@ flowchart LR
 
 <br>
 
-CSS Images 3 の [Image Metadata](https://www.w3.org/TR/css-images-3/#url-metadata) の節では、画像データより後ろにある向きのメタデータは無視するのが望ましいとされています。JPEG では、バイト列の図のように、APP1 が画像の符号化データより前にあります。[PNG の仕様](https://www.w3.org/TR/png-3/#5ChunkOrdering)も、eXIf を画像データの IDAT チャンクより前に置くと決めています。
+CSS Images 3 の [Image Metadata](https://www.w3.org/TR/css-images-3/#url-metadata) の節では、画像データより後段にある向きのメタデータは無視するのが望ましいとされています。JPEG では、バイト列の図のように、APP1 が画像の符号化データより前にあります。[PNG の仕様](https://www.w3.org/TR/png-3/#5ChunkOrdering)も、eXIf を画像データの IDAT チャンクより前に置くと決めています。
 
-仕様に反する並びで比べるため、eXIf を IDAT の後ろへ移した PNG も作りました。図の IHDR は幅と高さ、iCCP はカラープロファイル、IEND はファイルの終わりを表すチャンクです。
+仕様に反する並びで比べるため、eXIf を IDAT の後段へ移した PNG も作りました。図の IHDR は幅と高さ、iCCP はカラープロファイル、IEND はファイルの終わりを表すチャンクです。
 
-{{< figure src="images/chunks.webp" alt="PNG のチャンクを先頭から順に並べた 2 行。上の行は IHDR、iCCP、eXIf、IDAT、IEND の順で、IDAT の手前の赤い線（画像データの開始位置）より前に eXIf があり、Chrome は回して表示した。下の行は IHDR、iCCP、IDAT、eXIf、IEND の順で、赤い線より後ろに eXIf があり、Chrome は回さずに横向きで表示した" caption="eXIf の位置と、Chrome での表示" align="center" width="760" >}}
+{{< figure src="images/chunks.webp" alt="PNG のチャンクを先頭から順に並べた 2 行。上の行は IHDR、iCCP、eXIf、IDAT、IEND の順で、IDAT の手前の赤い線（画像データの開始位置）より前に eXIf があり、Chrome は回して表示した。下の行は IHDR、iCCP、IDAT、eXIf、IEND の順で、赤い線より後段に eXIf があり、Chrome は回さずに横向きで表示した" caption="eXIf の位置と、Chrome での表示" align="center" width="760" >}}
 
-eXIf を IDAT の後ろへ移した PNG を Chrome は回さず、横向きで表示しました。
+eXIf を IDAT の後段へ移した PNG を Chrome は回さず、横向きで表示しました。
 
 ---
 

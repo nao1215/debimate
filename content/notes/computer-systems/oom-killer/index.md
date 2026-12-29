@@ -36,7 +36,7 @@ GUI が数分間固まると、OS やデスクトップ環境が不安定だと�
 
 Linux では、プロセスが確保したメモリにすぐ物理メモリが割り当てられるわけではありません。物理メモリのページは、プロセスが初めてそのメモリに触れた時点で割り当てられます（[カーネルの文書](https://docs.kernel.org/admin-guide/mm/concepts.html)）。
 
-上記に加えて、Linux は物理メモリとスワップで裏付けられる量を超えるメモリの要求を受け付けることがあります。これをオーバーコミット（overcommit）と呼び、方針は [`vm.overcommit_memory`](https://docs.kernel.org/admin-guide/sysctl/vm.html#overcommit-memory) で変えられます。既定の 0 では、明らかに過大な要求だけを断ります（[Overcommit Accounting](https://docs.kernel.org/mm/overcommit-accounting.html)）。
+上記に加えて、Linux は物理メモリとスワップで裏付けられる量を超えるメモリの要求を受け付けることがあります。これをオーバーコミット（overcommit）と呼び、方針は [`vm.overcommit_memory`](https://docs.kernel.org/admin-guide/sysctl/vm.html#overcommit-memory) で変えられます。デフォルトの 0 では、明らかに過大な要求だけを断ります（[Overcommit Accounting](https://docs.kernel.org/mm/overcommit-accounting.html)）。
 
 そのため、`malloc` は成功したのに、後でメモリに書き込む段階になって物理メモリが足りなくなる状況が起きます。
 
@@ -81,14 +81,14 @@ Fuzzing が作る 1MB 程度の入力でも、確保するメモリは十数 GB 
 
 ### earlyoom：カーネルより早く終了させる
 
-earlyoom は、ユーザー空間で空きメモリを監視し、カーネルの OOM killer より早い段階でプロセスを終了させるデーモンです。[マニュアル](https://github.com/rfjakob/earlyoom/blob/master/MANPAGE.md)によれば、既定では空きメモリ（`MemAvailable`、他のプロセスを止めずに使えるメモリの見積もり）と空きスワップがどちらも 10% 以下になると `SIGTERM` を送り、5% 以下になると `SIGKILL` を送ります。
+earlyoom は、ユーザー空間で空きメモリを監視し、カーネルの OOM killer より早い段階でプロセスを終了させるデーモンです。[マニュアル](https://github.com/rfjakob/earlyoom/blob/master/MANPAGE.md)によれば、デフォルトでは空きメモリ（`MemAvailable`、他のプロセスを止めずに使えるメモリの推定）と空きスワップがどちらも 10% 以下になると `SIGTERM` を送り、5% 以下になると `SIGKILL` を送ります。
 
 ```console
 $ sudo apt install earlyoom
 $ systemctl status earlyoom
 ```
 
-利点は、カーネルの OOM killer より前に介入するので、GUI が長く固まる時間を短くできることです。冒頭の図で言えば、破線の縦線で示した時点で介入します。しかし、earlyoom が見ているのは空きの割合であり、GUI の応答そのものは見ていません。閾値に届く前に固まり始めることもあり、固まらないことを保証するものではありません。
+利点は、カーネルの OOM killer より前に介入するので、GUI が長く固まる時間を短くできることです。最初の図で言えば、破線の縦線で示した時点で介入します。しかし、earlyoom が見ているのは空きの割合であり、GUI の応答そのものは見ていません。閾値に届く前に固まり始めることもあり、固まらないことを保証するものではありません。
 
 欠点は、待てば終わったかもしれない処理も終了させることです。大きなビルドのように一時的にメモリを使う処理が終了される場合は、空きメモリの閾値を `-m`（空きスワップの閾値は `-s`）で下げます。`--avoid` を使うと、指定したプロセスの点数から 300 を引いて選ばれにくくできます。対象から完全に外すのは `--ignore` です。
 
@@ -102,9 +102,9 @@ $ systemctl status earlyoom
 
 earlyoom は固まる時間を短くしますが、メモリを使い切る処理を直すわけではありません。jsonize の場合は、保持する行数に上限を付ける修正が根本対策です。
 
-テストや Fuzzing のように、使うメモリの量を見積もりにくい処理は、動かす側で上限を付けます。Go には [`GOMEMLIMIT`](https://pkg.go.dev/runtime#hdr-Environment_Variables) がありますが、これは Go のランタイムが管理するメモリの目標値で、超えることもあります。保持し続けるデータが増える処理は、GOMEMLIMIT では止まりません。
+テストや Fuzzing のように、使うメモリの量を推定しにくい処理は、動かす側で上限を付けます。Go には [`GOMEMLIMIT`](https://pkg.go.dev/runtime#hdr-Environment_Variables) がありますが、これは Go のランタイムが管理するメモリの目標値で、超えることもあります。保持し続けるデータが増える処理は、GOMEMLIMIT では止まりません。
 
-確実に止めるには、Linux カーネルの [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) を使います。cgroup は、プロセスのまとまりごとに CPU やメモリの上限を付ける機能です。cgroup のメモリが上限に達し、回収しても収まらない場合、OOM killer はその cgroup の中だけからプロセスを選びます。コンテナに付けるメモリの上限もこの仕組みで付けられています。そのため、[Sidecar](/notes/software-architecture/sidecar/) のように同じ Pod にログ転送などの補助コンテナを置いても、補助コンテナに個別のメモリ上限を付ければ、その上限に達した時の終了候補は補助コンテナ内のプロセスだけです。
+確実に止めるには、Linux カーネルの [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) を使います。cgroup は、プロセスのまとまりごとに CPU やメモリの上限を付ける機能です。cgroup のメモリが上限に達し、回収しても上限以内にならない場合、OOM killer はその cgroup の中だけからプロセスを選びます。コンテナに付けるメモリの上限もこの仕組みで付けられています。そのため、[Sidecar](/notes/software-architecture/sidecar/) のように同じ Pod にログ転送などの補助コンテナを置いても、補助コンテナに個別のメモリ上限を付ければ、その上限に達した時の終了候補は補助コンテナ内のプロセスだけです。
 
 #### 実験：cgroup の上限で OOM killer を起こす
 
@@ -147,4 +147,4 @@ Memory cgroup out of memory: Killed process 818544 (python3) total-vm:221812kB, 
 
 `constraint=CONSTRAINT_MEMCG` は、システム全体ではなく cgroup（memcg）の上限で OOM killer が動いたことを示します。`Killed process 818544 (python3)` は、プロセス ID が 818544 の python3 を終了させたという記録です。この間、PC で動く他のプロセスと GUI は普段通りに動いていました。ログの全体は [lab/output.txt](https://github.com/nao1215/debimate/blob/main/content/notes/computer-systems/oom-killer/lab/output.txt) にあります。
 
-Fuzzing のようにメモリの使い方を見積もれない処理も、同じように `systemd-run` で上限を付けて動かせば、その上限に達した時の終了候補を cgroup 内のプロセスに限れます。受け取った画像のデコードも、小さなファイルが巨大な画素配列になることがあり、[Decompression Bomb](/notes/image-processing/decompression-bomb/) のノートで、cgroup の上限とアドレス空間の上限で止まり方を比べています。
+Fuzzing のようにメモリの使い方を推定できない処理も、同じように `systemd-run` で上限を付けて動かせば、その上限に達した時の終了候補を cgroup 内のプロセスに限れます。受け取った画像のデコードも、小さなファイルが巨大な画素配列になることがあり、[Decompression Bomb](/notes/image-processing/decompression-bomb/) のノートで、cgroup の上限とアドレス空間の上限で止まり方を比べています。

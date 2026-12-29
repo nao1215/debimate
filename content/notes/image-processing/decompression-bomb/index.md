@@ -11,11 +11,11 @@ topics: ["Security"]
 
 Decompression Bomb は、小さな圧縮データから大量のデータを展開させるファイルです。画像では、数 KB〜数 MB のファイルが、デコードすると数 GB の画素配列になります。ユーザーがアップロードした画像を縮小する Web サービスでは、1 枚の入力で処理するプロセスがメモリを使い切ることがあります。
 
-展開すると大きくなる画像を自分の PC で作り、Python の画像ライブラリ [Pillow](https://pillow.readthedocs.io/) でデコードして、使ったメモリを測りました。メモリは、プロセスが実際に物理メモリに載せている量である RSS（Resident Set Size）のピークで測っています。
+展開すると大きくなる画像を自分の PC で作り、Python の画像ライブラリ [Pillow](https://pillow.readthedocs.io/) でデコードして、使ったメモリを計測しました。メモリは、プロセスが実際に物理メモリに載せている量である RSS（Resident Set Size）のピークで計測しています。
 
-{{< figure src="images/cover.webp" alt="横軸にファイルの大きさ、縦軸にデコードした時の RSS のピークを取った対数の散布図。WebP 可逆 16383×16383 は 10.3 KB で 4.02 GB、PNG RGBA 20000×20000 は 1.5 MB で 1.51 GB、JPEG プログレッシブ 20000×20000 は 1.5 MB で 1.14 GB、PNG 1 ビット 20000×20000 は 47.7 KB で 400 MB、PNG グレー 20000×20000 は 380.7 KB で 398 MB、JPEG ベースライン 20000×20000 は 4.5 MB で 401 MB。これらは既定の MAX_IMAGE_PIXELS では Image.open で止まる赤い × で、PNG RGBA 13000×13000 だけは 642.3 KB で 661 MB を使い、警告だけでデコードされる黄土色の丸" caption="展開すると大きくなる画像を Pillow でデコードした時のメモリ（止まる画像は MAX_IMAGE_PIXELS = None で測った値）" align="center" >}}
+{{< figure src="images/cover.webp" alt="横軸にファイルの大きさ、縦軸にデコードした時の RSS のピークを取った対数の散布図。WebP 可逆 16383×16383 は 10.3 KB で 4.02 GB、PNG RGBA 20000×20000 は 1.5 MB で 1.51 GB、JPEG プログレッシブ 20000×20000 は 1.5 MB で 1.14 GB、PNG 1 ビット 20000×20000 は 47.7 KB で 400 MB、PNG グレー 20000×20000 は 380.7 KB で 398 MB、JPEG ベースライン 20000×20000 は 4.5 MB で 401 MB。これらはデフォルトの MAX_IMAGE_PIXELS では Image.open で止まる赤い × で、PNG RGBA 13000×13000 だけは 642.3 KB で 661 MB を使い、警告だけでデコードされる黄土色の丸" caption="展開すると大きくなる画像を Pillow でデコードした時のメモリ（止まる画像は MAX_IMAGE_PIXELS = None で計測した値）" align="center" >}}
 
-10.3 KB の WebP はデコードに 4 GB を使いました。Pillow には対策が入っていて、図の赤い × の画像は、既定の設定のままなら開く時点で止まります。それでも、13000×13000 の PNG は警告が出るだけでデコードされ、661 MB を使いました。
+10.3 KB の WebP はデコードに 4 GB を使いました。Pillow には対策が入っていて、図の赤い × の画像は、デフォルトの設定のままなら開く時点で止まります。それでも、13000×13000 の PNG は警告が出るだけでデコードされ、661 MB を使いました。
 
 <br>
 
@@ -29,9 +29,9 @@ Decompression Bomb は、小さな圧縮データから大量のデータを展�
 
 <br>
 
-実験では、PC 全体のメモリを使い切らないよう、測るプロセスを全て別のプロセスにし、確保できるアドレス空間に上限を付けました。アドレス空間は、プロセスが確保したメモリの量で、まだ物理メモリに載せていない分も数えます。上限は原則 3 GB で、一部の測定だけ 8 GB にしました。アドレス空間は確保しただけのメモリも数えるので、スレッドを多く使う libvips では、3 GB だと失敗する処理があったからです。この上限を超える確保は失敗するので、PC 全体には影響しません。
+実験では、PC 全体のメモリを使い切らないよう、計測するプロセスを全て別のプロセスにし、確保できるアドレス空間に上限を付けました。アドレス空間は、プロセスが確保したメモリの量で、まだ物理メモリに載せていない分もカウントします。上限は原則 3 GB で、一部の測定だけ 8 GB にしました。アドレス空間は確保しただけのメモリもカウントするので、スレッドを多く使う libvips では、3 GB だと失敗する処理があったからです。この上限を超える確保は失敗するので、PC 全体には影響しません。
 
-メモリとファイルの大きさの KB・MB・GB は、1,024 倍ごとの単位です。使ったバージョンと実験のコードは [lab](https://github.com/nao1215/debimate/tree/main/content/notes/image-processing/decompression-bomb/lab) にあります。測り方を短くしたコードは次の通りです。
+メモリとファイルの大きさの KB・MB・GB は、1,024 倍ごとの単位です。使ったバージョンと実験のコードは [lab](https://github.com/nao1215/debimate/tree/main/content/notes/image-processing/decompression-bomb/lab) にあります。計測方法を短くしたコードは次の通りです。
 
 ```python
 import os
@@ -75,9 +75,9 @@ print(run(LOAD, "png_rgba8_20000.png"))
 
 次に、PNG ファイルでは 8 画素を 1 バイトに詰めていますが、Pillow は 1 ビットの白黒画像を表すモード "1" でも 1 画素を 1 バイトで持ちます。そのため、画素のデータは 8 倍の 381.5 MB になります。RSS のピークは 400 MB で、ファイルの 8,000 倍を超えました。
 
-同じ 20000×20000 で、1 画素のビット数と色の成分だけを替えた PNG も測りました。全ての画素は 0 です。
+同じ 20000×20000 で、1 画素のビット数と色の成分だけを替えた PNG も計測しました。全ての画素は 0 です。
 
-| PNG の画素 | ファイル | Pillow で測った RSS のピーク |
+| PNG の画素 | ファイル | Pillow で計測した RSS のピーク |
 |---|---|---|
 | グレー 1 ビット | 47.7 KB | 400 MB |
 | グレー 8 ビット | 380.7 KB | 398 MB |
@@ -116,7 +116,7 @@ GIF では、論理画面の大きさで画像を用意するデコーダーが�
 
 JPEG は同じ画像でも、ベースラインとプログレッシブで使うメモリが違いました。JPEG は画像を 8×8 画素のブロックに分け、ブロックごとに周波数の成分（DCT 係数）として持ちます。ベースラインの JPEG は、ブロックを上から順に完成させてデコードします。プログレッシブの JPEG は、粗い画像から細かい画像へ、画像の全体を何回かに分けてファイルに収めます。この 1 回分をスキャン（scan）と呼びます。
 
-Pillow の `draft` は、JPEG を幅と高さが 1/2・1/4・1/8 の大きさで直接デコードさせる指定です。縮めてデコードできる理由は [Image Resampling](/notes/image-processing/image-resampling/) のノートで扱いました。右のグラフには、`draft` で 1/8 を指定してから `load` した結果と、libvips で 256×256 に縮小した結果も並べています。
+Pillow の `draft` は、JPEG を幅と高さが 1/2・1/4・1/8 の大きさで直接デコードさせる指定です。縮小してデコードできる理由は [Image Resampling](/notes/image-processing/image-resampling/) のノートで扱いました。右のグラフには、`draft` で 1/8 を指定してから `load` した結果と、libvips で 256×256 に縮小した結果も並べています。
 
 {{< figure src="images/progressive.webp" alt="左は 6×6 のマスでデコードの順を表した模式図。ベースラインは上の 2 行だけが完成し、上の行から順にブロックが完成する。プログレッシブは全てのマスが少しずつ埋まり、1 回のスキャンが画像の全体に及ぶので最後のスキャンまで全てのブロックを持つ。右は 20000×20000 のグレーの JPEG の RSS のピークの棒グラフ。Pillow の load（20000×20000）はベースライン 401 MB、プログレッシブ 1,163 MB。Pillow の draft＋load（2500×2500）は 25 MB と 788 MB。libvips の thumbnail（256×256）は 41 MB と 800 MB" caption="ベースラインとプログレッシブで違う JPEG のデコード（グラフの括弧内は出力の大きさ）" align="center" >}}
 
@@ -128,13 +128,13 @@ Pillow の `draft` は、JPEG を幅と高さが 1/2・1/4・1/8 の大きさで
 
 ### Pillow の 2 段階の閾値
 
-[Image.open の説明](https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.open)によると、Pillow は Decompression Bomb による DoS 攻撃から守るため、画像の画素数が閾値の `MAX_IMAGE_PIXELS` を超えると DecompressionBombWarning を出し、2 倍を超えると DecompressionBombError にします。`MAX_IMAGE_PIXELS` の既定値は 89,478,485 画素です。
+[Image.open の説明](https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.open)によると、Pillow は Decompression Bomb による DoS 攻撃から守るため、画像の画素数が閾値の `MAX_IMAGE_PIXELS` を超えると DecompressionBombWarning を出し、2 倍を超えると DecompressionBombError にします。`MAX_IMAGE_PIXELS` のデフォルト値は 89,478,485 画素です。
 
-[Pillow のソース](https://github.com/python-pillow/Pillow/blob/13.0.0/src/PIL/Image.py)では `1024 * 1024 * 1024 // 4 // 3` と書かれ、1 画素 3 バイトの画像で約 0.25 GB になる大きさとコメントされています。これを超えると DecompressionBombWarning、2 倍の 178,956,970 画素を超えると DecompressionBombError です。1 辺の長さを変えた RGBA の PNG で、2 つの閾値の前後を測りました。
+[Pillow のソース](https://github.com/python-pillow/Pillow/blob/13.0.0/src/PIL/Image.py)では `1024 * 1024 * 1024 // 4 // 3` と書かれ、1 画素 3 バイトの画像で約 0.25 GB になる大きさとコメントされています。これを超えると DecompressionBombWarning、2 倍の 178,956,970 画素を超えると DecompressionBombError です。1 辺の長さを変えた RGBA の PNG で、2 つの閾値の前後を計測しました。
 
-{{< figure src="images/thresholds.webp" alt="横軸に画素数（百万画素）、縦軸に RSS のピークを取ったグラフ。89,478,485 画素より左の青い帯はそのままデコード、89,478,485〜178,956,970 画素の黄土色の帯は DecompressionBombWarning を出してデコード、178,956,970 画素より右の赤い帯は Image.open で DecompressionBombError。9000×9000 は 326 MB、10000×10000 は 400 MB、13000×13000 は 661 MB でデコードされた。13400×13400 と 13500×13500 は止まり、止まった時の RSS は 20 MB 前後、MAX_IMAGE_PIXELS = None なら 700 MB 前後" caption="既定の MAX_IMAGE_PIXELS のまま、RGBA の PNG を Pillow で load した結果" align="center" >}}
+{{< figure src="images/thresholds.webp" alt="横軸に画素数（百万画素）、縦軸に RSS のピークを取ったグラフ。89,478,485 画素より左の青い帯はそのままデコード、89,478,485〜178,956,970 画素の黄土色の帯は DecompressionBombWarning を出してデコード、178,956,970 画素より右の赤い帯は Image.open で DecompressionBombError。9000×9000 は 326 MB、10000×10000 は 400 MB、13000×13000 は 661 MB でデコードされた。13400×13400 と 13500×13500 は止まり、止まった時の RSS は 20 MB 前後、MAX_IMAGE_PIXELS = None なら 700 MB 前後" caption="デフォルトの MAX_IMAGE_PIXELS のまま、RGBA の PNG を Pillow で load した結果" align="center" >}}
 
-10000×10000 と 13000×13000 は警告が出ただけで、最後までデコードされました。13000×13000 は 1 億 6,900 万画素で、エラーになる閾値の手前です。RGBA なら 1 枚で 661 MB を使います。警告は Python の `warnings` モジュールで出るので、既定では警告を表示して処理を続けます。
+10000×10000 と 13000×13000 は警告が出ただけで、最後までデコードされました。13000×13000 は 1 億 6,900 万画素で、エラーになる閾値の手前です。RGBA なら 1 枚で 661 MB を使います。警告は Python の `warnings` モジュールで出るので、デフォルトでは警告を表示して処理を続けます。
 
 13400×13400 から上は `Image.open` の時点で止まりました。止まった時の RSS は 20 MB 前後です。`Image.open` はファイルのヘッダだけを取り出して、画素のデータは `load` を呼ぶか画像を使う時までデコードしません。ヘッダの幅と高さを掛けた画素数を閾値と比べるので、画素のデータをデコードする前に止まります。
 
@@ -142,7 +142,7 @@ Pillow の `draft` は、JPEG を幅と高さが 1/2・1/4・1/8 の大きさで
 
 <br>
 
-`MAX_IMAGE_PIXELS` は画素数と比べる基準で、メモリの使用量を測ったり制限したりはしません。既定の閾値でも、1 枚で数百 MB を使う画像は通ります。同時に何枚も処理するサーバーでは、警告で済む大きさの画像だけでもメモリが足りなくなります。例えば、13000×13000 の RGBA を 4 枚同時に処理すると、画素配列だけで 2.5 GB を超えます。受け付ける画像の大きさが決まっているなら、上限を下げて警告も例外にします。
+`MAX_IMAGE_PIXELS` は画素数と比べる基準で、メモリの使用量を計測したり制限したりはしません。デフォルトの閾値でも、1 枚で数百 MB を使う画像は通ります。同時に何枚も処理するサーバーでは、警告で済む大きさの画像だけでもメモリが足りなくなります。例えば、13000×13000 の RGBA を 4 枚同時に処理すると、画素配列だけで 2.5 GB を超えます。受け付ける画像の大きさが決まっているなら、上限を下げて警告も例外にします。
 
 ```python
 import warnings
@@ -170,9 +170,9 @@ Pillow は画素以外のデータにも上限を持っています。zTXt を�
 
 libvips には Pillow のような画素数の上限がありません。その代わりに、画像の全体をメモリに置かずに処理します。縮小に使う `thumbnail` はファイルを上から少しずつデコードし、縮小に使い終えた入力の行を手放します。
 
-Pillow の `load` と libvips の `thumbnail` で 20000×20000、RGBA の PNG を処理し、RSS を 10 ms ごとに測りました。Pillow は閾値を外し、アドレス空間の上限を 3 GB と 1 GB にして 1 回ずつ測りました。libvips の上限は 3 GB です。
+Pillow の `load` と libvips の `thumbnail` で 20000×20000、RGBA の PNG を処理し、RSS を 10 ms ごとに計測しました。Pillow は閾値を外し、アドレス空間の上限を 3 GB と 1 GB にして 1 回ずつ計測しました。libvips の上限は 3 GB です。
 
-{{< figure src="images/rss_animation.webp" alt="20000×20000、RGBA の PNG（1.5 MB）を処理した時の RSS の変化。線が時間とともに伸びていく動画。Pillow の load（アドレス空間の上限 3GB）の青い線は 3 秒かけて直線的に 1,543 MB まで上がって終わる。libvips の thumbnail の緑の線は 0.2 秒で 330 MB 前後まで上がり、そのまま横ばいで 1.2 秒で終わる（ピーク 371 MB）。Pillow の load（アドレス空間の上限 1GB）の赤い線は 0.2 秒で 860 MB 前後まで上がり、MemoryError で止まる" caption="同じ PNG を処理した時の RSS（子プロセスを起動してからの時間。10 ms ごとに測った値を 0.25 倍速で再生）" align="center" >}}
+{{< figure src="images/rss_animation.webp" alt="20000×20000、RGBA の PNG（1.5 MB）を処理した時の RSS の変化。線が時間とともに伸びていく動画。Pillow の load（アドレス空間の上限 3GB）の青い線は 3 秒かけて直線的に 1,543 MB まで上がって終わる。libvips の thumbnail の緑の線は 0.2 秒で 330 MB 前後まで上がり、そのまま横ばいで 1.2 秒で終わる（ピーク 371 MB）。Pillow の load（アドレス空間の上限 1GB）の赤い線は 0.2 秒で 860 MB 前後まで上がり、MemoryError で止まる" caption="同じ PNG を処理した時の RSS（子プロセスを起動してからの時間。10 ms ごとに計測した値を 0.25 倍速で再生）" align="center" >}}
 
 上限を 3 GB にした Pillow では、デコードが進むのに合わせて RSS が直線的に増え、画素配列と同じ 1.5 GB に届きました。libvips の RSS は最初の 0.2 秒で 330 MB 前後まで増えた後、ほぼ横ばいでした。上限を 1 GB にした Pillow は、画素配列を確保できずに MemoryError で止まりました。メモリに置く範囲の違いを図にすると次の通りです。
 
@@ -180,7 +180,7 @@ Pillow の `load` と libvips の `thumbnail` で 20000×20000、RGBA の PNG �
 
 インターレースの PNG は、画像の離れた位置にある画素を何回かに分けてファイルに収める形式です。PNG では [Adam7](https://www.w3.org/TR/png-3/#8Interlace) という方式で 7 回に分けます。最後の 7 回目まで半分の行が揃わないので、プログレッシブの JPEG と同じく、画像の全体を持つことになります。
 
-| ファイル（WebP 以外は 20000×20000） | libvips の thumbnail で測った RSS のピーク |
+| ファイル（WebP 以外は 20000×20000） | libvips の thumbnail で計測した RSS のピーク |
 |---|---|
 | PNG グレー 8 ビット | 112 MB |
 | PNG グレー 8 ビット、インターレース | 435 MB |
@@ -192,7 +192,7 @@ Pillow の `load` と libvips の `thumbnail` で 20000×20000、RGBA の PNG �
 
 <br>
 
-画素数の上限が無いので、ヘッダの幅と高さだけが大きい 74 バイトの PNG も libvips は止めませんでした。画素のデータが途中で切れていても、既定では警告にとどめ、デコードできなかった行が残ったまま処理を続けるからです。100 億画素を RGBA で全て持てば約 37 GB になります。少しずつデコードするので、メモリは 37 GB よりはるかに小さく済みますが、処理は止まりません。
+画素数の上限が無いので、ヘッダの幅と高さだけが大きい 74 バイトの PNG も libvips は止めませんでした。画素のデータが途中で切れていても、デフォルトでは警告にとどめ、デコードできなかった行が残ったまま処理を続けるからです。100 億画素を RGBA で全て持てば約 37 GB になります。少しずつデコードするので、メモリは 37 GB よりはるかに小さく済みますが、処理は止まりません。
 
 `fail_on="truncated"` を指定すると、切れたデータで止まりました。上限 3 GB で、次の 2 つを子プロセスで実行した結果です。
 
@@ -205,7 +205,7 @@ t = pyvips.Image.thumbnail(path, 256, fail_on="truncated")
 t.write_to_memory()  # 0.09 秒、260 MB で pyvips.Error（libpng read error）
 ```
 
-libvips は、出力を求めた時に画素の処理を進めます。`write_to_memory` で縮小した画素を取り出すまでが、測った処理です。
+libvips は、出力を求めた時に画素の処理を進めます。`write_to_memory` で縮小した画素を取り出すまでが、計測した処理です。
 
 <br>
 
@@ -227,7 +227,7 @@ ImageMagick は、使ってよい資源の上限を [policy.xml](https://imagema
 | map | 2048MiB | メモリマップに確保する量の上限 |
 | disk | 2GiB | ディスクに置く量の上限。超えると例外 |
 
-area・memory・map・disk は、画素のデータを置く場所（ピクセルキャッシュ）についての上限です。policy.xml の冒頭にあるコメントでは、ImageMagick を入れた時の既定は、上限を付けない「open」のポリシーとされています。上の値は Ubuntu のパッケージが付けたものです。
+area・memory・map・disk は、画素のデータを置く場所（ピクセルキャッシュ）についての上限です。policy.xml の先頭にあるコメントでは、ImageMagick を入れた時のデフォルトは、上限を付けない「open」のポリシーとされています。上の値は Ubuntu のパッケージが付けたものです。
 
 コマンドの `-limit` は上限を下げることはできますが、policy.xml を超えて上げることはできません。
 
@@ -250,9 +250,9 @@ WebP の 1.5 GB のピクセルキャッシュは、ディスク上のファイ�
 
 ライブラリの上限をすり抜けた画像は、OS が付けるメモリの上限で止めることになります。上限の付け方は 2 つあり、止まり方が違います。図は、Pillow で画素配列を確保した時に起きたことを並べたものです。
 
-{{< figure src="images/stop.webp" alt="上下 2 列の流れ図。上の列は cgroup の上限（systemd-run -p MemoryMax）で、デコードが画素配列に書き込む、使ったメモリが上限に届き回収しても収まらない、カーネルの OOM killer が SIGKILL で止める（例外は出ない）。回収はキャッシュなどを捨ててメモリを空けること。下の列はアドレス空間の上限（prlimit --as、setrlimit の RLIMIT_AS）で、画素配列を確保しようとする、確保すると上限を超えるので malloc・mmap が失敗する、プロセスの中でエラーになる（Pillow は MemoryError）。注に、cgroup は実際に使ったメモリ、アドレス空間は確保した量（スレッドのスタックなど、まだ使っていない分も含む）で数える" caption="cgroup の上限とアドレス空間の上限で、止まり方が違う" align="center" >}}
+{{< figure src="images/stop.webp" alt="上下 2 列の流れ図。上の列は cgroup の上限（systemd-run -p MemoryMax）で、デコードが画素配列に書き込む、使ったメモリが上限に届き回収しても上限以内にならない、カーネルの OOM killer が SIGKILL で止める（例外は出ない）。回収はキャッシュなどを捨ててメモリを空けること。下の列はアドレス空間の上限（prlimit --as、setrlimit の RLIMIT_AS）で、画素配列を確保しようとする、確保すると上限を超えるので malloc・mmap が失敗する、プロセスの中でエラーになる（Pillow は MemoryError）。注に、cgroup は実際に使ったメモリ、アドレス空間は確保した量（スレッドのスタックなど、まだ使っていない分も含む）でカウントする" caption="cgroup の上限とアドレス空間の上限で、止まり方が違う" align="center" >}}
 
-1 つは Linux の [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) で付けるメモリの上限です。cgroup は、プロセスをまとめたグループ単位で資源の使用量を制限します。コンテナに付けるメモリの上限もこの仕組みです。グループが実際に使ったメモリが上限に届き、カーネルがファイルのキャッシュなどを捨てて空けても収まらないと、カーネルの [OOM killer](/notes/computer-systems/oom-killer/) がグループに属するプロセスを選んで SIGKILL で止めます。
+1 つは Linux の [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html) で付けるメモリの上限です。cgroup は、プロセスをまとめたグループ単位で資源の使用量を制限します。コンテナに付けるメモリの上限もこの仕組みです。グループが実際に使ったメモリが上限に届き、カーネルがファイルのキャッシュなどを捨てて空けても上限以内にならないと、カーネルの [OOM killer](/notes/computer-systems/oom-killer/) がグループに属するプロセスを選んで SIGKILL で止めます。
 
 `systemd-run -p MemoryMax=1G -p MemorySwapMax=0` で上限を 1 GB にし、スワップも禁じて、20000×20000 で RGBA の PNG を Pillow で `load` した時に、カーネルが出したログです。
 
@@ -270,7 +270,7 @@ Memory cgroup out of memory: Killed process 2997903 (python3) total-vm:1612728kB
 
 ただし、確保の失敗が必ず例外になるとは限りません。[getrlimit のマニュアル](https://man7.org/linux/man-pages/man2/getrlimit.2.html)にある通り、スタックを伸ばせなかった時は SIGSEGV でプロセスが止まります。
 
-アドレス空間は、確保しただけでまだ使っていないメモリも数えます。libvips は多くのスレッドを使い、RSS が 100 MB ほどの処理でも、上限を 3 GB にすると「Cannot allocate memory」（メモリを確保できない）で失敗するケースがありました。確保したメモリの内訳は確かめていません。
+アドレス空間は、確保しただけでまだ使っていないメモリもカウントします。libvips は多くのスレッドを使い、RSS が 100 MB ほどの処理でも、上限を 3 GB にすると「Cannot allocate memory」（メモリを確保できない）で失敗するケースがありました。確保したメモリの内訳は確かめていません。
 
 ---
 
@@ -304,7 +304,7 @@ thumb = pyvips.Image.thumbnail(path, 256, fail_on="truncated")
 pixels = thumb.write_to_memory()
 ```
 
-作った画像を全て、Pillow と libvips のこの設定で 1 つのプロセスから順に開くと、上限を超える画像は全てデコードの前に止まり、RSS のピークは 37 MB でした。上限は受け付ける画像の用途から決めます。ライブラリの既定値は、個々のサービスが受け付ける画像の大きさに合わせて決めた値ではありません。SVG を受け付けないなら、libvips では `VIPS_BLOCK_UNTRUSTED` を設定し、ImageMagick では policy.xml で読み込める形式を絞ります。
+作った画像を全て、Pillow と libvips のこの設定で 1 つのプロセスから順に開くと、上限を超える画像は全てデコードの前に止まり、RSS のピークは 37 MB でした。上限は受け付ける画像の用途から決めます。ライブラリのデフォルト値は、個々のサービスが受け付ける画像の大きさに合わせて決めた値ではありません。SVG を受け付けないなら、libvips では `VIPS_BLOCK_UNTRUSTED` を設定し、ImageMagick では policy.xml で読み込める形式を絞ります。
 
 <br>
 
@@ -312,4 +312,4 @@ pixels = thumb.write_to_memory()
 
 処理するプロセスが例外で終わった時も、SIGKILL や SIGSEGV で止まった時も、親のプロセスがエラーとして扱います。アドレス空間の上限を併せて付けるなら、libvips のようにスレッドの多いライブラリでは RSS より余裕を持たせます。
 
-メモリのほかにも、処理の時間・同時に処理する数・一時ファイルの容量に上限を付けます。本記事でも、ヘッダだけの PNG の縮小に 27 秒かかり、libvips が全体を一時ファイルに展開する設定では、一時ファイルが 30 GB を超えました。最後に、受け付けた画像の大きさと、処理した時に測った RSS のピークを記録しておくと、上限が用途に合っているかを後から確かめられます。
+メモリのほかにも、処理の時間・同時に処理する数・一時ファイルの容量に上限を付けます。本記事でも、ヘッダだけの PNG の縮小に 27 秒かかり、libvips が全体を一時ファイルに展開する設定では、一時ファイルが 30 GB を超えました。最後に、受け付けた画像の大きさと、処理した時に計測した RSS のピークを記録しておくと、上限が用途に合っているかを後から確かめられます。

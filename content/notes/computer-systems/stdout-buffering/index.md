@@ -11,7 +11,7 @@ topics: ["Linux / Userland"]
 
 stdio のバッファリング（buffering）は、C の標準入出力ライブラリ（stdio）や各言語の標準ライブラリが、プログラムが書いた出力をすぐには OS へ渡さず、プロセスのメモリに溜めてからまとめて書き出す仕組みです。書き出しの回数が減るので速くなる一方で、出力先によって「いつ読む側に届くか」が変わります。
 
-以下は、0.5 秒ごとに 1 行を出す C のプログラムを 3 通りの条件で動かし、読む側に各行が届いた時刻を記録した結果です。端末に出すと 1 行ずつ届くのに、パイプにつなぐと 5 行が終了時にまとめて届きます。3 つ目の `stdbuf -oL` は、後ろに書いたコマンドに 1 行ずつ書き出させるコマンドです（仕組みは後の節で説明します）。
+以下は、0.5 秒ごとに 1 行を出す C のプログラムを 3 通りの条件で動かし、読む側に各行が届いた時刻を記録した結果です。端末に出すと 1 行ずつ届くのに、パイプにつなぐと 5 行が終了時にまとめて届きます。3 つ目の `stdbuf -oL` は、後続のコマンドに 1 行ずつ書き出させるコマンドです（仕組みは後の節で説明します）。
 
 {{< figure src="images/arrival_c.webp" alt="経過時間が 0 秒から 3 秒まで進む動画。端末とパイプ+stdbuf -oL の行では、0.5 秒ごとに書いた行がすぐ読む側の箱に移る。パイプの行では、書いた行が書く側のバッファの箱に赤く積もっていき、2.6 秒のコマで、5 行がまとめて読む側の箱へ移る" caption="同じプログラムでも、パイプにつなぐと行がバッファに溜まり、終了時にまとめて届く（著者の環境で実測した到着時刻を 0.5 倍速で再生）" align="center" >}}
 
@@ -19,14 +19,14 @@ stdio のバッファリング（buffering）は、C の標準入出力ライブ
 
 <br>
 
-本記事では、バッファリングが起きる場所と、端末とパイプで振る舞いが変わる理由を説明します。さらに、C・Python・Go・Rust と、`cat`・`cut`・`sort` などの基本コマンド群（coreutils）の [GNU 版](https://www.gnu.org/software/coreutils/)と Rust 製の [uutils](https://github.com/uutils/coreutils) 版を同じマシン（Ubuntu 26.04）で動かし、違いを実測します。uutils は、Ubuntu 25.10 から既定の coreutils になりました。扱う疑問は以下の通りです。
+本記事では、バッファリングが起きる場所と、端末とパイプで動作が変わる理由を説明します。さらに、C・Python・Go・Rust と、`cat`・`cut`・`sort` などの基本コマンド群（coreutils）の [GNU 版](https://www.gnu.org/software/coreutils/)と Rust 製の [uutils](https://github.com/uutils/coreutils) 版を同じマシン（Ubuntu 26.04）で動かし、違いを実測します。uutils は、Ubuntu 25.10 からデフォルトの coreutils になりました。扱う疑問は以下の通りです。
 
 - なぜ端末では 1 行ずつ出るのに、パイプでは最後にまとめて出るのか。
 - `stdbuf -oL` は、なぜ効くプログラムと効かないプログラムがあるのか。
-- Ubuntu 25.10 以降で、昔から使っていたパイプラインの振る舞いが変わるのはなぜか。
+- Ubuntu 25.10 以降で、昔から使っていたパイプラインの動作が変わるのはなぜか。
 - 読む側が先に終わった時や、書き込みに失敗した時、プログラムは気付けるのか。
 
-カーネルの中にあるパイプの容量（Linux の既定は 64KiB）や、標準入力のバッファリングは扱いません。
+カーネルの中にあるパイプの容量（Linux のデフォルトは 64KiB）や、標準入力のバッファリングは扱いません。
 
 ---
 
@@ -44,7 +44,7 @@ C の標準出力が使うモードは、出力先で決まります。C 規格�
 
 <br>
 
-冒頭の実験で使ったプログラムは、次の通りです。
+最初の実験で使ったプログラムは、次の通りです。
 
 ```c
 #include <stdio.h>
@@ -59,9 +59,9 @@ int main(void) {
 }
 ```
 
-プログラムが呼んだシステムコールを表示する [strace](https://strace.io/) で `write(2)` の呼び出しを数えると、モードの違いがそのまま見えます。端末では改行ごとに 5 回呼ばれ、パイプでは終了時に 1 回だけ、35 バイトがまとめて渡されています。
+プログラムが呼んだシステムコールを表示する [strace](https://strace.io/) で `write(2)` の呼び出しをカウントすると、モードの違いがそのまま見えます。端末では改行ごとに 5 回呼ばれ、パイプでは終了時に 1 回だけ、35 バイトがまとめて渡されています。
 
-`write(1, ...)` の 1 は、標準出力のファイル記述子です。端末の条件は、プログラムに端末として振る舞う仮想の装置（疑似端末、pty）を渡す [`script`](https://man7.org/linux/man-pages/man1/script.1.html) コマンドで作りました。
+`write(1, ...)` の 1 は、標準出力のファイル記述子です。端末の条件は、プログラムに端末として動作する仮想の装置（疑似端末、pty）を渡す [`script`](https://man7.org/linux/man-pages/man1/script.1.html) コマンドで作りました。
 
 ```console
 $ strace -e trace=write ./slow_c        # 端末（script コマンドで作った疑似端末）
@@ -74,7 +74,7 @@ $ strace -e trace=write ./slow_c | cat  # パイプ
 write(1, "line 1\nline 2\nline 3\nline 4\nline"..., 35) = 35
 ```
 
-冒頭の実験で、パイプの行が届いたのが最後の行を書いた 2.0 秒頃ではなく 2.51 秒だった理由も、ここから分かります。プログラムは最後の行を書いた後に 0.5 秒眠り、`return 0` で終了する時に初めてバッファを書き出したからです。
+最初の実験で、パイプの行が届いたのが最後の行を書いた 2.0 秒頃ではなく 2.51 秒だった理由も、ここから分かります。プログラムは最後の行を書いた後に 0.5 秒眠り、`return 0` で終了する時に初めてバッファを書き出したからです。
 
 このプログラムでループを終えずにパイプへ書き続けると、バッファが満杯になるまで何も届きません。著者の環境では、満杯の基準になるバッファの大きさは 4096 バイトでした（終わらずに書き続けるプログラムを strace で見ると、4096 バイトずつ `write(2)` していました）。
 
@@ -122,13 +122,13 @@ for cmd in ["bin/slow_c | python3 stamp.py", "stdbuf -oL bin/slow_c | python3 st
 
 ---
 
-### 言語ごとの既定
+### 言語ごとのデフォルト
 
-ここまでは C の話でした。バッファを持つのは C の stdio だけではありません。標準ライブラリがバッファを持つかと既定のモードは、言語ごとに違います。同じ実験を Python・Go・Rust でも試しました（各言語のバージョンは [lab の README](https://github.com/nao1215/debimate/tree/main/content/notes/computer-systems/stdout-buffering/lab) にあります）。
+ここまでは C の話でした。バッファを持つのは C の stdio だけではありません。標準ライブラリがバッファを持つかとデフォルトのモードは、言語ごとに違います。同じ実験を Python・Go・Rust でも試しました（各言語のバージョンは [lab の README](https://github.com/nao1215/debimate/tree/main/content/notes/computer-systems/stdout-buffering/lab) にあります）。
 
 {{< figure src="images/arrival_languages.webp" alt="経過時間が 0 秒から 3 秒まで進む動画。C のパイプと Python のパイプ、Python のパイプ+stdbuf -oL では、書いた行が書く側のバッファの箱に溜まり、終了時にまとめて読む側の箱へ移る。C のパイプ+stdbuf -oL、Go のパイプ、Rust のパイプでは、書いた行がすぐ読む側の箱へ移る" caption="同じ実験を 4 つの言語で行った結果（パイプの場合）。Python には stdbuf が効かず、Go と Rust はパイプでも 1 行ずつ届く。端末では 4 つとも 1 行ずつ届き、Go と Rust は stdbuf -oL を付けても変わらない" align="center" >}}
 
-4 つの言語のプログラムは、どれも冒頭の C と同じく 0.5 秒ごとに `line 1`〜`line 5` を出します。動かし方は次の通りで、端末の条件では `script` コマンドで疑似端末を渡しています。
+4 つの言語のプログラムは、どれも最初の C と同じく 0.5 秒ごとに `line 1`〜`line 5` を出します。動かし方は次の通りで、端末の条件では `script` コマンドで疑似端末を渡しています。
 
 ```bash
 declare -A CMD=([C]="bin/slow_c" [Python]="python3 src/slow.py" [Go]="bin/slow_go" [Rust]="bin/slow_rs")
@@ -157,11 +157,11 @@ Rust の標準出力は、改行で書き出す `LineWriter` です。[公式の
 
 モードを変えたい時の手段は、言語ごとに次の通りです。
 
-| 言語 | パイプへの既定 | すぐ届けたい時 | まとめて書きたい時 |
+| 言語 | パイプへのデフォルト | すぐ届けたい時 | まとめて書きたい時 |
 |---|---|---|---|
-| C | 完全バッファリング | `fflush(stdout)`、`setvbuf` | 既定のまま |
-| Python | 完全バッファリング | `python3 -u`、`PYTHONUNBUFFERED=1`、`print(..., flush=True)` | 既定のまま |
-| Go | バッファ無し | 既定のまま | `bufio.NewWriter(os.Stdout)` と `Flush` |
+| C | 完全バッファリング | `fflush(stdout)`、`setvbuf` | デフォルトのまま |
+| Python | 完全バッファリング | `python3 -u`、`PYTHONUNBUFFERED=1`、`print(..., flush=True)` | デフォルトのまま |
+| Go | バッファ無し | デフォルトのまま | `bufio.NewWriter(os.Stdout)` と `Flush` |
 | Rust | 行バッファ | `stdout().flush()` | `BufWriter::new(stdout().lock())` |
 
 Python の `-u` は、[コマンドラインの文書](https://docs.python.org/3/using/cmdline.html#cmdoption-u)にある通り、標準出力と標準エラーのバッファを無くすオプションです。図で Python に `stdbuf -oL` が効かなかった理由は、次の節で説明します。
@@ -195,7 +195,7 @@ LD_PRELOAD=/usr/libexec/coreutils/libstdbuf.so
 - 出力に C の stdio（`printf`、`fwrite` など）を使っている。
 - 起動後に自分でモードを設定し直さない。
 
-Python は C で書かれていますが、`print` は C の stdio ではなく Python 自身の `io` モジュールのバッファを通ります。Go は（C のコードを呼ぶ仕組みである cgo を使わない既定のビルドでは）静的リンクで、C の stdio を使いません。Rust も標準ライブラリが自前のバッファを持ちます。どれも、`libstdbuf.so` が stdio の設定を変えても出力の経路に関係しないので、`stdbuf` は効きません。
+Python は C で書かれていますが、`print` は C の stdio ではなく Python 自身の `io` モジュールのバッファを通ります。Go は（C のコードを呼ぶ仕組みである cgo を使わないデフォルトのビルドでは）静的リンクで、C の stdio を使いません。Rust も標準ライブラリが自前のバッファを持ちます。どれも、`libstdbuf.so` が stdio の設定を変えても出力の経路に関係しないので、`stdbuf` は効きません。
 
 <br>
 
@@ -205,15 +205,15 @@ Python は C で書かれていますが、`print` は C の stdio ではなく 
 |---|---|
 | GNU の grep | [`--line-buffered`](https://www.gnu.org/software/grep/manual/grep.html#Other-Options) |
 | GNU の sed | `-u` |
-| Ubuntu が既定で使う `awk`（mawk という実装） | `-W interactive` |
+| Ubuntu がデフォルトで使う `awk`（mawk という実装） | `-W interactive` |
 
-2 つ目は、出力先を端末に見せかけることです。`script` や、expect パッケージに入っている `unbuffer` コマンドは、プログラムに疑似端末（pty）を渡すので、端末なら行バッファにするプログラムには効きます。ただし、色を付けるなど端末向けの振る舞いも一緒に有効になります。
+2 つ目は、出力先を端末に見せかけることです。`script` や、expect パッケージに入っている `unbuffer` コマンドは、プログラムに疑似端末（pty）を渡すので、端末なら行バッファにするプログラムには効きます。ただし、色を付けるなど端末向けの動作も一緒に有効になります。
 
 ---
 
 ### Ubuntu 26.04 の Rust 製 coreutils
 
-Ubuntu では身近なコマンドの実装が変わりました。Ubuntu は 25.10 から、coreutils の既定を GNU から Rust 製の [uutils](https://github.com/uutils/coreutils) に切り替えています（[Ubuntu Discourse の報告](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773)）。
+Ubuntu では身近なコマンドの実装が変わりました。Ubuntu は 25.10 から、coreutils のデフォルトを GNU から Rust 製の [uutils](https://github.com/uutils/coreutils) に切り替えています（[Ubuntu Discourse の報告](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773)）。
 
 著者の Ubuntu 26.04.1 では、`cat`・`cut`・`sort`・`stdbuf` などが uutils 0.8.0 で、`cp`・`mv`・`rm` は GNU のままでした。GNU 版も `gnucat`・`gnucut` のように `gnu` を頭に付けた名前で入っているので、同じマシンで 2 つの実装を比べられます。2 つの実装に同じ入力を渡して比べるテストは、[Differential Testing のノート](/notes/software-testing/differential-testing/)で扱っています。
 
@@ -247,9 +247,9 @@ done
 
 {{< figure src="images/coreutils.webp" alt="縦にフィルタ cat、tee、head、tr、cut、fold、uniq、nl、横に GNU そのまま、GNU stdbuf -oL、uutils そのまま、uutils stdbuf -oL。GNU は stdbuf -oL を付けると全て 1 行ずつ届く。uutils は stdbuf -oL を付けても、head、cut、fold、uniq、nl は最後にまとめてのまま。何も付けなくても 1 行ずつ届くのは、GNU では cat と tee、uutils では cat、tee、tr" caption="GNU では stdbuf -oL で全て 1 行ずつ届くが、uutils では赤枠の 5 つのフィルタに効かない（Ubuntu 26.04.1、uutils 0.8.0）" align="center" >}}
 
-GNU 版は、`stdbuf -oL` を付けると 8 つ全てが 1 行ずつ届きました。uutils 版は、`head`・`cut`・`fold`・`uniq`・`nl` の 5 つで `stdbuf -oL` が効かず、最後にまとめて届いたままです。逆に `tr` は、uutils では何も付けなくても 1 行ずつ届き、GNU とは反対の振る舞いでした。
+GNU 版は、`stdbuf -oL` を付けると 8 つ全てが 1 行ずつ届きました。uutils 版は、`head`・`cut`・`fold`・`uniq`・`nl` の 5 つで `stdbuf -oL` が効かず、最後にまとめて届いたままです。逆に `tr` は、uutils では何も付けなくても 1 行ずつ届き、GNU とは反対の動作でした。
 
-何も付けなくても 1 行ずつ届いたコマンドは、出力を溜めていません。strace で数えると、GNU の `cat`・`tee` と uutils の `tr` は、上流から 1 行を読むたびに `write(2)` していました。GNU の `tr` は、終了時に 1 回だけです（lab の `output/exp2_strace_rw.txt`）。
+何も付けなくても 1 行ずつ届いたコマンドは、出力を溜めていません。strace でカウントすると、GNU の `cat`・`tee` と uutils の `tr` は、上流から 1 行を読むたびに `write(2)` していました。GNU の `tr` は、終了時に 1 回だけです（lab の `output/exp2_strace_rw.txt`）。
 
 効かない原因が `stdbuf` とフィルタのどちらにあるかを確認するため、組み合わせを入れ替えました。GNU の `stdbuf` は uutils の `cut` に効かず、uutils の `stdbuf` は GNU の `cut` に効きます。原因はフィルタです。uutils のコマンドは Rust で書かれているので、前の節で見た Rust と同じく C の stdio を通らず、`libstdbuf.so` が `setvbuf` で変えるモードは出力に関係しません。
 
@@ -272,9 +272,9 @@ $ python3 -u src/slow.py | stdbuf -oL gnucut -c1- | python3 stamp.py
 
 <br>
 
-GNU coreutils を前提に書いたシェルスクリプトや、手に馴染んだ `tail -f ... | stdbuf -oL cut ...` のようなパイプラインは、Ubuntu 26.04 では振る舞いが変わります。エラーは出ず、出力が遅れるだけなので、気付きにくい変化です。
+GNU coreutils を前提に書いたシェルスクリプトや、手に馴染んだ `tail -f ... | stdbuf -oL cut ...` のようなパイプラインは、Ubuntu 26.04 では動作が変わります。エラーは出ず、出力が遅れるだけなので、気付きにくい変化です。
 
-行ごとの出力が必要な所では、`stdbuf -oL gnucut` のように GNU 版を明示して `stdbuf` を付けるか、GNU の grep にある `--line-buffered` や、Ubuntu が既定で使う `awk`（mawk）の `-W interactive` のように、行単位で書き出すオプションを持つコマンドに寄せる方が確実です。
+行ごとの出力が必要な所では、`stdbuf -oL gnucut` のように GNU 版を明示して `stdbuf` を付けるか、GNU の grep にある `--line-buffered` や、Ubuntu がデフォルトで使う `awk`（mawk）の `-W interactive` のように、行単位で書き出すオプションを持つコマンドに寄せる方が確実です。
 
 ---
 
@@ -301,7 +301,7 @@ for c in "bin/hello_c" "python3 src/hello.py" "bin/hello_go" "bin/hello_rs" "gnu
 done
 ```
 
-上記の図にある赤いマスが、出力が行き先に届かなかったのに、終了コード 0 で終わり、何も表示しなかった組み合わせです。言語の既定のまま書いたプログラムの多くが、少なくとも 1 つの状況で、出力が失われたことを報告しません。
+上記の図にある赤いマスが、出力が行き先に届かなかったのに、終了コード 0 で終わり、何も表示しなかった組み合わせです。言語のデフォルトのまま書いたプログラムの多くが、少なくとも 1 つの状況で、出力が失われたことを報告しません。
 
 #### 読む側が先に終わる
 
@@ -325,7 +325,7 @@ sequenceDiagram
     end
 ```
 
-上記の図で上の分岐が示す通り、`SIGPIPE` を受けたプロセスは既定では終了し、シェルは「シグナルで終わった」ことを 128 + シグナル番号 13 で 141 として表します。C・Go・GNU・uutils がこの形で、`head` のように後ろで打ち切るのが普通のコマンドラインでは、静かに止まるのが望ましい振る舞いです。
+上記の図で上の分岐が示す通り、`SIGPIPE` を受けたプロセスはデフォルトでは終了し、シェルは「シグナルで終わった」ことを 128 + シグナル番号 13 で 141 として表します。C・Go・GNU・uutils がこの形で、`head` のように後段で打ち切るのが普通のコマンドラインでは、静かに止まるのが望ましい動作です。
 
 Go のランタイムは `SIGPIPE` を自分で受け取りますが、標準出力と標準エラーへの書き込みでは C と同じく終了します。[os/signal の文書](https://pkg.go.dev/os/signal#hdr-SIGPIPE)によると、標準出力と標準エラー（ファイル記述子 1 と 2）への書き込みで `EPIPE` になった時だけ `SIGPIPE` で終了し、それ以外のファイル記述子では `EPIPE` のエラーを返すだけです。
 
@@ -440,12 +440,12 @@ exit=0
 
 パイプラインの出力が来ない時、あるいは自分で書いたプログラムの出力がパイプの先で遅れる時は、次の順に確認すると原因に辿り着きやすくなります。
 
-1. パイプラインの途中にあるコマンドを後ろから 1 つずつ外し、どれが溜めているかを確認する。
+1. パイプラインの途中にあるコマンドを末尾から 1 つずつ外し、どれが溜めているかを確認する。
 2. 溜めているコマンドが C で書かれていれば `stdbuf -oL`、Python なら `-u`、grep・sed・awk なら行ごとに書き出すオプションを使う。
 3. Ubuntu 25.10 以降で `stdbuf` が効かない coreutils のコマンドなら、`stdbuf -oL gnucut` のように GNU 版を明示する。
 4. どれも使えなければ、`script` や `unbuffer` で出力先を端末に見せかける。
 
-自分でコマンドを書く側なら、パイプの先に何が来るかで既定を選びます。人が `tail -f` の後ろにつなぐコマンドなら行ごとに書き出し、大量の出力を流すコマンドならまとめて書いて、終了時に書き出しの失敗を確認します。
+自分でコマンドを書く側なら、パイプの先に何が来るかでデフォルトを選びます。人が `tail -f` の後段につなぐコマンドなら行ごとに書き出し、大量の出力を流すコマンドならまとめて書いて、終了時に書き出しの失敗を確認します。
 
 どちらを選んでも、`| head -n 1` で読み口が閉じた後も書かせれば、書けない状況での終わり方を示した図の 1 列目と同じように、上流の終了ステータスを確認できます。`> /dev/full` では、書き込みの失敗を報告できるか、2 列目の赤いマスのように何も言わず 0 で終わるかを確認します。3 列目は、Go と Rust ではランタイムが先に処理するので、終了前に書き出しの結果を確認しても、起動時に標準出力が閉じていたことは分かりません。
 
