@@ -176,6 +176,8 @@ def _hits(lines, title=''):
         for c in no_chain.chains(t):
             out.append((f'名詞を「の」で 3 つ以上つなぐ表現「{c}」', t))
         tt = re.sub(r'`[^`]*`|\]\([^)]*\)|https?://\S+', '', t)
+        # 見出しの {#ID} は他のノートからのリンクを保つための旧い ID なので、語の規則に当てない（2026-12-29）
+        tt = re.sub(r'\{#[^}]*\}', '', tt)
         for form, rx, hint in variant_rules():
             for _ in rx.findall(tt):
                 out.append((f'「{form}」（本人の言い方: {hint}）', t))
