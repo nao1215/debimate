@@ -22645,6 +22645,14 @@
     "site": "",
     "fetched": "2026-12-09"
   },
+  "https://www.minisforum.jp/products/n5-max-ai-nas-ryzen-ai-max-395": {
+    "url": "https://www.minisforum.jp/products/n5-max-ai-nas-ryzen-ai-max-395",
+    "title": "Minisforum N5 MAX AI Nas｜AMD Ryzen™ AI Max+ 395",
+    "description": "Minisforum N5 MAX AI NasはRyzen™ AI Max+ 395を採用し、128GB LPDDR5 RAM 最大５つのHDD（144TBまで）を増設可能、用途に合わせて大容量のストレージを組み、データを一括で管理できる。10Gb+5Gbネットあり、高速ネットワークを体験でき、またOCuLinkポートとPCIe x16スロットを備え、高い拡張性を持つ、信頼性が高く省スペースなNASデバイスをお探しのユーザーにとって理想的な選択肢となります。",
+    "site": "Minisforum JP",
+    "fetched": "2026-12-29",
+    "image": "card-58a42975bf72.webp"
+  },
   "https://www.monitorix.org/": {
     "url": "https://www.monitorix.org/",
     "title": "Monitorix :: a free, open source, lightweight system monitoring tool",
