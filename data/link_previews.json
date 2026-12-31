@@ -9704,6 +9704,14 @@
     "fetched": "2026-12-09",
     "image": "card-4bd5f384f7ae.webp"
   },
+  "https://github.com/dragonsec-ai/ArchUnitRust": {
+    "url": "https://github.com/dragonsec-ai/ArchUnitRust",
+    "title": "dragonsec-ai/ArchUnitRust",
+    "description": "Architecture testing for Rust. Part of ArchUnitEverything.",
+    "site": "GitHub",
+    "fetched": "2026-12-31",
+    "image": "card-cd27a029b236.webp"
+  },
   "https://github.com/drand/tlock": {
     "url": "https://github.com/drand/tlock",
     "title": "drand/tlock",
